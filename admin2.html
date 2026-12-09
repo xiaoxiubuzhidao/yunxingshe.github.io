@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1120g">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1120h">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -831,7 +831,7 @@ header,main{position:relative;z-index:2}
   function sbGetOnce(path, timeoutMs){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var t = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, timeoutMs || 9000) : null;
-    return fetch(sbUrl(path + (path.indexOf("?") >= 0 ? "&" : "?") + "_t=" + Date.now()), {
+    return fetch(sbUrl(path), {
       cache:"no-store", signal: ctrl ? ctrl.signal : undefined
     }).then(function(r){
       if (t) clearTimeout(t);
