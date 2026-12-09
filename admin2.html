@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1120d">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1120g">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -743,15 +743,22 @@ header,main{position:relative;z-index:2}
   function pull(force){
     return cloudList().then(function(list){
       setPill(true);
-      showStrip(true, (cloudChannel === "mirror" ? "备用通道已连接（云端主通道不通）" : "云端已连接") + " · 共 " + list.length + " 条记录 · 每 8 秒自动刷新");
+      showStrip(true, (cloudChannel === "mirror" ? "备用通道已连接 · 主通道自动重试中" : "云端已连接") + " · 共 " + list.length + " 条记录 · 每 8 秒自动刷新");
       if (applyList(list)) markSync();
+      if (cloudChannel === "mirror"){
+        clearTimeout(pullRetryTimer);
+        pullRetryTimer = setTimeout(function(){ pull(true); }, 3000);
+      }
     }, function(err){
       setPill(false);
       var why = (err && err.message ? err.message : "网络请求失败").replace(/\s+/g, " ").slice(0, 140);
-      showStrip(false, "云端连接失败：" + why + " · 现在显示本机数据");
+      showStrip(false, "云端连接失败：" + why + " · 现在显示本机数据 · 3 秒后自动重试");
       if (applyList(readTasks())) markSync();
+      clearTimeout(pullRetryTimer);
+      pullRetryTimer = setTimeout(function(){ pull(true); }, 3000);
     });
   }
+  var pullRetryTimer = null;
 
   $("#cloudRetry").addEventListener("click", function(){
     showStrip(true, "正在重新连接云端…");
@@ -817,6 +824,29 @@ header,main{position:relative;z-index:2}
   var CLOUD = {url:"https://hqohhkfoonsczqrkrrxa.supabase.co", key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
   var cloudOK = false;
   var CH = {"apikey":CLOUD.key, "Authorization":"Bearer " + CLOUD.key};
+  /* 读：key 放 query，避免自定义头触发 CORS 预检（手机端预检常被拦，表现为"主通道不通"） */
+  function sbUrl(path){
+    return CLOUD.url + path + (path.indexOf("?") >= 0 ? "&" : "?") + "apikey=" + encodeURIComponent(CLOUD.key);
+  }
+  function sbGetOnce(path, timeoutMs){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, timeoutMs || 9000) : null;
+    return fetch(sbUrl(path + (path.indexOf("?") >= 0 ? "&" : "?") + "_t=" + Date.now()), {
+      cache:"no-store", signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){
+      if (t) clearTimeout(t);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r;
+    }, function(e){ if (t) clearTimeout(t); throw e; });
+  }
+  /* 读失败自动重试一次，手机信号抖动不至于直接判死 */
+  function sbGet(path, timeoutMs){
+    return sbGetOnce(path, timeoutMs).catch(function(){
+      return new Promise(function(res){ setTimeout(res, 900); }).then(function(){
+        return sbGetOnce(path, timeoutMs);
+      });
+    });
+  }
   /* ---------- 备用通道：textdb.dev 快照（主通道不可达时兜底） ---------- */
   var MIRROR_URL = "https://textdb.dev/api/data/xxs-cloud-ea290ea62a014f37ae67df947586";
   var cloudChannel = "supabase";
@@ -939,11 +969,8 @@ header,main{position:relative;z-index:2}
     });
   }
   function cloudList(){
-    var sb = fetch(CLOUD.url + "/rest/v1/submissions?select=id,at,data&order=at.desc&limit=500", {headers:CH})
-      .then(function(r){
-        if (!r.ok) return r.text().then(function(t){ throw new Error(t); });
-        return r.json();
-      })
+    var sb = sbGet("/rest/v1/submissions?select=id,at,data&order=at.desc&limit=500")
+      .then(function(r){ return r.json(); })
       .then(function(rows){
         return rows.filter(function(r){ return !(r.id === "NOTICE-1" || r.id === "SITE-1" || r.id.indexOf("CARD-") === 0); }).map(mapCloudRow);
       });
@@ -1203,7 +1230,7 @@ header,main{position:relative;z-index:2}
     });
   }
   function pullSiteCloud(){
-    var sb = fetch(CLOUD.url + "/rest/v1/submissions?id=eq." + SITE_ROW + "&select=at,data", {headers:CH})
+    var sb = sbGet("/rest/v1/submissions?id=eq." + SITE_ROW + "&select=at,data")
       .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
     var direct = fetch(MIRROR_URL + "-site?t=" + Date.now(), {cache:"no-store"})
       .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
@@ -1278,7 +1305,7 @@ header,main{position:relative;z-index:2}
     });
   }
   function pullNoticeCloud(){
-    var sb = fetch(CLOUD.url + "/rest/v1/submissions?id=eq." + NOTICE_ROW + "&select=at,data", {headers:CH})
+    var sb = sbGet("/rest/v1/submissions?id=eq." + NOTICE_ROW + "&select=at,data")
       .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
     return sb.then(function(rows){
       return mirrorRead().catch(function(){ return null; }).then(function(snap){
@@ -1468,9 +1495,8 @@ header,main{position:relative;z-index:2}
   var MSG_ROW = "MSG-";
   function csRowsRead(conv){
     var q = MSG_ROW + conv + "-*";
-    return fetch(CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent(q) + "&select=id,at,data&limit=300&order=at.asc", {
-      headers:{"apikey":CLOUD.key, "Authorization":"Bearer " + CLOUD.key}, cache:"no-store"
-    }).then(function(r){ return r.ok ? r.json() : []; })
+    return sbGet("/rest/v1/submissions?id=like." + encodeURIComponent(q) + "&select=id,at,data&limit=300&order=at.asc")
+    .then(function(r){ return r.json(); })
       .then(function(rows){
         var pre = MSG_ROW.length + String(conv).length + 1, msgs = [];
         (rows || []).forEach(function(row){

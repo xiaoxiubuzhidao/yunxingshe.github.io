@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1120f">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1120g">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -925,7 +925,7 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
   </form>
 </div>
 <footer class="foot">
-    <span>小修科技 · 前台提交页 · v1120f</span>
+    <span>小修科技 · 前台提交页 · v1120g</span>
     <span>数据保存在浏览器 localStorage</span>
     <button class="net-check" id="netCheck" type="button">网络自检</button>
   </footer>
@@ -2635,17 +2635,23 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
     if (noticeCard) noticeCard.hidden = true;
     if (noticeFab) noticeFab.hidden = true;
   }
-  var lastSiteSig = null, lastNoticeSig = null;
+  var lastSiteSig = null, lastNoticeSig = null, lastSiteAt = 0, lastNoticeAt = 0;
   function paintSite(site){
-    var sig = JSON.stringify(site ? [site.closed, site.title, site.body, site.at] : null);
+    var at = Number((site && site.at) || 0);
+    var sig = JSON.stringify(site ? [site.closed, site.title, site.body] : null);
     if (sig === lastSiteSig) return;
-    lastSiteSig = sig;
+    if (!site && lastSiteAt) return;            /* 网络没返回旧数据时不要回退 */
+    if (at && at < lastSiteAt) return;          /* 备用通道的旧快照不许把新状态覆盖回去 */
+    lastSiteSig = sig; lastSiteAt = Math.max(lastSiteAt, at);
     renderSite(site);
   }
   function paintNotice(notice){
-    var sig = JSON.stringify(notice ? [notice.at, notice.active, notice.title, notice.body] : null);
+    var at = Number((notice && notice.at) || 0);
+    var sig = JSON.stringify(notice ? [notice.active, notice.title, notice.body] : null);
     if (sig === lastNoticeSig) return;
-    lastNoticeSig = sig;
+    if (!notice && lastNoticeAt) return;
+    if (at && at < lastNoticeAt) return;
+    lastNoticeSig = sig; lastNoticeAt = Math.max(lastNoticeAt, at);
     renderNotice(notice);
   }
   function loadNotice(){
@@ -2711,11 +2717,17 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
     noticeCard.hidden = false; noticeFab.hidden = true;
   });
   loadNotice();
-  setInterval(function(){ if (!document.hidden) loadNotice(); }, 6000);
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden) loadNotice(); });
-  window.addEventListener("online", function(){ loadNotice(); });
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden) loadNotice(); });
-  window.addEventListener("focus", loadNotice);
+  var lastLoadAt = Date.now();
+  function softLoad(){
+    if (document.hidden) return;
+    if (Date.now() - lastLoadAt < 12000) return;   /* 刚拉过就不再拉，防止来回抖动重绘 */
+    lastLoadAt = Date.now();
+    loadNotice();
+  }
+  setInterval(function(){ if (!document.hidden){ lastLoadAt = Date.now(); loadNotice(); } }, 20000);
+  document.addEventListener("visibilitychange", softLoad);
+  window.addEventListener("online", softLoad);
+  window.addEventListener("focus", softLoad);
 
   /* 初始化 */
   var saved = readJSON(KEY_ACCT, null);
