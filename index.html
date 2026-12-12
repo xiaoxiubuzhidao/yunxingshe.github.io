@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1124b">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1124c">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3660,6 +3660,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     }
 
     function normA(t){
+      if (t.is_streamable === false || t.is_delete === true || t.is_available === false) return null;
       var art = t.artwork || {};
       return {
         id: "a" + t.id,
@@ -3724,7 +3725,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (lv) lv.classList.toggle("on", loved);
     }
 
-    function load(t, autoplay){
+    function load(t, autoplay, auto){
       if (!t) return;
       st.cur = t;
       NAME = t.title;
@@ -3741,22 +3742,27 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (autoplay !== false){
         audio.play().then(function(){ st.fails = 0; paint(); }, function(){
           paint();
-          st.fails++;
-          if (st.fails > 2){ st.fails = 0; tip("连续几首都拉不到流，稍后再试"); return; }
-          tip("这首拉不到流，自动换下一首");
-          setTimeout(function(){ step(1); }, 500);
+          if (auto){
+            st.fails++;
+            if (st.fails > 2){ st.fails = 0; tip("连续几首没有音源，先停一下"); return; }
+            tip("这首没有音源，已跳过");
+            setTimeout(function(){ step(1, true); }, 600);
+          } else {
+            st.fails = 0;
+            tip("这首没有可用音源，换一首试试");
+          }
         });
       }
       paint();
     }
 
-    function step(d){
+    function step(d, auto){
       if (!st.queue.length){ paint(); return; }
       var n;
       if (st.loop === 2 && d > 0) n = Math.floor(Math.random() * st.queue.length);
       else n = (st.idx + d + st.queue.length) % st.queue.length;
       st.idx = n;
-      load(st.queue[n]);
+      load(st.queue[n], true, auto);
       render();
     }
 
@@ -3793,7 +3799,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     function loadHot(){
       listEl.innerHTML = '<div class="mx-load">加载热门…</div>';
       getJSON(BASE + "/v1/tracks/trending?app_name=" + APP + "&limit=40&time=week")
-        .then(function(d){ st.hot = (d.data || []).map(normA); render(); })
+        .then(function(d){ st.hot = (d.data || []).map(normA).filter(Boolean); render(); })
         .catch(function(){
           listEl.innerHTML = '<div class="mx-empty">热门列表拉不到。<br>检查网络，或者直接在上面搜歌。</div>';
         });
@@ -3808,11 +3814,11 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
       var pA = getJSON(BASE + "/v1/tracks/search?query=" + encodeURIComponent(kw) + "&app_name=" + APP + "&limit=30")
         .catch(function(){ return {data:[]}; });
-      var pI = getJSON("https://itunes.apple.com/search?term=" + encodeURIComponent(kw) + "&media=music&limit=24&country=cn")
+      var pI = getJSON("https://itunes.apple.com/search?term=" + encodeURIComponent(kw) + "&media=music&limit=24")
         .catch(function(){ return {results:[]}; });
 
       Promise.all([pA, pI]).then(function(r){
-        var list = (r[0].data || []).map(normA);
+        var list = (r[0].data || []).map(normA).filter(Boolean);
         var it = (r[1].results || []).filter(function(x){ return x.previewUrl; }).map(normI);
         st.res = list.concat(it);
         if (!st.res.length){
@@ -3869,7 +3875,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     audio.addEventListener("pause", paint);
     audio.addEventListener("ended", function(){
       if (st.loop === 1){ try{ audio.currentTime = 0; audio.play(); }catch(e){} return; }
-      step(1);
+      step(1, true);
     });
 
     $id("mxPlay").addEventListener("click", toggle);
