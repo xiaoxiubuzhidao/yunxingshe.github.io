@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1123b">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1123c">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2605,14 +2605,14 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       $$("[data-set-theme]").forEach(function(b){
         b.setAttribute("aria-pressed", b === btn ? "true" : "false");
       });
-      requestAnimationFrame(function(){ syncThemeThumb(); });
-      setTimeout(function(){ syncThemeThumb(true); }, 420);
+      syncThemeThumb();
+      setTimeout(function(){ syncThemeThumb(); }, 400);
       toast(mode === "light" ? "已切换浅色玻璃皮肤" : "已切换深色玻璃皮肤");
     });
   });
   syncThemeThumb(true);
-  requestAnimationFrame(function(){ syncThemeThumb(true); });
-  setTimeout(function(){ syncThemeThumb(true); }, 350);
+  setTimeout(function(){ syncThemeThumb(true); }, 60);
+  setTimeout(function(){ syncThemeThumb(true); }, 400);
   window.addEventListener("resize", function(){ syncThemeThumb(true); });
 
   /* ---------- 网络自检 ---------- */
