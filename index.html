@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121r">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121s">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -93,9 +93,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .bg-veil::before{
   content:"";position:absolute;inset:-12%;pointer-events:none;
   background-image:
-    repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px 62px),
-    repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px 62px);
-  opacity:.45;
+    repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 1px,transparent 1px 64px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,transparent 1px 64px);
+  opacity:.55;
   -webkit-mask-image:radial-gradient(86% 72% at 50% 34%,#000 24%,transparent 80%);
   mask-image:radial-gradient(86% 72% at 50% 34%,#000 24%,transparent 80%);
 }
@@ -714,8 +714,8 @@ body.chat-open .chat-fab{display:none}
   --lg-edge-warm:rgba(235,175,255,.22);
   --lg-blur:17px;
   --lg-shadow:0 1px 1px rgba(0,0,0,.30),0 12px 30px -20px rgba(0,0,0,.70),0 46px 96px -54px rgba(0,0,0,.95);
-  --mx:50%;
-  --my:6%;
+  --mx:118%;
+  --my:-8%;
 }
 [data-theme="light"]{
   --lg-fill-1:rgba(255,255,255,.82);
@@ -760,19 +760,19 @@ body::before{
 /* 边缘：一圈会反光的厚玻璃边（含轻微色散） */
 .liquid::before{
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
-  padding:.9px;
+  padding:3px;
   background:linear-gradient(178deg,
-    rgba(255,255,255,.46) 0%,
-    rgba(255,255,255,.10) 9%,
-    rgba(255,255,255,.012) 42%,
-    rgba(255,255,255,.008) 66%,
+    rgba(255,255,255,.34) 0%,
+    rgba(255,255,255,.07) 10%,
+    rgba(255,255,255,.01) 44%,
+    rgba(255,255,255,.006) 68%,
     var(--lg-edge-cool) 90%,
-    rgba(255,255,255,.12) 100%);
+    rgba(255,255,255,.10) 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;
   opacity:.9;
-  backdrop-filter:blur(9px) saturate(170%) brightness(1.06);
-  -webkit-backdrop-filter:blur(9px) saturate(170%) brightness(1.06);
+  backdrop-filter:blur(16px) saturate(180%) brightness(1.08);
+  -webkit-backdrop-filter:blur(16px) saturate(180%) brightness(1.08);
 }
 /* 高光：跟着指针走的一片液面反光 */
 .liquid::after{
