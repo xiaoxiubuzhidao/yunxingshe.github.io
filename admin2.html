@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121j">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121k">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -671,6 +671,9 @@ header,main{position:relative;z-index:2}
   var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 
   var KEY_TASKS = "xiaoxiu-tasks-v1";
+  /* 云端常量必须在任何初始化调用之前就位，否则 banRefresh 等早执行逻辑会读到 undefined */
+  var CLOUD = {url:"https://hqohhkfoonsczqrkrrxa.supabase.co", key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
+  var MIRROR_URL = "https://textdb.dev/api/data/xxs-cloud-ea290ea62a014f37ae67df947586";
   var SCENE_META = {
     shu:{name:"古蜀遗迹", rgb:"111,220,192"},
     gu:{name:"云南虫谷", rgb:"168,217,95"},
@@ -932,7 +935,6 @@ header,main{position:relative;z-index:2}
     return String(v);
   }
   /* ---------- 云端（Supabase） ---------- */
-  var CLOUD = {url:"https://hqohhkfoonsczqrkrrxa.supabase.co", key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
   var cloudOK = false;
   var CH = {"apikey":CLOUD.key, "Authorization":"Bearer " + CLOUD.key};
   /* 读：key 放 query，避免自定义头触发 CORS 预检（手机端预检常被拦，表现为"主通道不通"） */
@@ -983,7 +985,6 @@ header,main{position:relative;z-index:2}
     });
   }
   /* ---------- 备用通道：textdb.dev 快照（主通道不可达时兜底） ---------- */
-  var MIRROR_URL = "https://textdb.dev/api/data/xxs-cloud-ea290ea62a014f37ae67df947586";
   var cloudChannel = "supabase";
   function mirrorRead(){
     return fetch(MIRROR_URL + "?t=" + Date.now(), {cache:"no-store"})
