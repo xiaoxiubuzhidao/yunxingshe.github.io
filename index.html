@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1124a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1124b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1144,11 +1144,11 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 [data-theme="light"] .mx-row:hover{background:rgba(24,36,70,.05)}
 [data-theme="light"] .mx-row.on{background:rgba(106,85,216,.12)}
 .mx-cov{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none;background:rgba(255,255,255,.08)}
-.mx-meta{flex:1 1 auto;min-width:0}
-.mx-name{font-size:12.8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
-.mx-art{font-size:11px;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.mx-meta{display:flex;flex-direction:column;justify-content:center;gap:2px;flex:1 1 auto;min-width:0;overflow:hidden}
+.mx-name{display:block;font-size:12.8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.mx-art{display:block;font-size:11px;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .mx-tag{
-  flex:none;font-size:9.5px;padding:2px 6px;border-radius:6px;letter-spacing:.02em;
+  flex:none;margin-left:6px;font-size:9.5px;padding:2px 6px;border-radius:6px;letter-spacing:.02em;
   color:#bfb4ff;background:rgba(162,148,248,.16);border:1px solid rgba(162,148,248,.3);
 }
 .mx-tag.pv{color:#9fd2ff;background:rgba(99,180,255,.14);border-color:rgba(99,180,255,.3)}
@@ -3612,6 +3612,9 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     var audio = new Audio();
     audio.preload = "metadata";
     audio.volume = 0.85;
+    audio.id = "mxAudio";
+    audio.style.display = "none";
+    try{ document.body.appendChild(audio); }catch(e){}
 
     var st = { tab:"hot", hot:[], res:[], love:readLS(LS_LOVE, []), queue:[], idx:-1, cur:null, loop:0, fails:0 };
     var NAME = "", ART = "点一首开始";
