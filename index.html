@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1126d">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1126e">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -173,6 +173,9 @@ header.topbar{z-index:70}
   box-shadow:0 18px 40px -26px rgba(0,0,0,.85),0 2px 10px -6px rgba(0,0,0,.5);
 }
 .nav-space{height:96px}
+.nav-veil{position:fixed;top:0;left:0;right:0;height:112px;z-index:59;pointer-events:none;
+  background:linear-gradient(180deg,rgba(7,9,18,.96),rgba(7,9,18,.72) 52%,rgba(7,9,18,0))}
+[data-theme="light"] .nav-veil{background:linear-gradient(180deg,rgba(240,243,252,.97),rgba(240,243,252,.74) 52%,rgba(240,243,252,0))}
 @media (max-width:720px){.nav{top:8px;width:calc(100% - 20px);box-shadow:0 14px 30px -22px rgba(0,0,0,.9)}}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{
@@ -1279,6 +1282,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
 <header class="topbar">
   <div class="shell">
+    <div class="nav-veil" aria-hidden="true"></div>
     <div class="nav-space" id="navSpace" aria-hidden="true"></div>
     <nav class="nav liquid" aria-label="站点导航">
       <div class="brand">
