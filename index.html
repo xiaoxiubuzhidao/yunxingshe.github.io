@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1122c">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1123a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -952,6 +952,99 @@ html[data-theme="light"] .liquid{--lg-darken:1.045;}
 [data-theme="light"] .scene-check{color:#0a1016}
 [data-theme="light"] .liquid{border-color:rgba(148,164,200,.16)}
 [data-theme="light"] .liquid::before{opacity:.7}
+
+/* ===== Q 弹交互层 ===== */
+:root{
+  --q-pop:cubic-bezier(.34,1.72,.46,1);
+  --q-soft:cubic-bezier(.24,1.42,.34,1);
+  --q-in:cubic-bezier(.45,0,.72,.35);
+}
+
+/* 按下快收、松手回弹 */
+.scene,.model,.chip,.map-card,.seg-btn,.auth-tab,.mini-link,.ghost-link,.card-btn,
+.notice-close,.chat-close,.chat-fab,.notice-fab,.net-acts button{
+  transition:transform .52s var(--q-pop),background .22s,border-color .24s,color .2s,box-shadow .3s,filter .2s;
+}
+.scene:active,.model:active,.chip:active,.map-card:active,.seg-btn:active,.auth-tab:active,
+.mini-link:active,.ghost-link:active,.card-btn:active,.notice-close:active,.chat-close:active,
+.chat-fab:active,.notice-fab:active{
+  transform:scale(.952);
+  transition:transform .1s var(--q-in),background .12s,border-color .12s,box-shadow .16s;
+}
+.submit-btn:active{transform:scale(.952);transition:transform .1s var(--q-in),filter .12s}
+
+/* 悬停带一点过冲 */
+.scene:hover{transform:translateY(-3px) scale(1.008)}
+.model:hover{transform:translateY(-2px) scale(1.006)}
+.map-card:hover{transform:translateY(-2px) scale(1.006)}
+.chip:hover{transform:translateY(-1px) scale(1.035)}
+.mini-link:hover,.ghost-link:hover,.seg-btn:hover{transform:translateY(-1px)}
+.submit-btn:hover{transform:translateY(-2px) scale(1.012);filter:brightness(1.05)}
+
+/* 选中：两次回弹 */
+@keyframes scenePop{
+  0%{transform:scale(.945)}
+  36%{transform:scale(1.045)}
+  60%{transform:scale(.986)}
+  80%{transform:scale(1.009)}
+  100%{transform:scale(1)}
+}
+@keyframes chipPop{
+  0%{transform:scale(.84)}
+  40%{transform:scale(1.12)}
+  64%{transform:scale(.965)}
+  84%{transform:scale(1.016)}
+  100%{transform:scale(1)}
+}
+@keyframes modelPop{
+  0%{transform:translateX(-13px) scale(.982)}
+  44%{transform:translateX(5px) scale(1.01)}
+  70%{transform:translateX(-2px) scale(1.002)}
+  100%{transform:none}
+}
+.scene.pop{animation:scenePop .64s var(--q-soft) both}
+.chip.pop{animation:chipPop .52s var(--q-soft) both}
+.model.pop{animation:modelPop .54s var(--q-soft) both}
+.map-card.pop{animation:modelPop .56s var(--q-soft) both}
+.card-live.pop{animation:chipPop .66s var(--q-soft) both}
+
+/* 选中标记弹入 */
+.scene-check{transition:opacity .22s,transform .44s var(--q-pop)}
+.radio span{transition:transform .44s var(--q-pop)}
+.map-tick{transition:opacity .22s,transform .46s var(--q-pop)}
+
+/* 弹层 / 面板入场：带过冲 */
+@keyframes rise{
+  0%{opacity:0;transform:translateY(24px) scale(.92)}
+  56%{opacity:1;transform:translateY(-5px) scale(1.014)}
+  78%{transform:translateY(1px) scale(.997)}
+  100%{opacity:1;transform:none}
+}
+@keyframes qPanelIn{
+  0%{opacity:.25;transform:translateY(28px) scale(.972)}
+  54%{opacity:1;transform:translateY(-5px) scale(1.005)}
+  78%{transform:translateY(1.5px) scale(.999)}
+  100%{opacity:1;transform:none}
+}
+.panel.q-in{animation:qPanelIn .82s var(--q-soft) both}
+
+/* 滑块：捏一下 */
+input[type="range"]::-webkit-slider-thumb{transition:transform .42s var(--q-pop),box-shadow .32s}
+input[type="range"]:active::-webkit-slider-thumb{transform:scale(1.16)}
+input[type="range"]::-moz-range-thumb{transition:transform .42s var(--q-pop),box-shadow .32s}
+input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
+
+/* 输入框轻弹 */
+.creds input,.card-row input,.chat-form input{transition:border-color .24s,box-shadow .3s,transform .34s var(--q-pop)}
+.creds input:focus,.card-row input:focus{transform:scale(1.005)}
+
+@media (prefers-reduced-motion:reduce){
+  .panel.q-in{animation:none!important}
+  .scene,.model,.chip,.map-card,.seg-btn,.auth-tab,.mini-link,.ghost-link,.card-btn,
+  .notice-close,.chat-close,.chat-fab,.notice-fab,.submit-btn,
+  .creds input,.card-row input,.chat-form input{transition-duration:.01ms!important}
+  .scene:hover,.model:hover,.map-card:hover,.chip:hover,.submit-btn:hover{transform:none}
+}
 
 /* 手机：少一点模糊，保住帧率 */
 @media (max-width:560px){
@@ -3197,6 +3290,30 @@ html[data-theme="light"] .liquid{--lg-darken:1.045;}
   }, {passive:true});
 })();
 </script>
+<script>(function(){
+  try{
+    var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var panels = [].slice.call(document.querySelectorAll(".panel"));
+    if (rm || !panels.length) return;
+    if (!("IntersectionObserver" in window)){
+      panels.forEach(function(p){ p.classList.add("q-in"); });
+      return;
+    }
+    var io = new IntersectionObserver(function(list){
+      for (var i=0;i<list.length;i++){
+        var e = list[i];
+        if (!e.isIntersecting) continue;
+        var p = e.target;
+        p.classList.remove("q-in");
+        void p.offsetWidth;
+        p.style.animationDelay = ((p.__qi||0) * 45) + "ms";
+        p.classList.add("q-in");
+        io.unobserve(p);
+      }
+    }, {threshold:0.08, rootMargin:"0px 0px -6% 0px"});
+    panels.forEach(function(p,i){ p.__qi = i % 4; io.observe(p); });
+  }catch(err){}
+})();</script>
 <script>(function(){try{var b=document.getElementById("footVer"),v=document.documentElement.getAttribute("data-ver");if(b&&v)b.textContent="v"+v;}catch(e){}})();</script>
 </body>
 </html>
