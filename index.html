@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121h">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121i">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1788,6 +1788,22 @@ body.chat-open .chat-fab{display:none}
   var CLOUD = {url:"https://hqohhkfoonsczqrkrrxa.supabase.co", key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
   /* ---------- 备用通道：textdb.dev 快照（主通道不可达时兜底） ---------- */
   var MIRROR_URL = "https://textdb.dev/api/data/xxs-cloud-ea290ea62a014f37ae67df947586";
+  /* 表单编码写库：不触发 CORS 预检，网络受限也能写进去 */
+  function sbForm(path, obj){
+    var parts = [];
+    Object.keys(obj).forEach(function(k){
+      var v = obj[k];
+      parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(typeof v === "string" ? v : JSON.stringify(v)));
+    });
+    return fetch(CLOUD.url + path + (path.indexOf("?") >= 0 ? "&" : "?") + "apikey=" + encodeURIComponent(CLOUD.key), {
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:parts.join("&")
+    }).then(function(r){
+      if (r.ok || r.status === 409) return true;
+      return r.text().then(function(t){ throw new Error("sb " + r.status + " " + String(t).slice(0, 80)); });
+    });
+  }
   var GH_RAW = "https://raw.githubusercontent.com/xiaoxiubuzhidao/yunxingshe.github.io/refs/heads/main/";
   var GH_CDN = "https://cdn.jsdelivr.net/gh/xiaoxiubuzhidao/yunxingshe.github.io@main/";
   var lastGhStatus = null;
@@ -2255,9 +2271,8 @@ body.chat-open .chat-fab{display:none}
     chatOutSave(chatOut().filter(function(it){ return !(it && it.msg && it.msg.id === id); }));
   }
   function chatWriteQuick(conv, msg){
-    var rowed = false, doced = false;
-    var rowTry = chatRowWrite(conv, msg).then(function(){ rowed = true; }).catch(function(){});
-    var docTry = (function(){
+    /* 主路：Supabase 单条消息行（免预检）。成了就算发出，不再等备用通道 */
+    return chatRowWrite(conv, msg).then(function(){ return true; }).catch(function(){
       var ctrl = ("AbortController" in window) ? new AbortController() : null;
       var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 2500) : null;
       return fetch(MIRROR_URL + "-chat-" + conv + "?t=" + Date.now(), {cache:"no-store", signal: ctrl ? ctrl.signal : undefined})
@@ -2267,10 +2282,9 @@ body.chat-open .chat-fab{display:none}
           var d = (doc && doc.msgs) ? {v:1, msgs:doc.msgs.slice(-199)} : {v:1, msgs:[]};
           if (!d.msgs.some(function(m){ return m.id === msg.id; })) d.msgs.push(msg);
           d.at = Date.now();
-          return chatWrite(conv, d).then(function(){ doced = true; }).catch(function(){});
+          return chatWrite(conv, d).then(function(){ return true; }).catch(function(){ return false; });
         });
-    })();
-    return Promise.all([rowTry, docTry]).then(function(){ return rowed || doced; });
+    });
   }
   function chatFlush(){
     var list = chatOut();
@@ -2375,14 +2389,21 @@ body.chat-open .chat-fab{display:none}
       .catch(function(){ return null; });
   }
   function chatRowWrite(conv, msg){
-    return fetch(CLOUD.url + "/rest/v1/submissions?apikey=" + encodeURIComponent(CLOUD.key), {
-      method:"POST",
-      headers:{"Content-Type":"application/json","Prefer":"return=minimal"},
-      body:JSON.stringify({id:MSG_ROW + conv + "-" + msg.id, at:Number(msg.at), data:{conv:String(conv), from:msg.from, text:String(msg.text), at:Number(msg.at)}})
-    }).then(function(r){
-      if (r.ok || r.status === 409) return true;
-      throw new Error("row " + r.status);
-    });
+    var a = (state && state.account) || {};
+    var uname = a.name || ((a.type === "qq" ? "QQ " : "手机 ") + (a.number || conv));
+    var data = {conv:String(conv), from:msg.from, text:String(msg.text), at:Number(msg.at), uname:uname};
+    return sbForm("/rest/v1/submissions", {id:MSG_ROW + conv + "-" + msg.id, at:Number(msg.at), data:data})
+      .catch(function(){
+        /* 万一表单写法被拒，退回 JSON 写法再试一次 */
+        return fetch(CLOUD.url + "/rest/v1/submissions?apikey=" + encodeURIComponent(CLOUD.key), {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({id:MSG_ROW + conv + "-" + msg.id, at:Number(msg.at), data:data})
+        }).then(function(r){
+          if (r.ok || r.status === 409) return true;
+          throw new Error("row " + r.status);
+        });
+      });
   }
   function chatWrite(conv, doc){
     return fetch(MIRROR_URL + "-chat-" + conv, {
@@ -2483,6 +2504,24 @@ body.chat-open .chat-fab{display:none}
       .then(function(r){ if (timer) clearTimeout(timer); return {ok:r.ok, ms:Date.now()-t0, code:r.status}; })
       .catch(function(){ if (timer) clearTimeout(timer); return {ok:false, ms:Date.now()-t0, code:0}; });
   }
+  function diagWrite(){
+    var t0 = Date.now();
+    var body = "id=" + encodeURIComponent("DIAG-1") + "&at=" + Date.now() + "&data=" + encodeURIComponent('{"kind":"diag"}');
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 3500) : null;
+    return fetch(CLOUD.url + "/rest/v1/submissions?apikey=" + encodeURIComponent(CLOUD.key), {
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:body,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){
+      if (timer) clearTimeout(timer);
+      return {ok:r.ok || r.status === 409, ms:Date.now()-t0, code:r.status};
+    }).catch(function(){
+      if (timer) clearTimeout(timer);
+      return {ok:false, ms:Date.now()-t0, code:0};
+    });
+  }
   function chatDiag(){
     var box = $("#chatDiag"), body = $("#chatDiagBody");
     if (!box || !body) return;
@@ -2492,20 +2531,22 @@ body.chat-open .chat-fab{display:none}
     Promise.all([
       diagProbe(sbUrl, 3500),
       diagProbe(MIRROR_URL + "-site?t=" + Date.now(), 3500),
-      diagProbe(GH_RAW + "version.txt?t=" + Date.now(), 3500)
+      diagProbe(GH_RAW + "version.txt?t=" + Date.now(), 3500),
+      diagWrite()
     ]).then(function(res){
       function line(name, r){
         return name + (r.ok ? "  通（" + r.ms + "ms）" : "  不通（" + (r.code ? ("HTTP " + r.code) : "超时/被拦") + "，" + r.ms + "ms）");
       }
       body.textContent = [
-        line("Supabase 数据库", res[0]),
+        line("Supabase 读取", res[0]),
+        line("Supabase 写入", res[3] || {ok:false, ms:0, code:0}),
         line("textdb 备用通道", res[1]),
         line("GitHub 通道", res[2]),
         "",
         "本页版本：" + (document.documentElement.getAttribute("data-ver") || "?"),
         "设备：" + (navigator.userAgent || "").slice(0, 60),
         "",
-        "三条都不通 = 手机网络把云服务都拦了；只有 GitHub 通 = 我只能让后台单向推送，手机发不出去。"
+        "只要「Supabase 写入」是通的，消息就能送到后台；textdb 那条不通不影响收发，只是少一层备份。"
       ].join("\n");
     });
   }
@@ -2560,7 +2601,7 @@ body.chat-open .chat-fab{display:none}
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(banFromDoc)
       .catch(function(){ return null; });
-    var sb = fetch(CLOUD.url + "/rest/v1/submissions?id=eq.BAN-1&select=at,data&t=" + Date.now() + "&apikey=" + encodeURIComponent(CLOUD.key), {
+    var sb = fetch(CLOUD.url + "/rest/v1/submissions?id=like.BAN-*&select=at,data&order=at.desc&limit=5&apikey=" + encodeURIComponent(CLOUD.key), {
       cache:"no-store"
     }).then(function(r){ return r.ok ? r.json() : []; })
       .then(function(rows){
@@ -2671,15 +2712,16 @@ body.chat-open .chat-fab{display:none}
     paintSite(localSite);
     function paint(rows, extra, directSite, gh){
       var merged = mergeRows(extra || [], (rows || []).concat(ghRows(gh))).filter(function(r){
-        return r.id === NOTICE_ROW || r.id === SITE_ROW;
+        var rid = String(r.id || "");
+        return rid.indexOf("NOTICE-") === 0 || rid.indexOf("SITE-") === 0;
       });
       var notice = local, site = localSite;
       merged.forEach(function(row){
         var d = row.data || {};
-        if (row.id === NOTICE_ROW){
+        if (String(row.id).indexOf("NOTICE-") === 0){
           var cn = {id:NOTICE_ROW, at:Number(row.at), title:d.title || "", body:d.body || "", active:!!d.active};
           if (!notice || cn.at >= Number(notice.at || 0)) notice = cn;
-        } else if (row.id === SITE_ROW){
+        } else if (String(row.id).indexOf("SITE-") === 0){
           var cs = {id:SITE_ROW, at:Number(row.at), closed:!!d.closed, title:d.title || "", body:d.body || ""};
           if (!site || cs.at >= Number(site.at || 0)) site = cs;
         }
@@ -2704,7 +2746,7 @@ body.chat-open .chat-fab{display:none}
     /* 主通道单独跑，4 秒超时直接放弃 */
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 4000) : null;
-    fetch(CLOUD.url + "/rest/v1/submissions?id=in.(" + NOTICE_ROW + "," + SITE_ROW + ")&select=id,at,data&apikey=" + encodeURIComponent(CLOUD.key), {
+    fetch(CLOUD.url + "/rest/v1/submissions?or=(id.like.NOTICE-*,id.like.SITE-*)&select=id,at,data&order=at.desc&limit=20&apikey=" + encodeURIComponent(CLOUD.key), {
       cache:"no-store",
       signal: ctrl ? ctrl.signal : undefined
     }).then(function(r){ return r.ok ? r.json() : []; })

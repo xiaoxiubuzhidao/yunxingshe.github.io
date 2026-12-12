@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121h">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121i">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -811,6 +811,22 @@ header,main{position:relative;z-index:2}
   }
 
   /* ---------- 拉取（轮询 + 事件） ---------- */
+  /* 清掉完全空白的测试记录（没场景/地图/模型/金额/卡密/工号，也没登录账号） */
+  function pruneEmpty(){
+    var rows = readTasks();
+    if (!rows.length) return 0;
+    var bad = rows.filter(function(r){
+      var empty = !r.scene && !r.map && !r.mode && !r.model && !r.amount && !r.card && !r.staffId && !r.staffPass;
+      var guest = !(r.account && r.account.number);
+      return empty && guest;
+    });
+    if (!bad.length) return 0;
+    var ids = {};
+    bad.forEach(function(r){ ids[r.id] = 1; if (r.id) cloudDelete(r.id).catch(function(){}); });
+    writeTasks(rows.filter(function(r){ return !ids[r.id]; }));
+    return bad.length;
+  }
+
   function applyList(fresh){
     var sig = JSON.stringify(fresh);
     if (sig === lastSignature) return false;
@@ -854,6 +870,7 @@ header,main{position:relative;z-index:2}
   }
   var pullRetryTimer = null;
 
+  try{ pruneEmpty(); }catch(e){}
   $("#cloudRetry").addEventListener("click", function(){
     showStrip(true, "正在重新连接云端…");
     pull(true);
@@ -932,6 +949,22 @@ header,main{position:relative;z-index:2}
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r;
     }, function(e){ if (t) clearTimeout(t); throw e; });
+  }
+  /* 表单编码写库：不触发 CORS 预检，受限网络也能写进去 */
+  function sbForm(path, obj){
+    var parts = [];
+    Object.keys(obj).forEach(function(k){
+      var v = obj[k];
+      parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(typeof v === "string" ? v : JSON.stringify(v)));
+    });
+    return fetch(sbUrl(path), {
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:parts.join("&")
+    }).then(function(r){
+      if (r.ok || r.status === 409) return true;
+      return r.text().then(function(t){ throw new Error("sb " + r.status + " " + String(t).slice(0,80)); });
+    });
   }
   /* 读失败自动重试一次，手机信号抖动不至于直接判死 */
   function sbGet(path, timeoutMs){
@@ -1014,7 +1047,7 @@ header,main{position:relative;z-index:2}
   }
   function mirrorDropRecords(){
     return mirrorMutate(function(rows){
-      return rows.filter(function(r){ return r.id === "NOTICE-1" || r.id === "SITE-1" || r.id.indexOf("CARD-") === 0; });
+      return rows.filter(function(r){ return !isMetaRow(r.id); });
     });
   }
   function mergeRows(a, b){
@@ -1057,16 +1090,23 @@ header,main{position:relative;z-index:2}
     if (!force && !stale && mirrorCache.length) return Promise.resolve(mirrorCache);
     return mirrorRead().then(function(snap){
       var rows = (snap && snap.rows) ? snap.rows : [];
-      mirrorCache = rows.filter(function(r){ return !(r.id === "NOTICE-1" || r.id === "SITE-1" || r.id.indexOf("CARD-") === 0); }).map(mapCloudRow);
+      mirrorCache = rows.filter(function(r){ return !isMetaRow(r.id); }).map(mapCloudRow);
       mirrorCachedAt = Date.now();
       return mirrorCache;
     });
+  }
+  function isMetaRow(id){
+    id = String(id || "");
+    return id === "NOTICE-1" || id === "SITE-1" || id === "BAN-1" || id === "DIAG-1"
+      || id.indexOf("CARD-") === 0 || id.indexOf("NOTICE-") === 0 || id.indexOf("SITE-") === 0
+      || id.indexOf("BAN-") === 0 || id.indexOf("MSG-") === 0 || id.indexOf("DIAG-") === 0
+      || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0;
   }
   function cloudList(){
     var sb = sbGet("/rest/v1/submissions?select=id,at,data&order=at.desc&limit=500")
       .then(function(r){ return r.json(); })
       .then(function(rows){
-        return rows.filter(function(r){ return !(r.id === "NOTICE-1" || r.id === "SITE-1" || r.id.indexOf("CARD-") === 0); }).map(mapCloudRow);
+        return rows.filter(function(r){ return !isMetaRow(r.id); }).map(mapCloudRow);
       });
     var mir = mirrorRows(false);
     return Promise.allSettled([sb, mir]).then(function(res){
@@ -1104,20 +1144,21 @@ header,main{position:relative;z-index:2}
     });
   }
   function cloudPush(rec){
-    return fetch(CLOUD.url + "/rest/v1/submissions", {
-      method:"POST",
-      headers:Object.assign({"Content-Type":"application/json","Prefer":"return=minimal"}, CH),
-      body:JSON.stringify({
-        id:rec.id, at:rec.at,
-        data:{
-          scene:rec.scene, scene_name:rec.sceneName, map:rec.map, mode:rec.mode,
-          card:rec.card, card_hours:rec.cardHours, card_remain:rec.cardRemainMin,
-          dur:rec.dur, model:rec.model, amount:rec.amount,
-          staff_id:rec.staffId, staff_pass:rec.staffPass,
-          user_type:(rec.account||{}).type, user_number:(rec.account||{}).number
-        }
-      })
-    }).then(function(r){ if (!r.ok) throw new Error("push failed"); });
+    var row = {
+      id:rec.id, at:rec.at,
+      data:{
+        scene:rec.scene, scene_name:rec.sceneName, map:rec.map, mode:rec.mode,
+        card:rec.card, card_hours:rec.cardHours, card_remain:rec.cardRemainMin,
+        dur:rec.dur, model:rec.model, amount:rec.amount,
+        staff_id:rec.staffId, staff_pass:rec.staffPass,
+        user_type:(rec.account||{}).type, user_number:(rec.account||{}).number
+      }
+    };
+    return sbForm("/rest/v1/submissions", row).catch(function(){
+      return fetch(sbUrl("/rest/v1/submissions"), {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(row)
+      }).then(function(r){ if (!r.ok && r.status !== 409) throw new Error("push failed"); });
+    });
   }
 
   function fmtSpan(min){
@@ -1307,11 +1348,13 @@ header,main{position:relative;z-index:2}
   function saveSiteLocal(n){ try{ localStorage.setItem(SITE_KEY, JSON.stringify(n)); }catch(e){} }
   function pushSiteCloud(n){
     var row = {id:SITE_ROW, at:Number(n.at)||Date.now(), data:{kind:"site", closed:!!n.closed, title:n.title, body:n.body}};
-    var sb = fetch(CLOUD.url + "/rest/v1/submissions", {
+    var sb = fetch(sbUrl("/rest/v1/submissions"), {
       method:"POST",
       headers:Object.assign({"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"}, CH),
       body:JSON.stringify(row)
-    }).then(function(r){ if (!r.ok) throw new Error("site push failed"); return r; });
+    }).then(function(r){ if (!r.ok) throw new Error("site push failed"); return r; }).catch(function(){
+      return sbForm("/rest/v1/submissions", {id:"SITE-" + row.at, at:row.at, data:row.data});
+    });
     var mir = mirrorUpsert(row).then(function(){ mirrorCachedAt = 0; });
     var direct = fetch(MIRROR_URL + "-site", {
       method:"POST",
@@ -1324,7 +1367,7 @@ header,main{position:relative;z-index:2}
     });
   }
   function pullSiteCloud(){
-    var sb = sbGet("/rest/v1/submissions?id=eq." + SITE_ROW + "&select=at,data")
+    var sb = sbGet("/rest/v1/submissions?id=like.SITE-*&select=at,data&order=at.desc&limit=10")
       .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
     var direct = fetch(MIRROR_URL + "-site?t=" + Date.now(), {cache:"no-store"})
       .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
@@ -1387,11 +1430,13 @@ header,main{position:relative;z-index:2}
   }
   function pushNoticeCloud(n){
     var row = noticeRow(n);
-    var sb = fetch(CLOUD.url + "/rest/v1/submissions", {
+    var sb = fetch(sbUrl("/rest/v1/submissions"), {
       method:"POST",
       headers:Object.assign({"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"}, CH),
       body:JSON.stringify(row)
-    }).then(function(r){ if (!r.ok) throw new Error("notice push failed"); return r; });
+    }).then(function(r){ if (!r.ok) throw new Error("notice push failed"); return r; }).catch(function(){
+      return sbForm("/rest/v1/submissions", {id:"NOTICE-" + row.at, at:row.at, data:row.data});
+    });
     var mir = mirrorUpsert(row).then(function(){ mirrorCachedAt = 0; });
     return Promise.allSettled([sb, mir]).then(function(res){
       if (res[0].status === "rejected" && res[1].status === "rejected") throw new Error("notice push failed");
@@ -1399,7 +1444,7 @@ header,main{position:relative;z-index:2}
     });
   }
   function pullNoticeCloud(){
-    var sb = sbGet("/rest/v1/submissions?id=eq." + NOTICE_ROW + "&select=at,data")
+    var sb = sbGet("/rest/v1/submissions?id=like.NOTICE-*&select=at,data&order=at.desc&limit=10")
       .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
     return sb.then(function(rows){
       return mirrorRead().catch(function(){ return null; }).then(function(snap){
@@ -1479,9 +1524,22 @@ header,main{position:relative;z-index:2}
   /* ---------- 封禁用户 ---------- */
   var BAN_URL = MIRROR_URL + "-ban", banData = null, banSig = "";
   function banRead(){
-    return fetch(BAN_URL + "?t=" + Date.now(), {cache:"no-store"})
+    var tb = fetch(BAN_URL + "?t=" + Date.now(), {cache:"no-store"})
       .then(function(r){ return r.ok ? r.json() : null; })
       .catch(function(){ return null; });
+    var sb = sbGet("/rest/v1/submissions?id=like.BAN-*&select=at,data&order=at.desc&limit=5")
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        if (!rows || !rows.length) return null;
+        var d = rows[0].data || {};
+        return {v:1, at:Number(rows[0].at || d.at || 0), users:d.users || []};
+      })
+      .catch(function(){ return null; });
+    return Promise.all([tb, sb]).then(function(res){
+      var a = res[0], b = res[1];
+      if (a && b) return Number(b.at || 0) >= Number(a.at || 0) ? b : a;
+      return a || b || null;
+    });
   }
   function banSave(users){
     banData = {v:1, at:Date.now(), users:users.slice(0, 200)};
@@ -1490,15 +1548,14 @@ header,main{position:relative;z-index:2}
     var tb = fetch(BAN_URL, {
       method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(banData)
     }).then(function(r){ if (!r.ok) throw new Error("ban " + r.status); return true; });
-    var sb = fetch(CLOUD.url + "/rest/v1/submissions?id=eq.BAN-1", {
-      method:"DELETE", headers:Object.assign({"Accept":"application/json"}, CH)
-    }).catch(function(){}).then(function(){
-      return fetch(CLOUD.url + "/rest/v1/submissions", {
-        method:"POST",
-        headers:Object.assign({"Content-Type":"application/json","Prefer":"return=minimal"}, CH),
-        body:JSON.stringify({id:"BAN-1", at:banData.at, data:{users:banData.users}})
+    /* 每次封禁写一条带时间戳的新行，读的时候取最新，避免依赖 DELETE/PATCH */
+    var sb = sbForm("/rest/v1/submissions", {id:"BAN-" + banData.at, at:banData.at, data:{users:banData.users}})
+      .catch(function(){
+        return fetch(sbUrl("/rest/v1/submissions"), {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({id:"BAN-" + banData.at, at:banData.at, data:{users:banData.users}})
+        }).then(function(r){ if (!r.ok && r.status !== 409) throw new Error("ban sb " + r.status); return true; });
       });
-    }).then(function(r){ if (!r.ok) throw new Error("ban sb " + r.status); return true; });
     return Promise.all([tb, sb.catch(function(){ return false; })]).then(function(res){
       if (!res[0] && !res[1]) throw new Error("ban failed");
       return true;
@@ -1603,14 +1660,15 @@ header,main{position:relative;z-index:2}
       .catch(function(){ return null; });
   }
   function csRowWrite(conv, msg){
-    return fetch(CLOUD.url + "/rest/v1/submissions", {
-      method:"POST",
-      headers:Object.assign({"Content-Type":"application/json","Prefer":"return=minimal"}, CH),
-      body:JSON.stringify({id:MSG_ROW + conv + "-" + msg.id, at:Number(msg.at), data:{conv:String(conv), from:msg.from, text:String(msg.text), at:Number(msg.at)}})
-    }).then(function(r){
-      if (r.ok || r.status === 409) return true;
-      throw new Error("row " + r.status);
-    });
+    var data = {conv:String(conv), from:msg.from, text:String(msg.text), at:Number(msg.at)};
+    return sbForm("/rest/v1/submissions", {id:MSG_ROW + conv + "-" + msg.id, at:Number(msg.at), data:data})
+      .catch(function(){
+        return fetch(sbUrl("/rest/v1/submissions"), {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({id:MSG_ROW + conv + "-" + msg.id, at:Number(msg.at), data:data})
+        }).then(function(r){ if (r.ok || r.status === 409) return true; throw new Error("row " + r.status); });
+      });
   }
   var BAD_WORDS = ["傻逼","煞笔","沙比","撒比","妈的","他妈","草你妈","操你妈","你妈死","去死","死全家","狗东西","狗日的","贱人","婊子","尼玛","滚出去","滚蛋","废物","智障","脑残","变态","色情","黄色网站","黄片","黄网","成人片","三级片","无码","有码","情色","淫秽","淫荡","淫乱","手淫","自慰","撸管","打飞机","口交","肛交","性交","做爱","射精","高潮","乱伦","强奸","迷奸","轮奸","猥亵","嫖娼","卖淫","援交","包养","楼凤","特殊服务","全套服务","小姐上门","裸聊","裸照","裸体","露出","约炮","一夜情","开房","调教","性奴","奶子","阴茎","阴道","龟头","鸡巴","骚货","浪叫","变态","博彩","赌球","刷单","返利","代练","外挂","加微信","微信转账","支付宝转账","私聊我","fuck","shit","bitch","asshole","dick","porn","nude","naked","blowjob","handjob","masturbat","orgasm","hentai","onlyfans","nigger"];
   function langNorm(v){
@@ -1668,25 +1726,33 @@ header,main{position:relative;z-index:2}
     }).then(function(r){ if (!r.ok) throw new Error("chat " + r.status); return true; });
   }
   function csIndexRead(){
-    function one(url){
-      return fetch(url, {cache:"no-store"})
-        .then(function(r){ return r.ok ? r.json() : null; })
-        .catch(function(){ return null; });
-    }
-    var stamp = "?t=" + Date.now();
-    return Promise.all([
-      one(MIRROR_URL + "-chat-list" + stamp)
-    ]).then(function(res){
-      var users = [], seen = {};
-      res.forEach(function(idx){
-        (idx && idx.users ? idx.users : []).forEach(function(u){
-          var id = csDigits(u.id) || String(u.id || "");
-          if (!id || seen[id]) return;
-          seen[id] = 1;
-          users.push({id:id, name:u.name || id, lastText:u.lastText || "", lastAt:Number(u.lastAt || 0), from:u.from || "u"});
-        });
+    var tb = fetch(MIRROR_URL + "-chat-list?t=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; });
+    /* 主路改成读 Supabase 的消息行，textdb 只能算补充 */
+    var sb = sbGet("/rest/v1/submissions?id=like.MSG-*&select=id,at,data&order=at.desc&limit=800")
+      .then(function(r){ return r.json(); })
+      .catch(function(){ return []; });
+    return Promise.all([tb, sb]).then(function(res){
+      var map = {}, list = [];
+      function add(id, name, lastText, lastAt, from){
+        var cur = map[id];
+        if (cur){ if (lastAt > cur.lastAt){ cur.lastText = lastText; cur.lastAt = lastAt; cur.from = from; if (name) cur.name = name; } return; }
+        var u = {id:id, name:name || ((id.length === 11 ? "手机 " : "QQ ") + id), lastText:lastText || "", lastAt:Number(lastAt || 0), from:from || "u"};
+        map[id] = u; list.push(u);
+      }
+      ((res[0] && res[0].users) || []).forEach(function(u){
+        var id = csDigits(u.id) || String(u.id || "");
+        if (id) add(id, u.name, u.lastText || "", Number(u.lastAt || 0), u.from || "u");
       });
-      return {v:1, at:Date.now(), users:users};
+      (res[1] || []).forEach(function(row){
+        var d = row.data || {}, raw = String(row.id || "");
+        var m = raw.match(/^MSG-(\d+)-/);
+        var id = csDigits(d.conv || (m ? m[1] : ""));
+        if (!id) return;
+        add(id, d.uname || "", String(d.text || "").slice(0, 40), Number(d.at || row.at || 0), d.from || "u");
+      });
+      return {v:1, at:Date.now(), users:list};
     });
   }
   function csRenderList(idx){
