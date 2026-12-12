@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1125a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1125b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3728,7 +3728,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
           + '<span class="mx-name">' + esc(t.title) + '</span>'
           + '<span class="mx-art">' + esc(t.artist) + ' · ' + fmt(t.dur) + '</span>'
           + '</span>'
-          + '<span class="mx-tag' + (t.full ? "" : " pv") + '">' + (t.full ? "完整" : "试听") + '</span>'
+          + '<span class="mx-tag' + (t.pin ? " pin" : (t.full ? "" : " pv")) + '">' + (t.pin ? "置顶" : (t.full ? "完整" : "试听")) + '</span>'
           + '</button>';
       }
       listEl.innerHTML = h;
