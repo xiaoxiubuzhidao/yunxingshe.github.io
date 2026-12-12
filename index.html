@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1126b">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1126c">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -163,8 +163,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* shell / nav */
 .shell{width:100%;max-width:1022px;margin:0 auto;padding:0 18px}
 header,main{position:relative;z-index:2}
-.topbar{padding-top:22px}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:28px;flex-wrap:wrap}
+.topbar{padding-top:0}
+/* 顶部导航：滚动时钉在顶端，不随内容滚走 */
+.nav{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:28px;flex-wrap:wrap;
+  position:fixed;top:12px;left:50%;transform:translateX(-50%);
+  width:min(986px,calc(100% - 36px));z-index:60;
+  box-shadow:0 18px 40px -26px rgba(0,0,0,.85),0 2px 10px -6px rgba(0,0,0,.5);
+}
+.nav-space{height:96px}
+@media (max-width:720px){.nav{top:8px;width:calc(100% - 20px);box-shadow:0 14px 30px -22px rgba(0,0,0,.9)}}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{
   flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
@@ -677,7 +685,7 @@ body.chat-open .chat-fab{display:none}
   .submit-btn,.ghost-link{width:100%}
   .submit-actions{width:100%}
   .shell{padding:0 12px}
-  .topbar{padding-top:14px}
+  .topbar{padding-top:0}
   .page-head h1{font-size:26px;line-height:1.2}
   .maps{gap:8px}
   .map{padding:11px 10px;min-height:56px}
@@ -691,7 +699,7 @@ body.chat-open .chat-fab{display:none}
 @media (min-width:560px){ .scenes{grid-template-columns:repeat(3,1fr)} }
 @media (min-width:720px){
   .shell{padding:0 24px}
-  .topbar{padding-top:28px}
+  .topbar{padding-top:0}
 }
 @media (min-width:940px){
   .board{grid-template-columns:1.05fr 1fr;gap:16px}
@@ -1270,6 +1278,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
 <header class="topbar">
   <div class="shell">
+    <div class="nav-space" id="navSpace" aria-hidden="true"></div>
     <nav class="nav liquid" aria-label="站点导航">
       <div class="brand">
         <div class="logo" aria-hidden="true">修</div>
@@ -4067,5 +4076,20 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 })();
 </script>
 <script>(function(){try{var b=document.getElementById("footVer"),v=document.documentElement.getAttribute("data-ver");if(b&&v)b.textContent="v"+v;}catch(e){}})();</script>
+<script>
+/* 顶栏固定后，用占位高度避免盖住首屏内容 */
+(function(){
+  var nav=document.querySelector('.nav'), sp=document.getElementById('navSpace');
+  if(!nav||!sp) return;
+  function sync(){
+    var h=nav.getBoundingClientRect().height;
+    sp.style.height=(h+34)+'px';
+  }
+  sync();
+  window.addEventListener('resize',sync);
+  window.addEventListener('orientationchange',function(){setTimeout(sync,220)});
+  if(window.ResizeObserver){try{new ResizeObserver(sync).observe(nav)}catch(e){}}
+})();
+</script>
 </body>
 </html>
