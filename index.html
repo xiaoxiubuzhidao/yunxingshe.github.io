@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121n">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121o">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -713,7 +713,7 @@ body::before{
     linear-gradient(104deg,transparent 34%,rgba(150,190,255,.10) 46%,rgba(255,255,255,.05) 52%,transparent 64%),
     radial-gradient(38% 26% at 72% 12%,rgba(255,255,255,.10),transparent 70%);
   animation:envSweep 34s ease-in-out infinite alternate;
-  mix-blend-mode:screen;
+  mix-blend-mode:screen;opacity:.5;
 }
 @keyframes envSweep{
   from{transform:translate3d(-4%,-2%,0) rotate(-1deg)}
@@ -721,35 +721,35 @@ body::before{
 }
 @media (prefers-reduced-motion:reduce){body::before{animation:none}}
 
-/* 主玻璃容器 */
+/* 主玻璃容器：低填色 + 高饱和，让背景色透上来 */
 .liquid{
-  border:1px solid rgba(255,255,255,.13);
-  background-color:rgba(255,255,255,.012);
+  border:1px solid rgba(255,255,255,.105);
+  background-color:transparent;
   background-image:
-    radial-gradient(120% 96% at 50% -24%,rgba(255,255,255,.14),transparent 62%),
-    linear-gradient(180deg,var(--lg-fill-1),var(--lg-fill-2) 46%,rgba(255,255,255,.016) 74%,rgba(255,255,255,.055));
+    radial-gradient(130% 100% at 50% -32%,rgba(255,255,255,.10),transparent 58%),
+    linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.028) 34%,rgba(255,255,255,.012) 68%,rgba(255,255,255,.045));
   box-shadow:
-    inset 0 1px 0 var(--lg-hi),
-    inset 0 -1px 0 rgba(255,255,255,.10),
-    inset 0 34px 62px -54px rgba(255,255,255,.60),
-    inset 0 -36px 56px -46px rgba(255,255,255,.26),
-    var(--lg-shadow);
-  backdrop-filter:blur(var(--lg-blur)) saturate(186%) brightness(1.07);
-  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(186%) brightness(1.07);
+    inset 0 1px 0 rgba(255,255,255,.42),
+    inset 0 -1px 0 rgba(255,255,255,.07),
+    inset 0 -30px 46px -42px rgba(255,255,255,.32),
+    0 1px 1px rgba(0,0,0,.35),
+    0 16px 34px -26px rgba(0,0,0,.75),
+    0 50px 100px -60px rgba(0,0,0,.9);
+  backdrop-filter:blur(var(--lg-blur)) saturate(205%) brightness(1.02) contrast(1.04);
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(205%) brightness(1.02) contrast(1.04);
   transition:box-shadow .5s ease,border-color .45s ease,transform .45s cubic-bezier(.22,1,.36,1);
 }
 /* 边缘：一圈会反光的厚玻璃边（含轻微色散） */
 .liquid::before{
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
-  padding:1.3px;
-  background:conic-gradient(from 208deg at 50% 50%,
-    var(--lg-edge) 0deg,
-    rgba(255,255,255,.06) 54deg,
-    rgba(255,255,255,.015) 120deg,
-    var(--lg-edge-cool) 178deg,
-    rgba(255,255,255,.04) 238deg,
-    var(--lg-edge-warm) 292deg,
-    var(--lg-edge) 360deg);
+  padding:1px;
+  background:linear-gradient(178deg,
+    rgba(255,255,255,.62) 0%,
+    rgba(255,255,255,.20) 12%,
+    rgba(255,255,255,.04) 38%,
+    rgba(255,255,255,.02) 62%,
+    var(--lg-edge-cool) 86%,
+    rgba(255,255,255,.26) 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;
   opacity:.92;mix-blend-mode:screen;
@@ -758,9 +758,9 @@ body::before{
 .liquid::after{
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
   background:
-    radial-gradient(40% 32% at var(--mx) var(--my),rgba(255,255,255,.26),rgba(255,255,255,.07) 54%,transparent 72%),
-    linear-gradient(180deg,rgba(255,255,255,.14),transparent 26%),
-    radial-gradient(92% 62% at 50% 122%,rgba(var(--scene-rgb),.18),transparent 70%);
+    radial-gradient(46% 34% at var(--mx) var(--my),rgba(255,255,255,.17),rgba(255,255,255,.04) 58%,transparent 74%),
+    linear-gradient(180deg,rgba(255,255,255,.10),transparent 18%),
+    radial-gradient(90% 60% at 50% 124%,rgba(var(--scene-rgb),.16),transparent 72%);
   mix-blend-mode:screen;opacity:.88;
   transition:opacity .45s ease;
 }
@@ -772,10 +772,9 @@ html[data-glass="off"] .liquid{
 }
 
 /* 小元件：一层薄玻璃 */
-.scene,.model,.chip,.acct,.mini-toggle,.theme-seg,.head-live,.dur-readout em,
-.notice-close,.notice-fab,.chat-fab,.chat-close,.ghost-link,.net-acts button{
-  backdrop-filter:blur(13px) saturate(165%);
-  -webkit-backdrop-filter:blur(13px) saturate(165%);
+.chip,.acct,.mini-toggle,.theme-seg,.head-live,.notice-close,.notice-fab,.chat-fab,.chat-close,.ghost-link{
+  backdrop-filter:blur(9px) saturate(160%);
+  -webkit-backdrop-filter:blur(9px) saturate(160%);
 }
 :where(.scene,.model,.chip,.acct,.mini-toggle,.theme-seg,.head-live,.dur-readout em,.notice-close,.chat-close,.ghost-link){
   box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.05);
