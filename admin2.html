@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121g">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121h">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -452,6 +452,10 @@ header,main{position:relative;z-index:2}
 [data-theme="light"] .cs-form input{background:rgba(255,255,255,.78);border-color:rgba(21,26,36,.14);color:#151a24}
 .cs-form .ghost-btn{height:42px;flex:0 0 auto;padding:0 16px}
 
+/* 宽屏：名单多列排布，别一条占满整行 */
+@media (min-width:561px){
+  .cs-list{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+}
 /* 手机：客服区竖排，避免右侧被挤成一条线 */
 @media (max-width:560px){
   .cs-wrap{grid-template-columns:minmax(0,1fr);gap:10px}
