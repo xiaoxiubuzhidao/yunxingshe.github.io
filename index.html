@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1124f">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1125a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1154,6 +1154,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   color:#bfb4ff;background:rgba(162,148,248,.16);border:1px solid rgba(162,148,248,.3);
 }
 .mx-tag.pv{color:#9fd2ff;background:rgba(99,180,255,.14);border-color:rgba(99,180,255,.3)}
+.mx-tag.pin{color:#ffd48a;background:rgba(255,196,84,.16);border-color:rgba(255,196,84,.38)}
 .mx-empty{padding:26px 16px;text-align:center;font-size:12px;color:var(--text-faint);line-height:1.7}
 .mx-load{padding:22px;text-align:center;font-size:12px;color:var(--text-faint)}
 
@@ -3601,6 +3602,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     var APP = "xiaoxiu";
     var BASE = "https://api.audius.co";
     var LS_LOVE = "xiaoxiu-music-love-v1";
+    var PIN = "等什么君";
 
     var $id = function(i){ return document.getElementById(i); };
     var dock = $id("mxDock"), mini = $id("mxMini"), listEl = $id("mxList"), qEl = $id("mxQ");
@@ -3684,6 +3686,25 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         src: r.previewUrl,
         full: false
       };
+    }
+
+    function isPin(t){
+      var s = (t.artist || "") + " " + (t.title || "");
+      return s.indexOf(PIN) >= 0 || /dengshenmejun/i.test(s);
+    }
+    function pinFirst(arr){
+      var a = [], b = [], i;
+      for (i = 0; i < arr.length; i++) (isPin(arr[i]) ? a : b).push(arr[i]);
+      return a.concat(b);
+    }
+    function dedupe(arr){
+      var seen = {}, out = [], i, k;
+      for (i = 0; i < arr.length; i++){
+        k = (arr[i].title || "").replace(/\s+/g, "").toLowerCase();
+        if (seen[k]) continue;
+        seen[k] = 1; out.push(arr[i]);
+      }
+      return out;
     }
 
     function rows(){ return st.tab === "love" ? st.love : (st.tab === "res" ? st.res : st.hot); }
@@ -3815,11 +3836,34 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
     function loadHot(){
       listEl.innerHTML = '<div class="mx-load">加载热门…</div>';
-      getJSON(BASE + "/v1/tracks/trending?app_name=" + APP + "&limit=40&time=week")
-        .then(function(d){ st.hot = (d.data || []).map(normA).filter(Boolean); render(); })
-        .catch(function(){
-          listEl.innerHTML = '<div class="mx-empty">热门列表拉不到。<br>检查网络，或者直接在上面搜歌。</div>';
+      var pTrend = getJSON(BASE + "/v1/tracks/trending?app_name=" + APP + "&limit=40&time=week").catch(function(){ return {data:[]}; });
+      var pPinIt = getJSON("https://itunes.apple.com/search?term=" + encodeURIComponent(PIN) + "&media=music&limit=14").catch(function(){ return {results:[]}; });
+      var pPinA = getJSON(BASE + "/v1/tracks/search?query=" + encodeURIComponent(PIN) + "&app_name=" + APP + "&limit=20").catch(function(){ return {data:[]}; });
+
+      Promise.all([pTrend, pPinIt, pPinA]).then(function(r){
+        var hot = (r[0].data || []).map(normA).filter(Boolean);
+        var pinI = (r[1].results || []).filter(function(x){ return x.previewUrl; }).map(normI);
+        var pinA = (r[2].data || []).map(normA).filter(Boolean).filter(isPin);
+        var i;
+        for (i = 0; i < pinI.length; i++) pinI[i].pin = true;
+        for (i = 0; i < pinA.length; i++) pinA[i].pin = true;
+        var pin = dedupe(pinI.concat(pinA));
+        var seen = {}, k;
+        for (i = 0; i < pin.length; i++){
+          k = (pin[i].title || "").replace(/\s+/g, "").toLowerCase();
+          seen[k] = 1;
+        }
+        hot = hot.filter(function(t){
+          return !seen[(t.title || "").replace(/\s+/g, "").toLowerCase()];
         });
+        st.hot = pin.concat(hot);
+        render();
+        if (!st.hot.length){
+          listEl.innerHTML = '<div class="mx-empty">列表拉不到。<br>检查网络，或者直接在上面搜歌。</div>';
+        }
+      }).catch(function(){
+        listEl.innerHTML = '<div class="mx-empty">列表拉不到，检查网络后重试</div>';
+      });
     }
 
     function doSearch(){
@@ -3837,7 +3881,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       Promise.all([pA, pI]).then(function(r){
         var list = (r[0].data || []).map(normA).filter(Boolean);
         var it = (r[1].results || []).filter(function(x){ return x.previewUrl; }).map(normI);
-        st.res = it.concat(list);
+        st.res = pinFirst(it.concat(list));
         if (!st.res.length){
           listEl.innerHTML = '<div class="mx-empty">没搜到「' + esc(kw) + '」<br>换个写法，中文歌建议只输歌名或歌手</div>';
           return;
