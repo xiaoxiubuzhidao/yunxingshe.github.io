@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121w">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121x">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -852,9 +852,85 @@ input[type="text"]:focus,input[type="password"]:focus,input[type="search"]:focus
   box-shadow:inset 0 1px 2px rgba(24,36,70,.08),inset 0 -1px 0 rgba(255,255,255,.9);
 }
 
+
+/* ==================== iOS 液态玻璃（Liquid Glass） ==================== */
+:root{
+  --lg-blur:26px;
+  --lg-darken:.88;          /* 深色玻璃：整块比背景略暗，这是 iOS 的观感 */
+  --lg-radius:28px;
+}
+[data-theme="light"]{ --lg-darken:1.045; }
+
+/* 主体：偏暗的烟熏玻璃 + 大范围柔影 + 连续圆角 */
+.liquid{
+  border-radius:var(--lg-radius,28px);
+  corner-shape:squircle;
+  border:1px solid rgba(255,255,255,.07);
+  background-color:transparent;
+  background-image:
+    linear-gradient(180deg,rgba(255,255,255,.105),rgba(255,255,255,.032) 36%,rgba(255,255,255,.016) 70%,rgba(255,255,255,.05));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.50),
+    inset 0 -1px 0 rgba(255,255,255,.10),
+    inset 0 -26px 44px -40px rgba(255,255,255,.22),
+    0 1px 2px rgba(0,0,0,.22),
+    0 12px 28px -18px rgba(0,0,0,.45),
+    0 48px 96px -60px rgba(0,0,0,.65);
+  backdrop-filter:blur(var(--lg-blur)) saturate(190%) brightness(var(--lg-darken));
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(190%) brightness(var(--lg-darken));
+  transition:box-shadow .45s ease,border-color .4s ease,transform .4s cubic-bezier(.34,1.4,.64,1);
+}
+html[data-theme="light"] .liquid{--lg-darken:1.045;}
+
+/* 边缘折射带：模糊更少、亮度更高，模拟透镜把背景压到边上 */
+.liquid::before{
+  padding:8px;
+  opacity:.9;
+  mix-blend-mode:normal;
+  background:linear-gradient(180deg,
+    rgba(255,255,255,.20) 0%,
+    rgba(255,255,255,.05) 22%,
+    rgba(255,255,255,.012) 52%,
+    rgba(255,255,255,0) 74%,
+    rgba(255,255,255,.06) 100%);
+  backdrop-filter:blur(1.5px) saturate(240%) brightness(1.16) contrast(1.05);
+  -webkit-backdrop-filter:blur(1.5px) saturate(240%) brightness(1.16) contrast(1.05);
+}
+
+/* 液面高光：顶部一条镜面 + 跟手的一团柔光 */
+.liquid::after{
+  background:
+    radial-gradient(42% 26% at var(--mx) var(--my),rgba(255,255,255,.16),rgba(255,255,255,.04) 58%,transparent 76%),
+    radial-gradient(64% 12% at 50% 0%,rgba(255,255,255,.30),transparent 72%),
+    radial-gradient(88% 56% at 50% 128%,rgba(var(--scene-rgb),.10),transparent 72%);
+  mix-blend-mode:screen;
+  opacity:.92;
+}
+
+/* 内层控件也跟着变成烟熏玻璃 */
+.scene,.model{
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border-color:rgba(255,255,255,.075);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20);
+}
+[data-theme="light"] .scene,[data-theme="light"] .model{
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.46));
+  border-color:rgba(255,255,255,.9);
+}
+.chip,.acct,.mini-toggle,.theme-seg,.head-live{
+  background-color:rgba(255,255,255,.06);
+  border-color:rgba(255,255,255,.09);
+}
+
+/* 按下时的液体回弹 */
+.scene:active,.model:active,.chip:active,.submit-btn:active,.notice-fab:active,.chat-fab:active,.mini-toggle:active,.acct:active{
+  transform:scale(.972);
+  transition-duration:.12s;
+}
+
 /* 手机：少一点模糊，保住帧率 */
 @media (max-width:560px){
-  :root{--lg-blur:12px}
+  :root{--lg-blur:14px;--lg-radius:24px}
   .liquid{backdrop-filter:blur(12px) saturate(190%) brightness(1.03);-webkit-backdrop-filter:blur(12px) saturate(190%) brightness(1.03)}
   .scene,.model,.chip,.acct,.mini-toggle,.theme-seg,.head-live{backdrop-filter:blur(9px) saturate(150%);-webkit-backdrop-filter:blur(9px) saturate(150%)}
 }
