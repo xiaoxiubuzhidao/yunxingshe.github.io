@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121i">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121j">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -951,6 +951,14 @@ header,main{position:relative;z-index:2}
     }, function(e){ if (t) clearTimeout(t); throw e; });
   }
   /* 表单编码写库：不触发 CORS 预检，受限网络也能写进去 */
+  /* data 列经表单编码写入后可能落成 JSON 字符串，这里统一还原成对象 */
+  function asObj(v){
+    if (!v) return {};
+    if (typeof v === "string"){
+      try{ var o = JSON.parse(v); return (o && typeof o === "object") ? o : {}; }catch(e){ return {}; }
+    }
+    return (typeof v === "object") ? v : {};
+  }
   function sbForm(path, obj){
     var parts = [];
     Object.keys(obj).forEach(function(k){
@@ -1073,7 +1081,7 @@ header,main{position:relative;z-index:2}
     dot.style.boxShadow = ok ? "0 0 8px rgba(63,217,119,.9)" : "0 0 8px rgba(233,173,72,.85)";
   }
   function mapCloudRow(r){
-    var d = r.data || {};
+    var d = asObj(r.data);
     return {
       id:r.id, at:Number(r.at), scene:d.scene, sceneName:d.scene_name, map:d.map, mode:d.mode || "",
       dur:d.dur, model:d.model, amount:Number(d.amount) || 0,
@@ -1378,7 +1386,7 @@ header,main{position:relative;z-index:2}
       var row = merged.filter(function(r){ return r.id === SITE_ROW; })[0];
       var best = null;
       if (row){
-        var d = row.data || {};
+        var d = asObj(row.data);
         best = {id:SITE_ROW, at:Number(row.at), closed:!!d.closed, title:d.title || "", body:d.body || ""};
       }
       if (directSite && Number(directSite.at || 0) > Number((best && best.at) || 0)){
@@ -1452,7 +1460,7 @@ header,main{position:relative;z-index:2}
         var merged = mergeRows(rows || [], mirrorRows);
         var row = merged.filter(function(r){ return r.id === NOTICE_ROW; })[0];
         if (!row) return null;
-        var d = row.data || {};
+        var d = asObj(row.data);
         return {id:NOTICE_ROW, at:Number(row.at), title:d.title || "", body:d.body || "", active:!!d.active};
       });
     });
@@ -1531,7 +1539,7 @@ header,main{position:relative;z-index:2}
       .then(function(r){ return r.json(); })
       .then(function(rows){
         if (!rows || !rows.length) return null;
-        var d = rows[0].data || {};
+        var d = asObj(rows[0].data);
         return {v:1, at:Number(rows[0].at || d.at || 0), users:d.users || []};
       })
       .catch(function(){ return null; });
@@ -1651,7 +1659,7 @@ header,main{position:relative;z-index:2}
       .then(function(rows){
         var pre = MSG_ROW.length + String(conv).length + 1, msgs = [];
         (rows || []).forEach(function(row){
-          var d = row.data || {}, rid = String(row.id || "");
+          var d = asObj(row.data), rid = String(row.id || "");
           if (!d.text || rid.length <= pre) return;
           msgs.push({id:rid.slice(pre), from:(d.from === "a" ? "a" : "u"), text:String(d.text), at:Number(d.at || row.at || 0)});
         });
@@ -1746,7 +1754,7 @@ header,main{position:relative;z-index:2}
         if (id) add(id, u.name, u.lastText || "", Number(u.lastAt || 0), u.from || "u");
       });
       (res[1] || []).forEach(function(row){
-        var d = row.data || {}, raw = String(row.id || "");
+        var d = asObj(row.data), raw = String(row.id || "");
         var m = raw.match(/^MSG-(\d+)-/);
         var id = csDigits(d.conv || (m ? m[1] : ""));
         if (!id) return;

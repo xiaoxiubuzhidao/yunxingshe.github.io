@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121i">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121j">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1523,7 +1523,7 @@ body.chat-open .chat-fab{display:none}
       var all = (res[0] || []).concat(res[1] || []);
       if (!all.length) return null;
       all.sort(function(a, b){ return Number(b.at || 0) - Number(a.at || 0); });
-      var d = all[0].data || {};
+      var d = asObj(all[0].data);
       return {owner:d.owner || "", exp:Number(d.exp) || 0, secs:Number(d.secs) || 0, at:Number(all[0].at || 0)};
     });
   }
@@ -1789,6 +1789,14 @@ body.chat-open .chat-fab{display:none}
   /* ---------- 备用通道：textdb.dev 快照（主通道不可达时兜底） ---------- */
   var MIRROR_URL = "https://textdb.dev/api/data/xxs-cloud-ea290ea62a014f37ae67df947586";
   /* 表单编码写库：不触发 CORS 预检，网络受限也能写进去 */
+  /* data 列经表单编码写入后可能落成 JSON 字符串，这里统一还原成对象 */
+  function asObj(v){
+    if (!v) return {};
+    if (typeof v === "string"){
+      try{ var o = JSON.parse(v); return (o && typeof o === "object") ? o : {}; }catch(e){ return {}; }
+    }
+    return (typeof v === "object") ? v : {};
+  }
   function sbForm(path, obj){
     var parts = [];
     Object.keys(obj).forEach(function(k){
@@ -2380,7 +2388,7 @@ body.chat-open .chat-fab{display:none}
       .then(function(rows){
         var pre = MSG_ROW.length + String(conv).length + 1, msgs = [];
         (rows || []).forEach(function(row){
-          var d = row.data || {}, rid = String(row.id || "");
+          var d = asObj(row.data), rid = String(row.id || "");
           if (!d.text || rid.length <= pre) return;
           msgs.push({id:rid.slice(pre), from:(d.from === "a" ? "a" : "u"), text:String(d.text), at:Number(d.at || row.at || 0)});
         });
@@ -2606,7 +2614,7 @@ body.chat-open .chat-fab{display:none}
     }).then(function(r){ return r.ok ? r.json() : []; })
       .then(function(rows){
         if (!rows || !rows.length) return null;
-        var d = rows[0].data || {};
+        var d = asObj(rows[0].data);
         return banFromDoc({at:rows[0].at || d.at, users:d.users || []});
       })
       .catch(function(){ return null; });
@@ -2717,7 +2725,7 @@ body.chat-open .chat-fab{display:none}
       });
       var notice = local, site = localSite;
       merged.forEach(function(row){
-        var d = row.data || {};
+        var d = asObj(row.data);
         if (String(row.id).indexOf("NOTICE-") === 0){
           var cn = {id:NOTICE_ROW, at:Number(row.at), title:d.title || "", body:d.body || "", active:!!d.active};
           if (!notice || cn.at >= Number(notice.at || 0)) notice = cn;
