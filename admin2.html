@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121k">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121l">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -873,7 +873,8 @@ header,main{position:relative;z-index:2}
   }
   var pullRetryTimer = null;
 
-  try{ pruneEmpty(); }catch(e){}
+  /* 放到脚本末尾之后再跑：删云端要用的 mirrorQueue 等变量此时才初始化完 */
+  setTimeout(function(){ try{ pruneEmpty(); }catch(e){} }, 400);
   $("#cloudRetry").addEventListener("click", function(){
     showStrip(true, "正在重新连接云端…");
     pull(true);
