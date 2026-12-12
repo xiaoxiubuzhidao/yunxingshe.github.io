@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1120h">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -653,6 +653,10 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
   .map{padding:11px 10px;min-height:56px}
   .map-name{font-size:13.5px}
   .card-clock{font-size:20px}
+  /* 底部悬浮按钮不要压住页脚文字 */
+  .foot{padding-bottom:calc(64px + env(safe-area-inset-bottom));gap:8px}
+  .foot span{line-height:1.7}
+  .notice-card{max-height:42vh}
 }
 @media (min-width:560px){ .scenes{grid-template-columns:repeat(3,1fr)} }
 @media (min-width:720px){
@@ -875,7 +879,7 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
         <span class="panel-state" id="cardState">未填写</span>
       </div>
       <div class="card-row">
-        <input id="cardInput" type="text" placeholder="XS5h-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="卡密">
+        <input id="cardInput" type="text" placeholder="XS1H-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="卡密">
         <button class="card-btn" id="cardBindBtn" type="button">验证并启用</button>
       </div>
       <p class="form-err" id="cardErr">卡密无效或已用完</p>
@@ -925,7 +929,7 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
   </form>
 </div>
 <footer class="foot">
-    <span>小修科技 · 前台提交页 · v1120h</span>
+    <span>小修科技 · 前台提交页 · v1121a</span>
     <span>数据保存在浏览器 localStorage</span>
     <button class="net-check" id="netCheck" type="button">网络自检</button>
   </footer>
