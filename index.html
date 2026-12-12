@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1126a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1126b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,6 +21,7 @@
   --text-dim:#a7abb8;
   --text-faint:#7a8092;
   --accent:#a294f8;
+  --cyan:#63f1ee;
   --accent-deep:#7d6cf0;
   --accent-soft:rgba(157,140,250,.15);
 
@@ -1163,7 +1164,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 .mx-now{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .mx-prog{height:6px;border-radius:99px;background:rgba(255,255,255,.13);cursor:pointer;position:relative;touch-action:none}
 .mx-buf{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:rgba(255,255,255,.12);pointer-events:none}
-.mx-prog i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--cyan));box-shadow:0 0 10px rgba(162,148,248,.55);pointer-events:none}
+.mx-prog i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent,#a294f8),var(--cyan,#63f1ee));box-shadow:0 0 10px rgba(162,148,248,.55);pointer-events:none}
 .mx-knob{
   position:absolute;top:50%;left:0;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;
   background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 3px rgba(162,148,248,.22);
@@ -1200,7 +1201,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 }
 [data-theme="light"] .mx-mini{background:rgba(255,255,255,.9);border-color:rgba(255,255,255,.98);color:#151a24;box-shadow:0 18px 44px -24px rgba(28,42,78,.4)}
 .mx-mini-bar{position:absolute;left:10px;right:10px;bottom:3px;height:2.5px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
-.mx-mini-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--cyan))}
+.mx-mini-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent,#a294f8),var(--cyan,#63f1ee))}
 [data-theme="light"] .mx-mini-bar{background:rgba(24,36,70,.14)}
 .mx-mini .mx-cov{width:36px;height:36px;border-radius:9px}
 .mx-mini .mx-name{font-size:12px}
