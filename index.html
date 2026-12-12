@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121s">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121t">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -760,7 +760,7 @@ body::before{
 /* 边缘：一圈会反光的厚玻璃边（含轻微色散） */
 .liquid::before{
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
-  padding:3px;
+  padding:1.4px;
   background:linear-gradient(178deg,
     rgba(255,255,255,.34) 0%,
     rgba(255,255,255,.07) 10%,
@@ -771,14 +771,15 @@ body::before{
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;
   opacity:.9;
-  backdrop-filter:blur(16px) saturate(180%) brightness(1.08);
-  -webkit-backdrop-filter:blur(16px) saturate(180%) brightness(1.08);
+  backdrop-filter:blur(4px) saturate(150%) brightness(1.04);
+  -webkit-backdrop-filter:blur(4px) saturate(150%) brightness(1.04);
 }
 /* 高光：跟着指针走的一片液面反光 */
 .liquid::after{
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
   background:
     radial-gradient(42% 28% at var(--mx) var(--my),rgba(255,255,255,.14),rgba(255,255,255,.03) 62%,transparent 78%),
+    radial-gradient(72% 20% at 50% 0%,rgba(255,255,255,.11),transparent 72%),
     radial-gradient(90% 58% at 50% 128%,rgba(var(--scene-rgb),.12),transparent 72%);
   mix-blend-mode:screen;opacity:.88;
   transition:opacity .45s ease;
