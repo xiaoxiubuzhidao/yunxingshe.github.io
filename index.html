@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121m">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121n">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -681,6 +681,153 @@ body.chat-open .chat-fab{display:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
   .veil{animation:none!important}
+}
+
+/* ==================== 液态玻璃 2.0 ==================== */
+:root{
+  --lg-fill-1:rgba(255,255,255,.125);
+  --lg-fill-2:rgba(255,255,255,.040);
+  --lg-hi:rgba(255,255,255,.55);
+  --lg-edge:rgba(255,255,255,.50);
+  --lg-edge-cool:rgba(150,215,255,.30);
+  --lg-edge-warm:rgba(235,175,255,.22);
+  --lg-blur:30px;
+  --lg-shadow:0 1px 1px rgba(0,0,0,.30),0 12px 30px -20px rgba(0,0,0,.70),0 46px 96px -54px rgba(0,0,0,.95);
+  --mx:50%;
+  --my:6%;
+}
+[data-theme="light"]{
+  --lg-fill-1:rgba(255,255,255,.82);
+  --lg-fill-2:rgba(255,255,255,.58);
+  --lg-hi:rgba(255,255,255,.98);
+  --lg-edge:rgba(255,255,255,.98);
+  --lg-edge-cool:rgba(120,170,255,.34);
+  --lg-edge-warm:rgba(255,150,210,.24);
+  --lg-shadow:0 1px 1px rgba(24,36,70,.08),0 14px 30px -22px rgba(24,36,70,.34),0 44px 90px -54px rgba(24,36,70,.26);
+}
+
+/* 环境光：让玻璃后面永远有缓慢变化的内容可折射 */
+body::before{
+  content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(104deg,transparent 34%,rgba(150,190,255,.10) 46%,rgba(255,255,255,.05) 52%,transparent 64%),
+    radial-gradient(38% 26% at 72% 12%,rgba(255,255,255,.10),transparent 70%);
+  animation:envSweep 34s ease-in-out infinite alternate;
+  mix-blend-mode:screen;
+}
+@keyframes envSweep{
+  from{transform:translate3d(-4%,-2%,0) rotate(-1deg)}
+  to{transform:translate3d(5%,3%,0) rotate(1.6deg)}
+}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+
+/* 主玻璃容器 */
+.liquid{
+  border:1px solid rgba(255,255,255,.13);
+  background-color:rgba(255,255,255,.012);
+  background-image:
+    radial-gradient(120% 96% at 50% -24%,rgba(255,255,255,.14),transparent 62%),
+    linear-gradient(180deg,var(--lg-fill-1),var(--lg-fill-2) 46%,rgba(255,255,255,.016) 74%,rgba(255,255,255,.055));
+  box-shadow:
+    inset 0 1px 0 var(--lg-hi),
+    inset 0 -1px 0 rgba(255,255,255,.10),
+    inset 0 34px 62px -54px rgba(255,255,255,.60),
+    inset 0 -36px 56px -46px rgba(255,255,255,.26),
+    var(--lg-shadow);
+  backdrop-filter:blur(var(--lg-blur)) saturate(186%) brightness(1.07);
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(186%) brightness(1.07);
+  transition:box-shadow .5s ease,border-color .45s ease,transform .45s cubic-bezier(.22,1,.36,1);
+}
+/* 边缘：一圈会反光的厚玻璃边（含轻微色散） */
+.liquid::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  padding:1.3px;
+  background:conic-gradient(from 208deg at 50% 50%,
+    var(--lg-edge) 0deg,
+    rgba(255,255,255,.06) 54deg,
+    rgba(255,255,255,.015) 120deg,
+    var(--lg-edge-cool) 178deg,
+    rgba(255,255,255,.04) 238deg,
+    var(--lg-edge-warm) 292deg,
+    var(--lg-edge) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:.92;mix-blend-mode:screen;
+}
+/* 高光：跟着指针走的一片液面反光 */
+.liquid::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:
+    radial-gradient(40% 32% at var(--mx) var(--my),rgba(255,255,255,.26),rgba(255,255,255,.07) 54%,transparent 72%),
+    linear-gradient(180deg,rgba(255,255,255,.14),transparent 26%),
+    radial-gradient(92% 62% at 50% 122%,rgba(var(--scene-rgb),.18),transparent 70%);
+  mix-blend-mode:screen;opacity:.88;
+  transition:opacity .45s ease;
+}
+.liquid:hover{border-color:rgba(255,255,255,.20)}
+.liquid:hover::after{opacity:1}
+html[data-glass="off"] .liquid{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+
+/* 小元件：一层薄玻璃 */
+.scene,.model,.chip,.acct,.mini-toggle,.theme-seg,.head-live,.dur-readout em,
+.notice-close,.notice-fab,.chat-fab,.chat-close,.ghost-link,.net-acts button{
+  backdrop-filter:blur(13px) saturate(165%);
+  -webkit-backdrop-filter:blur(13px) saturate(165%);
+}
+:where(.scene,.model,.chip,.acct,.mini-toggle,.theme-seg,.head-live,.dur-readout em,.notice-close,.chat-close,.ghost-link){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.05);
+}
+.scene:hover,.model:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -14px 26px -20px rgba(255,255,255,.28),0 16px 30px -24px rgba(0,0,0,.7);
+}
+.chip:hover,.acct:hover,.mini-toggle:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+
+/* 主按钮：也是一块湿玻璃 */
+.submit-btn{
+  border:1px solid rgba(255,255,255,.42);
+  background-image:linear-gradient(165deg,rgba(255,255,255,.34),rgba(255,255,255,0) 38%),linear-gradient(160deg,rgba(var(--scene-rgb),1),rgba(var(--scene-rgb),.80));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.62),
+    inset 0 -14px 26px -18px rgba(0,0,0,.34),
+    0 18px 36px -18px rgba(var(--scene-rgb),.85);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),filter .2s,box-shadow .3s;
+}
+
+/* 弹层与客服窗：更厚的玻璃，文字仍然清楚 */
+.chat-dock,.gate-card,.site-closed-card,.notice-card{--lg-blur:26px}
+.chat-dock{
+  background-image:linear-gradient(180deg,rgba(28,32,46,.62),rgba(10,12,18,.74));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.06),0 30px 74px -32px rgba(0,0,0,.92);
+}
+[data-theme="light"] .chat-dock{background-image:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,248,254,.95))}
+
+/* 输入框：磨砂玻璃内凹 */
+input[type="text"],input[type="password"],input[type="search"],textarea,select{
+  background-color:rgba(255,255,255,.045);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.22),inset 0 -1px 0 rgba(255,255,255,.10);
+  transition:border-color .22s,background-color .22s,box-shadow .22s;
+}
+input[type="text"]:focus,input[type="password"]:focus,input[type="search"]:focus,textarea:focus,select:focus{
+  border-color:rgba(var(--scene-rgb),.72);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.2),0 0 0 3px rgba(var(--scene-rgb),.16);
+}
+[data-theme="light"] input[type="text"],[data-theme="light"] input[type="password"],[data-theme="light"] input[type="search"],[data-theme="light"] textarea{
+  background-color:rgba(255,255,255,.72);border-color:rgba(20,24,40,.10);
+  box-shadow:inset 0 1px 2px rgba(24,36,70,.08),inset 0 -1px 0 rgba(255,255,255,.9);
+}
+
+/* 手机：少一点模糊，保住帧率 */
+@media (max-width:560px){
+  :root{--lg-blur:18px}
+  .liquid{backdrop-filter:blur(18px) saturate(175%) brightness(1.06);-webkit-backdrop-filter:blur(18px) saturate(175%) brightness(1.06)}
+  .scene,.model,.chip,.acct,.mini-toggle,.theme-seg,.head-live{backdrop-filter:blur(9px) saturate(150%);-webkit-backdrop-filter:blur(9px) saturate(150%)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .liquid,.scene,.model,.chip{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 </style>
 </head>
@@ -2880,6 +3027,41 @@ body.chat-open .chat-fab{display:none}
         }
       }).catch(function(){});
   }catch(e){}
+})();
+</script>
+
+<script>
+/* 液面高光跟随指针：只改 CSS 变量，不触发布局 */
+(function(){
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var raf = 0, cur = null, tx = 50, ty = 6;
+  function paint(){
+    raf = 0;
+    if (!cur) return;
+    cur.style.setProperty("--mx", tx.toFixed(1) + "%");
+    cur.style.setProperty("--my", ty.toFixed(1) + "%");
+  }
+  document.addEventListener("pointermove", function(e){
+    var t = e.target;
+    var box = (t && t.closest) ? t.closest(".liquid") : null;
+    if (!box){ cur = null; return; }
+    var r = box.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    tx = ((e.clientX - r.left) / r.width) * 100;
+    ty = ((e.clientY - r.top) / r.height) * 100;
+    cur = box;
+    if (!raf) raf = requestAnimationFrame(paint);
+  }, {passive:true});
+  /* 触屏轻点时也给一下反光 */
+  document.addEventListener("pointerdown", function(e){
+    var t = e.target;
+    var box = (t && t.closest) ? t.closest(".liquid") : null;
+    if (!box) return;
+    var r = box.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    box.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
+    box.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
+  }, {passive:true});
 })();
 </script>
 </body>
