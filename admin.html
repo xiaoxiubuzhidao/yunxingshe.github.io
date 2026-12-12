@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121b">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121c">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -791,8 +791,8 @@ header,main{position:relative;z-index:2}
         '<span class="rec-scene"><span class="rec-dot" style="background:rgb(' + meta.rgb + ')"></span>' +
           '<span class="rec-scene-name">' + meta.name + '</span>' +
           '<small class="rec-map' + (t.map ? '' : ' rec-none') + '">地图 · ' + (t.map ? escHtml(t.map) : "未选地图") + '</small></span>' +
-        '<span class="rec-hours">' + t.dur + '<small>h</small></span>' +
-        '<span class="rec-model">' + escHtml(t.model) +
+        '<span class="rec-hours">' + (t.dur ? t.dur + '<small>h</small>' : '<em class="rec-none">未填</em>') + '</span>' +
+        '<span class="rec-model">' + escHtml(t.model || "—") +
           '<small class="rec-map' + (t.mode ? '' : ' rec-none') + '">模式 · ' + (t.mode ? escHtml(t.mode) : "未选模式") + '</small>' +
           '<small class="rec-map' + (t.card ? '' : ' rec-none') + '">卡密 · ' + (t.card ? escHtml(t.card) + ' · ' + (t.cardRemainMin < 0 ? "永久" : "剩 " + fmtSpan(t.cardRemainMin)) : "未填写") + '</small></span>' +
         '<span class="rec-amount"><i class="rec-k">金额</i>' + (t.amount ? '<b>' + fmtAmount(t.amount) + '</b>' : '<em class="rec-none">未填写</em>') + '</span>' +
