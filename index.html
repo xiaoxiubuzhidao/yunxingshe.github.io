@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1123a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1123b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1046,6 +1046,27 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   .scene:hover,.model:hover,.map-card:hover,.chip:hover,.submit-btn:hover{transform:none}
 }
 
+/* 主题切换：透明玻璃滑块，Q 弹滑过去 */
+.theme-seg{position:relative}
+.seg-thumb{
+  position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.09));
+  border:1px solid rgba(255,255,255,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),0 8px 18px -12px rgba(0,0,0,.7);
+  backdrop-filter:blur(12px) saturate(180%);-webkit-backdrop-filter:blur(12px) saturate(180%);
+  transition:transform .58s var(--q-pop),width .46s var(--q-pop),height .3s var(--q-pop),
+             background .35s,border-color .35s,box-shadow .35s;
+}
+[data-theme="light"] .seg-thumb{
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.60));
+  border-color:rgba(255,255,255,.98);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.7),0 6px 14px -9px rgba(30,45,80,.45);
+}
+.seg-btn{position:relative;z-index:1;background-color:transparent!important;box-shadow:none!important}
+.seg-btn[aria-pressed="true"]{color:#eae4ff;background-color:transparent}
+[data-theme="light"] .seg-btn[aria-pressed="true"]{color:#3c2d9c;background-color:transparent}
+@media (prefers-reduced-motion:reduce){.seg-thumb{transition:none}}
+
 /* 手机：少一点模糊，保住帧率 */
 @media (max-width:560px){
   :root{--lg-blur:14px;--lg-radius:24px}
@@ -1082,6 +1103,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         <button class="acct" id="acctBtn" type="button"><span class="acct-text" id="acctText">未登录</span></button>
         <button class="mini-toggle" id="glassToggle" type="button" aria-pressed="true" aria-label="切换玻璃材质" title="切换玻璃 / 不透明材质">玻</button>
         <div class="theme-seg" role="group" aria-label="配色皮肤">
+          <span class="seg-thumb" aria-hidden="true"></span>
           <button class="seg-btn" data-set-theme="light" type="button" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8v2.2M3 12h2.2M18.8 12h2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
             浅色
@@ -2558,6 +2580,24 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     document.documentElement.setAttribute("data-glass", on ? "off" : "on");
     toast(on ? "已切换为不透明材质" : "已恢复液态玻璃材质");
   });
+  var themeThumb = document.querySelector(".theme-seg .seg-thumb");
+  function syncThemeThumb(noAnim){
+    if (!themeThumb) return;
+    var act = document.querySelector('[data-set-theme][aria-pressed="true"]');
+    if (!act || !act.offsetWidth){
+      themeThumb.style.width = "0px";
+      themeThumb.style.height = "0px";
+      return;
+    }
+    if (noAnim) themeThumb.style.transition = "none";
+    themeThumb.style.width = act.offsetWidth + "px";
+    themeThumb.style.height = act.offsetHeight + "px";
+    themeThumb.style.transform = "translate(" + act.offsetLeft + "px," + act.offsetTop + "px)";
+    if (noAnim){
+      void themeThumb.offsetWidth;
+      themeThumb.style.transition = "";
+    }
+  }
   $$("[data-set-theme]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var mode = btn.getAttribute("data-set-theme");
@@ -2565,9 +2605,15 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       $$("[data-set-theme]").forEach(function(b){
         b.setAttribute("aria-pressed", b === btn ? "true" : "false");
       });
+      requestAnimationFrame(function(){ syncThemeThumb(); });
+      setTimeout(function(){ syncThemeThumb(true); }, 420);
       toast(mode === "light" ? "已切换浅色玻璃皮肤" : "已切换深色玻璃皮肤");
     });
   });
+  syncThemeThumb(true);
+  requestAnimationFrame(function(){ syncThemeThumb(true); });
+  setTimeout(function(){ syncThemeThumb(true); }, 350);
+  window.addEventListener("resize", function(){ syncThemeThumb(true); });
 
   /* ---------- 网络自检 ---------- */
   function netProbe(name, fn){
