@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121d">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121e">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -528,6 +528,8 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
 .chat-fab[hidden]{display:none}
 body.chat-open .chat-fab{display:none}
 .chat-dot{display:none;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px rgba(162,148,248,.9)}
+.chat-ico{display:none;width:20px;height:20px}
+.chat-fab{position:fixed}
 .chat-dock{position:fixed;left:16px;bottom:62px;z-index:91;width:min(340px,calc(100vw - 32px));height:min(440px,60vh);display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:rgba(14,16,23,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 64px rgba(0,0,0,.5);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:rise .28s cubic-bezier(.22,1,.36,1) both}
 .chat-dock[hidden]{display:none}
 .chat-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px 10px;border-bottom:1px solid rgba(255,255,255,.09)}
@@ -546,7 +548,10 @@ body.chat-open .chat-fab{display:none}
 .chat-form button{flex:none;height:36px;padding:0 14px;border-radius:10px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 @media (max-width:520px){
   .chat-dock{left:10px;right:10px;width:auto;bottom:calc(62px + env(safe-area-inset-bottom));height:min(56vh,420px)}
-  .chat-fab{left:10px;bottom:calc(12px + env(safe-area-inset-bottom))}
+  .chat-fab{left:calc(14px + env(safe-area-inset-left));right:auto;bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border-radius:50%;justify-content:center;gap:0;background:rgba(24,28,42,.86);box-shadow:0 12px 26px -12px rgba(0,0,0,.8)}
+  .chat-fab-text{display:none}
+  .chat-ico{display:block}
+  .chat-fab .chat-dot{position:absolute;top:8px;right:9px}
 }
 .gate{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px}
 .gate[hidden]{display:none}
@@ -916,7 +921,7 @@ body.chat-open .chat-fab{display:none}
     <button class="mini-link" id="exportJsonBtn" type="button">导出记录 JSON</button>
   </div>
 
-  <button class="chat-fab" id="chatFab" type="button"><span class="chat-dot" id="chatDot" aria-hidden="true"></span>联系客服</button>
+  <button class="chat-fab" id="chatFab" type="button" aria-label="联系客服"><span class="chat-dot" id="chatDot" aria-hidden="true"></span><svg class="chat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6c0 3.9-3.8 7.1-8.5 7.1-1 0-2-.1-2.9-.4L4.5 20l1.3-3.5C4.6 15.2 3.5 13.5 3.5 11.6c0-3.9 3.8-7.1 8.5-7.1s8.5 3.2 8.5 7.1z"/></svg><span class="chat-fab-text">联系客服</span></button>
 <div class="chat-dock liquid" id="chatDock" hidden role="dialog" aria-labelledby="chatTitle">
   <div class="chat-head">
     <div><b id="chatTitle">客服会话</b><small>留言后客服会尽快回复</small></div>
@@ -930,7 +935,7 @@ body.chat-open .chat-fab{display:none}
   </form>
 </div>
 <footer class="foot">
-    <span>小修科技 · 前台提交页 · v1121d</span>
+    <span>小修科技 · 前台提交页 · v1121e</span>
     <span>数据保存在浏览器 localStorage</span>
     <button class="net-check" id="netCheck" type="button">网络自检</button>
   </footer>
