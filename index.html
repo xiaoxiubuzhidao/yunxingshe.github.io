@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121x">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1121y">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -884,17 +884,17 @@ html[data-theme="light"] .liquid{--lg-darken:1.045;}
 
 /* 边缘折射带：模糊更少、亮度更高，模拟透镜把背景压到边上 */
 .liquid::before{
-  padding:8px;
-  opacity:.9;
+  padding:2px;
+  opacity:.95;
   mix-blend-mode:normal;
   background:linear-gradient(180deg,
-    rgba(255,255,255,.20) 0%,
-    rgba(255,255,255,.05) 22%,
-    rgba(255,255,255,.012) 52%,
-    rgba(255,255,255,0) 74%,
-    rgba(255,255,255,.06) 100%);
-  backdrop-filter:blur(1.5px) saturate(240%) brightness(1.16) contrast(1.05);
-  -webkit-backdrop-filter:blur(1.5px) saturate(240%) brightness(1.16) contrast(1.05);
+    rgba(255,255,255,.38) 0%,
+    rgba(255,255,255,.10) 16%,
+    rgba(255,255,255,.025) 54%,
+    rgba(255,255,255,.015) 76%,
+    rgba(255,255,255,.16) 100%);
+  backdrop-filter:blur(2px) saturate(125%) brightness(1.03);
+  -webkit-backdrop-filter:blur(2px) saturate(125%) brightness(1.03);
 }
 
 /* 液面高光：顶部一条镜面 + 跟手的一团柔光 */
