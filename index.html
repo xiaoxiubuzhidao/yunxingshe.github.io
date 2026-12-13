@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2156,15 +2156,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   }
   function claimCard(code, exp, secs){
     var row = {id:claimRowId(code), at:Date.now(), data:{kind:"card", code:code, owner:accountKey(), exp:exp, secs:secs}};
-    var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 4000) : null;
-    var sb = fetch(CLOUD.url + "/rest/v1/submissions", {
-      method:"POST",
-      headers:{"apikey":CLOUD.key, "Authorization":"Bearer " + CLOUD.key, "Content-Type":"application/json", "Prefer":"resolution=merge-duplicates,return=minimal"},
-      body:JSON.stringify(row),
-      signal: ctrl ? ctrl.signal : undefined
-    }).then(function(r){ if (timer) clearTimeout(timer); if (!r.ok) throw new Error("claim failed"); return r; })
-      .catch(function(){ if (timer) clearTimeout(timer); throw new Error("claim failed"); });
+    /* 表单编码写入：不触发 CORS 预检，受限网络也能登记成功 */
+    var sb = sbForm("/rest/v1/submissions", row).catch(function(){ throw new Error("claim failed"); });
     var mir = mirrorUpsert(row).catch(function(){ throw new Error("claim failed"); });
     return Promise.allSettled([sb, mir]).then(function(res){
       if (res[0].status === "rejected" && res[1].status === "rejected") throw new Error("云端不可达");
@@ -2542,14 +2535,18 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   }
 
   function mirrorRead(){
-    return fetch(MIRROR_URL + "?t=" + Date.now(), {cache:"no-store"})
-      .then(function(r){ if (!r.ok) throw new Error("mirror http " + r.status); return r.text(); })
+    /* 备用通道必须带超时：网络悬挂时不能让整条链卡死 */
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var tm = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 2200) : null;
+    return fetch(MIRROR_URL + "?t=" + Date.now(), {cache:"no-store", signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){ if (tm) clearTimeout(tm); if (!r.ok) throw new Error("mirror http " + r.status); return r.text(); })
       .then(function(t){
         if (!t) return null;
         var s = JSON.parse(t);
         if (!s || !s.rows) return null;
         return s;
-      });
+      })
+      .catch(function(e){ if (tm) clearTimeout(tm); throw e; });
   }
   function mirrorWrite(rows){
     return fetch(MIRROR_URL, {
