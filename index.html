@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129e">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129g">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1340,6 +1340,9 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 .my-ap-res{font-size:11.5px;line-height:1.6;color:var(--text)}
 .my-empty{padding:16px;text-align:center;font-size:12px;color:var(--text-dim)}
 .my-new{margin-top:14px;width:100%;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--text);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.my-sup{margin-top:7px;height:32px;padding:0 13px;border-radius:11px;border:1px solid rgba(255,169,77,.55);background:rgba(255,169,77,.14);color:#ffa94d;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;align-self:flex-start}
+.my-sup:active{transform:scale(.96)}
+.my-ap-sup{margin-top:5px;font-size:11.5px;line-height:1.6;color:#ffa94d}
 .chat-form .appeal-btn{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:var(--text)}
 @media (max-width:760px){
   .my-list{max-height:52vh}
@@ -1702,6 +1705,17 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     <div class="my-sec-title">我的申诉<span id="myApCount">0 条</span></div>
     <div class="my-list" id="myAppeals"><p class="my-empty">还没有申诉记录</p></div>
     <button class="my-new" id="myNewAppeal" type="button">发起新申诉</button>
+  </div>
+</div>
+
+<!-- ===== 补充材料 ===== -->
+<div class="appeal-gate" id="supGate" hidden role="dialog" aria-label="补充材料">
+  <div class="appeal-card">
+    <div class="appeal-head"><h3>补充材料</h3><button id="supClose" type="button" aria-label="关闭">×</button></div>
+    <p class="appeal-note" id="supReq">按要求补充后重新提交，客服会再次审核。</p>
+    <textarea id="supText" maxlength="500" placeholder="把要补的内容写清楚：订单信息、监护关系说明、联系方式等…"></textarea>
+    <div class="appeal-foot"><span id="supCount">0 / 500</span><button id="supSubmit" type="button">提交补充</button></div>
+    <p class="appeal-err" id="supErr" hidden></p>
   </div>
 </div>
 
@@ -3244,13 +3258,21 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
       var b = fetch(CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent("APPEALDONE-*") + "&select=id,at,data&order=at.desc&limit=200" + k, {cache:"no-store"})
         .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
-      return Promise.all([a, b]).then(function(res){
+      var c = fetch(CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent("APPEALSUP-*") + "&select=id,at,data&order=at.desc&limit=200" + k, {cache:"no-store"})
+        .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
+      return Promise.all([a, b, c]).then(function(res){
         var done = {};
         (res[1] || []).forEach(function(r){
           var d = asObj(r.data);
           if (!d.appealId) return;
           var cur = done[d.appealId];
           if (!cur || Number(d.at || 0) > cur.at) done[d.appealId] = {at:Number(d.at || 0), result:d.result || "ok", reply:d.reply || ""};
+        });
+        var sups = {};
+        (res[2] || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (!d.appealId) return;
+          (sups[d.appealId] = sups[d.appealId] || []).push({text:d.text || "", at:Number(d.at || r.at || 0)});
         });
         var me = accountKey(), out = [];
         (res[0] || []).forEach(function(r){
@@ -3259,7 +3281,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
           if (!(d.owner === me || (d.dev && d.dev === MY_DEV))) return;
           var st = done[r.id];
           out.push({id:r.id, target:d.target || "", text:d.text || "", at:Number(d.at || r.at || 0),
-            refund:d.refund || null, done:!!st, result:st ? st.result : "", reply:st ? st.reply : ""});
+            refund:d.refund || null, sups:(sups[r.id] || []).sort(function(p, q){ return q.at - p.at; }),
+            done:!!st, result:st ? st.result : "", reply:st ? st.reply : ""});
         });
         out.sort(function(x, y){ return (x.done ? 1 : 0) - (y.done ? 1 : 0) || y.at - x.at; });
         cache = out;
@@ -3276,17 +3299,24 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (!cache.length){ listEl.innerHTML = '<p class="my-empty">还没有申诉记录</p>'; return; }
       listEl.innerHTML = cache.map(function(x){
         var isRf = x.target === "refund";
+        var hasSup = !!(x.sups && x.sups.length);
         var badge, cls;
-        if (!x.done){ badge = isRf ? "审核中" : "待处理"; cls = "wait"; }
+        if (!x.done || x.result === "pending"){ badge = hasSup ? "已补充 · 待审核" : (isRf ? "审核中" : "待处理"); cls = "wait"; }
         else if (x.result === "need"){ badge = "需补充材料"; cls = "need"; }
         else if (x.result === "ok"){ badge = isRf ? "退款通过 ✓" : "申诉成功 ✓"; cls = "ok"; }
         else { badge = isRf ? "退款驳回 ✕" : "申诉失败 ✕"; cls = "bad"; }
         var res = "";
-        if (x.done){
+        if (x.done && x.result !== "pending"){
           var head = x.result === "ok" ? (isRf ? "审核结果：已通过，退款按原路退回" : "处理结果：已通过")
             : x.result === "need" ? "需要补充材料" : (isRf ? "审核结果：未通过" : "处理结果：未通过");
           res = '<div class="my-ap-res">' + head + (x.reply ? " · " + esc(x.reply) : "") + '</div>';
         }
+        var supBtn = (x.result === "need")
+          ? '<button class="my-sup" type="button" data-sup="' + esc(x.id) + '">补充材料</button>'
+          : "";
+        var supNote = hasSup
+          ? ('<div class="my-ap-sup">已补充 ' + x.sups.length + ' 次 · 最近 ' + fmtAt(x.sups[0].at) + '</div>')
+          : "";
         var body;
         if (x.refund){
           var rf = x.refund;
@@ -3304,9 +3334,56 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
           + '<div class="my-ap-top"><span class="my-tag">' + esc(AP_TYPE[x.target] || "其他") + '</span>'
           + '<span class="my-badge ' + cls + '">' + badge + '</span></div>'
           + '<div class="my-ap-date">' + fmtAt(x.at) + ' · 编号 ' + esc(String(x.id).slice(-4)) + '</div>'
-          + body + res + '</div>';
+          + body + res + supNote + supBtn + '</div>';
       }).join("");
     }
+    /* ---- 补充材料 ---- */
+    var supGate = $("#supGate"), supText = $("#supText"), supReq = $("#supReq"), supErrEl = $("#supErr");
+    var supCount = $("#supCount"), supSubmitBtn = $("#supSubmit"), supTarget = null, supBusy = false;
+    function supErr(m){ supErrEl.textContent = m || ""; supErrEl.hidden = !m; }
+    function openSup(id){
+      var it = cache.filter(function(x){ return x.id === id; })[0];
+      if (!it) return;
+      supTarget = it;
+      supText.value = "";
+      supCount.textContent = "0 / 500";
+      supErr("");
+      supReq.textContent = it.reply ? ("客服要求：" + it.reply) : "按要求补充后重新提交，客服会再次审核。";
+      supGate.hidden = false;
+      setTimeout(function(){ try{ supText.focus(); }catch(e){} }, 200);
+    }
+    function closeSup(){ supGate.hidden = true; }
+    listEl.addEventListener("click", function(e){
+      var b = e.target.closest("[data-sup]");
+      if (!b) return;
+      openSup(b.getAttribute("data-sup"));
+    });
+    supText.addEventListener("input", function(){ supCount.textContent = supText.value.length + " / 500"; });
+    $("#supClose").addEventListener("click", closeSup);
+    supGate.addEventListener("click", function(e){ if (e.target === supGate) closeSup(); });
+    supSubmitBtn.addEventListener("click", function(){
+      if (supBusy || !supTarget) return;
+      var t = String(supText.value || "").trim();
+      if (t.length < 5){ supErr("请把补充内容写清楚一点，至少 5 个字"); return; }
+      supBusy = true; supSubmitBtn.disabled = true; supSubmitBtn.textContent = "提交中…";
+      var me = accountKey(), at = Date.now(), aid = supTarget.id;
+      var row1 = {id:"APPEALSUP-" + aid + "-" + at, at:at, data:{kind:"appealsup", appealId:aid, text:t, at:at, owner:me, dev:MY_DEV}};
+      var row2 = {id:"APPEALDONE-" + aid + "-" + (at + 1), at:at + 1, data:{kind:"appealdone", appealId:aid, result:"pending", at:at + 1, by:"user"}};
+      sbForm("/rest/v1/submissions", row1).then(function(){
+        try{ mirrorUpsert(row1).catch(function(){}); }catch(e){}
+        return sbForm("/rest/v1/submissions", row2).catch(function(){});
+      }).then(function(){
+        try{ mirrorUpsert(row2).catch(function(){}); }catch(e){}
+        supBusy = false; supSubmitBtn.disabled = false; supSubmitBtn.textContent = "提交补充";
+        closeSup();
+        toast("补充已提交 · 等待客服复审");
+        apGet();
+      }, function(){
+        supBusy = false; supSubmitBtn.disabled = false; supSubmitBtn.textContent = "提交补充";
+        supErr("提交失败，请检查网络后重试");
+      });
+    });
+
     function closeMy(){
       myGate.hidden = true;
       if (timer){ clearInterval(timer); timer = null; }

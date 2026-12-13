@@ -550,6 +550,11 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
 .ap-rf span{flex:0 0 auto;color:var(--text-dim);font-size:11.5px}
 .ap-rf b{font-weight:600;word-break:break-word}
 @media (max-width:640px){ .ap-rf{grid-template-columns:1fr} }
+.ap-head-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#apClean{padding:5px 11px;font-size:11.5px}
+.ap-sup{display:flex;flex-direction:column;gap:4px;padding:9px 11px;border-radius:11px;background:rgba(255,200,97,.08);border:1px solid rgba(255,200,97,.26)}
+.ap-sup>div{font-size:11.5px;line-height:1.65;color:var(--text)}
+.ap-sup span{color:#ffc861;font-family:ui-monospace,monospace;margin-right:7px}
 .ap-reply{width:100%;height:32px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);font-family:inherit;font-size:12px}
 .card-row-btns .ghost-btn{padding:6px 10px;font-size:11.5px;white-space:nowrap}
 .card-row-time{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;gap:1px}
@@ -708,7 +713,10 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
   <section class="board liquid" aria-labelledby="apTitle">
     <div class="notice-head">
       <h2 id="apTitle">用户申诉</h2>
-      <span class="notice-state" id="apState">还没有用户申诉</span>
+      <div class="ap-head-tools">
+        <span class="notice-state" id="apState">还没有用户申诉</span>
+        <button class="ghost-btn" id="apClean" type="button">清理已完成</button>
+      </div>
     </div>
     <div class="ap-list" id="apList"><p class="cs-empty">用户提交申诉后会实时出现在这里</p></div>
     <p class="cs-empty">点「判定成功」或「判定失败」即处理完成，用户端「我的 · 申诉」会显示绿色对勾或红色叉。</p>
@@ -1888,8 +1896,10 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       .then(function(r){ return r.json(); });
     var b = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("APPEALDONE-*") + "&select=id,at,data&order=at.desc&limit=400")
       .then(function(r){ return r.json(); });
-    return Promise.allSettled([a, b]).then(function(res){
-      var done = {}, list = [];
+    var c = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("APPEALSUP-*") + "&select=id,at,data&order=at.desc&limit=400")
+      .then(function(r){ return r.json(); });
+    return Promise.allSettled([a, b, c]).then(function(res){
+      var done = {}, list = {}, sups = {};
       if (res[1].status === "fulfilled"){
         (res[1].value || []).forEach(function(r){
           var d = asObj(r.data);
@@ -1898,21 +1908,34 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
           if (!cur || Number(d.at || 0) > cur.at) done[d.appealId] = {at:Number(d.at || 0), result:d.result || "ok", reply:d.reply || ""};
         });
       }
+      if (res[2] && res[2].status === "fulfilled"){
+        (res[2].value || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (!d.appealId) return;
+          (sups[d.appealId] = sups[d.appealId] || []).push({text:d.text || "", at:Number(d.at || r.at || 0)});
+        });
+      }
       if (res[0].status === "fulfilled"){
         (res[0].value || []).forEach(function(r){
           var d = asObj(r.data);
           if (d.kind !== "appeal") return;
           var st = done[r.id];
-          list.push({id:r.id, at:Number(d.at || r.at || 0), target:d.target || "", text:d.text || "",
+          list[r.id] = {id:r.id, at:Number(d.at || r.at || 0), target:d.target || "", text:d.text || "",
             owner:d.owner || "", dev:d.dev || "", uname:d.uname || "", refund:d.refund || null,
             user_type:d.user_type || "", user_number:d.user_number || "",
-            done:!!st, result:st ? st.result : "", reply:st ? st.reply : "", doneAt:st ? st.at : 0});
+            sups:(sups[r.id] || []).sort(function(p, q){ return q.at - p.at; }),
+            done:!!st, result:st ? st.result : "", reply:st ? st.reply : "", doneAt:st ? st.at : 0};
         });
       }
-      list.sort(function(x, y){ return (x.done ? 1 : 0) - (y.done ? 1 : 0) || y.at - x.at; });
-      appeals = list;
+      var arr = Object.keys(list).map(function(k){ return list[k]; });
+      arr.sort(function(x, y){
+        var px = (x.done && x.result !== "pending" && x.result !== "need") ? 1 : 0;
+        var py = (y.done && y.result !== "pending" && y.result !== "need") ? 1 : 0;
+        return px - py || y.at - x.at;
+      });
+      appeals = arr;
       apRender();
-      return list;
+      return arr;
     });
   }
   function apRender(){
@@ -1928,11 +1951,13 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     box.innerHTML = appeals.map(function(x){
       var who = x.uname || (x.user_number ? ((x.user_type === "qq" ? "QQ " : "手机 ") + x.user_number) : (x.owner || "未登录账号"));
       var isRf = x.target === "refund" || !!x.refund;
+      var finished = x.done && x.result !== "pending" && x.result !== "need";
+      var hasSup = !!(x.sups && x.sups.length);
       var doneCls = x.result === "ok" ? "ok" : (x.result === "need" ? "need" : "bad");
       var doneTxt = x.result === "ok" ? (isRf ? "已通过并退款 ✓" : "已判定成功 ✓")
-        : x.result === "need" ? "已要求补充材料"
+        : x.result === "need" ? "已要求补充材料 · 等用户补充"
         : (isRf ? "已驳回 ✕" : "已判定失败 ✕");
-      var acts = x.done
+      var acts = finished
         ? ('<div class="ap-done ' + doneCls + '">' + doneTxt
            + ' · ' + apDate(x.doneAt) + (x.reply ? ' · ' + csEsc(x.reply) : '') + '</div>')
         : ('<div class="ap-acts">'
@@ -1959,6 +1984,10 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
         + '<b>' + csEsc(who) + '</b></div>'
         + '<div class="ap-meta">' + apDate(x.at) + ' · 本机编号 ' + csEsc(x.dev || "未记录") + ' · 编号 ' + csEsc(String(x.id).slice(-4)) + '</div>'
         + (rfBox || ('<div class="ap-text">' + csEsc(x.text) + '</div>'))
+        + (hasSup ? ('<div class="ap-sup">' + x.sups.map(function(sp){
+            return '<div><span>' + apDate(sp.at) + '</span>' + csEsc(sp.text) + '</div>';
+          }).join("") + '</div>') : '')
+        + (x.result === "pending" ? '<div class="ap-done need">用户已补充 · 待重新审核</div>' : '')
         + acts + '</div>';
     }).join("");
   }
@@ -1976,6 +2005,51 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       return true;
     }, function(){ toast("提交失败，换个网络再试"); return false; });
   }
+  /* 清理已完成申诉：删掉主行 + 处理行 + 补充行，未处理的一律保留 */
+  function apClean(){
+    var gone = appeals.filter(function(x){ return x.done && x.result !== "pending" && x.result !== "need"; });
+    if (!gone.length){ toast("没有已完成的申诉可清理"); return Promise.resolve(false); }
+    var K = encodeURIComponent(CLOUD.key);
+    function del(q){ return fetch(CLOUD.url + "/rest/v1/submissions?" + q + "&apikey=" + K, {method:"DELETE"}).catch(function(){}); }
+    var jobs = [];
+    gone.forEach(function(x){
+      var aid = x.id;
+      jobs.push(del("id=like." + encodeURIComponent(aid)));
+      jobs.push(del("id=like." + encodeURIComponent("APPEALDONE-" + aid) + "*"));
+      jobs.push(del("id=like." + encodeURIComponent("APPEALSUP-" + aid) + "*"));
+    });
+    var ids = gone.map(function(x){ return x.id; });
+    try{
+      mirrorMutate(function(rows){
+        return rows.filter(function(r){
+          var id = String(r.id || "");
+          return !ids.some(function(aid){
+            return id === aid || id.indexOf("APPEALDONE-" + aid) === 0 || id.indexOf("APPEALSUP-" + aid) === 0;
+          });
+        });
+      }).catch(function(){});
+    }catch(e){}
+    return Promise.all(jobs).then(function(){
+      toast("已清理 " + gone.length + " 条已完成申诉");
+      return apRead();
+    });
+  }
+  (function apCleanUI(){
+    var btn = $("#apClean");
+    if (!btn) return;
+    var armed = false, t = null;
+    btn.addEventListener("click", function(){
+      if (!armed){
+        armed = true;
+        btn.textContent = "确认清理?";
+        t = setTimeout(function(){ armed = false; btn.textContent = "清理已完成"; }, 3200);
+        return;
+      }
+      clearTimeout(t); armed = false;
+      btn.textContent = "清理中…"; btn.disabled = true;
+      apClean().then(function(){ btn.textContent = "清理已完成"; btn.disabled = false; });
+    });
+  })();
   (function apUI(){
     var list = $("#apList");
     if (!list) return;
