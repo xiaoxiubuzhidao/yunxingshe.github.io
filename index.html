@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129c">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129d">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1333,6 +1333,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 .my-badge.wait{color:#ffc861}
 .my-badge.ok{color:#42d392}
 .my-badge.bad{color:#ff6b81}
+.my-badge.need{color:#ffa94d}
 .my-ap-date{font-size:11px;color:var(--text-dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .my-ap-text{margin:0;font-size:12px;line-height:1.65;color:var(--text-dim);white-space:pre-wrap;word-break:break-word}
 .my-ap-res{font-size:11.5px;line-height:1.6;color:var(--text)}
@@ -1343,6 +1344,35 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   .my-list{max-height:52vh}
   .appeal-card,.my-card{max-height:88vh}
 }
+
+/* 未成年退款向导 */
+.rf-flow{margin-top:12px}
+.rf-steps{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.rf-steps i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;
+  color:var(--text-dim);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:all .3s var(--q-pop)}
+.rf-steps i.on{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-deep));border-color:transparent;transform:scale(1.06)}
+.rf-tip{margin:0 0 10px;font-size:11.5px;line-height:1.6;color:var(--text-dim)}
+.rf-field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.rf-field>span{font-size:11.5px;color:var(--text-dim)}
+.rf-field input,.rf-field select,.rf-field textarea{width:100%;height:38px;padding:0 11px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.05);color:var(--text);font-family:inherit;font-size:13px}
+.rf-field textarea{height:76px;padding:9px 11px;line-height:1.6;resize:vertical}
+.rf-field input:focus,.rf-field select:focus,.rf-field textarea:focus{outline:none;border-color:rgba(162,148,248,.66);box-shadow:0 0 0 3px rgba(162,148,248,.14)}
+.rf-field select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text-dim) 50%),linear-gradient(135deg,var(--text-dim) 50%,transparent 50%);background-position:calc(100% - 16px) 16px,calc(100% - 11px) 16px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.rf-rule{margin-bottom:11px;padding:11px 12px;border-radius:13px;background:rgba(255,200,97,.08);border:1px solid rgba(255,200,97,.28)}
+.rf-rule b{display:block;font-size:12px;color:#ffc861;margin-bottom:5px}
+.rf-rule p{margin:0 0 3px;font-size:11.5px;line-height:1.65;color:var(--text-dim)}
+.rf-check{display:flex;gap:8px;align-items:flex-start;margin-top:4px;font-size:11.5px;line-height:1.6;color:var(--text-dim)}
+.rf-check input{margin-top:2px;width:15px;height:15px;accent-color:var(--accent)}
+.rf-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.rf-nav button{height:38px;padding:0 16px;border-radius:13px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);
+  color:var(--text);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .3s var(--q-pop)}
+.rf-nav button:active{transform:scale(.96)}
+#rfNext{background:linear-gradient(135deg,var(--accent),var(--accent-deep));border-color:transparent;color:#fff}
+#rfPrev[disabled]{opacity:.45;pointer-events:none}
+#rfHint{font-size:11.5px;color:var(--text-dim)}
+[data-theme="light"] .rf-rule{background:rgba(255,214,140,.28);border-color:rgba(214,160,40,.42)}
+[data-theme="light"] .rf-rule b{color:#a4690c}
 </style>
 </head>
 <body>
@@ -1615,7 +1645,50 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       <button type="button" data-ap="ban" aria-pressed="false">封号申诉</button>
     </div>
     <textarea id="appealText" maxlength="600" placeholder="详细说明：卡密编号 / 订单情况 / 账号，以及你希望怎么处理…"></textarea>
-    <div class="appeal-foot"><span id="appealCount">0 / 600</span><button id="appealSubmit" type="button">提交申诉</button></div>
+    <div class="appeal-foot" id="appealFoot"><span id="appealCount">0 / 600</span><button id="appealSubmit" type="button">提交申诉</button></div>
+
+    <div class="rf-flow" id="rfFlow" hidden>
+      <div class="rf-steps" aria-hidden="true">
+        <i data-step="1" class="on">1</i><i data-step="2">2</i><i data-step="3">3</i><i data-step="4">4</i>
+      </div>
+      <div class="rf-page" data-page="1">
+        <p class="rf-tip">先登记未成年人信息，需与充值账号实名一致。</p>
+        <label class="rf-field"><span>未成年人姓名</span><input id="rfName" maxlength="20" placeholder="真实姓名" autocomplete="off"></label>
+        <label class="rf-field"><span>出生年月</span><input id="rfBirth" type="month"></label>
+        <label class="rf-field"><span>充值所用账号</span><input id="rfGameAcc" maxlength="40" placeholder="工号 / 游戏账号 / 登录手机号" autocomplete="off"></label>
+      </div>
+      <div class="rf-page" data-page="2" hidden>
+        <p class="rf-tip">必须由监护人本人申请，审核期间会电话核实。</p>
+        <label class="rf-field"><span>监护人姓名</span><input id="rfGuardian" maxlength="20" placeholder="真实姓名" autocomplete="off"></label>
+        <label class="rf-field"><span>与未成年人关系</span><select id="rfRel"><option>父亲</option><option>母亲</option><option>其他法定监护人</option></select></label>
+        <label class="rf-field"><span>联系电话</span><input id="rfPhone" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="off"></label>
+      </div>
+      <div class="rf-page" data-page="3" hidden>
+        <p class="rf-tip">订单号在支付记录里能查到，金额按实际支付填写。</p>
+        <label class="rf-field"><span>订单号 / 支付单号</span><input id="rfOrder" maxlength="40" placeholder="支付凭证上的订单号" autocomplete="off"></label>
+        <label class="rf-field"><span>支付金额（元）</span><input id="rfAmount" inputmode="decimal" maxlength="12" placeholder="如 3000"></label>
+        <label class="rf-field"><span>支付时间</span><input id="rfPayTime" type="datetime-local"></label>
+        <label class="rf-field"><span>支付方式</span><select id="rfPay"><option>微信支付</option><option>支付宝</option><option>抖音支付</option><option>其他</option></select></label>
+      </div>
+      <div class="rf-page" data-page="4" hidden>
+        <div class="rf-rule">
+          <b>退款规则</b>
+          <p>1. 仅受理监护人本人提交的未成年人误充值申请，非监护人代为申请不予受理。</p>
+          <p>2. 审核 1–7 个工作日，期间客服可能电话回访核实，请保持电话畅通。</p>
+          <p>3. 审核通过后按原支付渠道退回，到账约 1–15 个工作日。</p>
+          <p>4. 退款成功后对应账号将被限制使用，已消费的道具与时长不予保留。</p>
+          <p>5. 同一订单请勿重复提交，信息不实将直接驳回。</p>
+        </div>
+        <label class="rf-field"><span>情况说明</span><textarea id="rfDesc" maxlength="400" placeholder="说明充值经过、孩子如何拿到支付密码等…"></textarea></label>
+        <label class="rf-check"><input type="checkbox" id="rfAgree"><span>我是该未成年人的监护人本人，以上信息真实有效，愿承担相应法律责任。</span></label>
+      </div>
+      <div class="rf-nav">
+        <button type="button" id="rfPrev">上一步</button>
+        <span id="rfHint">第 1 / 4 步</span>
+        <button type="button" id="rfNext">下一步</button>
+      </div>
+    </div>
+
     <p class="appeal-err" id="appealErr" hidden></p>
   </div>
 </div>
@@ -3001,15 +3074,125 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       picked = "";
       [].forEach.call(types.querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", "false"); });
       textEl.value = ""; cnt.textContent = "0 / 600"; apErr("");
+      if (rfFlow){
+        [].forEach.call(rfFlow.querySelectorAll("input,textarea,select"), function(el){
+          if (el.type === "checkbox") el.checked = false;
+          else if (el.tagName === "SELECT") el.selectedIndex = 0;
+          else el.value = "";
+        });
+        rfGoto(1);
+      }
+      syncMode();
       gate.hidden = false;
       setTimeout(function(){ try{ textEl.focus(); }catch(e){} }, 220);
     }
+    /* ---- 未成年退款：四步向导 ---- */
+    var rfFlow = $("#rfFlow"), rfStep = 1, rfBusy = false;
+    function rfVal(id){ var el = $(id); return el ? String(el.value || "").trim() : ""; }
+    function rfPages(){ return [].slice.call(rfFlow.querySelectorAll("[data-page]")); }
+    function syncMode(){
+      var isRf = picked === "refund";
+      textEl.hidden = isRf;
+      var foot = $("#appealFoot");
+      if (foot) foot.hidden = isRf;
+      rfFlow.hidden = !isRf;
+      if (isRf) rfGoto(1);
+      apErr("");
+    }
+    function rfGoto(n){
+      rfStep = Math.max(1, Math.min(4, n));
+      rfPages().forEach(function(p){ p.hidden = Number(p.getAttribute("data-page")) !== rfStep; });
+      [].forEach.call(rfFlow.querySelectorAll(".rf-steps i"), function(i){
+        i.classList.toggle("on", Number(i.getAttribute("data-step")) <= rfStep);
+      });
+      $("#rfHint").textContent = "第 " + rfStep + " / 4 步";
+      $("#rfPrev").disabled = rfStep === 1;
+      $("#rfNext").textContent = rfStep === 4 ? "提交申请" : "下一步";
+      apErr("");
+    }
+    function rfCheckStep(){
+      if (rfStep === 1){
+        if (rfVal("#rfName").length < 2) return "请填写未成年人真实姓名";
+        if (!rfVal("#rfBirth")) return "请选择出生年月";
+        if (rfVal("#rfGameAcc").length < 3) return "请填写充值所用账号";
+      }
+      if (rfStep === 2){
+        if (rfVal("#rfGuardian").length < 2) return "请填写监护人真实姓名";
+        if (!/^1\d{10}$/.test(rfVal("#rfPhone"))) return "请填写 11 位手机号";
+      }
+      if (rfStep === 3){
+        if (rfVal("#rfOrder").length < 5) return "请填写订单号 / 支付单号";
+        if (!(parseFloat(rfVal("#rfAmount")) > 0)) return "请填写正确的支付金额";
+        if (!rfVal("#rfPayTime")) return "请选择支付时间";
+      }
+      if (rfStep === 4){
+        if (rfVal("#rfDesc").length < 10) return "请把充值经过写清楚，至少 10 个字";
+        if (!$("#rfAgree").checked) return "请勾选监护人承诺后再提交";
+      }
+      return "";
+    }
+    function rfAge(birth){
+      if (!birth) return "";
+      var y = Number(birth.slice(0, 4)), m = Number(birth.slice(5, 7)) || 1;
+      var now = new Date();
+      return (now.getFullYear() - y - ((now.getMonth() + 1) < m ? 1 : 0)) + " 岁";
+    }
+    function rfSubmit(){
+      if (rfBusy) return;
+      var me = accountKey();
+      if (!me){ apErr("请先登录再提交申请"); return; }
+      var bad = rfCheckStep();
+      if (bad){ apErr(bad); return; }
+      var refund = {
+        minor: rfVal("#rfName"), birth: rfVal("#rfBirth"), age: rfAge(rfVal("#rfBirth")),
+        gameAcc: rfVal("#rfGameAcc"), guardian: rfVal("#rfGuardian"), relation: rfVal("#rfRel"),
+        phone: rfVal("#rfPhone"), order: rfVal("#rfOrder"), amount: rfVal("#rfAmount"),
+        payTime: rfVal("#rfPayTime"), pay: rfVal("#rfPay"), desc: rfVal("#rfDesc")
+      };
+      var text = "【未成年退款申请】\n"
+        + "未成年人：" + refund.minor + "（" + refund.birth + "，" + refund.age + "）\n"
+        + "充值账号：" + refund.gameAcc + "\n"
+        + "监护人：" + refund.guardian + "（" + refund.relation + "） 电话 " + refund.phone + "\n"
+        + "订单号：" + refund.order + "｜金额 " + refund.amount + " 元｜" + refund.pay + "｜" + refund.payTime + "\n"
+        + "说明：" + refund.desc;
+      rfBusy = true;
+      var btn = $("#rfNext");
+      btn.disabled = true; btn.textContent = "提交中…";
+      var at = Date.now();
+      var acct = state.account || {};
+      var row = {id:"APPEAL-" + at + "-" + Math.random().toString(36).slice(2, 6), at:at, data:{
+        kind:"appeal", target:"refund", text:text, at:at, owner:me, dev:MY_DEV, refund:refund,
+        user_type:acct.type || "", user_number:acct.number || "",
+        uname:(acct.type === "qq" ? "QQ " : "手机 ") + (acct.number || "")}};
+      sbForm("/rest/v1/submissions", row).then(function(){
+        try{ mirrorUpsert(row).catch(function(){}); }catch(e){}
+        rfBusy = false; btn.disabled = false; btn.textContent = "提交申请";
+        closeAp();
+        toast("退款申请已提交 · 审核 1–7 个工作日，可在「我的」看进度");
+        openMy(true);
+      }, function(){
+        rfBusy = false; btn.disabled = false; btn.textContent = "提交申请";
+        apErr("提交失败，请检查网络后重试");
+      });
+    }
+    $("#rfPrev").addEventListener("click", function(){ rfGoto(rfStep - 1); });
+    $("#rfNext").addEventListener("click", function(){
+      if (rfStep < 4){
+        var bad = rfCheckStep();
+        if (bad){ apErr(bad); return; }
+        rfGoto(rfStep + 1);
+        return;
+      }
+      rfSubmit();
+    });
+
     types.addEventListener("click", function(e){
       var b = e.target.closest("[data-ap]");
       if (!b) return;
       picked = b.getAttribute("data-ap");
       [].forEach.call(types.querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       apErr("");
+      syncMode();
     });
     textEl.addEventListener("input", function(){ cnt.textContent = textEl.value.length + " / 600"; });
     $("#appealOpen").addEventListener("click", openAp);
@@ -3091,13 +3274,18 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (myCount) myCount.textContent = cache.length + " 条";
       if (!cache.length){ listEl.innerHTML = '<p class="my-empty">还没有申诉记录</p>'; return; }
       listEl.innerHTML = cache.map(function(x){
+        var isRf = x.target === "refund";
         var badge, cls;
-        if (!x.done){ badge = "待处理"; cls = "wait"; }
-        else if (x.result === "ok"){ badge = "申诉成功 ✓"; cls = "ok"; }
-        else { badge = "申诉失败 ✕"; cls = "bad"; }
-        var res = x.done
-          ? ('<div class="my-ap-res">' + (x.result === "ok" ? "处理结果：已通过" : "处理结果：未通过") + (x.reply ? " · " + esc(x.reply) : "") + '</div>')
-          : "";
+        if (!x.done){ badge = isRf ? "审核中" : "待处理"; cls = "wait"; }
+        else if (x.result === "need"){ badge = "需补充材料"; cls = "need"; }
+        else if (x.result === "ok"){ badge = isRf ? "退款通过 ✓" : "申诉成功 ✓"; cls = "ok"; }
+        else { badge = isRf ? "退款驳回 ✕" : "申诉失败 ✕"; cls = "bad"; }
+        var res = "";
+        if (x.done){
+          var head = x.result === "ok" ? (isRf ? "审核结果：已通过，退款按原路退回" : "处理结果：已通过")
+            : x.result === "need" ? "需要补充材料" : (isRf ? "审核结果：未通过" : "处理结果：未通过");
+          res = '<div class="my-ap-res">' + head + (x.reply ? " · " + esc(x.reply) : "") + '</div>';
+        }
         return '<div class="my-ap">'
           + '<div class="my-ap-top"><span class="my-tag">' + esc(AP_TYPE[x.target] || "其他") + '</span>'
           + '<span class="my-badge ' + cls + '">' + badge + '</span></div>'
