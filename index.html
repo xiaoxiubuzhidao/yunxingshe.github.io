@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2318,7 +2318,6 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       .replace(/\s+/g, "").toUpperCase();
     cardErr.hidden = true;
     if (!raw){ cardErr.textContent = "请输入卡密"; cardErr.hidden = false; replay(cardInput, "pop", 520); return; }
-    if (burned[raw]){ cardErr.textContent = "该卡密已失效（时间已用完）"; cardErr.hidden = false; replay(cardInput, "pop", 520); return; }
     if (!Object.prototype.hasOwnProperty.call(CARDS, raw)){
       cardErr.textContent = "卡密无效，请检查后重试"; cardErr.hidden = false; replay(cardInput, "pop", 520); return;
     }
@@ -2342,6 +2341,14 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       return readCardClaim(raw);
     }).then(function(claim){
       if (banHitNow) return;
+      /* 云端查不到这张卡的占用记录 = 管理员重置过，本地失效标记与用尽的剩余一并清掉 */
+      if (!claim){
+        if (burned[raw]){ delete burned[raw]; writeJSON(KEY_BURN, burned); }
+        if (ledger[raw] !== undefined && !(Number(ledger[raw]) > 0)){
+          ledger[raw] = secs;
+          writeJSON(KEY_LEDGER, ledger);
+        }
+      }
       if (claimOffline && !(claim && claim.owner)){
         claim = null; /* 网络没通时不做占用判定，先让用户用上 */
       }
