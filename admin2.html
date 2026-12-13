@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1126e">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -518,6 +518,20 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
   .agate-card{padding:26px 18px 20px;border-radius:22px;}
   .agate-field input,.agate-btn{height:48px;font-size:16px;}
 }
+
+/* 卡密状态列表 */
+.card-list{display:flex;flex-direction:column;gap:9px;margin-top:12px;max-height:420px;overflow:auto}
+.card-row{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:16px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+[data-theme="light"] .card-row{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.95)}
+.card-row.is-ban{background:rgba(255,90,110,.10);border-color:rgba(255,90,110,.38)}
+.card-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.card-row-main strong{font-size:13px;letter-spacing:.04em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-row-main span{font-size:11.5px;color:var(--text-dim)}
+.card-row-time{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;gap:1px}
+.card-row-time em{font-style:normal;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.card-row-time span{font-size:11px;color:var(--text-dim)}
+.card-row.is-ban .card-row-time span{color:#ff9aa8}
 </style>
 </head>
 <body>
@@ -648,6 +662,15 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     </div>
     <div class="cs-list" id="banList"><p class="cs-empty">还没有用户记录</p></div>
     <p class="cs-empty">被封禁的账号打开前台会看到封禁页，不能提交、也不能发客服消息。</p>
+  </section>
+
+  <section class="board liquid" aria-labelledby="cardTitle">
+    <div class="notice-head">
+      <h2 id="cardTitle">卡密状态</h2>
+      <span class="notice-state" id="cardState">还没有用户启用卡密</span>
+    </div>
+    <div class="card-list" id="cardList"><p class="cs-empty">用户验证卡密后，卡密和剩余时间会自动出现在这里</p></div>
+    <p class="cs-empty">封禁后该卡密立刻不可用，用户前台会弹出「您的卡密已封禁，请切换卡密」，必须等待解封。</p>
   </section>
 
   <section class="board liquid" aria-labelledby="csTitle">
@@ -980,6 +1003,8 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     banRefresh();
     setTimeout(banRefresh, 2500);
     setInterval(function(){ if (!document.hidden) banRefresh(); }, 12000);
+    cardRead();
+    setInterval(function(){ if (!document.hidden) cardRead(); }, 8000);
   }
   if ($("#csForm")){
     $("#csForm").addEventListener("submit", csSend);
@@ -1178,6 +1203,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     return id === "NOTICE-1" || id === "SITE-1" || id === "BAN-1" || id === "DIAG-1"
       || id.indexOf("CARD-") === 0 || id.indexOf("NOTICE-") === 0 || id.indexOf("SITE-") === 0
       || id.indexOf("BAN-") === 0 || id.indexOf("MSG-") === 0 || id.indexOf("DIAG-") === 0
+      || id.indexOf("CBAN-") === 0
       || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0;
   }
   function cloudList(){
@@ -1698,6 +1724,102 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       banRender((res[1] && res[1].users) ? res[1].users : []);
     });
   }
+  /* ---------- 卡密状态 / 封禁 ---------- */
+  var cardStates = {};
+  function fmtClockMs(ms){
+    var t = Math.max(0, Math.floor(ms / 1000));
+    var d = Math.floor(t / 86400), h = Math.floor((t % 86400) / 3600), m = Math.floor((t % 3600) / 60);
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    if (d > 0) return d + " 天 " + p(h) + " 小时";
+    if (h > 0) return h + " 小时 " + p(m) + " 分";
+    return m + " 分钟";
+  }
+  function cardRead(){
+    var a = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("CARD-*") + "&select=at,data&order=at.desc&limit=300")
+      .then(function(r){ return r.json(); });
+    var b = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("CBAN-*") + "&select=at,data&order=at.desc&limit=300")
+      .then(function(r){ return r.json(); });
+    return Promise.allSettled([a, b]).then(function(res){
+      var map = {}, bmap = {};
+      if (res[0].status === "fulfilled"){
+        (res[0].value || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (d.kind !== "cardstate" || !d.code) return;
+          var cur = map[d.code];
+          if (!cur || Number(r.at || 0) > cur.at){
+            map[d.code] = {code:d.code, owner:d.owner || "", secs:Number(d.secs) || 0, exp:Number(d.exp) || 0,
+              tier:d.tier || "", staff:d.staff || "", user_type:d.user_type || "", user_number:d.user_number || "",
+              at:Number(r.at || 0), ban:false};
+          }
+        });
+      }
+      if (res[1].status === "fulfilled"){
+        (res[1].value || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (!d.code) return;
+          if (!bmap[d.code] || Number(r.at || 0) > bmap[d.code].at) bmap[d.code] = {at:Number(r.at || 0), ban:!!d.ban};
+        });
+      }
+      Object.keys(bmap).forEach(function(code){
+        if (map[code]) map[code].ban = bmap[code].ban;
+        else map[code] = {code:code, owner:"", secs:0, exp:0, tier:"", staff:"", user_type:"", user_number:"", at:bmap[code].at, ban:bmap[code].ban};
+      });
+      cardStates = map;
+      cardRender();
+      return map;
+    });
+  }
+  function cardRender(){
+    var box = $("#cardList"), st = $("#cardState");
+    if (!box) return;
+    var arr = Object.keys(cardStates).map(function(k){ return cardStates[k]; });
+    if (!arr.length){
+      box.innerHTML = '<p class="cs-empty">用户验证卡密后，卡密和剩余时间会自动出现在这里</p>';
+      if (st) st.textContent = "还没有用户启用卡密";
+      return;
+    }
+    arr.sort(function(x, y){ return (y.ban ? 1 : 0) - (x.ban ? 1 : 0) || y.at - x.at; });
+    var banned = arr.filter(function(x){ return x.ban; }).length;
+    if (st) st.textContent = "共 " + arr.length + " 张" + (banned ? " · 已封禁 " + banned + " 张" : "");
+    box.innerHTML = arr.map(function(c){
+      var leftTxt;
+      if (!c.secs) leftTxt = "永久";
+      else {
+        var left = Math.max(0, c.exp - Date.now());
+        leftTxt = left > 0 ? fmtClockMs(left) : "已用完";
+      }
+      var acc = c.user_number ? ((c.user_type === "qq" ? "QQ " : "手机 ") + c.user_number) : (c.owner ? c.owner : "未绑定账号");
+      return '<div class="card-row' + (c.ban ? " is-ban" : "") + '">'
+        + '<div class="card-row-main"><strong>' + csEsc(c.code) + '</strong>'
+        + '<span>' + csEsc(c.tier || "未知类型") + ' · ' + csEsc(acc) + (c.staff ? ' · 工号 ' + csEsc(c.staff) : '') + '</span></div>'
+        + '<div class="card-row-time"><em>' + leftTxt + '</em><span>' + (c.ban ? '已封禁' : '正常') + '</span></div>'
+        + '<button class="ghost-btn' + (c.ban ? '' : ' danger') + '" type="button" data-cardban="' + csEsc(c.code) + '" data-on="' + (c.ban ? '0' : '1') + '">' + (c.ban ? '解封' : '封禁') + '</button>'
+        + '</div>';
+    }).join("");
+  }
+  function cardBanWrite(code, ban){
+    var at = Date.now();
+    var row = {id:"CBAN-" + code + "-" + at, at:at, data:{code:code, ban:!!ban, at:at, by:"admin"}};
+    return sbForm("/rest/v1/submissions", row).then(function(){
+      if (cardStates[code]) cardStates[code].ban = !!ban;
+      cardRender();
+      mirrorUpsert(row).catch(function(){});
+      toast(ban ? ("已封禁卡密 " + code) : ("已解封卡密 " + code));
+      return true;
+    }, function(){ toast("操作失败，换个网络再试"); return false; });
+  }
+  (function cardBindUI(){
+    var list = $("#cardList");
+    if (!list) return;
+    list.addEventListener("click", function(e){
+      var btn = e.target.closest("[data-cardban]");
+      if (!btn) return;
+      btn.disabled = true;
+      cardBanWrite(btn.getAttribute("data-cardban"), btn.getAttribute("data-on") === "1")
+        .then(function(){ btn.disabled = false; });
+    });
+  })();
+
   /* ---------- 客服消息 ---------- */
   var csConvId = "", csListSig = "";
   function csEsc(v){

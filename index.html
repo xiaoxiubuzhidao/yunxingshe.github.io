@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1126e">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1267,6 +1267,30 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 @media (prefers-reduced-transparency:reduce){
   .liquid,.scene,.model,.chip{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+/* 卡密被封禁提示 */
+.cardban-gate{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgba(4,6,14,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cardban-card{width:min(400px,100%);padding:26px 22px;border-radius:26px;text-align:center;background:linear-gradient(160deg,rgba(255,90,110,.16),rgba(255,255,255,.05))}
+.cardban-ico{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:800;color:#ff9aa8;background:rgba(255,90,110,.14);border:1px solid rgba(255,90,110,.45)}
+.cardban-card h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.cardban-card p{margin-top:9px;font-size:13px;line-height:1.75;color:var(--text-dim)}
+.cardban-actions{display:flex;gap:10px;margin-top:18px}
+.cardban-actions .ghost-btn,.cardban-actions .submit-btn{flex:1;height:42px}
+[data-theme="light"] .cardban-gate{background:rgba(240,243,252,.72)}
+[data-theme="light"] .cardban-card{background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(255,235,240,.92))}
+
+/* ===== 移动端性能：砍掉高成本合成层，只留顶栏与音乐面板的模糊 ===== */
+@media (max-width:760px),(hover:none) and (pointer:coarse){
+  .veil{animation:none!important;filter:blur(32px)}
+  .scene-glow{filter:blur(44px)}
+  .grain{display:none!important}
+  .bg-veil::after{display:none}
+  .liquid{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .nav{backdrop-filter:blur(16px) saturate(150%)!important;-webkit-backdrop-filter:blur(16px) saturate(150%)!important}
+  .mx-dock{backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
+  .panel{box-shadow:0 14px 30px -28px rgba(0,0,0,.9)!important}
+  .toast{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
 </style>
 </head>
 <body>
@@ -1587,6 +1611,18 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     </div>
     <button class="gate-submit" id="profClose" type="button">返回</button>
     <button class="prof-logout" id="profLogout" type="button">退出登录</button>
+  </div>
+</div>
+
+<div class="cardban-gate" id="cardBanGate" hidden>
+  <div class="cardban-card">
+    <div class="cardban-ico">!</div>
+    <h3>您的卡密已封禁</h3>
+    <p>该卡密已被管理员封禁，暂时无法继续使用。<br>请切换其他卡密，或等待管理员解封。</p>
+    <div class="cardban-actions">
+      <button class="ghost-btn" id="cardBanSwitch" type="button">切换卡密</button>
+      <button class="submit-btn" id="cardBanClose" type="button">我知道了</button>
+    </div>
   </div>
 </div>
 
@@ -2165,6 +2201,58 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       }).catch(function(){});
     }catch(e){}
   }
+  /* 卡密状态上报：CARD-<CODE>-<at>，后台据此显示卡密、剩余时间 */
+  function cardStateWrite(code, secs, exp){
+    try{
+      var at = Date.now();
+      var row = {id:"CARD-" + code + "-" + at, at:at, data:{
+        kind:"cardstate", code:code, owner:accountKey(),
+        secs:Number(secs)||0, exp:Number(exp)||0,
+        tier:cardLabel(Number(secs)||0),
+        user_type:(state.account||{}).type||"", user_number:(state.account||{}).number||"",
+        staff:state.staffId||"", at:at
+      }};
+      return sbForm("/rest/v1/submissions", row).catch(function(){ return false; })
+        .then(function(ok){ try{ mirrorUpsert(row); }catch(e){} return ok; });
+    }catch(e){ return Promise.resolve(false); }
+  }
+  /* 封禁标记：CBAN-<CODE>-<at>，只由后台写入，前台只读 */
+  var cardBanned = false;
+  function readCardBan(code){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 4000) : null;
+    var path = "/rest/v1/submissions?id=like." + encodeURIComponent("CBAN-" + code + "*") + "&select=at,data&order=at.desc&limit=3";
+    return fetch(CLOUD.url + path + "&apikey=" + encodeURIComponent(CLOUD.key), {cache:"no-store", signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){ if (timer) clearTimeout(timer); return r.ok ? r.json() : []; })
+      .then(function(rows){
+        if (!rows || !rows.length) return false;
+        return !!asObj(rows[0].data).ban;
+      }).catch(function(){ if (timer) clearTimeout(timer); return false; });
+  }
+  function showCardBan(){
+    cardBanned = true;
+    var g = $("#cardBanGate");
+    if (g) g.hidden = false;
+  }
+  function checkCardBan(){
+    if (!activeCard){ cardBanned = false; return; }
+    readCardBan(activeCard.code).then(function(ban){
+      cardBanned = ban;
+      if (ban) showCardBan();
+    });
+  }
+  (function bindCardBanUI(){
+    var close = $("#cardBanClose"), sw = $("#cardBanSwitch");
+    if (close) close.addEventListener("click", function(){ $("#cardBanGate").hidden = true; });
+    if (sw) sw.addEventListener("click", function(){
+      $("#cardBanGate").hidden = true;
+      if (activeCard) cardUnbind.click();
+      setTimeout(function(){ try{ cardInput.focus(); cardInput.select(); }catch(e){} }, 260);
+    });
+    setInterval(function(){ if (!document.hidden) checkCardBan(); }, 45000);
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) checkCardBan(); });
+    setTimeout(checkCardBan, 1500);
+  })();
   function burnCard(){
     if (!activeCard) return;
     var code = activeCard.code;
@@ -2173,6 +2261,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     writeJSON(KEY_BURN, burned);
     writeJSON(KEY_LEDGER, ledger);
     cardSync(code, activeCard.secs / 3600, 0, "");
+    cardStateWrite(code, activeCard.secs, 0);
     activeCard = null;
     writeJSON(KEY_CARD, null);
     renderCard();
@@ -2233,7 +2322,16 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     cardBindBtn.disabled = true;
     function done(){ cardBindBtn.disabled = false; }
     function fail(msg){ cardErr.textContent = msg; cardErr.hidden = false; replay(cardInput, "pop", 520); done(); }
-    readCardClaim(raw).then(function(claim){
+    readCardBan(raw).then(function(bannedNow){
+      if (bannedNow){
+        cardBanned = true;
+        showCardBan();
+        fail("该卡密已被管理员封禁，请换一张");
+        return null;
+      }
+      return readCardClaim(raw);
+    }).then(function(claim){
+      if (claim === null) return;
       if (claimOffline && !(claim && claim.owner)){
         claim = null; /* 网络没通时不做占用判定，先让用户用上 */
       }
@@ -2253,6 +2351,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         cardErr.hidden = true;
         renderCard();
         if (persistPrefs) persistPrefs();
+        cardStateWrite(raw, secs, claim.exp || 0);
         replay(cardLive, "pop", 620);
         toast("这张卡是你已绑定的 · " + (secs ? "剩余 " + fmtSpan(leftMs) : "永久有效"));
         done();
@@ -2265,6 +2364,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
           cardErr.hidden = true;
           renderCard();
           if (persistPrefs) persistPrefs();
+          cardStateWrite(raw, 0, 0);
           replay(cardLive, "pop", 620);
           toast("永久卡已启用 · 仅本账号可用");
           done();
@@ -2283,6 +2383,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         ledger[raw] = remainSec;
         writeJSON(KEY_LEDGER, ledger);
         cardSync(raw, secs / 3600, Math.floor(remainSec / 60), state.staffId || "");
+        cardStateWrite(raw, secs, exp);
         cardErr.hidden = true;
         renderCard();
         if (persistPrefs) persistPrefs();
@@ -2302,6 +2403,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       writeJSON(KEY_CARD, null);
       renderCard();
       if (persistPrefs) persistPrefs();
+      cardStateWrite(codeP, 0, 0);
       toast("已解绑 " + codeP + " · 永久卡未扣时间");
       return;
     }
@@ -2318,6 +2420,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       ledger[code] = 0;
       writeJSON(KEY_LEDGER, ledger);
       cardSync(code, secs / 3600, 0, "");
+      cardStateWrite(code, secs, 0);
       renderCard();
       toast("已解绑 " + code + " · 时间不足扣除，该卡已失效");
       return;
@@ -2325,6 +2428,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     ledger[code] = after;
     writeJSON(KEY_LEDGER, ledger);
     cardSync(code, secs / 3600, Math.floor(after / 60), "");
+    cardStateWrite(code, secs, Date.now() + after * 1000);
     renderCard();
     if (persistPrefs) persistPrefs();
     replay(cardInput, "pop", 520);
@@ -2586,6 +2690,11 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     }
     if (!activeCard || cardRemainMs() <= 0){
       toast(activeCard ? "卡密时间已用完，请解绑后换一张" : "请先填写卡密，提交需要卡密");
+      return;
+    }
+    if (cardBanned){
+      showCardBan();
+      toast("您的卡密已封禁，请切换卡密");
       return;
     }
     if (state.map && !state.mode){
@@ -3509,7 +3618,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     cur.style.setProperty("--mx", tx.toFixed(1) + "%");
     cur.style.setProperty("--my", ty.toFixed(1) + "%");
   }
-  document.addEventListener("pointermove", function(e){
+  var finePointer = !(window.matchMedia && window.matchMedia("(hover:none)").matches);
+  if (finePointer) document.addEventListener("pointermove", function(e){
     var t = e.target;
     var box = (t && t.closest) ? t.closest(".liquid") : null;
     if (!box){ cur = null; return; }
