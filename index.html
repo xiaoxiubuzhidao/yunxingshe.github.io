@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1130a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1130b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -712,6 +712,9 @@ body.chat-open .chat-fab{display:none}
   .board{grid-template-columns:1.06fr 1fr;gap:16px}
   .panel-scene{grid-column:1 / -1}
   .panel-card{grid-column:1 / -1}
+  /* 工号密码与金额并排，凑成 2×2，页面更横向 */
+  .panel-creds,.panel-amount{grid-column:auto}
+  .panel-creds .creds{grid-template-columns:1fr 1fr}
   .panel{padding:20px 20px}
   .scenes{gap:12px}
   .scene{min-height:124px}
