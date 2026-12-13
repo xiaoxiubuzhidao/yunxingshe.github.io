@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127d">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127e">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2327,8 +2327,10 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     cardBindBtn.disabled = true;
     function done(){ cardBindBtn.disabled = false; }
     function fail(msg){ cardErr.textContent = msg; cardErr.hidden = false; replay(cardInput, "pop", 520); done(); }
+    var banHitNow = false;
     readCardBan(raw).then(function(bannedNow){
       if (bannedNow){
+        banHitNow = true;
         cardBanned = true;
         showCardBan();
         fail("该卡密已被管理员封禁，请换一张");
@@ -2336,7 +2338,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       }
       return readCardClaim(raw);
     }).then(function(claim){
-      if (claim === null) return;
+      if (banHitNow) return;
       if (claimOffline && !(claim && claim.owner)){
         claim = null; /* 网络没通时不做占用判定，先让用户用上 */
       }
