@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128c">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128d">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2293,7 +2293,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     renderCard();
     if (persistPrefs) persistPrefs();
     cardErr.textContent = "该卡密时间已到，已失效，请换一张";
-    cardErr.hidden = false;
+    cardErr.hidden = false; cardErr.classList.add("show");
     toast("卡密 " + code + " 时间到，已失效");
   }
   function renderCard(){
@@ -2317,7 +2317,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       cardBar.style.width = "100%";
       cardUnbind.textContent = "解绑卡密（永久卡不扣时间）";
       cardHint.textContent = "这张卡不受时长限制，可随时重新绑定";
-      cardErr.hidden = true;
+      cardErr.hidden = true; cardErr.classList.remove("show");
       return;
     }
     var left = cardRemainMs();
@@ -2328,7 +2328,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     var penalty = activeCard.secs === 18000 ? "2 小时" : (activeCard.secs === 5 ? "不扣时间" : "30 分钟");
     cardUnbind.textContent = "解绑卡密（" + (penalty === "不扣时间" ? "不扣时间" : "扣 " + penalty) + "）";
     cardHint.textContent = "剩余 " + fmtSpan(left) + (left < 60000 ? " · " + Math.floor(left / 1000) + " 秒" : "");
-    cardErr.hidden = true;
+    cardErr.hidden = true; cardErr.classList.remove("show");
   }
   function bindCard(){
     var raw = String(cardInput.value || "")
@@ -2336,19 +2336,19 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       .replace(/[\u2010-\u2015\u2212\uff0d]/g, "-")
       .replace(/[０-９Ａ-Ｚａ-ｚ]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
       .replace(/\s+/g, "").toUpperCase();
-    cardErr.hidden = true;
-    if (!raw){ cardErr.textContent = "请输入卡密"; cardErr.hidden = false; replay(cardInput, "pop", 520); return; }
+    cardErr.hidden = true; cardErr.classList.remove("show");
+    if (!raw){ cardErr.textContent = "请输入卡密"; cardErr.hidden = false; cardErr.classList.add("show"); replay(cardInput, "pop", 520); return; }
     if (!Object.prototype.hasOwnProperty.call(CARDS, raw)){
-      cardErr.textContent = "卡密无效，请检查后重试"; cardErr.hidden = false; replay(cardInput, "pop", 520); return;
+      cardErr.textContent = "卡密无效，请检查后重试"; cardErr.hidden = false; cardErr.classList.add("show"); replay(cardInput, "pop", 520); return;
     }
     var secs = CARDS[raw];
     var me = accountKey();
-    if (!me){ cardErr.textContent = "请先登录再绑定卡密"; cardErr.hidden = false; return; }
+    if (!me){ cardErr.textContent = "请先登录再绑定卡密"; cardErr.hidden = false; cardErr.classList.add("show"); return; }
     cardErr.textContent = "正在校验卡密是否已被占用…";
-    cardErr.hidden = false;
+    cardErr.hidden = false; cardErr.classList.add("show");
     cardBindBtn.disabled = true;
     function done(){ cardBindBtn.disabled = false; }
-    function fail(msg){ cardErr.textContent = msg; cardErr.hidden = false; replay(cardInput, "pop", 520); done(); }
+    function fail(msg){ cardErr.textContent = msg; cardErr.hidden = false; cardErr.classList.add("show"); replay(cardInput, "pop", 520); done(); }
     var banHitNow = false;
     readCardBan(raw).then(function(bannedNow){
       if (bannedNow){
@@ -2389,7 +2389,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         var leftMs = (!secs) ? 0 : (claim.exp ? Math.max(0, claim.exp - Date.now()) : secs * 1000);
         activeCard = {code:raw, secs:secs, baseMs:leftMs, startAt:Date.now(), exp:claim.exp || 0};
         writeJSON(KEY_CARD, activeCard);
-        cardErr.hidden = true;
+        cardErr.hidden = true; cardErr.classList.remove("show");
         renderCard();
         if (persistPrefs) persistPrefs();
         cardStateWrite(raw, secs, claim.exp || 0);
@@ -2402,7 +2402,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         return claimCard(raw, 0, 0).then(function(){
           activeCard = {code:raw, secs:0, baseMs:0, startAt:Date.now(), exp:0};
           writeJSON(KEY_CARD, activeCard);
-          cardErr.hidden = true;
+          cardErr.hidden = true; cardErr.classList.remove("show");
           renderCard();
           if (persistPrefs) persistPrefs();
           cardStateWrite(raw, 0, 0);
@@ -2425,7 +2425,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         writeJSON(KEY_LEDGER, ledger);
         cardSync(raw, secs / 3600, Math.floor(remainSec / 60), state.staffId || "");
         cardStateWrite(raw, secs, exp);
-        cardErr.hidden = true;
+        cardErr.hidden = true; cardErr.classList.remove("show");
         renderCard();
         if (persistPrefs) persistPrefs();
         replay(cardLive, "pop", 620);
