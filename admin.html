@@ -1964,7 +1964,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
            + '<input class="ap-reply" data-apreply="' + csEsc(x.id) + '" maxlength="80" placeholder="' + (isRf ? '退款说明 / 驳回原因 / 要补的材料' : '处理说明（可留空）') + '">'
            + '<button class="ghost-btn" type="button" data-apok="' + csEsc(x.id) + '">' + (isRf ? '通过并退款' : '判定成功') + '</button>'
            + '<button class="ghost-btn danger" type="button" data-apbad="' + csEsc(x.id) + '">' + (isRf ? '驳回' : '判定失败') + '</button>'
-           + (isRf ? '<button class="ghost-btn" type="button" data-apneed="' + csEsc(x.id) + '">要求补充材料</button>' : '')
+           + '<button class="ghost-btn" type="button" data-apneed="' + csEsc(x.id) + '">' + (isRf ? '要求补充材料' : '让对方补充') + '</button>' 
            + '</div>');
       var rfBox = "";
       if (x.refund){
