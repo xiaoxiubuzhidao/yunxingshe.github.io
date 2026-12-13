@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127f">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3205,18 +3205,39 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     });
   }
   var BAD_WORDS = ["傻逼","煞笔","沙比","撒比","妈的","他妈","草你妈","操你妈","你妈死","去死","死全家","狗东西","狗日的","贱人","婊子","尼玛","滚出去","滚蛋","废物","智障","脑残","变态","色情","黄色网站","黄片","黄网","成人片","三级片","无码","有码","情色","淫秽","淫荡","淫乱","手淫","自慰","撸管","打飞机","口交","肛交","性交","做爱","射精","高潮","乱伦","强奸","迷奸","轮奸","猥亵","嫖娼","卖淫","援交","包养","楼凤","特殊服务","全套服务","小姐上门","裸聊","裸照","裸体","露出","约炮","一夜情","开房","调教","性奴","奶子","阴茎","阴道","龟头","鸡巴","骚货","浪叫","变态","博彩","赌球","刷单","返利","代练","外挂","加微信","微信转账","支付宝转账","私聊我","fuck","shit","bitch","asshole","dick","porn","nude","naked","blowjob","handjob","masturbat","orgasm","hentai","onlyfans","nigger"];
+  /* 英文词单列，按词边界匹配 */
+  var EN_WORDS = BAD_WORDS.filter(function(w){ return /^[a-z]+$/.test(w); });
+  /* 正常表达白名单：先剔除再匹配，避免误报 */
+  var BAD_WHITE = ["露出笑容","露出微笑","露出笑脸","露出破绽","不露声色","高潮部分","高潮迭起","技术高潮","情绪高潮","废物利用","变态辣","变态反应","开房间","开房卡"];
   function langNorm(v){
-    return String(v || "")
+    var s = String(v == null ? "" : v)
       .replace(/[\u200b-\u200f\ufeff]/g, "")
-      .replace(/[\s\p{P}\p{S}]/gu, "")
       .replace(/[０-９Ａ-Ｚａ-ｚ]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
-      .toLowerCase();
+      .toLowerCase()
+      .replace(/[\s\p{P}\p{S}]/gu, "");
+    /* 汉字之间夹一个字母或数字是常见绕过写法，检测副本里直接抹掉 */
+    s = s.replace(/([\u4e00-\u9fa5])[a-z0-9](?=[\u4e00-\u9fa5])/g, "$1");
+    return s;
   }
   function langHit(text){
-    var n = langNorm(text);
+    var raw = String(text == null ? "" : text);
+    if (!raw) return "";
+    var low = raw.toLowerCase();
+    /* 英文词按词边界判断，避免子串误伤（如 news 里含 ws） */
+    for (var e = 0; e < EN_WORDS.length; e++){
+      var re = new RegExp("(?:^|[^a-z])" + EN_WORDS[e] + "(?:[^a-z]|$)");
+      if (re.test(low)) return EN_WORDS[e];
+    }
+    var n = langNorm(raw);
     if (!n) return "";
+    for (var k = 0; k < BAD_WHITE.length; k++){
+      var w = langNorm(BAD_WHITE[k]);
+      if (w) n = n.split(w).join("|");
+    }
     for (var i = 0; i < BAD_WORDS.length; i++){
-      if (n.indexOf(langNorm(BAD_WORDS[i])) >= 0) return BAD_WORDS[i];
+      if (/^[a-z]+$/.test(BAD_WORDS[i])) continue;
+      var bw = langNorm(BAD_WORDS[i]);
+      if (bw && n.indexOf(bw) >= 0) return BAD_WORDS[i];
     }
     return "";
   }
@@ -3234,6 +3255,27 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (btn) btn.disabled = false;
     }
   }
+  /* 后台维护的违禁词：取云端最新一份，合并进内置词库 */
+  (function langRemote(){
+    try{
+      if (typeof CLOUD === "undefined" || !CLOUD || !CLOUD.url) return;
+      setTimeout(function(){
+        var path = "/rest/v1/submissions?id=like." + encodeURIComponent("BADWORD-*") + "&select=at,data&order=at.desc&limit=1";
+        fetch(CLOUD.url + path + "&apikey=" + encodeURIComponent(CLOUD.key), {cache:"no-store"})
+          .then(function(r){ return r.ok ? r.json() : []; })
+          .then(function(rows){
+            if (!rows || !rows.length) return;
+            var ws = asObj(rows[0].data).words;
+            if (!ws || !ws.length) return;
+            ws.forEach(function(w){
+              w = String(w == null ? "" : w).trim();
+              if (w && BAD_WORDS.indexOf(w) < 0) BAD_WORDS.push(w);
+            });
+            EN_WORDS = BAD_WORDS.filter(function(x){ return /^[a-z]+$/.test(x); });
+          }).catch(function(){});
+      }, 1200);
+    }catch(e){}
+  })();
   function langRecord(conv, hit, text){
     var url = MIRROR_URL + "-lang-" + conv;
     fetch(url + "?t=" + Date.now(), {cache:"no-store"})

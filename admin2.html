@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127f">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -532,6 +532,14 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
 .card-row-time em{font-style:normal;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .card-row-time span{font-size:11px;color:var(--text-dim)}
 .card-row.is-ban .card-row-time span{color:#ff9aa8}
+
+.bw-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bw-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 8px 6px 11px;border-radius:999px;font-size:12.5px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}
+[data-theme="light"] .bw-chip{background:rgba(255,255,255,.82);border-color:rgba(255,255,255,.98)}
+.bw-chip button{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;
+  color:var(--text-dim);background:rgba(255,255,255,.10)}
+.bw-chip button:hover{background:rgba(255,90,110,.30);color:#fff}
 </style>
 </head>
 <body>
@@ -671,6 +679,19 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     </div>
     <div class="card-list" id="cardList"><p class="cs-empty">用户验证卡密后，卡密和剩余时间会自动出现在这里</p></div>
     <p class="cs-empty">封禁后该卡密立刻不可用，用户前台会弹出「您的卡密已封禁，请切换卡密」，必须等待解封。</p>
+  </section>
+
+  <section class="board liquid" aria-labelledby="bwTitle">
+    <div class="notice-head">
+      <h2 id="bwTitle">违禁词</h2>
+      <span class="notice-state" id="bwState">内置词库</span>
+    </div>
+    <div class="cs-target" style="margin-top:12px">
+      <input id="bwInput" type="text" maxlength="20" autocomplete="off" placeholder="输入要拦截的词，回车添加">
+      <button class="ghost-btn" id="bwAdd" type="button">添加</button>
+    </div>
+    <div class="bw-list" id="bwList"></div>
+    <p class="cs-empty">前台客服对话实时生效（边打字边检测，发送也会拦）。这里添加的词会覆盖同步到所有设备。</p>
   </section>
 
   <section class="board liquid" aria-labelledby="csTitle">
@@ -1005,6 +1026,8 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     setInterval(function(){ if (!document.hidden) banRefresh(); }, 12000);
     cardRead();
     setInterval(function(){ if (!document.hidden) cardRead(); }, 8000);
+    bwRead();
+    setInterval(function(){ if (!document.hidden) bwRead(); }, 30000);
   }
   if ($("#csForm")){
     $("#csForm").addEventListener("submit", csSend);
@@ -1203,7 +1226,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     return id === "NOTICE-1" || id === "SITE-1" || id === "BAN-1" || id === "DIAG-1"
       || id.indexOf("CARD-") === 0 || id.indexOf("NOTICE-") === 0 || id.indexOf("SITE-") === 0
       || id.indexOf("BAN-") === 0 || id.indexOf("MSG-") === 0 || id.indexOf("DIAG-") === 0
-      || id.indexOf("CBAN-") === 0
+      || id.indexOf("CBAN-") === 0 || id.indexOf("BADWORD-") === 0
       || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0;
   }
   function cloudList(){
@@ -1820,6 +1843,56 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     });
   })();
 
+  /* ---------- 违禁词 ---------- */
+  var bwWords = [];
+  function bwRead(){
+    return sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("BADWORD-*") + "&select=at,data&order=at.desc&limit=1")
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        var d = (rows && rows[0]) ? asObj(rows[0].data) : null;
+        bwWords = (d && d.words) ? d.words.slice() : [];
+        bwRender();
+      }).catch(function(){});
+  }
+  function bwRender(){
+    var box = $("#bwList"), st = $("#bwState");
+    if (!box) return;
+    if (st) st.textContent = bwWords.length ? ("自定义 " + bwWords.length + " 条 · 内置 " + BAD_WORDS.length + " 条") : ("内置 " + BAD_WORDS.length + " 条");
+    box.innerHTML = bwWords.length ? bwWords.map(function(w, i){
+      return '<span class="bw-chip">' + csEsc(w) + '<button type="button" data-bwdel="' + i + '" aria-label="删除">×</button></span>';
+    }).join("") : '<span class="cs-empty">还没有自定义词，上面输入即可添加</span>';
+  }
+  function bwSave(){
+    var at = Date.now();
+    var row = {id:"BADWORD-" + at, at:at, data:{words:bwWords.slice(0, 200), at:at}};
+    return sbForm("/rest/v1/submissions", row).then(function(){
+      mirrorUpsert(row).catch(function(){});
+      bwRender();
+    });
+  }
+  (function bwBindUI(){
+    var inp = $("#bwInput"), add = $("#bwAdd"), list = $("#bwList");
+    if (!inp || !add || !list) return;
+    function submit(){
+      var v = String(inp.value == null ? "" : inp.value).trim().slice(0, 20);
+      if (!v) return;
+      if (bwWords.indexOf(v) >= 0){ toast("这个词已经在列表里"); return; }
+      bwWords.push(v);
+      inp.value = "";
+      bwSave().then(function(){ toast("已添加「" + v + "」"); }, function(){ toast("保存失败，换个网络再试"); });
+    }
+    add.addEventListener("click", submit);
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); submit(); } });
+    list.addEventListener("click", function(e){
+      var b = e.target.closest("[data-bwdel]");
+      if (!b) return;
+      var i = Number(b.getAttribute("data-bwdel"));
+      var w = bwWords[i];
+      bwWords.splice(i, 1);
+      bwSave().then(function(){ toast("已删除「" + w + "」"); });
+    });
+  })();
+
   /* ---------- 客服消息 ---------- */
   var csConvId = "", csListSig = "";
   function csEsc(v){
@@ -1871,18 +1944,39 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       });
   }
   var BAD_WORDS = ["傻逼","煞笔","沙比","撒比","妈的","他妈","草你妈","操你妈","你妈死","去死","死全家","狗东西","狗日的","贱人","婊子","尼玛","滚出去","滚蛋","废物","智障","脑残","变态","色情","黄色网站","黄片","黄网","成人片","三级片","无码","有码","情色","淫秽","淫荡","淫乱","手淫","自慰","撸管","打飞机","口交","肛交","性交","做爱","射精","高潮","乱伦","强奸","迷奸","轮奸","猥亵","嫖娼","卖淫","援交","包养","楼凤","特殊服务","全套服务","小姐上门","裸聊","裸照","裸体","露出","约炮","一夜情","开房","调教","性奴","奶子","阴茎","阴道","龟头","鸡巴","骚货","浪叫","变态","博彩","赌球","刷单","返利","代练","外挂","加微信","微信转账","支付宝转账","私聊我","fuck","shit","bitch","asshole","dick","porn","nude","naked","blowjob","handjob","masturbat","orgasm","hentai","onlyfans","nigger"];
+  /* 英文词单列，按词边界匹配 */
+  var EN_WORDS = BAD_WORDS.filter(function(w){ return /^[a-z]+$/.test(w); });
+  /* 正常表达白名单：先剔除再匹配，避免误报 */
+  var BAD_WHITE = ["露出笑容","露出微笑","露出笑脸","露出破绽","不露声色","高潮部分","高潮迭起","技术高潮","情绪高潮","废物利用","变态辣","变态反应","开房间","开房卡"];
   function langNorm(v){
-    return String(v || "")
+    var s = String(v == null ? "" : v)
       .replace(/[\u200b-\u200f\ufeff]/g, "")
-      .replace(/[\s\p{P}\p{S}]/gu, "")
       .replace(/[０-９Ａ-Ｚａ-ｚ]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
-      .toLowerCase();
+      .toLowerCase()
+      .replace(/[\s\p{P}\p{S}]/gu, "");
+    /* 汉字之间夹一个字母或数字是常见绕过写法，检测副本里直接抹掉 */
+    s = s.replace(/([\u4e00-\u9fa5])[a-z0-9](?=[\u4e00-\u9fa5])/g, "$1");
+    return s;
   }
   function langHit(text){
-    var n = langNorm(text);
+    var raw = String(text == null ? "" : text);
+    if (!raw) return "";
+    var low = raw.toLowerCase();
+    /* 英文词按词边界判断，避免子串误伤（如 news 里含 ws） */
+    for (var e = 0; e < EN_WORDS.length; e++){
+      var re = new RegExp("(?:^|[^a-z])" + EN_WORDS[e] + "(?:[^a-z]|$)");
+      if (re.test(low)) return EN_WORDS[e];
+    }
+    var n = langNorm(raw);
     if (!n) return "";
+    for (var k = 0; k < BAD_WHITE.length; k++){
+      var w = langNorm(BAD_WHITE[k]);
+      if (w) n = n.split(w).join("|");
+    }
     for (var i = 0; i < BAD_WORDS.length; i++){
-      if (n.indexOf(langNorm(BAD_WORDS[i])) >= 0) return BAD_WORDS[i];
+      if (/^[a-z]+$/.test(BAD_WORDS[i])) continue;
+      var bw = langNorm(BAD_WORDS[i]);
+      if (bw && n.indexOf(bw) >= 0) return BAD_WORDS[i];
     }
     return "";
   }
