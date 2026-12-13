@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129i">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129j">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3129,6 +3129,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (rfStep === 1){
         if (rfVal("#rfName").length < 2) return "请填写未成年人真实姓名";
         if (!rfVal("#rfBirth")) return "请选择出生年月";
+        var agN = rfAgeNum(rfVal("#rfBirth"));
+        if (!(agN >= 1 && agN <= 17)) return "未成年退款需未满 18 周岁，请核对出生年月";
         if (rfVal("#rfGameAcc").length < 3) return "请填写充值所用账号";
       }
       if (rfStep === 2){
@@ -3137,21 +3139,29 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       }
       if (rfStep === 3){
         if (rfVal("#rfOrder").length < 5) return "请填写订单号 / 支付单号";
-        if (!(parseFloat(rfVal("#rfAmount")) > 0)) return "请填写正确的支付金额";
+        var amtClean = rfMoney(rfVal("#rfAmount"));
+        if (!/^\d+(\.\d{1,2})?$/.test(amtClean) || !(parseFloat(amtClean) > 0)) return "支付金额只能填数字，例如 3000";
         if (!rfVal("#rfPayTime")) return "请选择支付时间";
       }
       if (rfStep === 4){
         if (rfVal("#rfDesc").length < 10) return "请把充值经过写清楚，至少 10 个字";
+        var rfHit = langHit(rfVal("#rfDesc"));
+        if (rfHit) return "说明里含违规词「" + rfHit + "」，请修改后再提交";
         if (!$("#rfAgree").checked) return "请勾选监护人承诺后再提交";
       }
       return "";
     }
-    function rfAge(birth){
-      if (!birth) return "";
+    function rfAgeNum(birth){
+      if (!birth) return -1;
       var y = Number(birth.slice(0, 4)), m = Number(birth.slice(5, 7)) || 1;
       var now = new Date();
-      return (now.getFullYear() - y - ((now.getMonth() + 1) < m ? 1 : 0)) + " 岁";
+      return now.getFullYear() - y - ((now.getMonth() + 1) < m ? 1 : 0);
     }
+    function rfAge(birth){
+      var a = rfAgeNum(birth);
+      return a >= 0 ? (a + " 岁") : "";
+    }
+    function rfMoney(v){ return String(v || "").replace(/[^\d.]/g, ""); }
     function rfSubmit(){
       if (rfBusy) return;
       var me = accountKey();
@@ -3161,8 +3171,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       var refund = {
         minor: rfVal("#rfName"), birth: rfVal("#rfBirth"), age: rfAge(rfVal("#rfBirth")),
         gameAcc: rfVal("#rfGameAcc"), guardian: rfVal("#rfGuardian"), relation: rfVal("#rfRel"),
-        phone: rfVal("#rfPhone"), order: rfVal("#rfOrder"), amount: rfVal("#rfAmount"),
-        payTime: rfVal("#rfPayTime"), pay: rfVal("#rfPay"), desc: rfVal("#rfDesc")
+        phone: rfVal("#rfPhone"), order: rfVal("#rfOrder"), amount: rfMoney(rfVal("#rfAmount")),
+        payTime: rfVal("#rfPayTime"), pay: rfVal("#rfPay"), desc: rfVal("#rfDesc"), amountNum: rfMoney(rfVal("#rfAmount"))
       };
       var text = "【未成年退款申请】\n"
         + "未成年人：" + refund.minor + "（" + refund.birth + "，" + refund.age + "）\n"
@@ -3222,6 +3232,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (!picked){ apErr("请先选择申诉类型"); return; }
       var t = String(textEl.value || "").trim();
       if (t.length < 5){ apErr("请把情况写清楚一点，至少 5 个字"); return; }
+      var hitW = langHit(t);
+      if (hitW){ apErr("内容里含违规词「" + hitW + "」，请修改后再提交"); return; }
       busy = true; submitBtn.disabled = true; submitBtn.textContent = "提交中…";
       var at = Date.now();
       var acct = state.account || {};
@@ -3365,6 +3377,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (supBusy || !supTarget) return;
       var t = String(supText.value || "").trim();
       if (t.length < 5){ supErr("请把补充内容写清楚一点，至少 5 个字"); return; }
+      var hitS = langHit(t);
+      if (hitS){ supErr("内容里含违规词「" + hitS + "」，请修改后再提交"); return; }
       supBusy = true; supSubmitBtn.disabled = true; supSubmitBtn.textContent = "提交中…";
       var me = accountKey(), at = Date.now(), aid = supTarget.id;
       var row1 = {id:"APPEALSUP-" + aid + "-" + at, at:at, data:{kind:"appealsup", appealId:aid, text:t, at:at, owner:me, dev:MY_DEV}};

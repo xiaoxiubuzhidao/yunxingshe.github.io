@@ -1988,6 +1988,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
             return '<div><span>' + apDate(sp.at) + '</span>' + csEsc(sp.text) + '</div>';
           }).join("") + '</div>') : '')
         + (x.result === "pending" ? '<div class="ap-done need">用户已补充 · 待重新审核</div>' : '')
+        + (x.result === "need" ? '<div class="ap-done need">已要求补充材料 · ' + apDate(x.doneAt) + (x.reply ? ' · ' + csEsc(x.reply) : '') + '</div>' : '')
         + acts + '</div>';
     }).join("");
   }
