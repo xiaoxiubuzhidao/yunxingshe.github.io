@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127c">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127d">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2138,8 +2138,9 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     claimOffline = false;
     var rid = claimRowId(code);
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 3000) : null;
-    var sb = fetch(CLOUD.url + "/rest/v1/submissions?id=eq." + encodeURIComponent(rid) + "&select=at,data&apikey=" + encodeURIComponent(CLOUD.key), {
+    var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 4000) : null;
+    /* 一次取回：占用行 CARD-<code> + 状态行 CARD-<code>-<at>，后者携带最新剩余时间 */
+    var sb = fetch(CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent(rid + "*") + "&select=id,at,data&order=at.desc&limit=20&apikey=" + encodeURIComponent(CLOUD.key), {
       cache:"no-store",
       signal: ctrl ? ctrl.signal : undefined
     }).then(function(r){ if (timer) clearTimeout(timer); return r.ok ? r.json() : []; }).catch(function(){ if (timer) clearTimeout(timer); return []; });
@@ -2147,14 +2148,22 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       mirrorRead().catch(function(){ return null; }),
       new Promise(function(res){ setTimeout(function(){ res(null); }, 1800); })
     ]).then(function(snap){
-      return (snap && snap.rows) ? snap.rows.filter(function(r){ return r.id === rid; }) : [];
+      return (snap && snap.rows) ? snap.rows.filter(function(r){ return String(r.id || "").indexOf(rid) === 0; }) : [];
     });
     return Promise.all([sb, mir]).then(function(res){
       var all = (res[0] || []).concat(res[1] || []);
       if (!all.length) return null;
-      all.sort(function(a, b){ return Number(b.at || 0) - Number(a.at || 0); });
-      var d = asObj(all[0].data);
-      return {owner:d.owner || "", exp:Number(d.exp) || 0, secs:Number(d.secs) || 0, at:Number(all[0].at || 0)};
+      var best = null, claimRow = null;
+      all.forEach(function(r){
+        var d = asObj(r.data), at = Number(r.at || 0);
+        if (d.kind === "cardstate" && d.owner && (!best || at > best.at)){
+          best = {at:at, owner:d.owner, exp:Number(d.exp) || 0, secs:Number(d.secs) || 0};
+        }
+        if (String(r.id || "") === rid && !claimRow){
+          claimRow = {at:at, owner:d.owner || "", exp:Number(d.exp) || 0, secs:Number(d.secs) || 0};
+        }
+      });
+      return best || claimRow;
     });
   }
   function claimCard(code, exp, secs){
