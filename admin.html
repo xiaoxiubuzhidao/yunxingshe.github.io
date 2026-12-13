@@ -1947,7 +1947,12 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       return;
     }
     var wait = appeals.filter(function(x){ return !x.done; }).length;
-    if (st) st.textContent = "共 " + appeals.length + " 条" + (wait ? " · 待处理 " + wait + " 条" : " · 全部已处理");
+    var supN = appeals.filter(function(x){ return x.result === "need"; }).length;
+    var stat = "共 " + appeals.length + " 条";
+    if (wait) stat += " · 待处理 " + wait + " 条";
+    if (supN) stat += " · 等用户补充 " + supN + " 条";
+    if (!wait && !supN) stat += " · 全部已处理";
+    if (st) st.textContent = stat;
     box.innerHTML = appeals.map(function(x){
       var who = x.uname || (x.user_number ? ((x.user_type === "qq" ? "QQ " : "手机 ") + x.user_number) : (x.owner || "未登录账号"));
       var isRf = x.target === "refund" || !!x.refund;
