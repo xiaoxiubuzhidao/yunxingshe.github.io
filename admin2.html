@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128d">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128e">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1858,12 +1858,23 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
   (function cardBindUI(){
     var list = $("#cardList");
     if (!list) return;
+    var armed = 0, armedCode = "";
     list.addEventListener("click", function(e){
       var un = e.target.closest("[data-unclaim]");
       if (un){
-        if (!window.confirm("解绑后这张卡可以被任何人重新绑定，确定？")) return;
-        un.disabled = true;
-        cardUnclaim(un.getAttribute("data-unclaim")).then(function(){ un.disabled = false; });
+        var code = un.getAttribute("data-unclaim");
+        if (armed && armedCode === code){
+          armed = 0;
+          un.textContent = "解绑";
+          un.disabled = true;
+          cardUnclaim(code).then(function(){ un.disabled = false; });
+        } else {
+          armed = 1; armedCode = code;
+          un.textContent = "确认解绑?";
+          setTimeout(function(){
+            if (armed && armedCode === code){ armed = 0; un.textContent = "解绑"; }
+          }, 3200);
+        }
         return;
       }
       var btn = e.target.closest("[data-cardban]");
