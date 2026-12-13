@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127b">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127c">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2143,7 +2143,10 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       cache:"no-store",
       signal: ctrl ? ctrl.signal : undefined
     }).then(function(r){ if (timer) clearTimeout(timer); return r.ok ? r.json() : []; }).catch(function(){ if (timer) clearTimeout(timer); return []; });
-    var mir = mirrorRead().catch(function(){ return null; }).then(function(snap){
+    var mir = Promise.race([
+      mirrorRead().catch(function(){ return null; }),
+      new Promise(function(res){ setTimeout(function(){ res(null); }, 1800); })
+    ]).then(function(snap){
       return (snap && snap.rows) ? snap.rows.filter(function(r){ return r.id === rid; }) : [];
     });
     return Promise.all([sb, mir]).then(function(res){
@@ -2156,12 +2159,12 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   }
   function claimCard(code, exp, secs){
     var row = {id:claimRowId(code), at:Date.now(), data:{kind:"card", code:code, owner:accountKey(), exp:exp, secs:secs}};
-    /* 表单编码写入：不触发 CORS 预检，受限网络也能登记成功 */
-    var sb = sbForm("/rest/v1/submissions", row).catch(function(){ throw new Error("claim failed"); });
-    var mir = mirrorUpsert(row).catch(function(){ throw new Error("claim failed"); });
-    return Promise.allSettled([sb, mir]).then(function(res){
-      if (res[0].status === "rejected" && res[1].status === "rejected") throw new Error("云端不可达");
+    /* 主通道用表单编码写入（不触发预检）；备用通道异步补写，绝不阻塞绑定 */
+    return sbForm("/rest/v1/submissions", row).then(function(){
+      try{ mirrorUpsert(row).catch(function(){}); }catch(e){}
       return true;
+    }, function(){
+      return mirrorUpsert(row).then(function(){ return true; }, function(){ throw new Error("云端不可达"); });
     });
   }
   function fmtClock(ms){
@@ -2491,14 +2494,18 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       var v = obj[k];
       parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(typeof v === "string" ? v : JSON.stringify(v)));
     });
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var tm = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 9000) : null;
     return fetch(CLOUD.url + path + (path.indexOf("?") >= 0 ? "&" : "?") + "apikey=" + encodeURIComponent(CLOUD.key), {
       method:"POST",
       headers:{"Content-Type":"application/x-www-form-urlencoded"},
-      body:parts.join("&")
+      body:parts.join("&"),
+      signal: ctrl ? ctrl.signal : undefined
     }).then(function(r){
+      if (tm) clearTimeout(tm);
       if (r.ok || r.status === 409) return true;
       return r.text().then(function(t){ throw new Error("sb " + r.status + " " + String(t).slice(0, 80)); });
-    });
+    }, function(e){ if (tm) clearTimeout(tm); throw e; });
   }
   var GH_RAW = "https://raw.githubusercontent.com/xiaoxiubuzhidao/yunxingshe.github.io/refs/heads/main/";
   var GH_CDN = "https://cdn.jsdelivr.net/gh/xiaoxiubuzhidao/yunxingshe.github.io@main/";
