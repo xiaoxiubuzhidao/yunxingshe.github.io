@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128e">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1774,6 +1774,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
           var cur = map[d.code];
           if (!cur || Number(r.at || 0) > cur.at){
             map[d.code] = {code:d.code, owner:d.owner || "", dev:d.dev || "", secs:Number(d.secs) || 0, exp:Number(d.exp) || 0,
+              frozen:!!d.frozen, froze:Number(d.froze) || 0,
               tier:d.tier || "", staff:d.staff || "", user_type:d.user_type || "", user_number:d.user_number || "",
               at:Number(r.at || 0), ban:false};
           }
@@ -1788,7 +1789,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       }
       Object.keys(bmap).forEach(function(code){
         if (map[code]) map[code].ban = bmap[code].ban;
-        else map[code] = {code:code, owner:"", dev:"", secs:0, exp:0, tier:"", staff:"", user_type:"", user_number:"", at:bmap[code].at, ban:bmap[code].ban};
+        else map[code] = {code:code, owner:"", dev:"", secs:0, exp:0, frozen:false, froze:0, tier:"", staff:"", user_type:"", user_number:"", at:bmap[code].at, ban:bmap[code].ban};
       });
       cardStates = map;
       cardRender();
@@ -1810,6 +1811,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     box.innerHTML = arr.map(function(c){
       var leftTxt;
       if (!c.secs) leftTxt = "永久";
+      else if (c.frozen) leftTxt = fmtClockMs(c.froze) + " · 冻结";
       else {
         var left = Math.max(0, c.exp - Date.now());
         leftTxt = left > 0 ? fmtClockMs(left) : "已用完";

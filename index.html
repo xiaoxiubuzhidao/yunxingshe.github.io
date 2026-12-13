@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128e">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1626,7 +1626,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   <div class="cardban-card">
     <div class="cardban-ico">!</div>
     <h3>您的卡密已封禁</h3>
-    <p>该卡密已被管理员封禁，暂时无法继续使用。<br>请切换其他卡密，或等待管理员解封。</p>
+    <p>该卡密已被管理员封禁，暂时无法继续使用。<br><b style="color:inherit;font-weight:700">封禁期间计时已暂停</b>，解封后从停下的地方继续。<br>可以切换其他卡密，或等待管理员解封。</p>
     <div class="cardban-actions">
       <button class="ghost-btn" id="cardBanSwitch" type="button">切换卡密</button>
       <button class="submit-btn" id="cardBanClose" type="button">我知道了</button>
@@ -2144,9 +2144,37 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
   function cardRemainMs(){
     if (!activeCard) return 0;
+    if (activeCard.frozen) return Math.max(0, Number(activeCard.frozenMs) || 0);
     if (!activeCard.secs) return Infinity;
     if (activeCard.exp) return Math.max(0, activeCard.exp - Date.now());
     return Math.max(0, activeCard.baseMs - (Date.now() - activeCard.startAt));
+  }
+  /* 封禁期间暂停计时：把剩余毫秒冻结下来，解封时按剩余重新起算 */
+  function freezeCard(){
+    if (!activeCard || !activeCard.secs || activeCard.frozen) return false;
+    var left = cardRemainMs();
+    if (left <= 0) return false;
+    activeCard.frozenMs = left;
+    activeCard.frozen = true;
+    activeCard.exp = 0;
+    writeJSON(KEY_CARD, activeCard);
+    cardStateWrite(activeCard.code, activeCard.secs, 0, left);
+    renderCard();
+    return true;
+  }
+  function unfreezeCard(){
+    if (!activeCard || !activeCard.frozen) return false;
+    var left = Math.max(0, Number(activeCard.frozenMs) || 0);
+    activeCard.frozen = false;
+    activeCard.frozenMs = 0;
+    activeCard.exp = Date.now() + left;
+    activeCard.startAt = Date.now();
+    activeCard.baseMs = Math.max(activeCard.baseMs || 0, left);
+    writeJSON(KEY_CARD, activeCard);
+    cardStateWrite(activeCard.code, activeCard.secs, activeCard.exp);
+    renderCard();
+    toast("卡密已解封 · 继续计时，剩余 " + fmtSpan(left));
+    return true;
   }
   function accountKey(){
     var a = state.account;
@@ -2228,11 +2256,12 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     }catch(e){}
   }
   /* 卡密状态上报：CARD-<CODE>-<at>，后台据此显示卡密、剩余时间 */
-  function cardStateWrite(code, secs, exp){
+  function cardStateWrite(code, secs, exp, frozenMs){
     try{
       var at = Date.now();
       var row = {id:"CARD-" + code + "-" + at, at:at, data:{
         kind:"cardstate", code:code, owner:accountKey(), dev:MY_DEV,
+        frozen:(frozenMs !== undefined && frozenMs !== null), froze:Number(frozenMs)||0,
         secs:Number(secs)||0, exp:Number(exp)||0,
         tier:cardLabel(Number(secs)||0),
         user_type:(state.account||{}).type||"", user_number:(state.account||{}).number||"",
@@ -2264,7 +2293,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     if (!activeCard){ cardBanned = false; return; }
     readCardBan(activeCard.code).then(function(ban){
       cardBanned = ban;
-      if (ban) showCardBan();
+      if (ban){ showCardBan(); freezeCard(); }
+      else { unfreezeCard(); }
     });
   }
   (function bindCardBanUI(){
@@ -2322,6 +2352,16 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     }
     var left = cardRemainMs();
     if (left <= 0){ burnCard(); return; }
+    if (activeCard.frozen){
+      cardState.textContent = "已冻结";
+      cardClock.textContent = fmtClock(left);
+      cardBar.style.width = Math.max(0, Math.min(1, left / activeCard.baseMs)) * 100 + "%";
+      cardUnbind.textContent = "解绑卡密（封禁中不扣时间）";
+      cardHint.textContent = "已封禁 · 计时已暂停，解封后继续";
+      cardErr.hidden = true;
+      cardErr.classList.remove("show");
+      return;
+    }
     cardState.textContent = left > 0 ? "计时中" : "已用完";
     cardClock.textContent = fmtClock(left);
     cardBar.style.width = Math.max(0, Math.min(1, left / activeCard.baseMs)) * 100 + "%";
@@ -2481,7 +2521,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   });
   cardUnbind.addEventListener("click", unbindCard);
   function tickCard(){
-    if (!activeCard || !activeCard.secs) return;
+    if (!activeCard || !activeCard.secs || activeCard.frozen) return;
     var left = cardRemainMs();
     if (left <= 0){ burnCard(); return; }
     cardClock.textContent = fmtClock(left);
