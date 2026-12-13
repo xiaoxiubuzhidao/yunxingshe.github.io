@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128b">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128c">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1268,6 +1268,10 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   .liquid,.scene,.model,.chip{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 
+.card-dev{margin:9px 2px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;font-size:11.5px;line-height:1.6;color:var(--text-dim)}
+.card-dev b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.card-dev span{opacity:.72}
+
 /* 卡密被封禁提示 */
 .cardban-gate{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgba(4,6,14,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .cardban-card{width:min(400px,100%);padding:26px 22px;border-radius:26px;text-align:center;
@@ -1507,6 +1511,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         <button class="card-btn" id="cardBindBtn" type="button">验证并启用</button>
       </div>
       <p class="form-err" id="cardErr">卡密无效或已用完</p>
+      <p class="card-dev">本机编号 <b id="cardDev">读取中…</b><span>· 卡密绑定后仅这台设备可用，换设备要先解绑</span></p>
       <div class="card-live" id="cardLive" hidden>
         <div class="card-live-top"><span class="card-tier" id="cardTier">5 小时卡</span><span class="card-code" id="cardCode"></span></div>
         <div class="card-clock" id="cardClock">05:00:00</div>
@@ -2116,6 +2121,19 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   "XSM-3PYR-6BET": 2592000
 } ;
   var KEY_CARD = "xiaoxiu-card-v1", KEY_LEDGER = "xiaoxiu-cardledger-v1", KEY_BURN = "xiaoxiu-cardburn-v1";
+  var KEY_DEV = "xiaoxiu-dev-v1";
+  /* 本机编号：首次打开时生成并长期保存，卡密一旦绑定就锁到这个编号 */
+  function devId(){
+    var had = readJSON(KEY_DEV, null);
+    if (had && had.id) return had.id;
+    var seed = [navigator.userAgent, screen.width, screen.height, screen.colorDepth, navigator.language, Date.now(), Math.random()].join("|");
+    var h = 0x811c9dc5;
+    for (var i = 0; i < seed.length; i++){ h ^= seed.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+    var id = "DEV-" + ("00000000" + h.toString(16).toUpperCase()).slice(-8) + "-" + String(Math.random()).slice(2, 6);
+    writeJSON(KEY_DEV, {id:id, at:Date.now()});
+    return id;
+  }
+  var MY_DEV = devId();
   var cardInput = $("#cardInput"), cardErr = $("#cardErr"), cardLive = $("#cardLive");
   var cardClock = $("#cardClock"), cardTier = $("#cardTier"), cardCode = $("#cardCode");
   var cardBar = $("#cardBar"), cardUnbind = $("#cardUnbind"), cardState = $("#cardState");
@@ -2160,17 +2178,17 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       all.forEach(function(r){
         var d = asObj(r.data), at = Number(r.at || 0);
         if (d.kind === "cardstate" && d.owner && (!best || at > best.at)){
-          best = {at:at, owner:d.owner, exp:Number(d.exp) || 0, secs:Number(d.secs) || 0};
+          best = {at:at, owner:d.owner, dev:d.dev || "", exp:Number(d.exp) || 0, secs:Number(d.secs) || 0};
         }
         if (String(r.id || "") === rid && !claimRow){
-          claimRow = {at:at, owner:d.owner || "", exp:Number(d.exp) || 0, secs:Number(d.secs) || 0};
+          claimRow = {at:at, owner:d.owner || "", dev:d.dev || "", exp:Number(d.exp) || 0, secs:Number(d.secs) || 0};
         }
       });
       return best || claimRow;
     });
   }
   function claimCard(code, exp, secs){
-    var row = {id:claimRowId(code), at:Date.now(), data:{kind:"card", code:code, owner:accountKey(), exp:exp, secs:secs}};
+    var row = {id:claimRowId(code), at:Date.now(), data:{kind:"card", code:code, owner:accountKey(), dev:MY_DEV, exp:exp, secs:secs}};
     /* 主通道用表单编码写入（不触发预检）；备用通道异步补写，绝不阻塞绑定 */
     return sbForm("/rest/v1/submissions", row).then(function(){
       try{ mirrorUpsert(row).catch(function(){}); }catch(e){}
@@ -2214,7 +2232,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     try{
       var at = Date.now();
       var row = {id:"CARD-" + code + "-" + at, at:at, data:{
-        kind:"cardstate", code:code, owner:accountKey(),
+        kind:"cardstate", code:code, owner:accountKey(), dev:MY_DEV,
         secs:Number(secs)||0, exp:Number(exp)||0,
         tier:cardLabel(Number(secs)||0),
         user_type:(state.account||{}).type||"", user_number:(state.account||{}).number||"",
@@ -2279,6 +2297,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     toast("卡密 " + code + " 时间到，已失效");
   }
   function renderCard(){
+    var devEl = $("#cardDev");
+    if (devEl) devEl.textContent = MY_DEV;
     if (!activeCard){
       cardLive.hidden = true;
       cardState.textContent = "未填写";
@@ -2351,6 +2371,10 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       }
       if (claimOffline && !(claim && claim.owner)){
         claim = null; /* 网络没通时不做占用判定，先让用户用上 */
+      }
+      if (claim && claim.dev && claim.dev !== MY_DEV){
+        fail("该卡密已在其他设备登录（" + claim.dev + "），一张卡只能在一台设备使用");
+        return;
       }
       if (claim && claim.owner && claim.owner !== me){
         fail("该卡密已被其他账号使用，换一张");

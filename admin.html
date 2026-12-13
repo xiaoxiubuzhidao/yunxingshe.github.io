@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128b">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1128c">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -528,6 +528,9 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
 .card-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .card-row-main strong{font-size:13px;letter-spacing:.04em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-row-main span{font-size:11.5px;color:var(--text-dim)}
+.card-row-main .card-dev{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--accent);opacity:.85;letter-spacing:.04em}
+.card-row-btns{flex:0 0 auto;display:flex;gap:6px;align-items:center}
+.card-row-btns .ghost-btn{padding:6px 10px;font-size:11.5px;white-space:nowrap}
 .card-row-time{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;gap:1px}
 .card-row-time em{font-style:normal;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .card-row-time span{font-size:11px;color:var(--text-dim)}
@@ -1770,7 +1773,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
           if (d.kind !== "cardstate" || !d.code) return;
           var cur = map[d.code];
           if (!cur || Number(r.at || 0) > cur.at){
-            map[d.code] = {code:d.code, owner:d.owner || "", secs:Number(d.secs) || 0, exp:Number(d.exp) || 0,
+            map[d.code] = {code:d.code, owner:d.owner || "", dev:d.dev || "", secs:Number(d.secs) || 0, exp:Number(d.exp) || 0,
               tier:d.tier || "", staff:d.staff || "", user_type:d.user_type || "", user_number:d.user_number || "",
               at:Number(r.at || 0), ban:false};
           }
@@ -1785,7 +1788,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       }
       Object.keys(bmap).forEach(function(code){
         if (map[code]) map[code].ban = bmap[code].ban;
-        else map[code] = {code:code, owner:"", secs:0, exp:0, tier:"", staff:"", user_type:"", user_number:"", at:bmap[code].at, ban:bmap[code].ban};
+        else map[code] = {code:code, owner:"", dev:"", secs:0, exp:0, tier:"", staff:"", user_type:"", user_number:"", at:bmap[code].at, ban:bmap[code].ban};
       });
       cardStates = map;
       cardRender();
@@ -1812,11 +1815,16 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
         leftTxt = left > 0 ? fmtClockMs(left) : "已用完";
       }
       var acc = c.user_number ? ((c.user_type === "qq" ? "QQ " : "手机 ") + c.user_number) : (c.owner ? c.owner : "未绑定账号");
+      var devTxt = c.dev ? c.dev : "未记录设备";
       return '<div class="card-row' + (c.ban ? " is-ban" : "") + '">'
         + '<div class="card-row-main"><strong>' + csEsc(c.code) + '</strong>'
-        + '<span>' + csEsc(c.tier || "未知类型") + ' · ' + csEsc(acc) + (c.staff ? ' · 工号 ' + csEsc(c.staff) : '') + '</span></div>'
+        + '<span>' + csEsc(c.tier || "未知类型") + ' · ' + csEsc(acc) + (c.staff ? ' · 工号 ' + csEsc(c.staff) : '') + '</span>'
+        + '<span class="card-dev">本机编号 ' + csEsc(devTxt) + '</span></div>'
         + '<div class="card-row-time"><em>' + leftTxt + '</em><span>' + (c.ban ? '已封禁' : '正常') + '</span></div>'
+        + '<div class="card-row-btns">'
         + '<button class="ghost-btn' + (c.ban ? '' : ' danger') + '" type="button" data-cardban="' + csEsc(c.code) + '" data-on="' + (c.ban ? '0' : '1') + '">' + (c.ban ? '解封' : '封禁') + '</button>'
+        + '<button class="ghost-btn" type="button" data-unclaim="' + csEsc(c.code) + '">解绑</button>'
+        + '</div>'
         + '</div>';
     }).join("");
   }
@@ -1831,10 +1839,33 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       return true;
     }, function(){ toast("操作失败，换个网络再试"); return false; });
   }
+  /* 管理员解绑：删掉该卡的占用与状态行，卡即可被重新绑定 */
+  function cardUnclaim(code){
+    var url = CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent("CARD-" + code + "*") + "&apikey=" + encodeURIComponent(CLOUD.key);
+    return fetch(url, {method:"DELETE", cache:"no-store"}).then(function(r){
+      if (!r.ok) throw new Error("http " + r.status);
+      try{
+        mirrorMutate(function(rows){
+          return rows.filter(function(x){ return String(x.id || "").indexOf("CARD-" + code) !== 0; });
+        }).catch(function(){});
+      }catch(e){}
+      delete cardStates[code];
+      cardRender();
+      toast("已解绑 " + code + "，这张卡可以重新绑定");
+      return true;
+    }).catch(function(){ toast("解绑失败，换个网络再试"); return false; });
+  }
   (function cardBindUI(){
     var list = $("#cardList");
     if (!list) return;
     list.addEventListener("click", function(e){
+      var un = e.target.closest("[data-unclaim]");
+      if (un){
+        if (!window.confirm("解绑后这张卡可以被任何人重新绑定，确定？")) return;
+        un.disabled = true;
+        cardUnclaim(un.getAttribute("data-unclaim")).then(function(){ un.disabled = false; });
+        return;
+      }
       var btn = e.target.closest("[data-cardban]");
       if (!btn) return;
       btn.disabled = true;
