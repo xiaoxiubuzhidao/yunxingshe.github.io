@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129m">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129n">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3802,6 +3802,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     s = s.replace(/([\u4e00-\u9fa5])[a-z0-9](?=[\u4e00-\u9fa5])/g, "$1");
     return s;
   }
+  var _badSorted = null, _badSortedLen = -1;
   function langHit(text){
     var raw = String(text == null ? "" : text);
     if (!raw) return "";
@@ -3817,10 +3818,15 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       var w = langNorm(BAD_WHITE[k]);
       if (w) n = n.split(w).join("|");
     }
-    for (var i = 0; i < BAD_WORDS.length; i++){
-      if (/^[a-z]+$/.test(BAD_WORDS[i])) continue;
-      var bw = langNorm(BAD_WORDS[i]);
-      if (bw && n.indexOf(bw) >= 0) return BAD_WORDS[i];
+    /* 长词优先命中，避免「操你妈」被更短的「妈的」抢先 */
+    if (!_badSorted || _badSortedLen !== BAD_WORDS.length){
+      _badSorted = BAD_WORDS.filter(function(w){ return !/^[a-z]+$/.test(w); })
+        .sort(function(a, b){ return b.length - a.length; });
+      _badSortedLen = BAD_WORDS.length;
+    }
+    for (var i = 0; i < _badSorted.length; i++){
+      var bw = langNorm(_badSorted[i]);
+      if (bw && n.indexOf(bw) >= 0) return _badSorted[i];
     }
     return "";
   }
