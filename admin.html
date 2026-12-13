@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -530,6 +530,20 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
 .card-row-main span{font-size:11.5px;color:var(--text-dim)}
 .card-row-main .card-dev{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--accent);opacity:.85;letter-spacing:.04em}
 .card-row-btns{flex:0 0 auto;display:flex;gap:6px;align-items:center}
+.ap-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.ap-row{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;gap:7px}
+.ap-row.is-done{opacity:.82}
+.ap-row-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ap-tag{font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(162,148,248,.18);border:1px solid rgba(162,148,248,.4);color:#cfc6ff}
+.ap-row-top b{font-size:12.5px}
+.ap-meta{font-size:11px;color:var(--text-dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.ap-text{font-size:12.5px;line-height:1.72;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.ap-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ap-acts .ghost-btn{padding:5px 11px;font-size:11.5px}
+.ap-done{font-size:12px;font-weight:700}
+.ap-done.ok{color:#42d392}
+.ap-done.bad{color:#ff6b81}
+.ap-reply{width:100%;height:32px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);font-family:inherit;font-size:12px}
 .card-row-btns .ghost-btn{padding:6px 10px;font-size:11.5px;white-space:nowrap}
 .card-row-time{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;gap:1px}
 .card-row-time em{font-style:normal;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -682,6 +696,15 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     </div>
     <div class="card-list" id="cardList"><p class="cs-empty">用户验证卡密后，卡密和剩余时间会自动出现在这里</p></div>
     <p class="cs-empty">封禁后该卡密立刻不可用，用户前台会弹出「您的卡密已封禁，请切换卡密」，必须等待解封。</p>
+  </section>
+
+  <section class="board liquid" aria-labelledby="apTitle">
+    <div class="notice-head">
+      <h2 id="apTitle">用户申诉</h2>
+      <span class="notice-state" id="apState">还没有用户申诉</span>
+    </div>
+    <div class="ap-list" id="apList"><p class="cs-empty">用户提交申诉后会实时出现在这里</p></div>
+    <p class="cs-empty">点「判定成功」或「判定失败」即处理完成，用户端「我的 · 申诉」会显示绿色对勾或红色叉。</p>
   </section>
 
   <section class="board liquid" aria-labelledby="bwTitle">
@@ -1029,6 +1052,8 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     setInterval(function(){ if (!document.hidden) banRefresh(); }, 12000);
     cardRead();
     setInterval(function(){ if (!document.hidden) cardRead(); }, 8000);
+    apRead();
+    setInterval(function(){ if (!document.hidden) apRead(); }, 6000);
     bwRead();
     setInterval(function(){ if (!document.hidden) bwRead(); }, 30000);
   }
@@ -1230,6 +1255,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       || id.indexOf("CARD-") === 0 || id.indexOf("NOTICE-") === 0 || id.indexOf("SITE-") === 0
       || id.indexOf("BAN-") === 0 || id.indexOf("MSG-") === 0 || id.indexOf("DIAG-") === 0
       || id.indexOf("CBAN-") === 0 || id.indexOf("BADWORD-") === 0
+      || id.indexOf("APPEAL") === 0
       || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0;
   }
   function cloudList(){
@@ -1841,6 +1867,102 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       return true;
     }, function(){ toast("操作失败，换个网络再试"); return false; });
   }
+  /* ---------- 用户申诉 ---------- */
+  var AP_TYPE = {card:"卡密申诉", refund:"未成年退款", ban:"封号申诉"};
+  var appeals = [];
+  function apDate(t){
+    var d = new Date(Number(t) || 0);
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    return (d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function apRead(){
+    var a = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("APPEAL-*") + "&select=id,at,data&order=at.desc&limit=200")
+      .then(function(r){ return r.json(); });
+    var b = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("APPEALDONE-*") + "&select=id,at,data&order=at.desc&limit=400")
+      .then(function(r){ return r.json(); });
+    return Promise.allSettled([a, b]).then(function(res){
+      var done = {}, list = [];
+      if (res[1].status === "fulfilled"){
+        (res[1].value || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (!d.appealId) return;
+          var cur = done[d.appealId];
+          if (!cur || Number(d.at || 0) > cur.at) done[d.appealId] = {at:Number(d.at || 0), result:d.result || "ok", reply:d.reply || ""};
+        });
+      }
+      if (res[0].status === "fulfilled"){
+        (res[0].value || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (d.kind !== "appeal") return;
+          var st = done[r.id];
+          list.push({id:r.id, at:Number(d.at || r.at || 0), target:d.target || "", text:d.text || "",
+            owner:d.owner || "", dev:d.dev || "", uname:d.uname || "",
+            user_type:d.user_type || "", user_number:d.user_number || "",
+            done:!!st, result:st ? st.result : "", reply:st ? st.reply : "", doneAt:st ? st.at : 0});
+        });
+      }
+      list.sort(function(x, y){ return (x.done ? 1 : 0) - (y.done ? 1 : 0) || y.at - x.at; });
+      appeals = list;
+      apRender();
+      return list;
+    });
+  }
+  function apRender(){
+    var box = $("#apList"), st = $("#apState");
+    if (!box) return;
+    if (!appeals.length){
+      box.innerHTML = '<p class="cs-empty">用户提交申诉后会实时出现在这里</p>';
+      if (st) st.textContent = "还没有用户申诉";
+      return;
+    }
+    var wait = appeals.filter(function(x){ return !x.done; }).length;
+    if (st) st.textContent = "共 " + appeals.length + " 条" + (wait ? " · 待处理 " + wait + " 条" : " · 全部已处理");
+    box.innerHTML = appeals.map(function(x){
+      var who = x.uname || (x.user_number ? ((x.user_type === "qq" ? "QQ " : "手机 ") + x.user_number) : (x.owner || "未登录账号"));
+      var acts = x.done
+        ? ('<div class="ap-done ' + (x.result === "ok" ? "ok" : "bad") + '">' + (x.result === "ok" ? "已判定成功 ✓" : "已判定失败 ✕")
+           + ' · ' + apDate(x.doneAt) + (x.reply ? ' · ' + csEsc(x.reply) : '') + '</div>')
+        : ('<div class="ap-acts">'
+           + '<input class="ap-reply" data-apreply="' + csEsc(x.id) + '" maxlength="80" placeholder="处理说明（可留空）">'
+           + '<button class="ghost-btn" type="button" data-apok="' + csEsc(x.id) + '">判定成功</button>'
+           + '<button class="ghost-btn danger" type="button" data-apbad="' + csEsc(x.id) + '">判定失败</button>'
+           + '</div>');
+      return '<div class="ap-row' + (x.done ? " is-done" : "") + '">'
+        + '<div class="ap-row-top"><span class="ap-tag">' + csEsc(AP_TYPE[x.target] || x.target || "其他") + '</span>'
+        + '<b>' + csEsc(who) + '</b></div>'
+        + '<div class="ap-meta">' + apDate(x.at) + ' · 本机编号 ' + csEsc(x.dev || "未记录") + ' · 编号 ' + csEsc(String(x.id).slice(-4)) + '</div>'
+        + '<div class="ap-text">' + csEsc(x.text) + '</div>'
+        + acts + '</div>';
+    }).join("");
+  }
+  function apFinish(id, result, reply){
+    var at = Date.now();
+    var row = {id:"APPEALDONE-" + id + "-" + at, at:at, data:{kind:"appealdone", appealId:id, result:result, reply:reply || "", at:at, by:"admin"}};
+    return sbForm("/rest/v1/submissions", row).then(function(){
+      try{ mirrorUpsert(row).catch(function(){}); }catch(e){}
+      var cur = appeals.filter(function(x){ return x.id === id; })[0];
+      if (cur){ cur.done = true; cur.result = result; cur.reply = reply || ""; cur.doneAt = at; }
+      apRender();
+      toast(result === "ok" ? "已判定成功 · 用户会看到绿色对勾" : "已判定失败 · 用户会看到红色叉");
+      return true;
+    }, function(){ toast("提交失败，换个网络再试"); return false; });
+  }
+  (function apUI(){
+    var list = $("#apList");
+    if (!list) return;
+    list.addEventListener("click", function(e){
+      var ok = e.target.closest("[data-apok]");
+      var bad = e.target.closest("[data-apbad]");
+      var btn = ok || bad;
+      if (!btn) return;
+      var id = ok ? ok.getAttribute("data-apok") : bad.getAttribute("data-apbad");
+      var input = list.querySelector('[data-apreply="' + id + '"]');
+      var reply = input ? String(input.value || "").trim() : "";
+      btn.disabled = true;
+      apFinish(id, ok ? "ok" : "fail", reply).then(function(){ });
+    });
+  })();
+
   /* 管理员解绑：删掉该卡的占用与状态行，卡即可被重新绑定 */
   function cardUnclaim(code){
     var url = CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent("CARD-" + code + "*") + "&apikey=" + encodeURIComponent(CLOUD.key);

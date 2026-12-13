@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1298,6 +1298,51 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   .panel{box-shadow:0 14px 30px -28px rgba(0,0,0,.9)!important}
   .toast{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
+
+/* ===== 申诉 + 我的 ===== */
+.appeal-gate,.my-gate{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:18px;background:rgba(4,6,14,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.appeal-card,.my-card{width:min(430px,100%);max-height:min(86vh,760px);overflow:auto;padding:22px 20px;border-radius:26px;
+  background:linear-gradient(160deg,rgba(26,30,46,.96),rgba(14,16,26,.95));border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.10)}
+[data-theme="light"] .appeal-gate,[data-theme="light"] .my-gate{background:rgba(240,243,252,.72)}
+[data-theme="light"] .appeal-card,[data-theme="light"] .my-card{background:linear-gradient(160deg,#fff,#f3f5ff);border-color:rgba(255,255,255,.95);box-shadow:0 24px 50px -28px rgba(40,50,90,.4)}
+.appeal-head,.my-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.appeal-head h3,.my-head h3{font-size:17px;font-weight:800}
+.appeal-head button,.my-head button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--text);font-size:16px;cursor:pointer}
+.appeal-note,.my-note{margin-top:8px;font-size:12px;line-height:1.7;color:var(--text-dim)}
+.appeal-types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.appeal-types button{height:40px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--text);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:transform .34s var(--q-pop),background .24s,border-color .24s}
+.appeal-types button[aria-pressed="true"]{background:linear-gradient(135deg,rgba(162,148,248,.32),rgba(99,241,238,.18));border-color:rgba(162,148,248,.7);box-shadow:0 0 0 3px rgba(162,148,248,.16)}
+.appeal-types button:active{transform:scale(.958)}
+#appealText{width:100%;min-height:118px;margin-top:12px;padding:11px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--text);font-family:inherit;font-size:13px;line-height:1.7;resize:vertical}
+#appealText:focus{outline:none;border-color:rgba(162,148,248,.66);box-shadow:0 0 0 3px rgba(162,148,248,.14)}
+.appeal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.appeal-foot span{font-size:11.5px;color:var(--text-dim)}
+#appealSubmit{height:40px;padding:0 18px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#appealSubmit:disabled{opacity:.6}
+.appeal-err{margin-top:9px;font-size:12px;color:#ff8f8f}
+.my-acct{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);font-size:12px}
+.my-acct code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent)}
+.my-sec-title{margin:18px 2px 10px;display:flex;align-items:baseline;justify-content:space-between;font-size:12.5px;font-weight:700}
+.my-sec-title span{font-size:11.5px;font-weight:500;color:var(--text-dim)}
+.my-list{display:flex;flex-direction:column;gap:9px;max-height:44vh;overflow:auto}
+.my-ap{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;gap:5px}
+.my-ap-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.my-tag{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(162,148,248,.18);border:1px solid rgba(162,148,248,.4);color:#cfc6ff}
+.my-badge{font-size:11.5px;font-weight:700;white-space:nowrap}
+.my-badge.wait{color:#ffc861}
+.my-badge.ok{color:#42d392}
+.my-badge.bad{color:#ff6b81}
+.my-ap-date{font-size:11px;color:var(--text-dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.my-ap-text{margin:0;font-size:12px;line-height:1.65;color:var(--text-dim);white-space:pre-wrap;word-break:break-word}
+.my-ap-res{font-size:11.5px;line-height:1.6;color:var(--text)}
+.my-empty{padding:16px;text-align:center;font-size:12px;color:var(--text-dim)}
+.my-new{margin-top:14px;width:100%;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--text);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.chat-form .appeal-btn{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:var(--text)}
+@media (max-width:760px){
+  .my-list{max-height:52vh}
+  .appeal-card,.my-card{max-height:88vh}
+}
 </style>
 </head>
 <body>
@@ -1324,6 +1369,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         </div>
       </div>
       <div class="tools">
+        <button class="acct" id="myBtn" type="button"><span class="acct-text">我的</span></button>
         <button class="acct" id="acctBtn" type="button"><span class="acct-text" id="acctText">未登录</span></button>
         <button class="mini-toggle" id="glassToggle" type="button" aria-pressed="true" aria-label="切换玻璃材质" title="切换玻璃 / 不透明材质">玻</button>
         <button class="mini-toggle mx-btn" id="mxOpen" type="button" aria-label="音乐" title="音乐">
@@ -1553,10 +1599,38 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   <div class="chat-log" id="chatLog"><p class="chat-empty">还没有消息，发一句试试</p></div>
   <p class="chat-warn" id="chatWarn" hidden></p>
   <form class="chat-form" id="chatForm" autocomplete="off">
+    <button type="button" class="appeal-btn" id="appealOpen">申诉</button>
     <input id="chatInput" maxlength="300" placeholder="输入消息…">
     <button type="submit" id="chatSendBtn">发送</button>
   </form>
 </div>
+<!-- ===== 申诉 ===== -->
+<div class="appeal-gate" id="appealGate" hidden role="dialog" aria-label="提交申诉">
+  <div class="appeal-card">
+    <div class="appeal-head"><h3>提交申诉</h3><button class="appeal-close" id="appealClose" type="button" aria-label="关闭">×</button></div>
+    <p class="appeal-note">先选申诉类型，再把情况写清楚。提交后可在顶部「我的 · 申诉」里看进度和处理结果。</p>
+    <div class="appeal-types" id="appealTypes">
+      <button type="button" data-ap="card" aria-pressed="false">卡密申诉</button>
+      <button type="button" data-ap="refund" aria-pressed="false">未成年退款</button>
+      <button type="button" data-ap="ban" aria-pressed="false">封号申诉</button>
+    </div>
+    <textarea id="appealText" maxlength="600" placeholder="详细说明：卡密编号 / 订单情况 / 账号，以及你希望怎么处理…"></textarea>
+    <div class="appeal-foot"><span id="appealCount">0 / 600</span><button id="appealSubmit" type="button">提交申诉</button></div>
+    <p class="appeal-err" id="appealErr" hidden></p>
+  </div>
+</div>
+
+<!-- ===== 我的 ===== -->
+<div class="my-gate" id="myGate" hidden role="dialog" aria-label="我的">
+  <div class="my-card">
+    <div class="my-head"><h3>我的</h3><button class="my-close" id="myClose" type="button" aria-label="关闭">×</button></div>
+    <div class="my-acct"><span id="myAcct">未登录</span><code id="myDev">DEV-</code></div>
+    <div class="my-sec-title">我的申诉<span id="myApCount">0 条</span></div>
+    <div class="my-list" id="myAppeals"><p class="my-empty">还没有申诉记录</p></div>
+    <button class="my-new" id="myNewAppeal" type="button">发起新申诉</button>
+  </div>
+</div>
+
 <footer class="foot">
     <span>小修科技 · 前台提交页 · <b id="footVer">v1121v</b></span>
     <span>数据保存在浏览器 localStorage</span>
@@ -2912,6 +2986,141 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     openGate();
   }
   $("#acctBtn").addEventListener("click", openProfile);
+
+  /* ---------- 申诉 ---------- */
+  (function appealModule(){
+    var AP_TYPE = {card:"卡密申诉", refund:"未成年退款", ban:"封号申诉"};
+    var gate = $("#appealGate"), myGate = $("#myGate"), types = $("#appealTypes");
+    var textEl = $("#appealText"), cnt = $("#appealCount"), errEl = $("#appealErr");
+    var submitBtn = $("#appealSubmit"), listEl = $("#myAppeals"), myCount = $("#myApCount");
+    var picked = "", busy = false, timer = null, cache = [];
+
+    function apErr(msg){ errEl.textContent = msg || ""; errEl.hidden = !msg; }
+    function closeAp(){ gate.hidden = true; }
+    function openAp(){
+      picked = "";
+      [].forEach.call(types.querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", "false"); });
+      textEl.value = ""; cnt.textContent = "0 / 600"; apErr("");
+      gate.hidden = false;
+      setTimeout(function(){ try{ textEl.focus(); }catch(e){} }, 220);
+    }
+    types.addEventListener("click", function(e){
+      var b = e.target.closest("[data-ap]");
+      if (!b) return;
+      picked = b.getAttribute("data-ap");
+      [].forEach.call(types.querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      apErr("");
+    });
+    textEl.addEventListener("input", function(){ cnt.textContent = textEl.value.length + " / 600"; });
+    $("#appealOpen").addEventListener("click", openAp);
+    $("#appealClose").addEventListener("click", closeAp);
+    gate.addEventListener("click", function(e){ if (e.target === gate) closeAp(); });
+    $("#myNewAppeal").addEventListener("click", function(){ myGate.hidden = true; openAp(); });
+
+    function apSubmit(){
+      if (busy) return;
+      var me = accountKey();
+      if (!me){ apErr("请先登录再提交申诉"); return; }
+      if (!picked){ apErr("请先选择申诉类型"); return; }
+      var t = String(textEl.value || "").trim();
+      if (t.length < 5){ apErr("请把情况写清楚一点，至少 5 个字"); return; }
+      busy = true; submitBtn.disabled = true; submitBtn.textContent = "提交中…";
+      var at = Date.now();
+      var acct = state.account || {};
+      var row = {id:"APPEAL-" + at + "-" + Math.random().toString(36).slice(2, 6), at:at, data:{
+        kind:"appeal", target:picked, text:t, at:at, owner:me, dev:MY_DEV,
+        user_type:acct.type || "", user_number:acct.number || "",
+        uname:(acct.type === "qq" ? "QQ " : "手机 ") + (acct.number || "")}};
+      sbForm("/rest/v1/submissions", row).then(function(){
+        try{ mirrorUpsert(row).catch(function(){}); }catch(e){}
+        busy = false; submitBtn.disabled = false; submitBtn.textContent = "提交申诉";
+        closeAp();
+        toast("申诉已提交 · 可在「我的」查看进度");
+        openMy(true);
+      }, function(){
+        busy = false; submitBtn.disabled = false; submitBtn.textContent = "提交申诉";
+        apErr("提交失败，请检查网络后重试");
+      });
+    }
+    submitBtn.addEventListener("click", apSubmit);
+
+    function esc(v){
+      return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+        return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];
+      });
+    }
+    function fmtAt(t){
+      var d = new Date(t);
+      function p(n){ return (n < 10 ? "0" : "") + n; }
+      return (d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+    }
+    function apGet(){
+      var k = "&apikey=" + encodeURIComponent(CLOUD.key);
+      var a = fetch(CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent("APPEAL-*") + "&select=id,at,data&order=at.desc&limit=100" + k, {cache:"no-store"})
+        .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
+      var b = fetch(CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent("APPEALDONE-*") + "&select=id,at,data&order=at.desc&limit=200" + k, {cache:"no-store"})
+        .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
+      return Promise.all([a, b]).then(function(res){
+        var done = {};
+        (res[1] || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (!d.appealId) return;
+          var cur = done[d.appealId];
+          if (!cur || Number(d.at || 0) > cur.at) done[d.appealId] = {at:Number(d.at || 0), result:d.result || "ok", reply:d.reply || ""};
+        });
+        var me = accountKey(), out = [];
+        (res[0] || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (d.kind !== "appeal") return;
+          if (!(d.owner === me || (d.dev && d.dev === MY_DEV))) return;
+          var st = done[r.id];
+          out.push({id:r.id, target:d.target || "", text:d.text || "", at:Number(d.at || r.at || 0),
+            done:!!st, result:st ? st.result : "", reply:st ? st.reply : ""});
+        });
+        out.sort(function(x, y){ return (x.done ? 1 : 0) - (y.done ? 1 : 0) || y.at - x.at; });
+        cache = out;
+        renderMy();
+        return out;
+      });
+    }
+    function renderMy(){
+      var acct = state.account;
+      var acctEl = $("#myAcct"), devEl = $("#myDev");
+      if (acctEl) acctEl.textContent = acct ? ((acct.type === "qq" ? "QQ " : "手机 ") + maskNumber(acct.number || "")) : "未登录";
+      if (devEl) devEl.textContent = MY_DEV;
+      if (myCount) myCount.textContent = cache.length + " 条";
+      if (!cache.length){ listEl.innerHTML = '<p class="my-empty">还没有申诉记录</p>'; return; }
+      listEl.innerHTML = cache.map(function(x){
+        var badge, cls;
+        if (!x.done){ badge = "待处理"; cls = "wait"; }
+        else if (x.result === "ok"){ badge = "申诉成功 ✓"; cls = "ok"; }
+        else { badge = "申诉失败 ✕"; cls = "bad"; }
+        var res = x.done
+          ? ('<div class="my-ap-res">' + (x.result === "ok" ? "处理结果：已通过" : "处理结果：未通过") + (x.reply ? " · " + esc(x.reply) : "") + '</div>')
+          : "";
+        return '<div class="my-ap">'
+          + '<div class="my-ap-top"><span class="my-tag">' + esc(AP_TYPE[x.target] || "其他") + '</span>'
+          + '<span class="my-badge ' + cls + '">' + badge + '</span></div>'
+          + '<div class="my-ap-date">' + fmtAt(x.at) + ' · 编号 ' + esc(String(x.id).slice(-4)) + '</div>'
+          + '<p class="my-ap-text">' + esc(x.text) + '</p>' + res + '</div>';
+      }).join("");
+    }
+    function closeMy(){
+      myGate.hidden = true;
+      if (timer){ clearInterval(timer); timer = null; }
+    }
+    function openMy(refresh){
+      myGate.hidden = false;
+      renderMy();
+      if (refresh) apGet();
+      if (timer) clearInterval(timer);
+      timer = setInterval(function(){ if (!myGate.hidden) apGet(); }, 12000);
+    }
+    $("#myBtn").addEventListener("click", function(){ openMy(true); });
+    $("#myClose").addEventListener("click", closeMy);
+    myGate.addEventListener("click", function(e){ if (e.target === myGate) closeMy(); });
+  })();
+
   $("#profClose").addEventListener("click", closeProfile);
   $("#profLogout").addEventListener("click", logout);
   $("#profile").addEventListener("click", function(e){
