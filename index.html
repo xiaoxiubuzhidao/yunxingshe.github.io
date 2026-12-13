@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129j">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129m">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3140,7 +3140,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (rfStep === 3){
         if (rfVal("#rfOrder").length < 5) return "请填写订单号 / 支付单号";
         var amtClean = rfMoney(rfVal("#rfAmount"));
-        if (!/^\d+(\.\d{1,2})?$/.test(amtClean) || !(parseFloat(amtClean) > 0)) return "支付金额只能填数字，例如 3000";
+        if (!amtClean || amtClean === "!") return "支付金额请填数字，例如 3000（单笔不超过 20 万）";
         if (!rfVal("#rfPayTime")) return "请选择支付时间";
       }
       if (rfStep === 4){
@@ -3161,7 +3161,17 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       var a = rfAgeNum(birth);
       return a >= 0 ? (a + " 岁") : "";
     }
-    function rfMoney(v){ return String(v || "").replace(/[^\d.]/g, ""); }
+    /* 金额解析：支持 "30万"/"3,000元" 这类写法，非法返回 "!" */
+    function rfMoney(v){
+      var t = String(v || "").trim().replace(/[,，\s元块钱]/g, "");
+      if (!t) return "";
+      var mul = 1;
+      if (t.indexOf("万") >= 0){ mul = 10000; t = t.split("万").join(""); }
+      if (!/^\d+(\.\d{1,2})?$/.test(t)) return "!";
+      var n = parseFloat(t) * mul;
+      if (!(n > 0) || n > 200000) return "!";
+      return String(Math.round(n * 100) / 100);
+    }
     function rfSubmit(){
       if (rfBusy) return;
       var me = accountKey();
@@ -3171,8 +3181,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       var refund = {
         minor: rfVal("#rfName"), birth: rfVal("#rfBirth"), age: rfAge(rfVal("#rfBirth")),
         gameAcc: rfVal("#rfGameAcc"), guardian: rfVal("#rfGuardian"), relation: rfVal("#rfRel"),
-        phone: rfVal("#rfPhone"), order: rfVal("#rfOrder"), amount: rfMoney(rfVal("#rfAmount")),
-        payTime: rfVal("#rfPayTime"), pay: rfVal("#rfPay"), desc: rfVal("#rfDesc"), amountNum: rfMoney(rfVal("#rfAmount"))
+        phone: rfVal("#rfPhone"), order: rfVal("#rfOrder"), amount: (rfMoney(rfVal("#rfAmount")) === "!" ? "" : rfMoney(rfVal("#rfAmount"))),
+        payTime: rfVal("#rfPayTime"), pay: rfVal("#rfPay"), desc: rfVal("#rfDesc"), amountNum: (rfMoney(rfVal("#rfAmount")) === "!" ? "" : rfMoney(rfVal("#rfAmount")))
       };
       var text = "【未成年退款申请】\n"
         + "未成年人：" + refund.minor + "（" + refund.birth + "，" + refund.age + "）\n"
