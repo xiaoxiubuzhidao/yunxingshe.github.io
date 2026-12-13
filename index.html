@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127e">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1127f">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1270,18 +1270,21 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
 /* 卡密被封禁提示 */
 .cardban-gate{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgba(4,6,14,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.cardban-card{width:min(400px,100%);padding:26px 22px;border-radius:26px;text-align:center;background:linear-gradient(160deg,rgba(255,90,110,.16),rgba(255,255,255,.05))}
+.cardban-card{width:min(400px,100%);padding:26px 22px;border-radius:26px;text-align:center;
+  background:linear-gradient(160deg,rgba(52,24,34,.95),rgba(20,15,24,.93));
+  border:1px solid rgba(255,120,140,.34);
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.10)}
 .cardban-ico{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:800;color:#ff9aa8;background:rgba(255,90,110,.14);border:1px solid rgba(255,90,110,.45)}
 .cardban-card h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
 .cardban-card p{margin-top:9px;font-size:13px;line-height:1.75;color:var(--text-dim)}
 .cardban-actions{display:flex;gap:10px;margin-top:18px}
 .cardban-actions .ghost-btn,.cardban-actions .submit-btn{flex:1;height:42px}
 [data-theme="light"] .cardban-gate{background:rgba(240,243,252,.72)}
-[data-theme="light"] .cardban-card{background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(255,235,240,.92))}
+[data-theme="light"] .cardban-card{background:linear-gradient(160deg,#fff,#ffeef2);border-color:rgba(255,140,160,.52);box-shadow:0 24px 50px -28px rgba(120,40,60,.45)}
 
 /* ===== 移动端性能：砍掉高成本合成层，只留顶栏与音乐面板的模糊 ===== */
 @media (max-width:760px),(hover:none) and (pointer:coarse){
-  .veil{animation:none!important;filter:blur(32px)}
+  .veil{animation:none!important;filter:blur(32px);will-change:auto}
   .scene-glow{filter:blur(44px)}
   .grain{display:none!important}
   .bg-veil::after{display:none}
