@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1130b">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1130c">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -376,6 +376,31 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
   background:rgba(233,173,72,.12);border:1px solid rgba(233,173,72,.34);cursor:pointer;
 }
 .card-unbind:hover{background:rgba(233,173,72,.2)}
+.card-buy{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:12px;padding:12px 14px;border-radius:14px;text-decoration:none;color:var(--text);
+  background:linear-gradient(135deg,rgba(var(--scene-rgb),.20),rgba(255,255,255,.045));
+  border:1px solid rgba(var(--scene-rgb),.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform .26s cubic-bezier(.34,1.56,.64,1),border-color .3s,box-shadow .3s;
+}
+.card-buy:hover{transform:translateY(-2px);border-color:rgba(var(--scene-rgb),.66);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 16px 30px -24px rgba(var(--scene-rgb),.9)}
+.card-buy:active{transform:scale(.985)}
+.card-buy-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.card-buy-main b{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+.card-buy-main em{font-style:normal;font-size:11px;color:var(--text-faint);letter-spacing:.02em}
+.card-buy-go{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:10px;
+  font-size:12.5px;font-weight:600;color:#0b1016;
+  background:linear-gradient(135deg,rgba(var(--scene-rgb),1),rgba(var(--scene-rgb),.78));
+  box-shadow:0 8px 18px -14px rgba(var(--scene-rgb),1);
+}
+.card-buy-go svg{width:13px;height:13px;stroke:#0b1016;stroke-width:2.4;fill:none;transition:transform .26s cubic-bezier(.34,1.56,.64,1)}
+.card-buy:hover .card-buy-go svg{transform:translateX(3px)}
+[data-theme="light"] .card-buy{background:linear-gradient(135deg,rgba(var(--scene-rgb),.18),rgba(255,255,255,.7))}
+[data-theme="light"] .card-buy-go{color:#fff}
+[data-theme="light"] .card-buy-go svg{stroke:#fff}
+@media (max-width:430px){.card-buy-main em{display:none}}
 .card-row input.pop{animation:fieldNudge .5s cubic-bezier(.22,1,.36,1);border-color:rgba(255,143,143,.72)}
 .card-live.pop{animation:chipPop .62s cubic-bezier(.22,1,.36,1)}
 [data-theme="light"] .card-unbind{color:#8a5d10}
@@ -1598,6 +1623,10 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         <button class="card-btn" id="cardBindBtn" type="button">验证并启用</button>
       </div>
       <p class="form-err" id="cardErr">卡密无效或已用完</p>
+      <a class="card-buy" href="https://new.jry0.com/shop/7FSR986O" target="_blank" rel="noopener noreferrer">
+        <span class="card-buy-main"><b>还没有卡密？前往购买</b><em>小时卡 · 天卡 · 月卡 · 永久卡</em></span>
+        <span class="card-buy-go">去购买<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></span>
+      </a>
       <p class="card-dev">本机编号 <b id="cardDev">读取中…</b><span>· 卡密绑定后仅这台设备可用，换设备要先解绑</span></p>
       <div class="card-live" id="cardLive" hidden>
         <div class="card-live-top"><span class="card-tier" id="cardTier">5 小时卡</span><span class="card-code" id="cardCode"></span></div>
