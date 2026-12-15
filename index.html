@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1131c">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1131e">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2672,11 +2672,13 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       fail((e && e.message === "云端不可达") ? "网络异常，卡密未能登记，请稍后重试" : "卡密校验失败，请重试");
     });
   }
-  function unbindCard(){
+  /* frozenNow=true 表示封禁中解绑：不扣时间，按冻结剩余结算 */
+  function applyUnbind(frozenNow){
     if (!activeCard) return;
     if (!activeCard.secs){
       var codeP = activeCard.code;
       activeCard = null;
+      cardBanned = false;
       writeJSON(KEY_CARD, null);
       renderCard();
       if (persistPrefs) persistPrefs();
@@ -2685,11 +2687,12 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       return;
     }
     var leftSec = Math.floor(cardRemainMs() / 1000);
-    var penalty = activeCard.secs === 18000 ? 7200 : (activeCard.secs === 5 ? 0 : 1800);
+    var penalty = frozenNow ? 0 : (activeCard.secs === 18000 ? 7200 : (activeCard.secs === 5 ? 0 : 1800));
     var after = Math.max(0, leftSec - penalty);
     var code = activeCard.code, secs = activeCard.secs;
     claimCard(code, after <= 0 ? Date.now() : Date.now() + after * 1000, secs).catch(function(){});
     activeCard = null;
+    cardBanned = false;
     writeJSON(KEY_CARD, null);
     if (after <= 0){
       burned[code] = Date.now();
@@ -2709,7 +2712,28 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     renderCard();
     if (persistPrefs) persistPrefs();
     replay(cardInput, "pop", 520);
-    toast("已解绑 · 扣除 " + (penalty ? fmtSpan(penalty * 1000) : "0 分钟") + " · 该卡剩余 " + fmtSpan(after * 1000));
+    toast(frozenNow
+      ? ("已解绑 · 封禁中不扣时间 · 该卡剩余 " + fmtSpan(after * 1000) + "，解封后可继续用")
+      : ("已解绑 · 扣除 " + (penalty ? fmtSpan(penalty * 1000) : "0 分钟") + " · 该卡剩余 " + fmtSpan(after * 1000)));
+  }
+  function unbindCard(){
+    if (!activeCard || cardUnbind.disabled) return;
+    if (!activeCard.secs){ applyUnbind(false); return; }
+    /* 本地已知封禁/冻结 → 直接免扣 */
+    if (cardBanned || activeCard.frozen){ applyUnbind(true); return; }
+    /* 本地状态还没同步时，先在线确认一次封禁状态，避免误扣 30 分钟 */
+    var code0 = activeCard.code;
+    cardUnbind.disabled = true;
+    cardUnbind.textContent = "正在解绑…";
+    readCardBan(code0).then(function(ban){
+      cardUnbind.disabled = false;
+      if (!activeCard || activeCard.code !== code0){ renderCard(); return; }
+      applyUnbind(!!ban);
+    }, function(){
+      cardUnbind.disabled = false;
+      if (!activeCard || activeCard.code !== code0){ renderCard(); return; }
+      applyUnbind(false);
+    });
   }
   cardBindBtn.addEventListener("click", bindCard);
   cardInput.addEventListener("keydown", function(e){
