@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132d">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132e">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -543,7 +543,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
 .card-row-main strong{font-size:13px;letter-spacing:.04em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-row-main span{font-size:11.5px;color:var(--text-dim)}
 .card-row-main .card-dev{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--accent);opacity:.85;letter-spacing:.04em}
-.card-row-btns{flex:0 0 auto;display:flex;gap:6px;align-items:center}
+.card-row-btns{flex:0 0 auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .ap-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .ap-row{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;gap:7px}
 .ap-row.is-done{opacity:.82}
@@ -755,10 +755,14 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
   <section class="board liquid" aria-labelledby="cardTitle">
     <div class="notice-head">
       <h2 id="cardTitle">卡密状态</h2>
-      <span class="notice-state" id="cardState">还没有用户启用卡密</span>
+      <div class="ap-head-tools">
+        <span class="notice-state" id="cardState">还没有用户启用卡密</span>
+        <button class="ghost-btn" id="cardClean" type="button" title="只清理已过期/已用完、且没被封禁、没在冻结中的卡密记录">清理已失效</button>
+      </div>
     </div>
     <div class="card-list" id="cardList"><p class="cs-empty">用户验证卡密后，卡密和剩余时间会自动出现在这里</p></div>
     <p class="cs-empty">封禁后该卡密立刻不可用，用户前台会弹出「您的卡密已封禁，请切换卡密」，必须等待解封。</p>
+    <p class="cs-empty">「清理」只删后台这条记录（云端 + 备用通道），不动用户手里的卡和时间；「清理已失效」一次清掉所有过期、没封禁的卡。</p>
   </section>
 
   <section class="board liquid" aria-labelledby="apTitle">
@@ -1975,6 +1979,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
         + '<div class="card-row-btns">'
         + '<button class="ghost-btn' + (c.ban ? '' : ' danger') + '" type="button" data-cardban="' + csEsc(c.code) + '" data-on="' + (c.ban ? '0' : '1') + '">' + (c.ban ? '解封' : '封禁') + '</button>'
         + '<button class="ghost-btn" type="button" data-unclaim="' + csEsc(c.code) + '">解绑</button>'
+        + '<button class="ghost-btn" type="button" data-carddrop="' + csEsc(c.code) + '">清理</button>'
         + '</div>'
         + '</div>';
     }).join("");
@@ -2354,6 +2359,70 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       return true;
     }).catch(function(){ toast("解绑失败，换个网络再试"); return false; });
   }
+  /* 删掉一张卡在后台的全部记录（占用行 + 状态行 + 封禁行），不动用户本地 */
+  function cardDelRow(code, silent){
+    function del(prefix){
+      var url = CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent(prefix + code + "*") + "&apikey=" + encodeURIComponent(CLOUD.key);
+      return fetch(url, {method:"DELETE", cache:"no-store"}).then(function(r){
+        if (!r.ok) throw new Error("http " + r.status);
+        return true;
+      });
+    }
+    return Promise.allSettled([del("CARD-"), del("CBAN-")]).then(function(res){
+      if (res[0].status === "rejected" && res[1].status === "rejected"){
+        if (!silent) toast("清理失败，换个网络再试");
+        return false;
+      }
+      try{
+        mirrorMutate(function(rows){
+          return rows.filter(function(x){
+            var id = String(x.id || "");
+            return !(id.indexOf("CARD-" + code) === 0 || id.indexOf("CBAN-" + code) === 0);
+          });
+        }).catch(function(){});
+      }catch(e){}
+      delete cardStates[code];
+      if (silent) cardRender();
+      else { cardRender(); toast("已清理 " + code + " 的后台记录"); }
+      return true;
+    });
+  }
+  function cardDeadKeys(){
+    var now = Date.now();
+    return Object.keys(cardStates).filter(function(k){
+      var c = cardStates[k];
+      if (!c || c.ban || c.frozen) return false;
+      if (!(c.secs > 0)) return false;
+      return !(Number(c.exp) > now);
+    });
+  }
+  function cardDropDead(){
+    var keys = cardDeadKeys();
+    if (!keys.length){ toast("没有可清理的失效卡密"); return Promise.resolve(0); }
+    return Promise.all(keys.map(function(k){ return cardDelRow(k, true); })).then(function(){
+      cardRead();
+      toast("已清理 " + keys.length + " 张失效卡密的后台记录");
+      return keys.length;
+    });
+  }
+  (function cardCleanUI(){
+    var b = $("#cardClean");
+    if (!b) return;
+    var armed = false, tm = null;
+    b.addEventListener("click", function(){
+      if (!armed){
+        var n = cardDeadKeys().length;
+        if (!n){ toast("没有可清理的失效卡密"); return; }
+        armed = true;
+        b.textContent = "确认清理 " + n + " 张?";
+        tm = setTimeout(function(){ armed = false; b.textContent = "清理已失效"; }, 4000);
+        return;
+      }
+      clearTimeout(tm); armed = false; b.textContent = "清理已失效";
+      b.disabled = true;
+      cardDropDead().then(function(){ b.disabled = false; }, function(){ b.disabled = false; });
+    });
+  })();
   (function cardBindUI(){
     var list = $("#cardList");
     if (!list) return;
@@ -2372,6 +2441,23 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
           un.textContent = "确认解绑?";
           setTimeout(function(){
             if (armed && armedCode === code){ armed = 0; un.textContent = "解绑"; }
+          }, 3200);
+        }
+        return;
+      }
+      var drop = e.target.closest("[data-carddrop]");
+      if (drop){
+        var dcode = drop.getAttribute("data-carddrop");
+        if (armed && armedCode === "drop:" + dcode){
+          armed = 0;
+          drop.textContent = "清理";
+          drop.disabled = true;
+          cardDelRow(dcode, false).then(function(){ drop.disabled = false; }, function(){ drop.disabled = false; });
+        } else {
+          armed = 1; armedCode = "drop:" + dcode;
+          drop.textContent = "确认清理?";
+          setTimeout(function(){
+            if (armed && armedCode === "drop:" + dcode){ armed = 0; drop.textContent = "清理"; }
           }, 3200);
         }
         return;
