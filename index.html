@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4522,6 +4522,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (!geo){ geoEl.textContent = "定位中…"; geoEl.className = "pub-geo"; return; }
       geoEl.textContent = cityText(geo);
       geoEl.className = "pub-geo" + (geo.denied ? " warn" : "");
+      geoEl.title = geo.denied ? "未授权精确定位，按网络大致判断城市 · 点一下重新定位" : "定位只到城市，不会记录详细地址 · 点一下重新定位";
     }
     function geoRun(){
       if (geoTask) return geoTask;
@@ -4571,7 +4572,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       var k = myKey();
       box.innerHTML = msgs.map(function(m){
         var mine = k && m.key === k;
-        var ava = mine ? "我" : String(m.name || "?").replace(/^(QQ|手机)\s*/, "").slice(0, 1);
+        var nm = String(m.name || "");
+        var ava = mine ? "我" : (/^手机/.test(nm) ? "手" : (/^QQ/.test(nm) ? "Q" : (nm.replace(/^(QQ|手机)\s*/, "").slice(0, 1) || "?")));
         return '<div class="pub-row' + (mine ? " me" : "") + '">'
           + '<span class="pub-ava">' + esc(ava) + '</span>'
           + '<div class="pub-body"><div class="pub-meta"><b>' + esc(m.name) + '</b>'
@@ -4704,6 +4706,12 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (muteTimer){ clearInterval(muteTimer); muteTimer = null; }
     }
     entry.addEventListener("click", openPub);
+    if (geoEl) geoEl.addEventListener("click", function(){
+      try{ localStorage.removeItem(KEY_GEO); sessionStorage.removeItem(KEY_GEO); }catch(e){}
+      geo = null; geoTask = null;
+      paintGeo();
+      geoRun();
+    });
     if (closeBtn) closeBtn.addEventListener("click", closePub);
     form.addEventListener("submit", send);
     input.addEventListener("input", function(){
