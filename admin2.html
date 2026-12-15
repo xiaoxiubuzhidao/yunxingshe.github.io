@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132f">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132g">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2589,10 +2589,11 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     var raw = String(text == null ? "" : text);
     if (!raw) return "";
     var low = raw.toLowerCase();
-    /* 英文词按词边界判断，避免子串误伤（如 news 里含 ws） */
+    /* 英文词按词边界判断，避免子串误伤（如 news 里含 ws）；长词再按词尾兜一次，挡 wdfuck 这类拼接 */
     for (var e = 0; e < EN_WORDS.length; e++){
-      var re = new RegExp("(?:^|[^a-z])" + EN_WORDS[e] + "(?:[^a-z]|$)");
-      if (re.test(low)) return EN_WORDS[e];
+      var ew = EN_WORDS[e];
+      if (new RegExp("(?:^|[^a-z])" + ew + "(?:[^a-z]|$)").test(low)) return ew;
+      if (ew.length >= 4 && new RegExp(ew + "(?![a-z])").test(low)) return ew;
     }
     var n = langNorm(raw);
     if (!n) return "";

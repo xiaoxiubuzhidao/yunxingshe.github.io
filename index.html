@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132f">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132g">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1386,7 +1386,7 @@ body.pub-open{overflow:hidden}
 .pub-row{display:flex;gap:9px;align-items:flex-start}
 .pub-ava{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#0b1020;
   background:linear-gradient(140deg,rgba(162,148,248,.96),rgba(99,241,238,.82));border:1px solid rgba(255,255,255,.26)}
-.pub-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pub-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .pub-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:10.5px;color:var(--text-faint)}
 .pub-meta b{font-size:11px;font-weight:700;color:var(--text-dim);font-family:var(--font-mono)}
 .pub-city{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:10px;color:#a9e8ff;
@@ -4027,10 +4027,11 @@ body.pub-open{overflow:hidden}
     var raw = String(text == null ? "" : text);
     if (!raw) return "";
     var low = raw.toLowerCase();
-    /* 英文词按词边界判断，避免子串误伤（如 news 里含 ws） */
+    /* 英文词按词边界判断，避免子串误伤（如 news 里含 ws）；长词再按词尾兜一次，挡 wdfuck 这类拼接 */
     for (var e = 0; e < EN_WORDS.length; e++){
-      var re = new RegExp("(?:^|[^a-z])" + EN_WORDS[e] + "(?:[^a-z]|$)");
-      if (re.test(low)) return EN_WORDS[e];
+      var ew = EN_WORDS[e];
+      if (new RegExp("(?:^|[^a-z])" + ew + "(?:[^a-z]|$)").test(low)) return ew;
+      if (ew.length >= 4 && new RegExp(ew + "(?![a-z])").test(low)) return ew;
     }
     var n = langNorm(raw);
     if (!n) return "";
