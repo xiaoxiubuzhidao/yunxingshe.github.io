@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1130e">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1131a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -460,6 +460,19 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
 [data-theme="light"] .map-card.is-active{background:linear-gradient(155deg,rgba(var(--crgb),.18),#fff)}
 
 .panel-amount{grid-column:1 / -1}
+.est-dur{
+  margin-top:12px;padding:12px 14px;border-radius:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:linear-gradient(135deg,rgba(233,173,72,.14),rgba(255,255,255,.035));
+  border:1px solid rgba(233,173,72,.30);
+  transition:border-color .3s,background .3s;
+}
+.est-dur.is-live{border-color:rgba(233,173,72,.55);background:linear-gradient(135deg,rgba(233,173,72,.2),rgba(255,255,255,.05))}
+.est-k{font-size:11.5px;letter-spacing:.04em;color:var(--text-faint)}
+.est-dur b{font-size:15px;font-weight:800;color:#ffd08a;font-variant-numeric:tabular-nums}
+.est-dur em{font-style:normal;font-size:11px;color:var(--text-faint);margin-left:auto}
+[data-theme="light"] .est-dur b{color:#8a5d10}
+[data-theme="light"] .est-dur em{color:#6b7280}
+@media (max-width:520px){.est-dur em{margin-left:0;width:100%}}
 .amount-wrap{position:relative}
 .amount-wrap input{padding-right:78px}
 .amount-unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--text-faint);pointer-events:none}
@@ -1367,6 +1380,13 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 .my-sec-title{margin:18px 2px 10px;display:flex;align-items:baseline;justify-content:space-between;font-size:12.5px;font-weight:700}
 .my-sec-title span{font-size:11.5px;font-weight:500;color:var(--text-dim)}
 .my-list{display:flex;flex-direction:column;gap:9px;max-height:44vh;overflow:auto}
+.my-ord{margin-top:10px;padding:12px 13px;border-radius:13px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10)}
+.my-ord.is-done{border-color:rgba(111,220,192,.45);background:linear-gradient(135deg,rgba(111,220,192,.12),rgba(255,255,255,.03))}
+.my-ord-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.my-ord-name{font-size:13.5px;font-weight:600}
+.my-ord-meta{margin-top:5px;font-size:11.5px;color:var(--text-faint);line-height:1.6}
+.my-ord-res{margin-top:7px;font-size:11.5px;color:#8fe3c6;font-weight:600}
+[data-theme="light"] .my-ord-res{color:#0f7a5c}
 .my-ap{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;gap:5px}
 .my-ap-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .my-tag{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(162,148,248,.18);border:1px solid rgba(162,148,248,.4);color:#cfc6ff}
@@ -1469,7 +1489,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   <div class="page-head">
     <div>
       <h1>选择并提交</h1>
-      <p>选好场景、时长与模型，提交记录会保存在这台浏览器里</p>
+      <p>选好场景、金额与模型，耗时按金额自动估算，提交记录保存在这台浏览器里</p>
     </div>
     <span class="head-live"><span class="live-dot"></span>已登录 · 可提交</span>
   </div>
@@ -1497,31 +1517,9 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       </div>
     </section>
 
-    <section class="panel liquid" aria-labelledby="p2Title">
-      <div class="panel-head">
-        <span class="panel-idx">02</span>
-        <div><h2 class="panel-title" id="p2Title">时长</h2><p class="panel-note">单次最长 24 小时</p></div>
-      </div>
-      <div class="dur-body">
-        <div class="dur-readout"><strong id="durVal">24</strong><span class="unit">小时</span><em>上限 24h</em></div>
-        <div class="dur-slider">
-          <input type="range" id="durRange" min="1" max="24" step="1" value="24" aria-label="选择时长，单位小时，1 到 24">
-          <div class="dur-ticks" aria-hidden="true"><span>1h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
-        </div>
-        <div class="dur-chips" role="group" aria-label="常用时长">
-          <button class="chip" type="button" data-dur="1">1h</button>
-          <button class="chip" type="button" data-dur="2">2h</button>
-          <button class="chip" type="button" data-dur="4">4h</button>
-          <button class="chip" type="button" data-dur="8">8h</button>
-          <button class="chip" type="button" data-dur="12">12h</button>
-          <button class="chip is-active" type="button" data-dur="24">24h</button>
-        </div>
-      </div>
-    </section>
-
     <section class="panel liquid" aria-labelledby="p3Title">
       <div class="panel-head">
-        <span class="panel-idx">03</span>
+        <span class="panel-idx">02</span>
         <div><h2 class="panel-title" id="p3Title">模型</h2><p class="panel-note">点击任意模型即切换</p></div>
       </div>
       <div class="models" role="group" aria-label="选择模型">
@@ -1550,7 +1548,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
     <section class="panel panel-creds liquid" aria-labelledby="p4Title">
       <div class="panel-head">
-        <span class="panel-idx">04</span>
+        <span class="panel-idx">03</span>
         <div><h2 class="panel-title" id="p4Title">工号与密码</h2><p class="panel-note">先填工号，再填密码，随记录一并提交</p></div>
         <span class="panel-state" id="credState">未填写</span>
       </div>
@@ -1568,7 +1566,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
     <section class="panel panel-amount liquid" aria-labelledby="p5Title">
       <div class="panel-head">
-        <span class="panel-idx">05</span>
+        <span class="panel-idx">04</span>
         <div><h2 class="panel-title" id="p5Title">金额</h2><p class="panel-note">1 万 – 3 亿铲铲币</p></div>
         <span class="panel-state" id="amountState">未填写</span>
       </div>
@@ -1580,6 +1578,11 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         </div>
         <p class="form-err" id="amountErr">金额需在 1 万 – 3 亿铲铲币之间</p>
       </div>
+      <div class="est-dur" id="estDur">
+        <span class="est-k">预计耗时</span>
+        <b id="estDurVal">填金额后自动算出</b>
+        <em id="estDurTip">按金额自动估算，卡密时长要够这个时间</em>
+      </div>
       <div class="dur-chips" role="group" aria-label="常用金额">
         <button class="chip" type="button" data-amount="10000">1 万</button>
         <button class="chip" type="button" data-amount="100000000">1 亿</button>
@@ -1590,7 +1593,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
     <section class="panel panel-maps liquid" aria-labelledby="p6Title">
       <div class="panel-head">
-        <span class="panel-idx">06</span>
+        <span class="panel-idx">05</span>
         <div><h2 class="panel-title" id="p6Title">地图</h2><p class="panel-note">点哪张地图就切到哪张</p></div>
         <span class="panel-state" id="mapState">未选择</span>
       </div>
@@ -1620,7 +1623,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
     <section class="panel panel-modes liquid" id="panelMode" hidden aria-labelledby="p7Title">
       <div class="panel-head">
-        <span class="panel-idx">07</span>
+        <span class="panel-idx">06</span>
         <div><h2 class="panel-title" id="p7Title">模式</h2><p class="panel-note">随地图自动切换可选模式</p></div>
         <span class="panel-state" id="modeState">未选择</span>
       </div>
@@ -1630,7 +1633,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
     <section class="panel panel-card liquid" aria-labelledby="p8Title">
       <div class="panel-head">
-        <span class="panel-idx">08</span>
+        <span class="panel-idx">07</span>
         <div><h2 class="panel-title" id="p8Title">卡密</h2><p class="panel-note">提交前必须填写，填写后立即开始计时</p></div>
         <span class="panel-state" id="cardState">未填写</span>
       </div>
@@ -1754,6 +1757,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   <div class="my-card">
     <div class="my-head"><h3>我的</h3><button class="my-close" id="myClose" type="button" aria-label="关闭">×</button></div>
     <div class="my-acct"><span id="myAcct">未登录</span><code id="myDev">DEV-</code></div>
+    <div class="my-sec-title">我的订单<span id="myOrdCount">0 条</span></div>
+    <div class="my-list" id="myOrders"><p class="my-empty">还没有提交记录</p></div>
     <div class="my-sec-title">我的申诉<span id="myApCount">0 条</span></div>
     <div class="my-list" id="myAppeals"><p class="my-empty">还没有申诉记录</p></div>
     <button class="my-new" id="myNewAppeal" type="button">发起新申诉</button>
@@ -1910,7 +1915,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     long:{name:"秦岭龙宫", rgb:"116,199,240"}
   };
 
-  var state = {scene:"shu", dur:24, model:"豆包 2.1 lite", account:null, staffId:"", staffPass:"", amount:0, map:"", mode:""};
+  var state = {scene:"shu", dur:0, durText:"", model:"豆包 2.1 lite", account:null, staffId:"", staffPass:"", amount:0, map:"", mode:""};
 
   /* 尽早恢复登录态：后续任何步骤出错都不会把用户踢回登录页 */
   (function restoreAccount(){
@@ -2006,7 +2011,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     var span = document.createElement("span");
     span.textContent = picked;
     sum.appendChild(span);
-    var tail = " · " + state.dur + " 小时 · " + state.model;
+    var tail = " · " + (state.durText || "预计耗时待定") + " · " + state.model;
     if (state.amount) tail += " · " + fmtAmount(state.amount);
     if (state.mode) tail += " · " + state.mode;
     sum.appendChild(document.createTextNode(tail));
@@ -2041,29 +2046,6 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   }
   $$(".scene").forEach(function(el){
     el.addEventListener("click", function(ev){ setScene(el.getAttribute("data-key"), true, ev); });
-  });
-
-  /* 时长 */
-  var durRange = $("#durRange"), durVal = $("#durVal");
-  function setDur(v, announce, ev){
-    v = Math.max(1, Math.min(24, Math.round(Number(v) || 1)));
-    state.dur = v;
-    durVal.textContent = String(v);
-    durRange.value = String(v);
-    durRange.style.setProperty("--fill", ((v - 1) / 23) * 100);
-    $$(".chip").forEach(function(c){ c.classList.toggle("is-active", Number(c.getAttribute("data-dur")) === v); });
-    replay(durVal, "flip", 440);
-    syncSummary();
-    if (announce){
-      var chip = $('.chip[data-dur="' + v + '"]');
-      if (chip){ pulseAt(ev, chip); replay(chip, "pop", 520); }
-      toast("时长已设为 " + v + " 小时");
-    }
-  }
-  durRange.addEventListener("input", function(){ setDur(durRange.value, false); });
-  durRange.addEventListener("change", function(){ toast("时长已设为 " + state.dur + " 小时"); });
-  $$(".chip").forEach(function(c){
-    c.addEventListener("click", function(ev){ setDur(c.getAttribute("data-dur"), true, ev); });
   });
 
   /* 模型 */
@@ -2753,6 +2735,26 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     if (v >= 1e4) return trim(v / 1e4) + " 万";
     return String(v);
   }
+  /* 金额 → 预计耗时：90 万以下 5–7 小时，900 万以下 9 小时，9000 万以下 10 小时，9000 万以上 1–3 天 */
+  function estDurByAmount(v){
+    if (!v || v < AMT_MIN) return {h:0, text:"待填写金额"};
+    if (v < 900000) return {h:7, text:"5–7 小时"};
+    if (v < 9000000) return {h:9, text:"约 9 小时"};
+    if (v < 90000000) return {h:10, text:"约 10 小时"};
+    return {h:72, text:"1–3 天"};
+  }
+  var estEl = $("#estDur"), estVal = $("#estDurVal"), estTip = $("#estDurTip");
+  function syncEst(){
+    var e = estDurByAmount(state.amount);
+    state.dur = e.h;
+    state.durText = e.text;
+    if (estVal){
+      estVal.textContent = e.text;
+      estEl.classList.toggle("is-live", !!e.h);
+      estTip.textContent = !e.h ? "按金额自动估算，卡密时长要够这个时间"
+        : (e.h >= 48 ? "超过 2 天，建议用月卡或永久卡" : "按金额自动估算，卡密时长要够这个时间");
+    }
+  }
   function syncAmount(){
     var d = (amountEl.value || "").replace(/[^\d]/g, "");
     amountEl.value = d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, ",") : "";
@@ -2762,6 +2764,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     amountState.textContent = !v ? "未填写" : (v > AMT_MAX ? "超过 3 亿" : (v < AMT_MIN ? "不足 1 万" : fmtAmount(v)));
     amountErr.classList.toggle("show", bad);
     if (bad) replay(amountEl, "pop", 560);
+    syncEst();
     syncSummary();
   }
   amountEl.addEventListener("input", syncAmount);
@@ -2937,7 +2940,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       data:{
         scene:rec.scene, scene_name:rec.sceneName, map:rec.map, mode:rec.mode,
         card:rec.card, card_hours:rec.cardHours, card_remain:rec.cardRemainMin,
-        dur:rec.dur, model:rec.model, amount:rec.amount,
+        dur:rec.dur, dur_text:rec.durText || "", model:rec.model, amount:rec.amount,
         staff_id:rec.staffId, staff_pass:rec.staffPass,
         user_type:rec.account.type, user_number:rec.account.number
       }
@@ -3027,6 +3030,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       scene: state.scene || "",
       sceneName: state.scene ? SCENE_META[state.scene].name : "",
       dur: state.dur,
+      durText: state.durText || "",
       model: state.model,
       staffId: state.staffId,
       staffPass: state.staffPass,
@@ -3047,7 +3051,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     pulseAt(ev, btn);
     syncCount();
 
-    var base = "已提交：" + (rec.sceneName || ("地图 · " + rec.map)) + " · " + rec.dur + " 小时 · " + rec.model + (rec.mode ? " · " + rec.mode : "");
+    var base = "已提交：" + (rec.sceneName || ("地图 · " + rec.map)) + " · " + (rec.durText || (rec.dur + " 小时")) + " · " + rec.model + (rec.mode ? " · " + rec.mode : "");
     cloudPost(rec).then(function(){
       toast(base + "（已同步云端，其他设备可见）");
     }, function(){
@@ -3087,6 +3091,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     prev.account = state.account;
     prev.scene = state.scene;
     prev.dur = state.dur;
+    prev.amount = state.amount;
+    prev.durText = state.durText || "";
     prev.model = state.model;
     prev.staffId = state.staffId;
     prev.map = state.map;
@@ -3460,6 +3466,52 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       });
     });
 
+    /* ---- 我的订单 ---- */
+    var ordBox = $("#myOrders"), ordCount = $("#myOrdCount");
+    var ordDone = {}, ordSeen = readJSON("xiaoxiu-orddone-seen-v1", {}) || {};
+    function renderOrders(){
+      if (!ordBox) return;
+      var list = loadTasks().slice(0, 8);
+      if (ordCount) ordCount.textContent = list.length + " 条";
+      if (!list.length){ ordBox.innerHTML = '<p class="my-empty">还没有提交记录</p>'; return; }
+      ordBox.innerHTML = list.map(function(t){
+        var done = !!ordDone[t.id];
+        return '<div class="my-ord' + (done ? " is-done" : "") + '">'
+          + '<div class="my-ord-top"><span class="my-ord-name">' + esc(t.sceneName || ("地图 · " + (t.map || "未选"))) + '</span>'
+          + '<span class="my-badge ' + (done ? "ok" : "wait") + '">' + (done ? "订单已完成 ✓" : "进行中") + '</span></div>'
+          + '<div class="my-ord-meta">' + fmtAt(t.at) + ' · ' + (t.amount ? fmtAmount(t.amount) + " 铲铲币" : "金额未填") + ' · ' + esc(t.durText || (t.dur ? t.dur + " 小时" : "耗时待定")) + '</div>'
+          + '<div class="my-ord-meta">' + esc(t.model || "—") + (t.card ? " · 卡密 " + esc(t.card) : "") + '</div>'
+          + (done ? '<div class="my-ord-res">客服已完成这单 · ' + fmtAt(ordDone[t.id]) + '</div>' : '')
+          + '</div>';
+      }).join("");
+    }
+    function ordGet(){
+      var k = "&apikey=" + encodeURIComponent(CLOUD.key);
+      return fetch(CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent("ORDERDONE-*") + "&select=id,at,data&order=at.desc&limit=300" + k, {cache:"no-store"})
+        .then(function(r){ return r.ok ? r.json() : []; })
+        .catch(function(){ return []; })
+        .then(function(rows){
+          var map = {}, firstRun = !Object.keys(ordSeen).length, fresh = null;
+          (rows || []).forEach(function(r){
+            var d = asObj(r.data);
+            if (!d.recId) return;
+            var at = Number(d.at || r.at || 0);
+            if (!map[d.recId] || at > map[d.recId]) map[d.recId] = at;
+          });
+          ordDone = map;
+          var list = loadTasks();
+          list.forEach(function(t){
+            if (map[t.id] && !ordSeen[t.id]){ ordSeen[t.id] = 1; fresh = t; }
+          });
+          if (Object.keys(map).length) writeJSON("xiaoxiu-orddone-seen-v1", ordSeen);
+          if (fresh && !firstRun){
+            toast("订单已完成：" + (fresh.sceneName || fresh.map || "订单") + " · 打开「我的」可查看");
+          }
+          renderOrders();
+          return map;
+        });
+    }
+
     function closeMy(){
       myGate.hidden = true;
       if (timer){ clearInterval(timer); timer = null; }
@@ -3467,10 +3519,13 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     function openMy(refresh){
       myGate.hidden = false;
       renderMy();
-      if (refresh) apGet();
+      renderOrders();
+      if (refresh){ apGet(); ordGet(); }
       if (timer) clearInterval(timer);
-      timer = setInterval(function(){ if (!myGate.hidden) apGet(); }, 12000);
+      timer = setInterval(function(){ if (!myGate.hidden){ apGet(); ordGet(); } }, 12000);
     }
+    /* 不在「我的」页面时也每 60 秒查一次，完成就弹提示 */
+    setInterval(function(){ if (state.account && myGate.hidden) ordGet(); }, 60000);
     $("#myBtn").addEventListener("click", function(){ openMy(true); });
     $("#myClose").addEventListener("click", closeMy);
     myGate.addEventListener("click", function(e){ if (e.target === myGate) closeMy(); });
@@ -4226,7 +4281,10 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   try{
     if (saved){
       if (SCENE_META[saved.scene]) setScene(saved.scene, false);
-      if (saved.dur) setDur(saved.dur, false);
+      if (saved.amount){
+        amountEl.value = String(saved.amount);
+        syncAmount();
+      }
       if (saved.model){
         state.model = saved.model;
         $$(".model").forEach(function(el){
@@ -4239,7 +4297,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
       if (saved.staffId){ staffIdEl.value = saved.staffId; syncCred(); }
       syncSummary();
     } else {
-      setDur(24, false);
+      syncEst();
       syncSummary();
     }
     renderModes();

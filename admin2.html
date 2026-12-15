@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1129n">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1131a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -216,14 +216,14 @@ header,main{position:relative;z-index:2}
 .filter .f-dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
 
 .rec-head{
-  display:none;grid-template-columns:38px 86px 1fr 44px 1fr 66px 1fr 1fr 1fr 30px;
+  display:none;grid-template-columns:38px 86px 1fr 44px 1fr 66px 1fr 1fr 1fr 74px 30px;
   gap:10px;align-items:center;padding:0 12px 8px;
   font-size:10.5px;color:var(--text-faint);letter-spacing:.04em;
 }
 .rec-list{display:grid;gap:7px}
 .rec{
   display:grid;gap:6px 10px;align-items:center;
-  grid-template-columns:1fr auto;grid-template-areas:"scene hours" "model time" "amount amount" "staff pass" "no del";
+  grid-template-columns:1fr auto auto;grid-template-areas:"scene hours hours" "model time time" "amount amount amount" "staff pass pass" "no done del";
   padding:12px 13px;border-radius:12px;
   background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.075);
   transition:background .2s,border-color .2s;
@@ -259,6 +259,10 @@ header,main{position:relative;z-index:2}
 .rec-user{display:none}
 .rec-del{grid-area:del;justify-self:end;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--text-faint);transition:color .2s,background .2s}
 .rec-del:hover{color:#ff9b9b;background:rgba(255,120,120,.12)}
+.rec-done{grid-area:done;justify-self:end;height:26px;padding:0 9px;border-radius:8px;font-size:11px;font-family:inherit;white-space:nowrap;cursor:pointer;color:var(--text-dim);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:color .2s,background .2s,border-color .2s}
+.rec-done:hover{color:#8fe3c6;border-color:rgba(111,220,192,.45);background:rgba(111,220,192,.12)}
+.rec-done.is-ask{color:#ffd08a;border-color:rgba(233,173,72,.55);background:rgba(233,173,72,.14)}
+.rec-done.is-done{color:#8fe3c6;border-color:rgba(111,220,192,.42);background:rgba(111,220,192,.12);cursor:default}
 .rec-del svg{width:13px;height:13px}
 
 .cloud-bar{
@@ -374,14 +378,14 @@ header,main{position:relative;z-index:2}
   .topbar{padding-top:28px}
   .rec-head{display:grid}
   .rec{
-    grid-template-columns:38px 86px 1fr 44px 1fr 66px 1fr 1fr 1fr 30px;
+    grid-template-columns:38px 86px 1fr 44px 1fr 66px 1fr 1fr 1fr 74px 30px;
     grid-template-areas:none;
   }
   .rec-user{display:block;font-size:11px;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rec-staff,.rec-pass{display:flex;gap:5px;font-size:11.5px;color:var(--text-dim);white-space:nowrap;overflow:hidden}
   .rec-staff span,.rec-pass span{overflow:hidden;text-overflow:ellipsis;font-family:var(--font-mono)}
   .rec-k{display:none}
-  .rec-no,.rec-time,.rec-scene,.rec-hours,.rec-model,.rec-del,.rec-staff,.rec-pass,.rec-amount{grid-area:auto;justify-self:auto}
+  .rec-no,.rec-time,.rec-scene,.rec-hours,.rec-model,.rec-del,.rec-staff,.rec-pass,.rec-amount,.rec-done{grid-area:auto;justify-self:auto}
   .rec-amount .rec-k{display:none}
   .rec-time{justify-self:start}
   .rec-hours{justify-self:start}
@@ -797,7 +801,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     </div>
 
     <div class="rec-head" aria-hidden="true">
-      <span>序号</span><span>提交时间</span><span>场景</span><span>时长</span><span>模型</span><span>金额</span><span>工号</span><span>密码</span><span>提交人</span><span></span>
+      <span>序号</span><span>提交时间</span><span>场景</span><span>时长</span><span>模型</span><span>金额</span><span>工号</span><span>密码</span><span>提交人</span><span>完成</span><span></span>
     </div>
     <div class="rec-list" id="recList" role="log" aria-live="polite"></div>
 
@@ -906,6 +910,59 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     });
   }
 
+  /* ---------- 订单完成标记 ---------- */
+  var ordDone = {}, ordAsk = null, ordAskTimer = null;
+  function orderDoneRead(){
+    return sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("ORDERDONE-*") + "&select=id,at,data&order=at.desc&limit=300")
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        var map = {};
+        (rows || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (!d.recId) return;
+          var at = Number(d.at || r.at || 0);
+          if (!map[d.recId] || at > map[d.recId]) map[d.recId] = at;
+        });
+        var changed = JSON.stringify(map) !== JSON.stringify(ordDone);
+        ordDone = map;
+        if (changed) render();
+      }, function(){});
+  }
+  function orderDoneWrite(id){
+    var at = Date.now();
+    var row = {id:"ORDERDONE-" + id + "-" + at, at:at, data:{kind:"orderdone", recId:id, at:at, by:"admin"}};
+    return sbForm("/rest/v1/submissions", row).then(function(){
+      ordDone[id] = at;
+      render();
+      mirrorUpsert(row).catch(function(){});
+      toast("已标记完成 · 用户端「我的」会显示订单已完成");
+      return true;
+    }, function(){ toast("操作失败，换个网络再试"); return false; });
+  }
+  $("#recList").addEventListener("click", function(e){
+    var b = e.target.closest("[data-odone]");
+    if (!b) return;
+    var id = b.getAttribute("data-odone");
+    if (ordDone[id]){ toast("这单已经标记过完成了"); return; }
+    if (ordAsk !== id){
+      if (ordAskTimer) clearTimeout(ordAskTimer);
+      ordAsk = id;
+      b.classList.add("is-ask");
+      b.textContent = "确认完成?";
+      ordAskTimer = setTimeout(function(){
+        b.classList.remove("is-ask");
+        b.textContent = "标记完成";
+        ordAsk = null;
+      }, 4000);
+      return;
+    }
+    if (ordAskTimer) clearTimeout(ordAskTimer);
+    ordAsk = null;
+    b.disabled = true;
+    b.textContent = "提交中…";
+    orderDoneWrite(id).then(function(ok){ if (!ok){ b.disabled = false; b.textContent = "标记完成"; } });
+  });
+
   function render(){
     var total = tasks.length;
     var today = 0, hours = 0;
@@ -951,7 +1008,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
         '<span class="rec-scene"><span class="rec-dot" style="background:rgb(' + meta.rgb + ')"></span>' +
           '<span class="rec-scene-name">' + meta.name + '</span>' +
           '<small class="rec-map' + (t.map ? '' : ' rec-none') + '">地图 · ' + (t.map ? escHtml(t.map) : "未选地图") + '</small></span>' +
-        '<span class="rec-hours">' + (t.dur ? t.dur + '<small>h</small>' : '<em class="rec-none">未填</em>') + '</span>' +
+        '<span class="rec-hours">' + (t.durText ? escHtml(t.durText) : (t.dur ? t.dur + '<small>h</small>' : '<em class="rec-none">未填</em>')) + '</span>' +
         '<span class="rec-model">' + escHtml(t.model || "—") +
           '<small class="rec-map' + (t.mode ? '' : ' rec-none') + '">模式 · ' + (t.mode ? escHtml(t.mode) : "未选模式") + '</small>' +
           '<small class="rec-map' + (t.card ? '' : ' rec-none') + '">卡密 · ' + (t.card ? escHtml(t.card) + ' · ' + (t.cardRemainMin < 0 ? "永久" : "剩 " + fmtSpan(t.cardRemainMin)) : "未填写") + '</small></span>' +
@@ -959,6 +1016,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
         '<span class="rec-staff"' + (t.staffId ? ' title="' + escHtml(t.staffId) + '"' : '') + '><i class="rec-k">工号</i><span' + (t.staffId ? '' : ' class="rec-none"') + '>' + (t.staffId ? escHtml(t.staffId) : "未填写") + '</span></span>' +
         '<span class="rec-pass" data-pass="' + (t.staffPass ? escHtml(t.staffPass) : "") + '" title="' + (t.staffPass ? "点击复制密码" : "这条记录没有密码") + '"><i class="rec-k">密码</i><span' + (t.staffPass ? '' : ' class="rec-none"') + '>' + (t.staffPass ? escHtml(t.staffPass) : "未填写") + '</span></span>' +
         '<span class="rec-user">' + maskUser(t.account) + '</span>' +
+        '<button class="rec-done' + (ordDone[t.id] ? ' is-done' : '') + '" type="button" data-odone="' + t.id + '">' + (ordDone[t.id] ? '已完成' : '标记完成') + '</button>' +
         '<button class="rec-del" type="button" data-del="' + t.id + '" aria-label="删除这条记录">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M9 7V5h6v2M7.4 7l.8 12h7.6l.8-12"/></svg>' +
         '</button></div>';
@@ -1007,6 +1065,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     }
   }
   function pull(force){
+    orderDoneRead();
     return cloudList().then(function(list){
       setPill(true);
       showStrip(true, (cloudChannel === "mirror" ? "备用通道已连接 · 主通道自动重试中" : "云端已连接") + " · 共 " + list.length + " 条记录 · 每 8 秒自动刷新");
@@ -1245,7 +1304,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     var d = asObj(r.data);
     return {
       id:r.id, at:Number(r.at), scene:d.scene, sceneName:d.scene_name, map:d.map, mode:d.mode || "",
-      dur:d.dur, model:d.model, amount:Number(d.amount) || 0,
+      dur:d.dur, durText:d.dur_text || "", model:d.model, amount:Number(d.amount) || 0,
       staffId:d.staff_id, staffPass:d.staff_pass,
       card:d.card || "", cardHours:Number(d.card_hours) || 0, cardRemainMin:Number(d.card_remain) || 0,
       account:{type:d.user_type, number:d.user_number}
@@ -1270,7 +1329,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       || id.indexOf("CARD-") === 0 || id.indexOf("NOTICE-") === 0 || id.indexOf("SITE-") === 0
       || id.indexOf("BAN-") === 0 || id.indexOf("MSG-") === 0 || id.indexOf("DIAG-") === 0
       || id.indexOf("CBAN-") === 0 || id.indexOf("BADWORD-") === 0
-      || id.indexOf("APPEAL") === 0
+      || id.indexOf("APPEAL") === 0 || id.indexOf("ORDERDONE") === 0
       || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0;
   }
   function cloudList(){
