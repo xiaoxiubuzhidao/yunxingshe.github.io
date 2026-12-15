@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1131a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1131b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3491,7 +3491,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         .then(function(r){ return r.ok ? r.json() : []; })
         .catch(function(){ return []; })
         .then(function(rows){
-          var map = {}, firstRun = !Object.keys(ordSeen).length, fresh = null;
+          var map = {}, fresh = null;
           (rows || []).forEach(function(r){
             var d = asObj(r.data);
             if (!d.recId) return;
@@ -3504,7 +3504,7 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
             if (map[t.id] && !ordSeen[t.id]){ ordSeen[t.id] = 1; fresh = t; }
           });
           if (Object.keys(map).length) writeJSON("xiaoxiu-orddone-seen-v1", ordSeen);
-          if (fresh && !firstRun){
+          if (fresh){
             toast("订单已完成：" + (fresh.sceneName || fresh.map || "订单") + " · 打开「我的」可查看");
           }
           renderOrders();
