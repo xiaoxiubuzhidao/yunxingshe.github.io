@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1131d">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -566,6 +566,31 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
 .card-row-time span{font-size:11px;color:var(--text-dim)}
 .card-row.is-ban .card-row-time span{color:#ff9aa8}
 
+/* 公共聊天 */
+.pub-list{display:flex;flex-direction:column;gap:9px;margin-top:12px;max-height:470px;overflow:auto;-webkit-overflow-scrolling:touch}
+.pub-row{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;border-radius:16px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+[data-theme="light"] .pub-row{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.95)}
+.pub-row.is-bad{background:rgba(255,90,110,.09);border-color:rgba(255,90,110,.34)}
+.pub-row.is-mute{box-shadow:inset 3px 0 0 rgba(255,200,97,.75)}
+.pub-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pub-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--text-dim)}
+.pub-top b{font-size:12.5px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pub-city{padding:1px 8px;border-radius:999px;font-size:10.5px;color:#a9e8ff;background:rgba(99,241,238,.12);border:1px solid rgba(99,241,238,.26)}
+.pub-time{font-family:ui-monospace,monospace;font-size:10.5px;color:var(--text-faint)}
+.pub-tag{font-size:10.5px;padding:1px 8px;border-radius:999px;background:rgba(255,90,110,.16);border:1px solid rgba(255,90,110,.40);color:#ff9aa8}
+.pub-tag.mute{background:rgba(255,200,97,.16);border-color:rgba(255,200,97,.42);color:#ffd08a}
+.pub-txt{margin:0;font-size:12.5px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.pub-row.is-bad .pub-txt{color:#ffb3bf}
+.pub-days{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;border-radius:11px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+.pub-days[hidden]{display:none}
+.pub-days span{font-size:11px;color:var(--text-dim)}
+.pub-days .ghost-btn{height:auto;padding:4px 10px;font-size:11px}
+.pub-btns{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
+.pub-btns .ghost-btn{padding:5px 10px;font-size:11.5px;white-space:nowrap}
+#pubClean{padding:5px 11px;font-size:11.5px}
+
 .bw-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .bw-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 8px 6px 11px;border-radius:999px;font-size:12.5px;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}
@@ -703,6 +728,18 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     </div>
     <div class="cs-list" id="banList"><p class="cs-empty">还没有用户记录</p></div>
     <p class="cs-empty">被封禁的账号打开前台会看到封禁页，不能提交、也不能发客服消息。</p>
+  </section>
+
+  <section class="board liquid" aria-labelledby="pubTitle">
+    <div class="notice-head">
+      <h2 id="pubTitle">公共聊天</h2>
+      <div class="ap-head-tools">
+        <span class="notice-state" id="pubState">还没有人发言</span>
+        <button class="ghost-btn" id="pubClean" type="button">清理 7 天前</button>
+      </div>
+    </div>
+    <div class="pub-list" id="pubList"><p class="cs-empty">用户在前台「公共聊天」发言后会实时出现在这里</p></div>
+    <p class="cs-empty">含违禁词的发言会标红提示；点「禁言」选天数，该账号前台立刻不能发言，到期自动解除；位置只显示到城市。</p>
   </section>
 
   <section class="board liquid" aria-labelledby="cardTitle">
@@ -1329,6 +1366,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       || id.indexOf("CARD-") === 0 || id.indexOf("NOTICE-") === 0 || id.indexOf("SITE-") === 0
       || id.indexOf("BAN-") === 0 || id.indexOf("MSG-") === 0 || id.indexOf("DIAG-") === 0
       || id.indexOf("CBAN-") === 0 || id.indexOf("BADWORD-") === 0
+      || id.indexOf("PUB-") === 0 || id.indexOf("MUTE-") === 0
       || id.indexOf("APPEAL") === 0 || id.indexOf("ORDERDONE") === 0
       || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0;
   }
@@ -1942,6 +1980,163 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       return true;
     }, function(){ toast("操作失败，换个网络再试"); return false; });
   }
+  /* ---------- 公共聊天 ---------- */
+  var pubMsgs = [], pubMutes = {};
+  function pubKeyTxt(k){
+    var v = String(k || "");
+    var i = v.indexOf(":");
+    if (i < 0) return v || "未知账号";
+    return (v.slice(0, i) === "phone" ? "手机 " : "QQ ") + v.slice(i + 1);
+  }
+  function pubKeySafe(k){ return String(k || "").replace(/[^a-zA-Z0-9]/g, "-"); }
+  function pubCity(m){
+    if (m.city && m.region && m.region !== m.city) return m.region + " · " + m.city;
+    if (m.city) return m.city;
+    if (m.lat) return "北纬 " + Number(m.lat).toFixed(1) + " · 东经 " + Number(m.lon).toFixed(1) + " 附近";
+    return m.denied ? "未授权定位" : "位置未知";
+  }
+  function pubWhen(t){
+    var d = new Date(Number(t) || 0);
+    function p2(n){ return (n < 10 ? "0" : "") + n; }
+    return (d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  }
+  function pubRead(){
+    var a = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("PUB-*") + "&select=id,at,data&order=at.desc&limit=200")
+      .then(function(r){ return r.json(); }).catch(function(){ return null; });
+    var b = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("MUTE-*") + "&select=at,data&order=at.desc&limit=200")
+      .then(function(r){ return r.json(); }).catch(function(){ return null; });
+    return Promise.all([a, b]).then(function(res){
+      if (res[0] === null){
+        return mirrorRead().then(function(snap){
+          var rows = ((snap && snap.rows) || []).filter(function(x){ return String(x.id || "").indexOf("PUB-") === 0; });
+          apply(rows, []);
+        }).catch(function(){ apply([], []); });
+      }
+      apply(res[0] || [], res[1] || []);
+    });
+    function apply(rows, mrows){
+      pubMsgs = (rows || []).map(function(r){
+        var d = asObj(r.data);
+        return {id:String(r.id || ""), at:Number(r.at || d.at || 0), key:d.key || "", name:d.name || "匿名",
+          text:String(d.text || ""), city:d.city || "", region:d.region || "",
+          lat:Number(d.lat) || 0, lon:Number(d.lon) || 0, denied:!!d.denied,
+          bad:langHit(d.text || "")};
+      }).filter(function(m){ return m.text; }).sort(function(x, y){ return y.at - x.at; });
+      var map = {};
+      (mrows || []).forEach(function(r){
+        var d = asObj(r.data);
+        if (!d.key) return;
+        var cur = map[d.key];
+        if (!cur || Number(d.at || 0) > cur.at){
+          map[d.key] = {until:Number(d.until) || 0, at:Number(d.at) || 0, days:Number(d.days) || 0, reason:d.reason || ""};
+        }
+      });
+      pubMutes = map;
+      pubRender();
+    }
+  }
+  function pubRender(){
+    var wrap = $("#pubList"), st = $("#pubState");
+    if (!wrap) return;
+    if (!pubMsgs.length){
+      wrap.innerHTML = '<p class="cs-empty">用户在前台「公共聊天」发言后会实时出现在这里</p>';
+      if (st) st.textContent = "还没有人发言";
+      return;
+    }
+    var now = Date.now();
+    var badN = pubMsgs.filter(function(m){ return m.bad; }).length;
+    var muteN = Object.keys(pubMutes).filter(function(k){ return pubMutes[k].until > now; }).length;
+    if (st) st.textContent = "共 " + pubMsgs.length + " 条" + (badN ? " · 违禁词 " + badN + " 条" : "") + (muteN ? " · 禁言中 " + muteN + " 人" : "");
+    wrap.innerHTML = pubMsgs.map(function(m){
+      var mu = pubMutes[m.key];
+      var muting = !!(mu && mu.until > now);
+      var leftTxt = muting ? fmtSpan(Math.round((mu.until - now) / 60000)) : "";
+      var keyAttr = csEsc(m.key);
+      return '<div class="pub-row' + (m.bad ? " is-bad" : "") + (muting ? " is-mute" : "") + '">'
+        + '<div class="pub-main"><div class="pub-top">'
+        + '<b>' + csEsc(m.name || pubKeyTxt(m.key)) + '</b>'
+        + '<span class="pub-city">' + csEsc(pubCity(m)) + '</span>'
+        + '<span class="pub-time">' + pubWhen(m.at) + '</span>'
+        + (m.bad ? '<span class="pub-tag">含违规词「' + csEsc(m.bad) + '」</span>' : '')
+        + (muting ? '<span class="pub-tag mute">禁言中 · 剩 ' + csEsc(leftTxt) + '</span>' : '')
+        + '</div><p class="pub-txt">' + csEsc(m.text) + '</p>'
+        + '<div class="pub-days" hidden><span>禁言天数</span>'
+        + ['1', '3', '7', '30'].map(function(d){
+            return '<button class="ghost-btn" type="button" data-pub-days="' + d + '" data-pub-key="' + keyAttr + '">' + d + ' 天</button>';
+          }).join("")
+        + '<button class="ghost-btn" type="button" data-pub-ask="' + keyAttr + '">取消</button>'
+        + '</div></div>'
+        + '<div class="pub-btns">'
+        + (muting
+            ? '<button class="ghost-btn" type="button" data-pub-unmute="' + keyAttr + '">解禁</button>'
+            : '<button class="ghost-btn danger" type="button" data-pub-ask="' + keyAttr + '">禁言</button>')
+        + '</div></div>';
+    }).join("");
+  }
+  function pubMuteWrite(key, days){
+    if (!key){ toast("这条消息没有账号信息，无法禁言"); return Promise.resolve(false); }
+    var at = Date.now();
+    var row = {id:"MUTE-" + pubKeySafe(key) + "-" + at, at:at,
+      data:{kind:"mute", key:key, days:Number(days) || 0, until:(Number(days) || 0) ? at + Number(days) * 86400000 : 0,
+            at:at, by:"admin", reason:"公共聊天违规"}};
+    return sbForm("/rest/v1/submissions", row).then(function(){
+      pubMutes[key] = {until:row.data.until, at:at, days:Number(days) || 0, reason:"公共聊天违规"};
+      pubRender();
+      mirrorUpsert(row).catch(function(){});
+      toast(Number(days) ? ("已禁言 " + pubKeyTxt(key) + " " + days + " 天") : ("已解除禁言 " + pubKeyTxt(key)));
+      return true;
+    }, function(){ toast("操作失败，换个网络再试"); return false; });
+  }
+  if ($("#pubList")){
+    $("#pubList").addEventListener("click", function(e){
+      var askBtn = e.target.closest("[data-pub-ask]");
+      if (askBtn){
+        var rowEl = askBtn.closest(".pub-row");
+        var daysBox = rowEl ? rowEl.querySelector(".pub-days") : null;
+        if (daysBox) daysBox.hidden = !daysBox.hidden;
+        return;
+      }
+      var dayBtn = e.target.closest("[data-pub-days]");
+      if (dayBtn){
+        pubMuteWrite(dayBtn.getAttribute("data-pub-key"), Number(dayBtn.getAttribute("data-pub-days")));
+        var box2 = dayBtn.closest(".pub-days");
+        if (box2) box2.hidden = true;
+        return;
+      }
+      var unBtn = e.target.closest("[data-pub-unmute]");
+      if (unBtn){ pubMuteWrite(unBtn.getAttribute("data-pub-unmute"), 0); return; }
+    });
+    pubRead();
+    setInterval(function(){ if (!document.hidden) pubRead(); }, 6000);
+  }
+  (function pubCleanUI(){
+    var b = $("#pubClean");
+    if (!b) return;
+    var armed = false, tm = null;
+    b.addEventListener("click", function(){
+      if (!armed){
+        armed = true; b.textContent = "确认清理？";
+        tm = setTimeout(function(){ armed = false; b.textContent = "清理 7 天前"; }, 4000);
+        return;
+      }
+      clearTimeout(tm); armed = false; b.textContent = "清理 7 天前";
+      var cut = Date.now() - 7 * 86400000;
+      var sb = fetch(sbUrl("/rest/v1/submissions?id=like." + encodeURIComponent("PUB-*") + "&at=lt." + cut), {method:"DELETE", headers:CH})
+        .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return true; });
+      var mir = mirrorMutate(function(rows){
+        return rows.filter(function(r){
+          var id = String(r.id || "");
+          return !(id.indexOf("PUB-") === 0 && Number(r.at || 0) < cut);
+        });
+      });
+      Promise.allSettled([sb, mir]).then(function(res){
+        if (res[0].status === "rejected" && res[1].status === "rejected"){ toast("清理失败，稍后再试"); return; }
+        toast("已清理 7 天前的公共聊天消息");
+        pubRead();
+      });
+    });
+  })();
+
   /* ---------- 用户申诉 ---------- */
   var AP_TYPE = {card:"卡密申诉", refund:"未成年退款", ban:"封号申诉"};
   var appeals = [];

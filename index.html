@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1131e">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1350,6 +1350,60 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   .mx-dock{backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important}
   .panel{box-shadow:0 14px 30px -28px rgba(0,0,0,.9)!important}
   .toast{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .pub-gate{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(4,6,14,.86)}
+  [data-theme="light"] .pub-gate{background:rgba(240,243,252,.92)}
+}
+
+/* ===== 公共聊天（全站频道） ===== */
+.pub-gate{position:fixed;inset:0;z-index:124;display:grid;place-items:center;padding:16px;background:rgba(4,6,14,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.pub-gate[hidden]{display:none}
+[data-theme="light"] .pub-gate{background:rgba(240,243,252,.7)}
+.pub-card{width:min(560px,100%);height:min(78vh,640px);display:flex;flex-direction:column;border-radius:26px;overflow:hidden;
+  background:linear-gradient(165deg,rgba(26,30,46,.95),rgba(13,15,24,.96));border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 34px 70px -34px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.12);
+  animation:rise .3s cubic-bezier(.22,1,.36,1) both}
+[data-theme="light"] .pub-card{background:linear-gradient(165deg,#fff,#f2f4ff);border-color:rgba(255,255,255,.95);box-shadow:0 24px 52px -30px rgba(40,50,90,.45)}
+.pub-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px 12px;border-bottom:1px solid rgba(255,255,255,.09)}
+.pub-head b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.pub-head small{display:block;margin-top:3px;font-size:11px;color:var(--text-dim)}
+.pub-tools{display:flex;align-items:center;gap:8px;flex:none}
+.pub-geo{display:inline-flex;align-items:center;gap:5px;max-width:180px;padding:4px 10px;border-radius:999px;font-size:11px;
+  color:#bfe9ff;background:rgba(99,241,238,.12);border:1px solid rgba(99,241,238,.30);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pub-geo.warn{color:#ffd08a;background:rgba(255,200,97,.12);border-color:rgba(255,200,97,.34)}
+.pub-head .chat-close{flex:none;width:28px;height:28px}
+.pub-log{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:11px;-webkit-overflow-scrolling:touch}
+.pub-row{display:flex;gap:9px;align-items:flex-start}
+.pub-ava{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#0b1020;
+  background:linear-gradient(140deg,rgba(162,148,248,.96),rgba(99,241,238,.82));border:1px solid rgba(255,255,255,.26)}
+.pub-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pub-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:10.5px;color:var(--text-faint)}
+.pub-meta b{font-size:11px;font-weight:700;color:var(--text-dim);font-family:var(--font-mono)}
+.pub-city{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:10px;color:#a9e8ff;
+  background:rgba(99,241,238,.10);border:1px solid rgba(99,241,238,.24);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.pub-meta time{font-variant-numeric:tabular-nums}
+.pub-text{margin:0;font-size:12.8px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-break:break-word;
+  padding:8px 11px;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
+[data-theme="light"] .pub-text{background:rgba(255,255,255,.86);border-color:rgba(21,26,36,.08)}
+.pub-row.me .pub-text{background:rgba(125,108,240,.20);border-color:rgba(125,108,240,.36)}
+.pub-row.me .pub-ava{color:#fff;background:linear-gradient(140deg,rgba(162,148,248,1),rgba(125,108,240,.9))}
+.pub-warn{margin:0;padding:9px 15px;font-size:11.5px;line-height:1.6;color:#ff9aa8;background:rgba(255,90,110,.10);border-top:1px solid rgba(255,90,110,.26)}
+.pub-warn[hidden]{display:none}
+.pub-form{display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.09)}
+.pub-form input{flex:1 1 auto;min-width:0;height:40px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);color:var(--text);font-family:inherit;font-size:16px}
+[data-theme="light"] .pub-form input{background:#fff;border-color:rgba(21,26,36,.14);color:#151a24}
+.pub-form input:disabled{opacity:.55}
+.pub-form input.is-bad{border-color:rgba(255,90,110,.7);box-shadow:0 0 0 3px rgba(255,90,110,.16)}
+.pub-form button{flex:none;height:40px;padding:0 17px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-deep));
+  color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .3s var(--q-pop)}
+.pub-form button:disabled{opacity:.6;cursor:default}
+.pub-entry svg{width:15px;height:15px}
+@media (max-width:560px){
+  .pub-gate{padding:8px}
+  .pub-card{height:min(86vh,720px);border-radius:22px}
+  .pub-geo{max-width:118px}
+  .pub-entry .acct-text{display:none}
+  .pub-entry{width:44px;padding:0}
 }
 
 /* ===== 申诉 + 我的 ===== */
@@ -1463,6 +1517,10 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
         </div>
       </div>
       <div class="tools">
+        <button class="acct pub-entry" id="pubBtn" type="button" aria-label="公共聊天" title="公共聊天">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6c0 3.9-3.8 7.1-8.5 7.1-1 0-2-.1-2.9-.4L4.5 20l1.3-3.5C4.6 15.2 3.5 13.5 3.5 11.6c0-3.9 3.8-7.1 8.5-7.1s8.5 3.2 8.5 7.1z"/><path d="M8.6 11.6h.01M12 11.6h.01M15.4 11.6h.01"/></svg>
+          <span class="acct-text">公共聊天</span>
+        </button>
         <button class="acct" id="myBtn" type="button"><span class="acct-text">我的</span></button>
         <button class="acct" id="acctBtn" type="button"><span class="acct-text" id="acctText">未登录</span></button>
         <button class="mini-toggle" id="glassToggle" type="button" aria-pressed="true" aria-label="切换玻璃材质" title="切换玻璃 / 不透明材质">玻</button>
@@ -1680,6 +1738,23 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
   </div>
 
   <button class="chat-fab" id="chatFab" type="button" aria-label="联系客服"><span class="chat-dot" id="chatDot" aria-hidden="true"></span><svg class="chat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6c0 3.9-3.8 7.1-8.5 7.1-1 0-2-.1-2.9-.4L4.5 20l1.3-3.5C4.6 15.2 3.5 13.5 3.5 11.6c0-3.9 3.8-7.1 8.5-7.1s8.5 3.2 8.5 7.1z"/></svg><span class="chat-fab-text">联系客服</span></button>
+<div class="pub-gate" id="pubGate" hidden role="dialog" aria-modal="true" aria-label="公共聊天">
+  <div class="pub-card">
+    <div class="pub-head">
+      <div><b>公共聊天</b><small>全站公开 · 位置只显示到城市 · 请文明发言</small></div>
+      <div class="pub-tools">
+        <span class="pub-geo" id="pubGeo">定位中…</span>
+        <button class="chat-close" id="pubClose" type="button" aria-label="关闭">×</button>
+      </div>
+    </div>
+    <div class="pub-log" id="pubLog"><p class="chat-empty">还没有人说话，发第一句吧</p></div>
+    <p class="pub-warn" id="pubWarn" hidden></p>
+    <form class="pub-form" id="pubForm" autocomplete="off">
+      <input id="pubInput" maxlength="120" placeholder="说点什么…（最长 120 字）">
+      <button type="submit" id="pubSend">发送</button>
+    </form>
+  </div>
+</div>
 <div class="chat-dock liquid" id="chatDock" hidden role="dialog" aria-labelledby="chatTitle">
   <div class="chat-head">
     <div><b id="chatTitle">客服会话</b><small>留言后客服会尽快回复</small></div>
@@ -4355,6 +4430,290 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) chatPoll(); });
   }
 
+
+  /* ---------- 公共聊天（全站频道） ---------- */
+  (function pubChat(){
+    var gate = $("#pubGate"), entry = $("#pubBtn");
+    if (!gate || !entry) return;
+    var box = $("#pubLog"), input = $("#pubInput"), form = $("#pubForm"),
+        warn = $("#pubWarn"), geoEl = $("#pubGeo"), sendBtn = $("#pubSend"), closeBtn = $("#pubClose");
+    var KEY_GEO = "xiaoxiu-geo-v1";
+    var geo = null, geoTask = null, pushing = false;
+    var msgs = [], mute = null, lastSend = 0, pollTimer = null, muteTimer = null;
+
+    function myKey(){ return accountKey() || ""; }
+    function esc(v){
+      return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function hhmm(t){
+      var d = new Date(Number(t) || 0);
+      function p2(n){ return (n < 10 ? "0" : "") + n; }
+      return p2(d.getHours()) + ":" + p2(d.getMinutes());
+    }
+    function fmtLeft(ms){
+      var mins = Math.max(0, Math.round(ms / 60000));
+      var d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+      if (d > 0) return d + " 天" + (h ? " " + h + " 小时" : "");
+      if (h > 0) return h + " 小时" + (m ? " " + m + " 分钟" : "");
+      return Math.max(1, m) + " 分钟";
+    }
+    function myName(){
+      var a = state.account;
+      if (!a) return "游客";
+      var n = String(a.number || "");
+      if (n.length > 6) n = n.slice(0, 3) + "***" + n.slice(-2);
+      return (a.type === "phone" ? "手机 " : "QQ ") + n;
+    }
+    function cityText(m){
+      if (m.city && m.region && m.region !== m.city) return m.region + " · " + m.city;
+      if (m.city) return m.city;
+      if (m.lat) return "北纬 " + Number(m.lat).toFixed(1) + " 附近";
+      return m.denied ? "未授权定位" : "位置未知";
+    }
+    /* ---- 定位：只到城市 / 约 10 公里网格，绝不上报精确坐标 ---- */
+    function geoCached(){
+      try{
+        var d = JSON.parse(storeGet(KEY_GEO) || "null");
+        if (d && d.at && (Date.now() - Number(d.at) < 12 * 3600 * 1000) && (d.city || d.lat)) return d;
+      }catch(e){}
+      return null;
+    }
+    function ipCity(){
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var tm = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 4200) : null;
+      return fetch("https://ipwho.is/?lang=zh-CN", {cache:"no-store", signal: ctrl ? ctrl.signal : undefined})
+        .then(function(r){ if (tm) clearTimeout(tm); return r.ok ? r.json() : null; })
+        .then(function(d){
+          if (!d || d.success === false) return null;
+          return {city:d.city || "", region:d.region || "", cc:d.country_code || "", lat:Number(d.latitude) || 0, lon:Number(d.longitude) || 0};
+        })
+        .catch(function(){ if (tm) clearTimeout(tm); return null; });
+    }
+    function coordAsk(){
+      return new Promise(function(res){
+        if (!navigator.geolocation) return res(null);
+        navigator.geolocation.getCurrentPosition(
+          function(p){ res(p && p.coords ? p.coords : null); },
+          function(){ res(null); },
+          {enableHighAccuracy:false, timeout:9000, maximumAge:600000}
+        );
+      });
+    }
+    function reverseCity(lat, lon){
+      var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=zh-CN&lat=" + lat + "&lon=" + lon;
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var tm = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 4200) : null;
+      return fetch(url, {cache:"no-store", signal: ctrl ? ctrl.signal : undefined})
+        .then(function(r){ if (tm) clearTimeout(tm); return r.ok ? r.json() : null; })
+        .then(function(d){
+          var a = (d && d.address) || {};
+          var city = a.city || a.town || a.county || a.village || a.state_district || a.state || "";
+          return {city:city, region:a.state || "", cc:a.country_code || ""};
+        })
+        .catch(function(){ if (tm) clearTimeout(tm); return null; });
+    }
+    function geoFinish(){
+      try{ storeSet(KEY_GEO, JSON.stringify(geo)); }catch(e){}
+      paintGeo();
+      return geo;
+    }
+    function paintGeo(){
+      if (!geoEl) return;
+      if (!geo){ geoEl.textContent = "定位中…"; geoEl.className = "pub-geo"; return; }
+      geoEl.textContent = cityText(geo);
+      geoEl.className = "pub-geo" + (geo.denied ? " warn" : "");
+    }
+    function geoRun(){
+      if (geoTask) return geoTask;
+      var cached = geoCached();
+      if (cached){ geo = cached; paintGeo(); geoTask = Promise.resolve(geo); return geoTask; }
+      geoTask = Promise.all([ipCity(), coordAsk()]).then(function(r){
+        var ip = r[0], co = r[1];
+        if (co && typeof co.latitude === "number"){
+          geo = {lat:Math.round(co.latitude * 10) / 10, lon:Math.round(co.longitude * 10) / 10,
+                 at:Date.now(), denied:false, city:"", region:"", cc:""};
+          if (ip && ip.city){
+            geo.city = ip.city; geo.region = ip.region; geo.cc = ip.cc;
+            return geoFinish();
+          }
+          return reverseCity(co.latitude, co.longitude).then(function(rc){
+            if (rc && rc.city){ geo.city = rc.city; geo.region = rc.region; geo.cc = rc.cc; }
+            return geoFinish();
+          });
+        }
+        if (ip && ip.city){
+          geo = {city:ip.city, region:ip.region, cc:ip.cc,
+                 lat:ip.lat ? Math.round(ip.lat * 10) / 10 : 0, lon:ip.lon ? Math.round(ip.lon * 10) / 10 : 0,
+                 at:Date.now(), denied:true};
+          return geoFinish();
+        }
+        geo = {city:"", region:"", cc:"", lat:0, lon:0, at:Date.now(), denied:true};
+        return geoFinish();
+      }).catch(function(){
+        geo = geo || {city:"", region:"", cc:"", lat:0, lon:0, at:Date.now(), denied:true};
+        return geoFinish();
+      });
+      return geoTask;
+    }
+    /* ---- 消息读写 ---- */
+    function norm(r){
+      var d = asObj(r.data);
+      return {id:String(r.id || ""), at:Number(r.at || d.at || 0), key:d.key || "", name:d.name || "匿名",
+        text:String(d.text || ""), city:d.city || "", region:d.region || "", cc:d.cc || "",
+        lat:Number(d.lat) || 0, lon:Number(d.lon) || 0, denied:!!d.denied};
+    }
+    function render(){
+      if (!msgs.length){
+        box.innerHTML = '<p class="chat-empty">还没有人说话，发第一句吧</p>';
+        return;
+      }
+      var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 70;
+      var k = myKey();
+      box.innerHTML = msgs.map(function(m){
+        var mine = k && m.key === k;
+        var ava = mine ? "我" : String(m.name || "?").replace(/^(QQ|手机)\s*/, "").slice(0, 1);
+        return '<div class="pub-row' + (mine ? " me" : "") + '">'
+          + '<span class="pub-ava">' + esc(ava) + '</span>'
+          + '<div class="pub-body"><div class="pub-meta"><b>' + esc(m.name) + '</b>'
+          + '<span class="pub-city">' + esc(cityText(m)) + '</span>'
+          + '<time>' + hhmm(m.at) + '</time></div>'
+          + '<p class="pub-text">' + esc(m.text) + '</p></div></div>';
+      }).join("");
+      if (nearBottom) box.scrollTop = box.scrollHeight;
+      if (msgs.length === 1) box.scrollTop = box.scrollHeight;
+    }
+    function readAll(){
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var tm = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 8000) : null;
+      var sb = fetch(CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent("PUB-*")
+        + "&select=id,at,data&order=at.desc&limit=90&apikey=" + encodeURIComponent(CLOUD.key),
+        {cache:"no-store", signal: ctrl ? ctrl.signal : undefined})
+        .then(function(r){ if (tm) clearTimeout(tm); return r.ok ? r.json() : []; })
+        .then(function(rows){ return (rows || []).map(norm); })
+        .catch(function(){ if (tm) clearTimeout(tm); return []; });
+      var mir = mirrorRead().then(function(s){
+        return ((s && s.rows) || []).filter(function(r){ return String(r.id || "").indexOf("PUB-") === 0; }).map(norm);
+      }).catch(function(){ return []; });
+      return Promise.all([sb, mir]).then(function(res){
+        var map = {}, i;
+        for (i = 0; i < res[0].length; i++) map[res[0][i].id] = res[0][i];
+        for (i = 0; i < res[1].length; i++) if (!map[res[1][i].id]) map[res[1][i].id] = res[1][i];
+        var arr = Object.keys(map).map(function(k2){ return map[k2]; });
+        arr = arr.filter(function(m){ return m.text; }).sort(function(a, b){ return a.at - b.at; });
+        msgs = arr.slice(-90);
+        render();
+      });
+    }
+    /* ---- 禁言 ---- */
+    function muteLeft(){ return (mute && Number(mute.until) > Date.now()) ? Number(mute.until) - Date.now() : 0; }
+    function paintMute(){
+      if (muteLeft() > 0){
+        input.disabled = true; sendBtn.disabled = true;
+        warn.hidden = false;
+        warn.textContent = "您已被禁言 " + fmtLeft(muteLeft())
+          + (mute.reason ? "（原因：" + mute.reason + "）" : "") + "，到时间自动解除，解禁后才能发言";
+      } else {
+        input.disabled = false; sendBtn.disabled = false;
+        if (warn.dataset.mode !== "lang"){ warn.hidden = true; warn.textContent = ""; }
+      }
+    }
+    function muteLoad(){
+      var k = myKey();
+      if (!k) return Promise.resolve(null);
+      var rid = "MUTE-" + k.replace(/[^a-zA-Z0-9]/g, "-");
+      return fetch(CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent(rid + "*")
+        + "&select=at,data&order=at.desc&limit=3&apikey=" + encodeURIComponent(CLOUD.key), {cache:"no-store"})
+        .then(function(r){ return r.ok ? r.json() : []; })
+        .then(function(rows){
+          if (!rows || !rows.length){ mute = null; paintMute(); return null; }
+          var d = asObj(rows[0].data);
+          mute = {until:Number(d.until) || 0, reason:d.reason || "", days:Number(d.days) || 0, at:Number(d.at) || 0};
+          paintMute();
+          return mute;
+        })
+        .catch(function(){ return null; });
+    }
+    function showWarn(msg, mode){
+      if (!msg){ warn.hidden = true; warn.textContent = ""; warn.dataset.mode = ""; return; }
+      warn.hidden = false; warn.textContent = msg; warn.dataset.mode = mode || "";
+    }
+    /* ---- 发送 ---- */
+    function send(e){
+      if (e && e.preventDefault) e.preventDefault();
+      var text = String(input.value || "").trim();
+      if (!text || pushing) return;
+      if (!state.account){ toast("请先登录再发言"); openGate(); return; }
+      if (muteLeft() > 0){ paintMute(); return; }
+      var hit = langHit(text);
+      if (hit){
+        input.classList.add("is-bad");
+        showWarn("这句含违规词「" + hit + "」，公共聊天不能发，改一下再试", "lang");
+        replay(input, "pop", 520);
+        return;
+      }
+      input.classList.remove("is-bad");
+      if (Date.now() - lastSend < 8000){
+        toast("发太快了，等 " + Math.ceil((8000 - (Date.now() - lastSend)) / 1000) + " 秒再发");
+        return;
+      }
+      pushing = true; sendBtn.disabled = true; input.disabled = true;
+      var ready = geo ? Promise.resolve(geo) : new Promise(function(res){ setTimeout(function(){ res(geo); }, 2600); });
+      ready.then(function(){
+        var at = Date.now();
+        var row = {id:"PUB-" + at + "-" + Math.random().toString(36).slice(2, 6), at:at, data:{kind:"pub", at:at,
+          key:myKey(), name:myName(), text:text,
+          city:(geo && geo.city) || "", region:(geo && geo.region) || "", cc:(geo && geo.cc) || "",
+          lat:(geo && geo.lat) || 0, lon:(geo && geo.lon) || 0, denied: !!(geo && geo.denied)}};
+        return sbForm("/rest/v1/submissions", row).then(function(){
+          lastSend = at;
+          input.value = "";
+          showWarn("");
+          msgs.push(norm(row));
+          render();
+          box.scrollTop = box.scrollHeight;
+          mirrorUpsert(row).catch(function(){});
+          toast("已发送 · 位置只显示到城市");
+        }, function(){
+          showWarn("网络没通，这条没发出去，稍后再试", "net");
+        });
+      }).then(function(){
+        pushing = false; input.disabled = false; sendBtn.disabled = false;
+        if (muteLeft() > 0) paintMute();
+      }, function(){
+        pushing = false; input.disabled = false; sendBtn.disabled = false;
+        if (muteLeft() > 0) paintMute();
+      });
+    }
+    /* ---- 开关 ---- */
+    function openPub(){
+      if (!state.account){ openGate(); return; }
+      gate.hidden = false;
+      render();
+      paintGeo(); geoRun();
+      readAll();
+      muteLoad();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(function(){ if (!document.hidden) readAll(); }, 4500);
+      if (muteTimer) clearInterval(muteTimer);
+      muteTimer = setInterval(function(){ if (!document.hidden) muteLoad(); }, 20000);
+      setTimeout(function(){ try{ input.focus(); }catch(e){} }, 280);
+    }
+    function closePub(){
+      gate.hidden = true;
+      if (pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+      if (muteTimer){ clearInterval(muteTimer); muteTimer = null; }
+    }
+    entry.addEventListener("click", openPub);
+    if (closeBtn) closeBtn.addEventListener("click", closePub);
+    form.addEventListener("submit", send);
+    input.addEventListener("input", function(){
+      if (warn.dataset.mode === "lang" && !langHit(String(input.value || ""))){
+        input.classList.remove("is-bad"); showWarn("");
+      }
+    });
+    gate.addEventListener("click", function(e){ if (e.target === gate) closePub(); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !gate.hidden) closePub(); });
+  })();
 
   if ($("#netCheck")){
     $("#netCheck").addEventListener("click", function(){ $("#netModal").hidden = false; netRun(); });
