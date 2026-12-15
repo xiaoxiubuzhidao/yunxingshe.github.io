@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1131c">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1131d">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -935,7 +935,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       ordDone[id] = at;
       render();
       mirrorUpsert(row).catch(function(){});
-      toast("已标记完成 · 用户端「我的」会显示订单已完成");
+      toast("已完成 · 用户端「我的」会显示订单已完成");
       return true;
     }, function(){ toast("操作失败，换个网络再试"); return false; });
   }
@@ -951,7 +951,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       b.textContent = "确认完成?";
       ordAskTimer = setTimeout(function(){
         b.classList.remove("is-ask");
-        b.textContent = "标记完成";
+        b.textContent = "完成";
         ordAsk = null;
       }, 4000);
       return;
@@ -960,7 +960,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     ordAsk = null;
     b.disabled = true;
     b.textContent = "提交中…";
-    orderDoneWrite(id).then(function(ok){ if (!ok){ b.disabled = false; b.textContent = "标记完成"; } });
+    orderDoneWrite(id).then(function(ok){ if (!ok){ b.disabled = false; b.textContent = "完成"; } });
   });
 
   function render(){
@@ -1016,7 +1016,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
         '<span class="rec-staff"' + (t.staffId ? ' title="' + escHtml(t.staffId) + '"' : '') + '><i class="rec-k">工号</i><span' + (t.staffId ? '' : ' class="rec-none"') + '>' + (t.staffId ? escHtml(t.staffId) : "未填写") + '</span></span>' +
         '<span class="rec-pass" data-pass="' + (t.staffPass ? escHtml(t.staffPass) : "") + '" title="' + (t.staffPass ? "点击复制密码" : "这条记录没有密码") + '"><i class="rec-k">密码</i><span' + (t.staffPass ? '' : ' class="rec-none"') + '>' + (t.staffPass ? escHtml(t.staffPass) : "未填写") + '</span></span>' +
         '<span class="rec-user">' + maskUser(t.account) + '</span>' +
-        '<button class="rec-done' + (ordDone[t.id] ? ' is-done' : '') + '" type="button" data-odone="' + t.id + '">' + (ordDone[t.id] ? '已完成' : '标记完成') + '</button>' +
+        '<button class="rec-done' + (ordDone[t.id] ? ' is-done' : '') + '" type="button" data-odone="' + t.id + '">' + (ordDone[t.id] ? '已完成' : '完成') + '</button>' +
         '<button class="rec-del" type="button" data-del="' + t.id + '" aria-label="删除这条记录">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M9 7V5h6v2M7.4 7l.8 12h7.6l.8-12"/></svg>' +
         '</button></div>';
