@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132g">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132h">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1710,7 +1710,7 @@ body.pub-open{overflow:hidden}
         <span class="panel-state" id="cardState">未填写</span>
       </div>
       <div class="card-row">
-        <input id="cardInput" type="text" placeholder="XS1H-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="卡密">
+        <input id="cardInput" type="text" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="卡密">
         <button class="card-btn" id="cardBindBtn" type="button">验证并启用</button>
       </div>
       <p class="form-err" id="cardErr">卡密无效或已用完</p>
@@ -2282,129 +2282,176 @@ body.pub-open{overflow:hidden}
   }
 
   /* 卡密 */
-  var CARDS = {
-  "XS1H-VB8L-YM6N": 3600,
-  "XS1H-GCRM-KF9L": 3600,
-  "XS1H-XXJZ-7ZMC": 3600,
-  "XS1H-5AZV-WY2W": 3600,
-  "XS1H-FPGC-4G66": 3600,
-  "XS1H-YHRH-HVSY": 3600,
-  "XS1H-ABSJ-VUKK": 3600,
-  "XS1H-WKLX-ZH7Z": 3600,
-  "XS1H-UH2H-D46M": 3600,
-  "XS1H-KPNS-4B5H": 3600,
-  "XS2H-TN3B-GEPR": 7200,
-  "XS2H-BSJ5-6Z5G": 7200,
-  "XS2H-L39B-XRHB": 7200,
-  "XS2H-H9ZQ-Y9AR": 7200,
-  "XS2H-4SA9-XG6S": 7200,
-  "XS2H-NDRR-TFTY": 7200,
-  "XS2H-VLMF-YLUE": 7200,
-  "XS2H-9P8D-748K": 7200,
-  "XS2H-LX6X-DDXQ": 7200,
-  "XS2H-KZ7V-VGCR": 7200,
-  "XS3H-7E6X-EURL": 10800,
-  "XS3H-F3YC-FRLY": 10800,
-  "XS3H-CQPW-DJPK": 10800,
-  "XS3H-67GP-UPGG": 10800,
-  "XS3H-T23K-ZY9N": 10800,
-  "XS3H-WGJR-64K4": 10800,
-  "XS3H-HUFV-H698": 10800,
-  "XS3H-ZRPY-BMAG": 10800,
-  "XS3H-57DY-LZYK": 10800,
-  "XS3H-KYC8-SECJ": 10800,
-  "XS4H-F9DR-L4LH": 14400,
-  "XS4H-4JVL-6HBV": 14400,
-  "XS4H-M9FM-T6ZX": 14400,
-  "XS4H-584N-JBH9": 14400,
-  "XS4H-6GQ3-QKPS": 14400,
-  "XS4H-6JG7-YUBQ": 14400,
-  "XS4H-ERMG-8LCC": 14400,
-  "XS4H-SWF7-XC4T": 14400,
-  "XS4H-6J8C-39Q9": 14400,
-  "XS4H-CLQU-ZRXC": 14400,
-  "XS5H-9CJT-ATYH": 18000,
-  "XS5H-Y2D7-C6BP": 18000,
-  "XS5H-DL3Y-YF7P": 18000,
-  "XS5H-LJQ6-627S": 18000,
-  "XS5H-9DCM-M6K5": 18000,
-  "XS5H-VP8J-YA5Z": 18000,
-  "XS5H-V3MH-EH29": 18000,
-  "XS5H-2EEZ-6NJL": 18000,
-  "XS5H-HQAC-8FKV": 18000,
-  "XS5H-M7UF-K8L9": 18000,
-  "XSP-PP3X-WANA": 0,
-  "XSP-ZR5Y-SCQ5": 0,
-  "XSP-37H7-PMQA": 0,
-  "XSP-AP39-LNJR": 0,
-  "XSP-R3HL-FP6P": 0,
-  "XSP-9A4H-MWU5": 0,
-  "XSP-R22H-7HV2": 0,
-  "XSP-3Q9R-DAE3": 0,
-  "XSP-QBMB-RWWP": 0,
-  "XSP-ZD3V-25HA": 0,
-  "XST-5SEC-9K2P": 5,
-  "XSD-KBQN-PXVP": 86400,
-  "XSD-Y7DA-YUU8": 86400,
-  "XSD-H38M-JVJR": 86400,
-  "XSD-LNGJ-EEFH": 86400,
-  "XSD-JMHU-LVXE": 86400,
-  "XSD-ELYY-KS92": 86400,
-  "XSD-HL3V-9PXA": 86400,
-  "XSD-2ZN5-Y56A": 86400,
-  "XSD-QUSM-MHSM": 86400,
-  "XSD-UFXD-NW9Y": 86400,
-  "XSD-UD4Z-LP99": 86400,
-  "XSD-F8NK-QE8W": 86400,
-  "XSD-666T-CRW3": 86400,
-  "XSD-NHKA-BKV7": 86400,
-  "XSD-XB42-R426": 86400,
-  "XSD-295D-NFHC": 86400,
-  "XSD-WMSL-SPXB": 86400,
-  "XSD-BS34-G9FL": 86400,
-  "XSD-9VLN-WSDZ": 86400,
-  "XSD-HMSU-TWPP": 86400,
-  "XSD-FH3D-CJG5": 86400,
-  "XSD-Q4QN-9TVS": 86400,
-  "XSD-XVZS-SX7W": 86400,
-  "XSD-9VRW-8TU6": 86400,
-  "XSD-XC26-WBHM": 86400,
-  "XSD-TXA5-9PGF": 86400,
-  "XSD-Q59J-GA3F": 86400,
-  "XSD-ZSX9-RTHA": 86400,
-  "XSD-TSJP-LBTD": 86400,
-  "XSD-JP6N-U69G": 86400,
-  "XSM-ZTKY-BF6A": 2592000,
-  "XSM-L6X5-DRSU": 2592000,
-  "XSM-9HPS-PRR7": 2592000,
-  "XSM-39RF-TE98": 2592000,
-  "XSM-SCAP-5295": 2592000,
-  "XSM-D67D-59GM": 2592000,
-  "XSM-X644-3GED": 2592000,
-  "XSM-MZM2-UPZS": 2592000,
-  "XSM-3FGK-E8LH": 2592000,
-  "XSM-DM68-JDSS": 2592000,
-  "XSM-VFLG-7XYB": 2592000,
-  "XSM-HDJG-SEMT": 2592000,
-  "XSM-5VRG-ABD9": 2592000,
-  "XSM-WJGW-P5EU": 2592000,
-  "XSM-KWJ2-8VDK": 2592000,
-  "XSM-6YBF-2GX5": 2592000,
-  "XSM-EY4F-NZC4": 2592000,
-  "XSM-LCPZ-3W65": 2592000,
-  "XSM-7WT4-RUBX": 2592000,
-  "XSM-Z6G7-RZU9": 2592000,
-  "XSM-2KPN-4BQQ": 2592000,
-  "XSM-ACPM-ASYX": 2592000,
-  "XSM-A73W-7T46": 2592000,
-  "XSM-SJHJ-VRSF": 2592000,
-  "XSM-E2VT-MQSD": 2592000,
-  "XSM-JXSU-Q57C": 2592000,
-  "XSM-PB5F-5JZH": 2592000,
-  "XSM-KDVF-G8CQ": 2592000,
-  "XSM-YZE7-JJ3X": 2592000,
-  "XSM-3PYR-6BET": 2592000
-} ;
+  /* 卡密表只存 SHA-256 指纹：源码公开也拿不到明文卡密 */
+  var SHA_K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function sha256Hex(str){
+    function rr(v,c){ return (v>>>c)|(v<<(32-c)); }
+    var bytes=[], i, c, c2, cp;
+    for (i=0;i<str.length;i++){
+      c=str.charCodeAt(i);
+      if (c<0x80) bytes.push(c);
+      else if (c<0x800){ bytes.push(0xc0|(c>>6), 0x80|(c&63)); }
+      else if (c<0xd800||c>=0xe000){ bytes.push(0xe0|(c>>12), 0x80|((c>>6)&63), 0x80|(c&63)); }
+      else { i++; c2=str.charCodeAt(i); cp=0x10000+(((c&0x3ff)<<10)|(c2&0x3ff));
+        bytes.push(0xf0|(cp>>18), 0x80|((cp>>12)&63), 0x80|((cp>>6)&63), 0x80|(cp&63)); }
+    }
+    var bits=bytes.length*8;
+    bytes.push(0x80);
+    while (bytes.length%64!==56) bytes.push(0);
+    var hi=Math.floor(bits/4294967296), lo=bits>>>0;
+    bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+    var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var w=new Array(64);
+    for (var off=0;off<bytes.length;off+=64){
+      for (i=0;i<16;i++) w[i]=((bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3])|0;
+      for (i=16;i<64;i++){
+        var s0=(rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3))|0;
+        var s1=(rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10))|0;
+        w[i]=(w[i-16]+s0+w[i-7]+s1)|0;
+      }
+      var a=H[0],b=H[1],cc=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for (i=0;i<64;i++){
+        var S1=(rr(e,6)^rr(e,11)^rr(e,25))|0;
+        var ch=((e&f)^((~e)&g))|0;
+        var t1=(h+S1+ch+SHA_K[i]+w[i])|0;
+        var S0=(rr(a,2)^rr(a,13)^rr(a,22))|0;
+        var mj=((a&b)^(a&cc)^(b&cc))|0;
+        var t2=(S0+mj)|0;
+        h=g; g=f; f=e; e=(d+t1)|0; d=cc; cc=b; b=a; a=(t1+t2)|0;
+      }
+      H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+cc)|0; H[3]=(H[3]+d)|0;
+      H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+    }
+    for (var o="",j=0;j<8;j++) o += ("00000000"+((H[j]>>>0).toString(16))).slice(-8);
+    return o;
+  }
+  var CARDH = {
+    "1206d6134472b7e7": 3600,
+    "77b6015bd0518da9": 3600,
+    "bfe32b0772e1ca17": 3600,
+    "4d66aa1f86246d13": 3600,
+    "e6c3e086fc870ce5": 3600,
+    "56b7e57008385500": 3600,
+    "a79912e3e0855945": 3600,
+    "d7e3f2115cd6679e": 3600,
+    "8baa812ff4e6847f": 3600,
+    "32ea1a135e5d202b": 3600,
+    "cfc5b9d5d63c44a9": 7200,
+    "6274ec5718cb98d0": 7200,
+    "b26c9fffe2004aa6": 7200,
+    "1c5fe6eb250353c3": 7200,
+    "aa39e1795cf51cbf": 7200,
+    "95ae846d44b1af14": 7200,
+    "68200f40e596cd1b": 7200,
+    "517394e6c5bd5726": 7200,
+    "e4c2274db41d3f62": 7200,
+    "0b2563dbcfd78b11": 7200,
+    "4b7904eac97898ac": 10800,
+    "9acbd887020fa6e7": 10800,
+    "0fe421f5cdab70e3": 10800,
+    "67a768a998b3f6fe": 10800,
+    "0058274c24f57b7a": 10800,
+    "78ef1900196b4b8e": 10800,
+    "a2d2392ba59985a2": 10800,
+    "62f86850d9e436bc": 10800,
+    "4be7bce1c330e531": 10800,
+    "7fb4f15332408c75": 10800,
+    "0f82bbe9b3a001c5": 14400,
+    "1c652a1d2195ef56": 14400,
+    "2a7dc9217cb55eb9": 14400,
+    "db43a6b0186447ee": 14400,
+    "33e7d6f3b2c60d9e": 14400,
+    "bb647fff7696659b": 14400,
+    "6f1f3c4e8b9ef82e": 14400,
+    "020ec50e5ab9137c": 14400,
+    "cee8bcc93cdb63e4": 14400,
+    "89a9fef06f46a9a9": 14400,
+    "b47b77bbd80e8e10": 18000,
+    "9ae86e7686acaf02": 18000,
+    "6b26b9b268759b25": 18000,
+    "4fa2fb3fcdfd7405": 18000,
+    "1b57f76bafbae8b4": 18000,
+    "18df5147d1c9dedf": 18000,
+    "bdc8635fb3721f31": 18000,
+    "0a1ba5671fbba14f": 18000,
+    "2cce31543a990e1b": 18000,
+    "e04c29919c777fa5": 18000,
+    "19ee42437712d7d2": 0,
+    "567b587ec1c1e7a4": 0,
+    "3396afd0ec253a50": 0,
+    "4f9611a9d79cace3": 0,
+    "e9cef76a6fe086be": 0,
+    "5d3a78be82f6f26c": 0,
+    "6f2e81a9fbca9338": 0,
+    "b3310cb6b2a5c12e": 0,
+    "80eed80e42bb87bc": 0,
+    "a8bbbe97a97f9634": 0,
+    "c4b4a0749213aa58": 5,
+    "c30edf5537839de4": 86400,
+    "8ee404f6ec66ed93": 86400,
+    "1567f79b805e0799": 86400,
+    "cee230f8eb159ffd": 86400,
+    "86d76537ab4d878e": 86400,
+    "2dc6c4d4638380e9": 86400,
+    "88bcc4a13e56f483": 86400,
+    "170620d29a374834": 86400,
+    "693f02ea382295e4": 86400,
+    "6fb4a676f15f3375": 86400,
+    "750562bd5cba230e": 86400,
+    "2c06cdfc0e287f34": 86400,
+    "cbbbcd9c8560eec6": 86400,
+    "a0bad13381bbfcf0": 86400,
+    "d8be502374b281f9": 86400,
+    "0429da02a8b41f01": 86400,
+    "53636258c0ab3295": 86400,
+    "9e51b8c1b4477466": 86400,
+    "0042e2d1a504102d": 86400,
+    "f7f07c0d7207da4c": 86400,
+    "8cd96f7d2ab78260": 86400,
+    "90747bb61435b3db": 86400,
+    "01b301dac7b6ca82": 86400,
+    "fb7b755c0232bd50": 86400,
+    "f8035c940802fa99": 86400,
+    "f95b8ad460a75cab": 86400,
+    "c7cba6afcddcf654": 86400,
+    "85ea757dfdd34e9c": 86400,
+    "42003992573e0d12": 86400,
+    "9782b57cc355f618": 86400,
+    "da4ec485ab4657fa": 2592000,
+    "fd082538160f0d29": 2592000,
+    "f330b5426dc99bbf": 2592000,
+    "3389d9b348ae11da": 2592000,
+    "29acdff3af90d9fb": 2592000,
+    "0716ddf7b7f1c8c3": 2592000,
+    "b25827e3fc50fa94": 2592000,
+    "68b443c15e76b5f5": 2592000,
+    "486ae70cb1b890f3": 2592000,
+    "07a2b7eafa5e990f": 2592000,
+    "86e20fbd2619da67": 2592000,
+    "31355d5f82a47070": 2592000,
+    "43fcbfcefa398d47": 2592000,
+    "9c7f86da15fadcc3": 2592000,
+    "252f726920730f03": 2592000,
+    "ba414d386c0047d8": 2592000,
+    "663b4a4001453de0": 2592000,
+    "c764b173c19ecae4": 2592000,
+    "8cc7018b7aafe52c": 2592000,
+    "e0dbdf403000c251": 2592000,
+    "eddfe9140b5c184f": 2592000,
+    "ad97d052718b573c": 2592000,
+    "2c9f6288bcd4e8ed": 2592000,
+    "1a4113addcc7bda9": 2592000,
+    "9c2c88456af746e8": 2592000,
+    "def36623c995c091": 2592000,
+    "9c247a435f7752d2": 2592000,
+    "acfe76d7c0265092": 2592000,
+    "5a86f35560002e5e": 2592000,
+    "d48edf5d7c3a059b": 2592000,
+  };
+  function cardSecs(code){
+    var k = sha256Hex(String(code)).slice(0,16);
+    return Object.prototype.hasOwnProperty.call(CARDH, k) ? CARDH[k] : null;
+  }
   var KEY_CARD = "xiaoxiu-card-v1", KEY_LEDGER = "xiaoxiu-cardledger-v1", KEY_BURN = "xiaoxiu-cardburn-v1";
   var KEY_DEV = "xiaoxiu-dev-v1";
   /* 本机编号：首次打开时生成并长期保存，卡密一旦绑定就锁到这个编号 */
@@ -2663,10 +2710,10 @@ body.pub-open{overflow:hidden}
       .replace(/\s+/g, "").toUpperCase();
     cardErr.hidden = true; cardErr.classList.remove("show");
     if (!raw){ cardErr.textContent = "请输入卡密"; cardErr.hidden = false; cardErr.classList.add("show"); replay(cardInput, "pop", 520); return; }
-    if (!Object.prototype.hasOwnProperty.call(CARDS, raw)){
+    var secs = cardSecs(raw);
+    if (secs === null){
       cardErr.textContent = "卡密无效，请检查后重试"; cardErr.hidden = false; cardErr.classList.add("show"); replay(cardInput, "pop", 520); return;
     }
-    var secs = CARDS[raw];
     var me = accountKey();
     if (!me){ cardErr.textContent = "请先登录再绑定卡密"; cardErr.hidden = false; cardErr.classList.add("show"); return; }
     cardErr.textContent = "正在校验卡密是否已被占用…";
