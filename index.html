@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132h">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132j">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1420,6 +1420,99 @@ body.pub-open{overflow:hidden}
   .pub-entry{width:44px;padding:0}
 }
 
+/* ===== TSR 安全环境检测 ===== */
+.tsr-entry{position:relative;gap:6px}
+.tsr-entry .tsr-shield{width:15px;height:15px;flex:none}
+.tsr-dot{width:7px;height:7px;border-radius:50%;flex:none;background:rgba(255,255,255,.32);box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+.tsr-dot.ok{background:#42d392;box-shadow:0 0 0 3px rgba(66,211,146,.18)}
+.tsr-dot.bad{background:#ff5a6e;box-shadow:0 0 0 3px rgba(255,90,110,.20);animation:tsrPulse 1.5s ease-in-out infinite}
+@keyframes tsrPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,90,110,.20)}50%{box-shadow:0 0 0 6px rgba(255,90,110,.05)}}
+.tsr-gate{position:fixed;inset:0;z-index:132;display:grid;place-items:center;padding:18px;background:rgba(4,6,14,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tsr-gate[hidden]{display:none}
+[data-theme="light"] .tsr-gate{background:rgba(240,243,252,.74)}
+.tsr-card{width:min(470px,100%);max-height:min(88vh,760px);overflow:auto;padding:20px;border-radius:26px;
+  background:linear-gradient(160deg,rgba(26,30,46,.97),rgba(13,15,24,.96));border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 30px 64px -30px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.10);
+  animation:rise .32s cubic-bezier(.22,1,.36,1) both}
+[data-theme="light"] .tsr-card{background:linear-gradient(160deg,#fff,#f2f4ff);border-color:rgba(255,255,255,.95);box-shadow:0 24px 52px -28px rgba(40,50,90,.42)}
+.tsr-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tsr-title{display:flex;align-items:center;gap:9px}
+.tsr-mark{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(140deg,rgba(99,241,238,.95),rgba(162,148,248,.9));color:#08111c}
+.tsr-mark svg{width:17px;height:17px}
+.tsr-title b{font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+.tsr-title small{display:block;margin-top:2px;font-size:10.5px;font-weight:600;color:var(--text-faint);letter-spacing:.04em}
+.tsr-head button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--text);font-size:16px;cursor:pointer}
+.tsr-note{margin:12px 0 0;font-size:12px;line-height:1.72;color:var(--text-dim)}
+.tsr-note b{color:var(--text)}
+.tsr-consent{margin-top:14px;padding:13px 14px;border-radius:16px;background:rgba(255,200,97,.09);border:1px solid rgba(255,200,97,.30)}
+.tsr-consent h4{margin:0 0 7px;font-size:12.5px;font-weight:800;color:#ffcf85}
+.tsr-consent ul{margin:0;padding-left:16px;font-size:11.5px;line-height:1.85;color:var(--text-dim)}
+.tsr-consent li b{color:var(--text)}
+.tsr-acts{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+.tsr-btn{flex:1 1 46%;min-width:46%;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);
+  color:var(--text);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:transform .3s var(--q-pop),background .2s}
+.tsr-btn:active{transform:scale(.96)}
+.tsr-btn.primary{border:0;background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;box-shadow:0 12px 26px -16px rgba(125,108,240,.9)}
+.tsr-btn:disabled{opacity:.6;cursor:default}
+.tsr-state{margin-top:14px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045)}
+.tsr-state[hidden]{display:none}
+.tsr-state.ok{border-color:rgba(66,211,146,.45);background:linear-gradient(135deg,rgba(66,211,146,.13),rgba(255,255,255,.02))}
+.tsr-state.bad{border-color:rgba(255,90,110,.5);background:linear-gradient(135deg,rgba(255,90,110,.14),rgba(255,255,255,.02))}
+.tsr-state-top{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}
+.tsr-state.ok .tsr-state-top{color:#5fe0b0}
+.tsr-state.bad .tsr-state-top{color:#ff8b99}
+.tsr-state-top i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-style:normal;color:#07101c;flex:none}
+.tsr-state.ok .tsr-state-top i{background:#42d392}
+.tsr-state.bad .tsr-state-top i{background:#ff5a6e}
+.tsr-state p{margin:8px 0 0;font-size:12px;line-height:1.72;color:var(--text-dim)}
+.tsr-state p b{color:#ff9aa8}
+.tsr-hits{margin:9px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;max-height:150px;overflow:auto}
+.tsr-hits li{padding:7px 10px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);font-size:11px;line-height:1.5}
+.tsr-hits li code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#ffd0d6;word-break:break-all}
+.tsr-hits li span{display:block;margin-top:2px;color:var(--text-faint);font-size:10.5px}
+.tsr-foot{margin-top:12px;font-size:11px;line-height:1.65;color:var(--text-faint)}
+.tsr-strip{display:none;align-items:center;gap:9px;margin:12px 0 0;padding:10px 14px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(255,90,110,.16),rgba(255,90,110,.07));border:1px solid rgba(255,90,110,.42)}
+.tsr-strip.show{display:flex}
+.tsr-strip b{font-size:12.5px;font-weight:800;color:#ff9aa8;white-space:nowrap}
+.tsr-strip span{flex:1 1 auto;font-size:11.5px;line-height:1.6;color:var(--text-dim)}
+.tsr-strip button{flex:none;height:30px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:var(--text);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+@media (max-width:560px){
+  .tsr-entry .acct-text{display:none}
+  .tsr-entry{width:auto;padding:0 11px}
+  .tsr-card{border-radius:22px;padding:17px}
+  .tsr-acts .tsr-btn{flex:1 1 100%;min-width:100%}
+}
+
+.tsr-lock{position:fixed;inset:0;z-index:190;display:grid;place-items:center;padding:18px;
+  background:radial-gradient(circle at 50% 20%,rgba(255,90,110,.16),rgba(4,6,14,.93) 60%);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:tsrFade .26s ease both}
+.tsr-lock[hidden]{display:none}
+body.tsr-locked{overflow:hidden}
+@keyframes tsrFade{from{opacity:0}to{opacity:1}}
+.tsr-lock-card{width:min(468px,100%);max-height:min(88vh,780px);overflow:auto;padding:24px 22px;border-radius:28px;text-align:center;
+  background:linear-gradient(165deg,rgba(38,20,28,.97),rgba(12,10,16,.97));border:1px solid rgba(255,90,110,.42);
+  box-shadow:0 36px 80px -34px rgba(255,60,90,.4),inset 0 1px 0 rgba(255,255,255,.12);
+  animation:rise .34s cubic-bezier(.22,1,.36,1) both}
+[data-theme="light"] .tsr-lock-card{background:linear-gradient(165deg,#fff,#fff5f6);border-color:rgba(255,90,110,.45);box-shadow:0 24px 56px -30px rgba(180,40,60,.35)}
+.tsr-lock-icon{width:56px;height:56px;margin:0 auto;border-radius:18px;display:grid;place-items:center;
+  background:linear-gradient(140deg,rgba(255,90,110,.96),rgba(255,140,110,.9));box-shadow:0 14px 30px -16px rgba(255,60,90,.9)}
+.tsr-lock-icon svg{width:28px;height:28px;color:#2a0710}
+.tsr-lock-card h2{margin:14px 0 0;font-size:22px;font-weight:800;letter-spacing:-.02em;color:#ff8b99}
+[data-theme="light"] .tsr-lock-card h2{color:#d5233c}
+.tsr-lock-sub{margin:5px 0 0;font-size:11.5px;font-weight:600;color:var(--text-faint);letter-spacing:.03em}
+.tsr-lock-body{margin:12px 0 0;font-size:12.5px;line-height:1.78;color:var(--text-dim);text-align:left}
+.tsr-lock-body b{color:#ffb0ba}
+[data-theme="light"] .tsr-lock-body b{color:#c31f34}
+.tsr-lock-foot{margin:12px 0 0;font-size:11px;color:var(--text-faint);line-height:1.6}
+.tsr-checks{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.tsr-checks li{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:12px;font-size:11.5px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);color:var(--text-dim)}
+.tsr-ck{width:16px;height:16px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;color:#06101a;background:#42d392}
+.tsr-ck.warn{background:#ffc861}
+.tsr-ck.bad{background:#ff5a6e;color:#fff}
+
 /* ===== 申诉 + 我的 ===== */
 .appeal-gate,.my-gate{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:18px;background:rgba(4,6,14,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .appeal-card,.my-card{width:min(430px,100%);max-height:min(86vh,760px);overflow:auto;padding:22px 20px;border-radius:26px;
@@ -1534,6 +1627,10 @@ body.pub-open{overflow:hidden}
         <button class="acct pub-entry" id="pubBtn" type="button" aria-label="公共聊天" title="公共聊天">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6c0 3.9-3.8 7.1-8.5 7.1-1 0-2-.1-2.9-.4L4.5 20l1.3-3.5C4.6 15.2 3.5 13.5 3.5 11.6c0-3.9 3.8-7.1 8.5-7.1s8.5 3.2 8.5 7.1z"/><path d="M8.6 11.6h.01M12 11.6h.01M15.4 11.6h.01"/></svg>
           <span class="acct-text">公共聊天</span>
+        </button>
+        <button class="acct tsr-entry" id="tsrBtn" type="button" aria-label="TSR 安全环境检测" title="TSR 安全环境检测">
+          <svg class="tsr-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.4 6v6.1c0 4.1-3 7.4-7.4 8.7-4.4-1.3-7.4-4.6-7.4-8.7V6L12 3.2Z"/><path d="M8.9 12.2 11 14.3l4.1-4.2"/></svg>
+          <span class="acct-text">TSR</span><i class="tsr-dot" id="tsrDot" aria-hidden="true"></i>
         </button>
         <button class="acct" id="myBtn" type="button"><span class="acct-text">我的</span></button>
         <button class="acct" id="acctBtn" type="button"><span class="acct-text" id="acctText">未登录</span></button>
@@ -1767,6 +1864,63 @@ body.pub-open{overflow:hidden}
       <input id="pubInput" maxlength="120" placeholder="说点什么…（最长 120 字）">
       <button type="submit" id="pubSend">发送</button>
     </form>
+  </div>
+</div>
+<div class="tsr-lock" id="tsrLock" hidden role="alertdialog" aria-modal="true" aria-label="环境异常">
+  <div class="tsr-lock-card">
+    <div class="tsr-lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19.4 6v6.1c0 4.1-3 7.4-7.4 8.7-4.4-1.3-7.4-4.6-7.4-8.7V6L12 3.2Z"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/></svg></div>
+    <h2>环境异常</h2>
+    <p class="tsr-lock-sub">TSR 全站安全防护已拦截本次访问</p>
+    <p class="tsr-lock-body">检测到与本游戏相关的外挂 / 异常文件。<b>请删除外挂安装包或 exe 文件</b>，删除后点「重新检测」，通过后即可正常使用全站功能。</p>
+    <ul class="tsr-hits" id="tsrLockHits"></ul>
+    <div class="tsr-acts">
+      <button class="tsr-btn primary" id="tsrLockRescan" type="button">我已知晓，重新检测</button>
+      <button class="tsr-btn" id="tsrLockAppeal" type="button">这可能是误判</button>
+    </div>
+    <p class="tsr-lock-foot">只读取文件名与大小 · 不上传任何文件 · 结果只存在这台电脑</p>
+  </div>
+</div>
+<div class="tsr-gate" id="tsrGate" hidden role="dialog" aria-modal="true" aria-label="TSR 安全环境检测">
+  <div class="tsr-card">
+    <div class="tsr-head">
+      <div class="tsr-title">
+        <span class="tsr-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19.4 6v6.1c0 4.1-3 7.4-7.4 8.7-4.4-1.3-7.4-4.6-7.4-8.7V6L12 3.2Z"/><path d="M8.9 12.2 11 14.3l4.1-4.2"/></svg></span>
+        <div><b>TSR 全站安全防护</b><small>TRUSTED SECURITY RUNTIME</small></div>
+      </div>
+      <button type="button" id="tsrClose" aria-label="关闭">×</button>
+    </div>
+
+    <ul class="tsr-checks">
+      <li><span class="tsr-ck" id="tsrChkFrame">✓</span>页面防嵌套 / 防冒充</li>
+      <li><span class="tsr-ck" id="tsrChkInject">✓</span>外部脚本注入监测</li>
+      <li><span class="tsr-ck" id="tsrChkFile">?</span><span id="tsrChkFileText">本机外挂 / 异常文件检测（需你授权）</span></li>
+    </ul>
+
+    <p class="tsr-note">TSR 保护整个站点：自动检查页面是否被第三方嵌套或注入脚本；本机文件检测需要<b>读取你选择的文件夹里的文件名和大小</b>，全部在这台浏览器本地完成，不读内容、不上传。</p>
+
+    <div class="tsr-consent" id="tsrConsent" hidden>
+      <h4>系统文件访问授权</h4>
+      <ul>
+        <li>会读取：你选中文件夹内的<b>文件名称、类型、大小</b></li>
+        <li>不会读取：文件内容、聊天记录、账号密码</li>
+        <li>不会上传：扫描结果只留在这台设备</li>
+        <li>可随时取消：关掉弹窗即停止，不会后台扫描</li>
+      </ul>
+    </div>
+
+    <div class="tsr-acts">
+      <button class="tsr-btn primary" id="tsrStart" type="button">开始检测</button>
+      <button class="tsr-btn" id="tsrAgree" type="button" hidden>我同意，选择文件夹</button>
+    </div>
+
+    <div class="tsr-state" id="tsrState" hidden>
+      <div class="tsr-state-top"><i id="tsrIcon">!</i><span id="tsrStateTitle">环境异常</span></div>
+      <p id="tsrStateText"></p>
+      <ul class="tsr-hits" id="tsrHits"></ul>
+    </div>
+
+    <p class="tsr-foot" id="tsrFoot">建议检测游戏安装目录、下载目录和桌面。检测到外挂时，请在系统里彻底删除相关安装包与 exe 后重新检测。</p>
+    <input id="tsrPick" type="file" multiple webkitdirectory directory hidden>
   </div>
 </div>
 <div class="chat-dock liquid" id="chatDock" hidden role="dialog" aria-labelledby="chatTitle">
@@ -3137,6 +3291,11 @@ body.pub-open{overflow:hidden}
     var btn = ev.currentTarget;
     if (btn.dataset.busy === "1") return;
     if (!state.account){ openGate(); return; }
+    if (window.__tsrBad && window.__tsrBad()){
+      toast("环境异常：请删除外挂安装包或 exe 文件");
+      if (window.__tsrOpen) window.__tsrOpen();
+      return;
+    }
     if (banHit(state.account)){ banApply(state.account); toast("账号已被封禁，无法提交"); return; }
     if (!state.staffId){
       toast("请先填写工号");
@@ -5401,6 +5560,226 @@ body.pub-open{overflow:hidden}
     render();
   }catch(err){
     try{ console.warn("music module:", err); }catch(e){}
+  }
+})();
+</script>
+<script>
+/* ===== TSR 全站安全防护 ===== */
+(function(){
+  var KEY = "xiaoxiu-tsr-v1", WELCOME = "xiaoxiu-tsr-welcome";
+  function $(id){ return document.getElementById(id); }
+  var btn = $("tsrBtn"), dot = $("tsrDot"), gate = $("tsrGate"), closeBtn = $("tsrClose");
+  var startBtn = $("tsrStart"), agreeBtn = $("tsrAgree"), consent = $("tsrConsent"), pick = $("tsrPick");
+  var stateBox = $("tsrState"), stateTitle = $("tsrStateTitle"), stateText = $("tsrStateText");
+  var hitsBox = $("tsrHits"), iconEl = $("tsrIcon");
+  var lock = $("tsrLock"), lockHits = $("tsrLockHits"), lockRescan = $("tsrLockRescan"), lockAppeal = $("tsrLockAppeal");
+  var chkFrame = $("tsrChkFrame"), chkInject = $("tsrChkInject"), chkFile = $("tsrChkFile"), chkFileText = $("tsrChkFileText");
+  if (!btn || !gate) return;
+
+  var GAME = ["超自然行动组","超自然行动","超自然","chaoshengziran","chaosheng","csxz","cszr","cs-zr","supernatural"];
+  var CHEAT = ["外挂","辅助","透视","自瞄","自动瞄准","自动开枪","锁头","锁血","无敌","秒杀","飞天","加速器","变速",
+    "脚本","按键精灵","封包","破解","免卡","绕过","过检","防封","改枪","子弹追踪","内存修改","注入","挂机","内部版",
+    "稳定版","过检测","防检测","生成器","卡密生成","自瞄器"];
+  var EN = ["hack","cheat","aimbot","esp","wallhack","triggerbot","inject","bypass","trainer","macro","autofire",
+    "noclip","speedhack","cheatengine","dllload","keygen","crack","modmenu"];
+  var RISK_EXT = [".exe",".dll",".sys",".bat",".cmd",".vbs",".scr",".msi",".com",".ps1",".apk",".zip",".rar",".7z",".lnk"];
+
+  function has(list, low){
+    for (var i = 0; i < list.length; i++){ if (low.indexOf(list[i]) >= 0) return list[i]; }
+    return "";
+  }
+  function extOf(name){
+    var i = name.lastIndexOf(".");
+    return i < 0 ? "" : name.slice(i).toLowerCase();
+  }
+  function judge(path){
+    var low = String(path).toLowerCase();
+    var base = low.split(/[\\/]/).pop() || low;
+    var ext = extOf(base);
+    var risky = RISK_EXT.indexOf(ext) >= 0;
+    var g = has(GAME, low), c = has(CHEAT, low), e = has(EN, low);
+    if (g && risky) return "名称含「" + g + "」，且是 " + ext + " 可执行 / 安装包";
+    if (g && c) return "名称含「" + g + "」+「" + c + "」";
+    if (g && e) return "名称含「" + g + "」+「" + e + "」";
+    if (c && risky) return "名称含「" + c + "」，且是 " + ext + " 可执行 / 安装包";
+    if (e && risky) return "名称含「" + e + "」，且是 " + ext + " 可执行 / 安装包";
+    return "";
+  }
+
+  var state = {at:0, status:"unknown", total:0, dirs:0, hits:[]};
+  try{ var raw = localStorage.getItem(KEY); if (raw) state = JSON.parse(raw) || state; }catch(e){}
+  if (!state.hits) state.hits = [];
+
+  var integrity = {frame:false, inject:false, injectSrc:""};
+  try{ integrity.frame = window.top !== window.self; }catch(e){ integrity.frame = true; }
+
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  function esc(t){
+    return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; });
+  }
+  function bad(){ return state.status === "bad" || integrity.inject; }
+
+  function paintNav(){
+    dot.className = "tsr-dot" + (bad() ? " bad" : state.status === "ok" ? " ok" : "");
+    btn.title = bad() ? "TSR：环境异常，请删除外挂安装包或 exe 文件"
+              : state.status === "ok" ? "TSR：环境正常（" + new Date(state.at).toLocaleString("zh-CN", {hour12:false}) + " 检测）"
+              : "TSR 全站安全防护";
+  }
+  function paintChecks(){
+    chkFrame.className = "tsr-ck" + (integrity.frame ? " warn" : "");
+    chkFrame.textContent = integrity.frame ? "!" : "✓";
+    chkInject.className = "tsr-ck" + (integrity.inject ? " bad" : "");
+    chkInject.textContent = integrity.inject ? "×" : "✓";
+    if (state.status === "bad"){ chkFile.className = "tsr-ck bad"; chkFile.textContent = "×"; chkFileText = chkFileText || chkFile.nextElementSibling; }
+    else if (state.status === "ok"){ chkFile.className = "tsr-ck"; chkFile.textContent = "✓"; }
+    else { chkFile.className = "tsr-ck warn"; chkFile.textContent = "?"; }
+  }
+  function hitList(arr, limit){
+    return arr.slice(0, limit).map(function(h){
+      return '<li><code>' + esc(h.name) + '</code><span>' + esc(h.why) + '</span></li>';
+    }).join("");
+  }
+  function paintResult(){
+    if (state.status === "unknown"){ stateBox.hidden = true; return; }
+    stateBox.hidden = false;
+    stateBox.className = "tsr-state " + (state.status === "bad" ? "bad" : "ok");
+    iconEl.textContent = state.status === "bad" ? "!" : "✓";
+    stateTitle.textContent = state.status === "bad" ? "环境异常" : "环境正常";
+    if (state.status === "bad"){
+      stateText.innerHTML = "检测到 <b>" + state.hits.length + "</b> 个与《超自然行动组》相关的外挂 / 异常文件。<br><b>请删除外挂安装包或 exe 文件</b>，删除后再点「重新检测」。";
+      hitsBox.innerHTML = hitList(state.hits, 12);
+    } else {
+      stateText.innerHTML = "已扫描 <b>" + state.total + "</b> 个文件（" + state.dirs + " 个文件夹），未发现与《超自然行动组》相关的外挂或异常程序。";
+      hitsBox.innerHTML = "";
+    }
+  }
+  function reflectLock(){
+    var on = bad();
+    lock.hidden = !on;
+    document.body.classList.toggle("tsr-locked", on);
+    if (on){
+      lockHits.innerHTML = state.status === "bad"
+        ? hitList(state.hits, 6)
+        : '<li><code>' + esc(integrity.injectSrc || "未知外部脚本") + '</code><span>页面被第三方注入脚本，已阻断全站操作</span></li>';
+    }
+  }
+
+  function open(){
+    gate.hidden = false;
+    document.body.classList.add("pub-open");
+    paintChecks(); paintResult();
+  }
+  function close(){
+    gate.hidden = true;
+    document.body.classList.remove("pub-open");
+    consent.hidden = true; agreeBtn.hidden = true; startBtn.hidden = false;
+  }
+  function openConsent(){
+    open();
+    consent.hidden = false;
+    startBtn.hidden = true;
+    agreeBtn.hidden = false;
+    try{ agreeBtn.focus(); }catch(e){}
+  }
+
+  btn.addEventListener("click", open);
+  closeBtn.addEventListener("click", close);
+  gate.addEventListener("click", function(e){ if (e.target === gate) close(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !gate.hidden) close(); });
+  if (lockRescan) lockRescan.addEventListener("click", openConsent);
+  if (lockAppeal) lockAppeal.addEventListener("click", function(){
+    var fab = document.getElementById("chatFab");
+    if (fab) fab.click();
+    setTimeout(function(){
+      var ap = document.getElementById("appealOpen");
+      if (ap) ap.click();
+    }, 260);
+  });
+
+  startBtn.addEventListener("click", function(){
+    consent.hidden = false;
+    startBtn.hidden = true;
+    agreeBtn.hidden = false;
+    try{ agreeBtn.focus(); }catch(e){}
+  });
+  agreeBtn.addEventListener("click", function(){
+    startBtn.hidden = false;
+    agreeBtn.hidden = true;
+    pick.value = "";
+    pick.click();
+  });
+
+  pick.addEventListener("change", function(){
+    var files = pick.files ? Array.prototype.slice.call(pick.files) : [];
+    if (!files.length) return;
+    state.status = "ok"; state.total = 0; state.dirs = 0; state.hits = [];
+    var dirs = {}, seen = 0, MAX = 40000;
+    for (var i = 0; i < files.length && i < MAX; i++){
+      var f = files[i];
+      var path = f.webkitRelativePath || f.name || "";
+      if (!path) continue;
+      seen++;
+      var d = path.split("/")[0]; if (d) dirs[d] = 1;
+      var why = judge(path);
+      if (why && state.hits.length < 60) state.hits.push({name: path.slice(0, 160), why: why});
+    }
+    state.total = seen;
+    state.dirs = Object.keys(dirs).length;
+    state.at = Date.now();
+    state.status = state.hits.length ? "bad" : "ok";
+    save(); paintNav(); paintChecks(); paintResult(); reflectLock();
+    startBtn.textContent = "重新检测";
+    consent.hidden = true;
+    if (state.status === "bad"){
+      close();
+      reflectLock();
+    } else {
+      // 站点解锁后重新启用页面
+      document.body.classList.remove("tsr-locked");
+    }
+  });
+
+  /* 外部脚本 / 内嵌框架注入监测：本站脚本全部内联，任何外链脚本都算注入 */
+  function watchInject(){
+    if (!window.MutationObserver) return;
+    var host = location.host;
+    function flag(src){
+      integrity.inject = true;
+      integrity.injectSrc = src || "内联注入脚本";
+      paintNav(); paintChecks(); reflectLock();
+    }
+    try{
+      new MutationObserver(function(muts){
+        for (var i = 0; i < muts.length; i++){
+          var added = muts[i].addedNodes || [];
+          for (var j = 0; j < added.length; j++){
+            var n = added[j];
+            if (!n || n.nodeType !== 1) continue;
+            var tag = n.nodeName;
+            if (tag === "SCRIPT" && n.src && n.src.indexOf(host) < 0) flag(n.src);
+            else if (tag === "IFRAME" && n.src && n.src.indexOf(host) < 0) flag("iframe " + n.src);
+          }
+        }
+      }).observe(document.documentElement, {childList:true, subtree:true});
+    }catch(e){}
+  }
+
+  window.__tsrBad = bad;
+  window.__tsrOpen = open;
+  window.__tsrState = state;
+
+  paintNav(); paintChecks(); paintResult(); reflectLock(); watchInject();
+
+  /* 首次访问引导：先看授权说明，用户点「我同意」才会打开系统文件夹选择 */
+  var welcomed = false;
+  try{ welcomed = localStorage.getItem(WELCOME) === "1"; }catch(e){}
+  if (!welcomed){
+    setTimeout(function(){
+      try{ localStorage.setItem(WELCOME, "1"); }catch(e){}
+      openConsent();
+    }, 1600);
+  } else if (integrity.frame){
+    reflectLock();
   }
 })();
 </script>
