@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132r">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132s">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2270,7 +2270,9 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       return;
     }
     var badN = tsrLatest.filter(function(r){ return r.status === "bad" && !tsrIsDone(r); }).length;
-    if (st) st.textContent = "共 " + tsrLatest.length + " 位用户检测过" + (badN ? " · 外挂异常 " + badN + " 位" : " · 全部正常");
+    var doneN = tsrLatest.filter(function(r){ return r.status === "bad" && tsrIsDone(r); }).length;
+    if (st) st.textContent = "共 " + tsrLatest.length + " 位用户检测过"
+      + (badN ? " · 外挂异常 " + badN + " 位" : (doneN ? " · 外挂已处理 " + doneN + " 位" : " · 全部正常"));
     wrap.innerHTML = tsrLatest.map(function(r){
       var done = tsrIsDone(r);
       var isBad = r.status === "bad";
