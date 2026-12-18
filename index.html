@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1133b">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1133c">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1517,7 +1517,8 @@ body.pub-open{overflow:hidden}
   .tsr-acts .tsr-btn{flex:1 1 100%;min-width:100%}
   /* 手机端：卡片从顶部开始、整页可滚，按钮放大到 44px 便于点击 */
   .tsr-gate{padding:10px;align-items:start;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+    /* 顶栏是 fixed，卡片要从它下面开始，否则标题会被盖住 */
+    padding-top:calc(66px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   .tsr-card{width:100%;max-height:none;margin:0 0 8px;padding:16px 15px;border-radius:22px}
   .tsr-card h2,.tsr-title b{font-size:16.5px}
   .tsr-title small{font-size:9.5px;letter-spacing:.1em}
@@ -1530,7 +1531,7 @@ body.pub-open{overflow:hidden}
   .tsr-hits code{font-size:11px;word-break:break-all}
   /* 封锁层同样按竖屏排 */
   .tsr-lock{padding:10px;align-items:start;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+    padding-top:calc(66px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   .tsr-lock-card{width:100%;max-height:none;margin:0 0 8px;padding:20px 16px;border-radius:22px}
   .tsr-lock-icon{width:48px;height:48px;border-radius:15px}
   .tsr-lock-icon svg{width:24px;height:24px}
