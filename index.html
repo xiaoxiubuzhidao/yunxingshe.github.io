@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132m">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132n">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1420,6 +1420,14 @@ body.pub-open{overflow:hidden}
   .pub-entry{width:44px;padding:0}
 }
 
+.submit-btn.is-blocked{
+  background:linear-gradient(160deg,#ff5a6e,#d5233c)!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 16px 34px -16px rgba(255,60,90,.85)!important;
+  animation:tsrPulseBtn 1.8s ease-in-out infinite}
+@keyframes tsrPulseBtn{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.submit-note-tsr{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#ff8b99;margin-right:auto}
+.submit-note-tsr[hidden]{display:none}
+
 /* ===== TSR 安全环境检测 ===== */
 .tsr-entry{position:relative;gap:6px}
 .tsr-entry .tsr-shield{width:15px;height:15px;flex:none}
@@ -1834,6 +1842,7 @@ body.tsr-locked{overflow:hidden}
       <div class="submit-value" id="submitSum"><span>古蜀遗迹</span> · 24 小时 · 豆包 2.1 lite</div>
     </div>
     <div class="submit-actions">
+      <span class="submit-note-tsr" id="tsrSubmitNote" hidden>环境异常 · 检测到外挂，禁止提交</span>
       <button class="submit-btn" id="submitBtn" type="button">
         提交
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h13M12.5 6.2 18.6 12 12.5 17.8"/></svg>
@@ -3293,7 +3302,7 @@ body.tsr-locked{overflow:hidden}
     if (btn.dataset.busy === "1") return;
     if (!state.account){ openGate(); return; }
     if (window.__tsrBad && window.__tsrBad()){
-      toast("环境异常：请删除外挂安装包或 exe 文件");
+      toast("检测到外挂或异常环境，禁止提交 · 请删除外挂安装包或 exe 文件");
       if (window.__tsrOpen) window.__tsrOpen();
       return;
     }
@@ -5682,7 +5691,24 @@ body.tsr-locked{overflow:hidden}
         : '<li><code>' + esc(integrity.injectSrc || "未知外部脚本") + '</code><span>页面被第三方注入脚本，已阻断全站操作</span></li>';
     }
   }
-  function refresh(){ paintNav(); paintChecks(); paintResult(); reflectLock(); }
+  function refresh(){ paintNav(); paintChecks(); paintResult(); reflectLock(); paintSubmit(); }
+  /* 检测到外挂时，提交按钮直接变成禁止态，点了也提交不出去 */
+  function paintSubmit(){
+    var sb = document.getElementById("submitBtn"), note = document.getElementById("tsrSubmitNote");
+    if (!sb) return;
+    if (!sb.dataset.tsrOrig) sb.dataset.tsrOrig = sb.innerHTML;
+    if (bad()){
+      sb.classList.add("is-blocked");
+      sb.innerHTML = '<span>环境异常 · 禁止提交</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+      sb.title = "请删除外挂安装包或 exe 文件后重新检测";
+      if (note) note.hidden = false;
+    } else if (sb.classList.contains("is-blocked")){
+      sb.classList.remove("is-blocked");
+      sb.innerHTML = sb.dataset.tsrOrig;
+      sb.removeAttribute("title");
+      if (note) note.hidden = true;
+    }
+  }
 
   function open(){
     gate.hidden = false;
