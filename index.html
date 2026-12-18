@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1133a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1133b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -5737,9 +5737,9 @@ body.tsr-locked{overflow:hidden}
     return "";
   }
 
+  /* 只按设备判断，电脑把窗口拉窄也仍然可以扫桌面 */
   var IS_MOBILE = /Android|iPhone|iPad|iPod|Windows Phone|HarmonyOS|Mobile/i.test(navigator.userAgent || "")
-    || (window.matchMedia && window.matchMedia("(pointer:coarse)").matches && window.innerWidth < 900)
-    || (window.matchMedia && window.matchMedia("(max-width:560px)").matches);
+    || (window.matchMedia && window.matchMedia("(pointer:coarse)").matches && window.innerWidth < 900);
   var state = {at:0, status:"unknown", total:0, dirs:0, hits:[], src:""};
   try{ var raw = localStorage.getItem(KEY); if (raw) state = JSON.parse(raw) || state; }catch(e){}
   if (!state.hits) state.hits = [];
