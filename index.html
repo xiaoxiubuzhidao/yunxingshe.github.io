@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132u">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132w">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1488,9 +1488,39 @@ body.pub-open{overflow:hidden}
 .tsr-strip button{flex:none;height:30px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:var(--text);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
 @media (max-width:560px){
   .tsr-entry .acct-text{display:none}
-  .tsr-entry{width:auto;padding:0 11px}
+  .tsr-entry{width:auto;padding:0 10px}
   .tsr-card{border-radius:22px;padding:17px}
   .tsr-acts .tsr-btn{flex:1 1 100%;min-width:100%}
+  /* 手机端：卡片从顶部开始、整页可滚，按钮放大到 44px 便于点击 */
+  .tsr-gate{padding:10px;align-items:start;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .tsr-card{width:100%;max-height:none;margin:0 0 8px;padding:16px 15px;border-radius:22px}
+  .tsr-card h2,.tsr-title b{font-size:16.5px}
+  .tsr-title small{font-size:9.5px;letter-spacing:.1em}
+  .tsr-checks li{font-size:12.5px;padding:10px 11px;gap:9px;line-height:1.45}
+  .tsr-ck{width:20px;height:20px;flex:none;font-size:12px}
+  .tsr-note{font-size:11.5px;line-height:1.7}
+  .tsr-acts{gap:9px;margin-top:14px}
+  .tsr-btn{height:46px;font-size:14px;border-radius:15px}
+  .tsr-hits{max-height:32vh;font-size:11.5px}
+  .tsr-hits code{font-size:11px;word-break:break-all}
+  /* 封锁层同样按竖屏排 */
+  .tsr-lock{padding:10px;align-items:start;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .tsr-lock-card{width:100%;max-height:none;margin:0 0 8px;padding:20px 16px;border-radius:22px}
+  .tsr-lock-icon{width:48px;height:48px;border-radius:15px}
+  .tsr-lock-icon svg{width:24px;height:24px}
+  .tsr-lock-card h2{font-size:19px;margin-top:12px}
+  .tsr-lock-body{font-size:12.5px;line-height:1.72}
+  .tsr-lock-foot{font-size:10.5px}
+  .tsr-strip{flex-wrap:wrap;gap:8px;padding:10px 11px}
+  .tsr-strip span{flex:1 1 100%;font-size:11.5px}
+  .tsr-strip button{height:34px;flex:1 1 100%}
+}
+@media (max-width:360px){
+  .tsr-card{padding:14px 12px}
+  .tsr-checks li{font-size:12px}
+  .tsr-btn{height:44px;font-size:13.5px}
 }
 
 .tsr-lock{position:fixed;inset:0;z-index:190;display:grid;place-items:center;padding:18px;
@@ -5586,36 +5616,66 @@ body.tsr-locked{overflow:hidden}
   var chkFile = $("tsrChkFile"), chkFileText = $("tsrChkFileText");
   if (!btn || !gate) return;
 
+  /* 游戏名：只作为上下文，单出现绝不算外挂 */
   var GAME = ["超自然行动组","超自然行动","超自然","chaoshengziran","chaosheng","csxz","cszr","cs-zr","supernatural"];
-  var CHEAT = ["外挂","辅助","透视","自瞄","自动瞄准","自动开枪","锁头","锁血","无敌","秒杀","飞天","变速",
-    "脚本","按键精灵","封包","破解","免卡","绕过","过检","防封","改枪","子弹追踪","内存修改","注入","挂机","内部版",
-    "稳定版","过检测","防检测","生成器","卡密生成","自瞄器"];
-  var EN = ["hack","cheat","aimbot","esp","wallhack","triggerbot","inject","bypass","trainer","macro","autofire",
-    "noclip","speedhack","cheatengine","dllload","keygen","crack","modmenu"];
-  var RISK_EXT = [".exe",".dll",".sys",".bat",".cmd",".vbs",".scr",".msi",".com",".ps1",".apk",".zip",".rar",".7z",".lnk"];
-
+  /* 强特征：一看就是作弊器，但仍需「可执行/安装包」或「游戏目录」为条件 */
+  var CHEAT_STRONG = ["外挂","透视","自瞄","自动瞄准","自动开枪","锁头","锁血","无敌版","秒杀","飞天挂","飞天",
+    "子弹追踪","无限子弹","全皮肤解锁","内存修改","读取内存","过检测","防检测","自瞄器","卡密生成","刷钱","刷点券"];
+  /* 歧义词：很多正常软件也叫“辅助/脚本/注入修复”，必须同时出现游戏名才判异常 */
+  var CHEAT_WEAK = ["辅助","脚本","注入","破解","免卡","绕过","过检","防封","改枪","变速","挂机","内部版","稳定版",
+    "生成器","按键精灵","封包","无敌","多开"];
+  /* 英文强特征（按单词边界匹配，避免 esp 命中 response 这类误判） */
+  var EN_STRONG = ["aimbot","wallhack","triggerbot","speedhack","cheatengine","keygen","aimassist","silentaim","noclip","autofire"];
+  /* 英文歧义词：需游戏上下文 */
+  var EN_WEAK = ["esp","hack","cheat","inject","bypass","trainer","macro","crack","modmenu","dllload","modloader"];
+  var EXEC_EXT = [".exe",".dll",".sys",".bat",".cmd",".vbs",".scr",".msi",".com",".ps1",".apk",".lnk"];
+  var PACK_EXT = [".zip",".rar",".7z"];
+  /* 正常软件白名单：命中且没有强特征，直接放行，避免误封 */
+  var SAFE = ["wechat","微信","xwechat","tencent","腾讯","tim","dingtalk","钉钉","feishu","lark","steam","epicgames","wegame",
+    "thunder","迅雷","cloudmusic","网易云","kugou","输入法","sogou","baidu","驱动","driver","nvidia","realtek","windows",
+    "microsoft","directx","vcredist","netframework","补丁","patch","setup","install","uninstall","chrome","firefox","edge",
+    "office","wps","photoshop","premiere","剪映","obs","录屏","截图","winrar","7-zip","360","node_modules"];
   function has(list, low){
     for (var i = 0; i < list.length; i++){ if (low.indexOf(list[i]) >= 0) return list[i]; }
+    return "";
+  }
+  /* 英文词按边界匹配：response 里不会命中 esp */
+  function wordHas(list, low){
+    for (var i = 0; i < list.length; i++){
+      var t = list[i];
+      var re = new RegExp("(^|[^a-z0-9])" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)");
+      if (re.test(low)) return t;
+    }
     return "";
   }
   function extOf(name){
     var i = name.lastIndexOf(".");
     return i < 0 ? "" : name.slice(i).toLowerCase();
   }
-  /* 游戏本体 / Steam 目录正常放行；必须同时出现外挂特征词才判异常 */
+  /* 判定铁律：
+     ① 游戏名单独出现 → 一律放行（游戏本体不是外挂）
+     ② 正常软件白名单且无强特征 → 放行
+     ③ 强特征 + 可执行/安装包（或游戏目录）→ 异常
+     ④ 歧义词必须叠加游戏名 → 异常；否则放行 */
   function judge(path){
-    var low = String(path).toLowerCase();
+    var low = String(path).toLowerCase().replace(/\s+/g, " ");
     var base = low.split(/[\\/]/).pop() || low;
     var ext = extOf(base);
-    var risky = RISK_EXT.indexOf(ext) >= 0;
-    var g = has(GAME, low), c = has(CHEAT, low), e = has(EN, low);
-    if (g && c) return "游戏目录 / 文件名里同时出现「" + c + "」，判为外挂";
-    if (g && e) return "游戏目录 / 文件名里同时出现「" + e + "」，判为外挂";
-    if (c && risky) return "名称含「" + c + "」，且是 " + ext + " 可执行 / 安装包";
-    if (e && risky) return "名称含「" + e + "」，且是 " + ext + " 可执行 / 安装包";
+    var risky = EXEC_EXT.indexOf(ext) >= 0;
+    var pack = PACK_EXT.indexOf(ext) >= 0;
+    var g = has(GAME, low);
+    var cs = has(CHEAT_STRONG, low) || wordHas(EN_STRONG, low);
+    var safe = has(SAFE, low);
+    if (cs && (risky || (g && pack))) return "文件名含「" + cs + "」" + (g ? "，且在游戏相关目录" : "") + "，判为外挂";
+    if (safe) return "";
+    var cw = has(CHEAT_WEAK, low) || wordHas(EN_WEAK, low);
+    if (g && cw) return "游戏目录里同时出现「" + cw + "」，判为外挂";
     return "";
   }
 
+  var IS_MOBILE = /Android|iPhone|iPad|iPod|Windows Phone|HarmonyOS|Mobile/i.test(navigator.userAgent || "")
+    || (window.matchMedia && window.matchMedia("(pointer:coarse)").matches && window.innerWidth < 900)
+    || (window.matchMedia && window.matchMedia("(max-width:560px)").matches);
   var state = {at:0, status:"unknown", total:0, dirs:0, hits:[], src:""};
   try{ var raw = localStorage.getItem(KEY); if (raw) state = JSON.parse(raw) || state; }catch(e){}
   if (!state.hits) state.hits = [];
@@ -5630,6 +5690,12 @@ body.tsr-locked{overflow:hidden}
   function bad(){ return state.status === "bad" || integrity.inject; }
   function fresh(){ return state.at && (Date.now() - state.at) < 12 * 3600 * 1000; }
 
+  if (IS_MOBILE){
+    if (startBtn) startBtn.hidden = true;
+    if (agreeBtn) agreeBtn.hidden = true;
+    var _consent = $("tsrConsent"); if (_consent) _consent.hidden = true;
+    if (lockRescan) lockRescan.textContent = "我已知晓，重新检测";
+  }
   function paintNav(){
     dot.className = "tsr-dot" + (bad() ? " bad" : (state.status === "ok" && fresh()) ? " ok" : "");
     btn.title = bad() ? "TSR：环境异常，请删除外挂安装包或 exe 文件"
@@ -5658,7 +5724,7 @@ body.tsr-locked{overflow:hidden}
       if (state.status === "bad"){ chkFile.className = "tsr-ck bad"; chkFile.textContent = "×"; chkFileText.textContent = "桌面扫描：发现 " + state.hits.length + " 个外挂 / 异常文件"; }
       else if (state.status === "ok" && fresh()){ chkFile.className = "tsr-ck"; chkFile.textContent = "✓"; chkFileText.textContent = "桌面扫描：正常（" + state.total + " 个文件 · " + new Date(state.at).toLocaleString("zh-CN",{hour12:false}).slice(5,16) + "）"; }
       else if (state.status === "ok"){ chkFile.className = "tsr-ck warn"; chkFile.textContent = "!"; chkFileText.textContent = "桌面扫描已过期，建议重新检测"; }
-      else { chkFile.className = "tsr-ck"; chkFile.style.background = "rgba(255,255,255,.24)"; chkFile.textContent = "–"; chkFileText.textContent = "桌面文件扫描：未启用（可选）"; }
+      else { chkFile.className = "tsr-ck"; chkFile.style.background = "rgba(255,255,255,.24)"; chkFile.textContent = "–"; chkFileText.textContent = IS_MOBILE ? "桌面文件扫描：手机端不支持（仅做环境检测）" : "桌面文件扫描：未启用（可选）"; }
     }
   }
   function hitList(arr, limit){
