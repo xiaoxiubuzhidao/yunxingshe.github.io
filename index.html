@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1136a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1137a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1467,6 +1467,37 @@ body.pub-open{overflow:hidden}
   .model-stab{display:none}
 }
 
+/* ===== 超六活动位（面板 04 右侧空白） ===== */
+.panel-promo{grid-column:1 / -1;position:relative;overflow:hidden}
+.panel-promo[hidden]{display:none}
+.panel-promo::after{content:"";position:absolute;inset:auto -20% -60% -20%;height:70%;pointer-events:none;
+  background:radial-gradient(60% 100% at 50% 100%,rgba(99,241,238,.16),transparent 72%)}
+.panel-idx.idx-hot{background:linear-gradient(135deg,#63f1ee,#a294f8);color:#0a1020;font-weight:800;letter-spacing:.02em}
+.promo-state{color:#63f1ee}
+.panel-promo.is-on .promo-state{color:#7ee3b4}
+.promo-when{display:grid;gap:8px;margin-bottom:10px}
+.pw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.pw-row span{font-size:11.5px;color:var(--text-dim);letter-spacing:.02em}
+.pw-row b{font-size:12.5px;font-weight:800;color:var(--text)}
+.promo-count{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:14px;margin-bottom:12px;
+  background:linear-gradient(135deg,rgba(99,241,238,.14),rgba(162,148,248,.12));border:1px solid rgba(99,241,238,.32)}
+.promo-count .pc-k{font-size:11.5px;font-weight:700;color:var(--text-dim)}
+.promo-count .pc-v{font-size:19px;font-weight:800;letter-spacing:.03em;color:#63f1ee;
+  font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.panel-promo.is-on .promo-count .pc-v{color:#7ee3b4}
+.promo-notice h3{margin:0 0 8px;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--text-dim)}
+.promo-notice ul{margin:0;padding-left:2px;list-style:none;display:grid;gap:7px}
+.promo-notice li{position:relative;padding-left:15px;font-size:12px;line-height:1.62;color:var(--text-soft,rgba(255,255,255,.72))}
+.promo-notice li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;
+  background:linear-gradient(135deg,#63f1ee,#a294f8)}
+.promo-notice li b{color:#63f1ee;font-weight:700}
+@media (min-width:940px){ .panel-promo{grid-column:auto} }
+@media (max-width:560px){
+  .promo-count .pc-v{font-size:17px}
+  .promo-notice li{font-size:11.5px}
+}
+
 /* ===== 申诉 + 我的 ===== */
 .appeal-gate,.my-gate{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:18px;background:rgba(4,6,14,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .appeal-card,.my-card{width:min(430px,100%);max-height:min(86vh,760px);overflow:auto;padding:22px 20px;border-radius:26px;
@@ -1747,6 +1778,31 @@ body.pub-open{overflow:hidden}
         <button class="chip" type="button" data-amount="100000000">1 亿</button>
         <button class="chip" type="button" data-amount="200000000">2 亿</button>
         <button class="chip" type="button" data-amount="300000000">3 亿</button>
+      </div>
+    </section>
+
+    <section class="panel panel-promo liquid" id="promoPanel" aria-labelledby="pPromoTitle" hidden>
+      <div class="panel-head">
+        <span class="panel-idx idx-hot">超六</span>
+        <div><h2 class="panel-title" id="pPromoTitle">限时免卡密</h2><p class="panel-note">活动期间全站无需卡密</p></div>
+        <span class="panel-state promo-state" id="promoState">预告中</span>
+      </div>
+      <div class="promo-when">
+        <div class="pw-row"><span>活动日期</span><b>每周六 07:00 – 14:00</b></div>
+        <div class="pw-row"><span>提前预告</span><b>每周五 22:00</b></div>
+      </div>
+      <div class="promo-count">
+        <span class="pc-k" id="promoCountLabel">距开始</span>
+        <b class="pc-v" id="promoCountVal">--:--:--</b>
+      </div>
+      <div class="promo-notice">
+        <h3>活动公告</h3>
+        <ul>
+          <li>周五 22:00 起提前预告，<b>周六 07:00 准时开始</b>。</li>
+          <li>活动期间全站免卡密，填好工号与金额就能直接提交。</li>
+          <li>已绑定的卡密自动暂停计时，14:00 自动恢复，一秒都不扣。</li>
+          <li>14:00 活动结束，本卡片自动下架，下周同一时间再来。</li>
+        </ul>
       </div>
     </section>
 
@@ -3062,6 +3118,18 @@ body.pub-open{overflow:hidden}
         promoStrip.hidden = true;
       }
     }
+    /* 面板 04 右侧活动位：周五 22:00 上架，周六 14:00 自动下架 */
+    var promoPanelEl = $("#promoPanel");
+    if (promoPanelEl){
+      var showBoard = on || pre;
+      promoPanelEl.hidden = !showBoard;
+      if (showBoard){
+        promoPanelEl.classList.toggle("is-on", on);
+        var stEl = $("#promoState");
+        if (stEl) stEl.textContent = on ? "进行中" : "预告中";
+        paintPromoClock(d);
+      }
+    }
     /* 活动期：输入框与按钮禁用，已绑定卡自动冻结 */
     if (!activeCard){
       cardInput.disabled = on;
@@ -3102,7 +3170,17 @@ body.pub-open{overflow:hidden}
   function promoResumeOnce(){
     if (activeCard && activeCard.promoPause) promoResume(false);
   }
+  function paintPromoClock(d){
+    d = d || promoDay();
+    var lab = $("#promoCountLabel"), val = $("#promoCountVal");
+    if (!lab || !val) return;
+    if (!d || (d.phase !== "on" && d.phase !== "pre")) return;
+    var on = d.phase === "on";
+    lab.textContent = on ? "距结束" : "距开始";
+    val.textContent = fmtClock(Math.max(0, (on ? d.shut : d.open) - Date.now()));
+  }
   paintPromo();
+  setInterval(function(){ if (!document.hidden) paintPromoClock(); }, 1000);
   setInterval(function(){ if (!document.hidden) paintPromo(); }, 5000);
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) paintPromo(); });
 
