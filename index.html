@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132y">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132z">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1660,6 +1660,36 @@ body.tsr-locked{overflow:hidden}
 #rfHint{font-size:11.5px;color:var(--text-dim)}
 [data-theme="light"] .rf-rule{background:rgba(255,214,140,.28);border-color:rgba(214,160,40,.42)}
 [data-theme="light"] .rf-rule b{color:#a4690c}
+/* ===== 手机端顶栏收口（放最后，避免被上面的基础样式盖掉） ===== */
+@media (max-width:560px){
+  .nav.liquid{position:fixed;top:6px;left:50%;transform:translateX(-50%);width:calc(100% - 16px);
+    display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:7px;
+    padding:8px 10px;border-radius:20px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 14px),transparent 100%);
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 14px),transparent 100%)}
+  .nav.liquid::-webkit-scrollbar{display:none}
+  .nav .logo{width:32px;height:32px;font-size:14px}
+  .nav .brand{gap:7px;flex:0 0 auto}
+  .nav .brand-name{font-size:12.5px}
+  .nav .brand-sub{display:none}
+  .nav .tools{display:flex;flex-wrap:nowrap;gap:6px;margin-left:auto;flex:0 0 auto}
+  .nav .acct{height:31px;padding:0 10px;font-size:11.5px;flex:0 0 auto}
+  .nav .mini-toggle{width:31px;height:31px;flex:0 0 auto}
+  .nav .seg-btn{height:27px;padding:0 9px;font-size:11px;gap:4px;white-space:nowrap}
+  .nav .seg-btn svg{width:11px;height:11px}
+  .nav .theme-seg{padding:2px;flex:0 0 auto}
+  .nav-space{height:72px}
+  .nav-veil{height:94px}
+}
+@media (max-width:430px){
+  .nav .brand-night{display:none}
+  .nav .brand-name{font-size:12px}
+  .nav .seg-txt{display:none}
+  .nav .seg-btn{width:28px;padding:0;justify-content:center}
+  #acctBtn{display:none}
+  .nav .pub-entry{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -1681,7 +1711,7 @@ body.tsr-locked{overflow:hidden}
       <div class="brand">
         <div class="logo" aria-hidden="true">修</div>
         <div class="brand-text">
-          <div class="brand-name">小修科技<span class="brand-joint">联动</span>宣夜电竞</div>
+          <div class="brand-name">小修科技<span class="brand-joint">联动</span><span class="brand-night">宣夜电竞</span></div>
           <div class="brand-sub">前台提交</div>
         </div>
       </div>
@@ -1704,11 +1734,11 @@ body.tsr-locked{overflow:hidden}
           <span class="seg-thumb" aria-hidden="true"></span>
           <button class="seg-btn" data-set-theme="light" type="button" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8v2.2M3 12h2.2M18.8 12h2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
-            浅色
+            <span class="seg-txt">浅色</span>
           </button>
           <button class="seg-btn" data-set-theme="dark" type="button" aria-pressed="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.4 8.4 0 1 0 20 14.4Z"/></svg>
-            深色
+            <span class="seg-txt">深色</span>
           </button>
         </div>
       </div>
