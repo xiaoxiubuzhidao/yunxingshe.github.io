@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132r">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132t">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1918,7 +1918,7 @@ body.tsr-locked{overflow:hidden}
     </div>
 
     <div class="tsr-acts">
-      <button class="tsr-btn primary" id="tsrStart" type="button">检测桌面</button>
+      <button class="tsr-btn primary" id="tsrStart" type="button">默认检测桌面</button>
       <button class="tsr-btn" id="tsrAgree" type="button" hidden>我同意，选择桌面</button>
     </div>
 
@@ -5933,24 +5933,31 @@ body.tsr-locked{overflow:hidden}
   refresh();
   watchInject();
 
+  /* 默认检测：进站即跑。已授权过的浏览器完全静默，不再打扰 */
+  async function autoDesktop(){
+    if (!HAS_FS) return "no-api";
+    var h = await handleGet();
+    if (!h) return "no-grant";
+    var r = await scanHandle(h, true);
+    if (r === "need-permission"){ startBtn.textContent = "重新授权检测桌面"; return "need-permission"; }
+    return r;
+  }
   (async function boot(){
-    /* 1) 之前授权过桌面：能静默就静默复检，不能就等一次点击 */
-    if (HAS_FS){
-      var h = await handleGet();
-      if (h){
-        var r = await scanHandle(h, true);
-        if (r === "need-permission"){
-          startBtn.textContent = "重新授权检测桌面";
-        } else if (r !== "error"){
-          return; /* 已经自动检测完 */
-        }
-      }
-    }
-    /* 2) 没授权或过期：自动弹出检测卡片（读文件仍需你点一次） */
+    var r = await autoDesktop();
+    if (r === "ok" || r === "bad") return;   /* 已静默自动检测完 */
     if (!state.at || !fresh()){
-      setTimeout(function(){ open(); }, 900);
+      setTimeout(function(){ open(); }, 700);  /* 第一次来：给一次引导，点一下即可 */
     }
   })();
+
+  /* 回到页面时，超过 30 分钟没检测就自动复检一次（无需再点） */
+  var lastAuto = Date.now();
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) return;
+    if (Date.now() - lastAuto < 30 * 60 * 1000) return;
+    lastAuto = Date.now();
+    autoDesktop();
+  });
 })();
 </script>
 <script>(function(){try{var b=document.getElementById("footVer"),v=document.documentElement.getAttribute("data-ver");if(b&&v)b.textContent="v"+v;}catch(e){}})();</script>
