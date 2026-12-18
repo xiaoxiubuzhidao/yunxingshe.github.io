@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1135a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1136a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2988,16 +2988,28 @@ body.pub-open{overflow:hidden}
   setInterval(tickCard, 1000);
 
   /* ===== 超六限时 · 每周六 07:00–14:00 免卡密 =====
+     预告：周五 22:00 起弹出活动条并提示一次，周六 00:00 不再重复弹
      活动期：卡密输入禁用；已绑定的卡自动冻结计时，14:00 自动继续 */
   var promoStrip = $("#promoStrip"), promoText = $("#promoText"), promoTime = $("#promoTime");
   function promoDay(){
     var now = new Date();
-    if (now.getDay() !== 6) return null;                /* 6 = 周六 */
-    var open = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 0, 0, 0);
-    var shut = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 0, 0, 0);
-    if (now >= open && now < shut) return {phase:"on", open:open, shut:shut};
-    if (now < open) return {phase:"pre", open:open, shut:shut};
-    return {phase:"after", open:open, shut:shut};
+    var day = now.getDay();                             /* 5 = 周五，6 = 周六 */
+    if (day === 6){
+      var sat = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var open = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 0, 0, 0);
+      var shut = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 0, 0, 0);
+      if (now >= open && now < shut) return {phase:"on", open:open, shut:shut, sat:sat};
+      if (now < open) return {phase:"pre", open:open, shut:shut, sat:sat};
+      return {phase:"after", open:open, shut:shut, sat:sat};
+    }
+    /* 周五 22:00 起进入预告，跨零点后由上面的周六分支接管 */
+    if (day === 5 && now.getHours() >= 22){
+      var sat2 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      var open2 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 7, 0, 0, 0);
+      var shut2 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 14, 0, 0, 0);
+      return {phase:"pre", open:open2, shut:shut2, sat:sat2, eve:true};
+    }
+    return null;
   }
   window.__promoOn = function(){ var d = promoDay(); return !!(d && d.phase === "on"); };
   function promoFreeze(){
@@ -3039,7 +3051,11 @@ body.pub-open{overflow:hidden}
           promoText.innerHTML = "<b>免卡密进行中</b> · 全站无需卡密，14:00 自动结束";
           promoTime.textContent = "距结束 " + fmtClock(left);
         } else {
-          promoText.innerHTML = "<b>今日 07:00 开始</b> · 每周六 07:00–14:00 全站免卡密";
+          if (d.eve){
+            promoText.innerHTML = "<b>明早 07:00 开始</b> · 周六 07:00–14:00 全站免卡密";
+          } else {
+            promoText.innerHTML = "<b>今日 07:00 开始</b> · 每周六 07:00–14:00 全站免卡密";
+          }
           promoTime.textContent = "倒计时 " + fmtClock(d.open - Date.now());
         }
       } else {
@@ -3052,7 +3068,12 @@ body.pub-open{overflow:hidden}
       cardInput.placeholder = on ? "超六活动免卡密 · 本次无需填写" : "XXXX-XXXX-XXXX";
     }
     var noteEl = $("#cardNote");
-    if (noteEl) noteEl.textContent = on ? "超六活动期间免卡密，无需填写" : "提交前必须填写，填写后立即开始计时";
+    if (noteEl){
+      if (on) noteEl.textContent = "超六活动期间免卡密，无需填写";
+      else if (d && d.eve) noteEl.textContent = "超六限时预告 · 明早 07:00 起免卡密，现在仍可正常用卡";
+      else if (pre) noteEl.textContent = "超六限时预告 · 今日 07:00 起免卡密，现在仍可正常用卡";
+      else noteEl.textContent = "提交前必须填写，填写后立即开始计时";
+    }
     cardBindBtn.disabled = on;
     cardBindBtn.textContent = on ? "活动期间免卡密" : "验证并启用";
     cardBindBtn.classList.toggle("promo-lock", on);
@@ -3063,15 +3084,18 @@ body.pub-open{overflow:hidden}
       promoResumeOnce();
       cardUnbind.disabled = false;
     }
-    /* 周六 00:00 起弹一次提示 */
-    var key = "xiaoxiu-promo-" + new Date().toDateString();
+    /* 周五 22:00 起弹一次提示，跨零点沿用同一把 key，周六不再重复弹 */
+    var noticeDate = (d && d.sat) ? d.sat.toDateString() : new Date().toDateString();
+    var key = "xiaoxiu-promo-" + noticeDate;
     if ((pre || on) && promoNoticeDay !== key){
       var said = "";
       try{ said = localStorage.getItem(key) || ""; }catch(e){}
       if (!said){
         promoNoticeDay = key;
         try{ localStorage.setItem(key, "1"); }catch(e){}
-        toast(on ? "超六限时 · 免卡密进行中，14:00 结束" : "超六限时 · 今日 07:00 起免卡密");
+        if (on) toast("超六限时 · 免卡密进行中，14:00 结束");
+        else if (d && d.eve) toast("超六限时 · 明早 07:00 起全站免卡密，先别急着续卡");
+        else toast("超六限时 · 今日 07:00 起免卡密");
       }
     }
   }
