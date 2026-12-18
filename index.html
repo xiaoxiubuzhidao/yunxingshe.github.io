@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132w">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132x">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -177,6 +177,27 @@ header.topbar{z-index:70}
   background:linear-gradient(180deg,rgba(7,9,18,.96),rgba(7,9,18,.72) 52%,rgba(7,9,18,0))}
 [data-theme="light"] .nav-veil{background:linear-gradient(180deg,rgba(240,243,252,.97),rgba(240,243,252,.74) 52%,rgba(240,243,252,0))}
 @media (max-width:720px){.nav{top:8px;width:calc(100% - 20px);box-shadow:0 14px 30px -22px rgba(0,0,0,.9)}}
+@media (max-width:560px){
+  .nav{top:6px;width:calc(100% - 16px);padding:8px 10px;border-radius:20px;
+    flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:7px}
+  .nav::-webkit-scrollbar{display:none}
+  .nav>*{flex:0 0 auto}
+  .logo{width:32px;height:32px;font-size:14px}
+  .brand{gap:8px}
+  .brand-sub{display:none}
+  .brand-name{font-size:12.5px;white-space:nowrap}
+  .nav-space{height:74px}
+  .nav-veil{height:96px}
+  .tools{gap:6px;margin-left:auto}
+  .acct{height:31px;padding:0 9px;font-size:11.5px;max-width:none}
+  .pub-entry .acct-text{display:none}
+  .pub-entry{width:31px;padding:0;justify-content:center}
+  #acctText{max-width:64px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+  .mini-toggle{width:31px;height:31px}
+  .seg-btn{height:27px;padding:0 8px;font-size:11px;gap:4px}
+  .seg-btn svg{width:11px;height:11px}
+  .theme-seg{padding:2px}
+}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{
   flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
@@ -5696,6 +5717,14 @@ body.tsr-locked{overflow:hidden}
     var _consent = $("tsrConsent"); if (_consent) _consent.hidden = true;
     if (lockRescan) lockRescan.textContent = "我已知晓，重新检测";
   }
+  if (IS_MOBILE){
+    var _note = document.querySelector("#tsrGate .tsr-note");
+    if (_note) _note.innerHTML = "<b>下面三项进站就已自动检测完成，不需要你做任何操作。</b>手机浏览器不允许网页读取本机文件，所以<b>手机端只做环境检测</b>；桌面 / 游戏目录的外挂扫描请在电脑上使用。";
+    var _lres = lockRescan;
+    if (_lres) _lres.textContent = "我已知晓，重新检测";
+    var _lockBody = document.querySelector("#tsrLock .tsr-lock-body");
+    if (_lockBody) _lockBody.innerHTML = "检测到与本游戏相关的外挂 / 异常文件。<b>请删除外挂安装包或 exe 文件</b>，删除后点「重新检测」，通过后即可正常使用全站功能。";
+  }
   function paintNav(){
     dot.className = "tsr-dot" + (bad() ? " bad" : (state.status === "ok" && fresh()) ? " ok" : "");
     btn.title = bad() ? "TSR：环境异常，请删除外挂安装包或 exe 文件"
@@ -5777,13 +5806,16 @@ body.tsr-locked{overflow:hidden}
 
   function open(){
     gate.hidden = false;
+    gate.scrollTop = 0;
     document.body.classList.add("pub-open");
+    if (startBtn) startBtn.hidden = IS_MOBILE;
+    if (agreeBtn) agreeBtn.hidden = IS_MOBILE || !consent || consent.hidden;
     paintChecks(); paintResult();
   }
   function close(){
     gate.hidden = true;
     document.body.classList.remove("pub-open");
-    consent.hidden = true; agreeBtn.hidden = true; startBtn.hidden = false;
+    consent.hidden = true; agreeBtn.hidden = true; startBtn.hidden = IS_MOBILE;
   }
   function openConsent(){
     open();
