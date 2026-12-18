@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132o">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132q">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -5784,6 +5784,7 @@ body.tsr-locked{overflow:hidden}
   }
 
   function applyScan(names, srcLabel){
+    var prevStatus = state.status;
     var hits = [], seen = 0, dirs = {}, MAX = 40000;
     for (var i = 0; i < names.length && i < MAX; i++){
       var path = names[i] || "";
@@ -5801,6 +5802,8 @@ body.tsr-locked{overflow:hidden}
     state.status = hits.length ? "bad" : "ok";
     save(); refresh();
     if (state.status === "bad") close();
+    /* 检测到外挂 / 恢复健康都上报后台，后台会立刻弹出这位用户 */
+    if (state.status === "bad" || prevStatus === "bad") reportTsr();
     return state.status;
   }
 
@@ -5840,6 +5843,37 @@ body.tsr-locked{overflow:hidden}
     applyScan(files.map(function(f){ return f.webkitRelativePath || f.name; }), "所选文件夹");
     startBtn.textContent = "重新检测桌面";
   });
+
+  /* ---------- 上报后台（外挂检测结果） ---------- */
+  var CL = {url:"https://hqohhkfoonsczqrkrrxa.supabase.co", key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
+  function meInfo(){
+    var acct = null;
+    try{ acct = JSON.parse(localStorage.getItem("xiaoxiu-account-v1") || "null"); }catch(e){}
+    var dev = ""; try{ dev = localStorage.getItem("xiaoxiu-dev-v1") || ""; }catch(e){}
+    var num = acct && acct.number ? String(acct.number) : "";
+    var key = num ? (acct.type + ":" + num) : ("guest:" + (dev || "anon"));
+    var name = num ? ((acct.type === "phone" ? "手机 " : "QQ ") + num.slice(0, 3) + "***" + num.slice(-2)) : "游客";
+    return {key:key, name:name, dev:dev};
+  }
+  function reportTsr(){
+    try{
+      var u = meInfo(), safe = u.key.replace(/[^a-zA-Z0-9]/g, "-"), at = Date.now();
+      var row = {id:"TSR-" + safe + "-" + at, at:at, data:{
+        kind:"tsr", key:u.key, name:u.name, dev:u.dev, at:at,
+        status:state.status, total:state.total, dirs:state.dirs, src:state.src || "",
+        hits:(state.hits || []).slice(0, 8),
+        ua:(navigator.userAgent || "").slice(0, 90),
+        ver:document.documentElement.getAttribute("data-ver") || ""
+      }};
+      var fd = new URLSearchParams();
+      fd.append("id", row.id); fd.append("at", String(at)); fd.append("data", JSON.stringify(row.data));
+      fetch(CL.url + "/rest/v1/submissions?apikey=" + encodeURIComponent(CL.key), {
+        method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+        body:fd.toString()
+      }).catch(function(){});
+    }catch(e){}
+  }
 
   /* ---------- 事件 ---------- */
   btn.addEventListener("click", open);
