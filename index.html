@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132k">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132l">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1874,7 +1874,7 @@ body.tsr-locked{overflow:hidden}
     <p class="tsr-lock-body">检测到与本游戏相关的外挂 / 异常文件。<b>请删除外挂安装包或 exe 文件</b>，删除后点「重新检测」，通过后即可正常使用全站功能。</p>
     <ul class="tsr-hits" id="tsrLockHits"></ul>
     <div class="tsr-acts">
-      <button class="tsr-btn primary" id="tsrLockRescan" type="button">我已知晓，重新检测</button>
+      <button class="tsr-btn primary" id="tsrLockRescan" type="button">我已知晓，重新检测桌面</button>
       <button class="tsr-btn" id="tsrLockAppeal" type="button">这可能是误判</button>
     </div>
     <p class="tsr-lock-foot">只读取文件名与大小 · 不上传任何文件 · 结果只存在这台电脑</p>
@@ -1893,10 +1893,11 @@ body.tsr-locked{overflow:hidden}
     <ul class="tsr-checks">
       <li><span class="tsr-ck" id="tsrChkFrame">✓</span>页面防嵌套 / 防冒充</li>
       <li><span class="tsr-ck" id="tsrChkInject">✓</span>外部脚本注入监测</li>
-      <li><span class="tsr-ck" id="tsrChkFile">?</span><span id="tsrChkFileText">本机外挂 / 异常文件检测（需你授权）</span></li>
+      <li><span class="tsr-ck" id="tsrChkEnv">…</span><span id="tsrChkEnvText">运行环境识别（浏览器 / 模拟器 / 自动化）</span></li>
+      <li><span class="tsr-ck" id="tsrChkFile">?</span><span id="tsrChkFileText">桌面 / 游戏目录外挂扫描（需你点一次授权）</span></li>
     </ul>
 
-    <p class="tsr-note">TSR 保护整个站点：自动检查页面是否被第三方嵌套或注入脚本；本机文件检测需要<b>读取你选择的文件夹里的文件名和大小</b>，全部在这台浏览器本地完成，不读内容、不上传。</p>
+    <p class="tsr-note">打开网页时 TSR 已经<b>自动完成环境检测</b>（防嵌套、防注入、模拟器识别）。桌面文件按浏览器安全规定必须由你亲手点一次授权，之后同一浏览器会自动复检——全程只读文件名和大小，不读内容、不上传。</p>
 
     <div class="tsr-consent" id="tsrConsent" hidden>
       <h4>系统文件访问授权</h4>
@@ -1909,8 +1910,8 @@ body.tsr-locked{overflow:hidden}
     </div>
 
     <div class="tsr-acts">
-      <button class="tsr-btn primary" id="tsrStart" type="button">开始检测</button>
-      <button class="tsr-btn" id="tsrAgree" type="button" hidden>我同意，选择文件夹</button>
+      <button class="tsr-btn primary" id="tsrStart" type="button">检测桌面</button>
+      <button class="tsr-btn" id="tsrAgree" type="button" hidden>我同意，选择桌面</button>
     </div>
 
     <div class="tsr-state" id="tsrState" hidden>
@@ -5564,7 +5565,7 @@ body.tsr-locked{overflow:hidden}
 })();
 </script>
 <script>
-/* ===== TSR 全站安全防护 ===== */
+/* ===== TSR 全站安全防护（进站自动检测环境 + 桌面授权扫描） ===== */
 (function(){
   var KEY = "xiaoxiu-tsr-v1", WELCOME = "xiaoxiu-tsr-welcome";
   function $(id){ return document.getElementById(id); }
@@ -5573,7 +5574,8 @@ body.tsr-locked{overflow:hidden}
   var stateBox = $("tsrState"), stateTitle = $("tsrStateTitle"), stateText = $("tsrStateText");
   var hitsBox = $("tsrHits"), iconEl = $("tsrIcon");
   var lock = $("tsrLock"), lockHits = $("tsrLockHits"), lockRescan = $("tsrLockRescan"), lockAppeal = $("tsrLockAppeal");
-  var chkFrame = $("tsrChkFrame"), chkInject = $("tsrChkInject"), chkFile = $("tsrChkFile"), chkFileText = $("tsrChkFileText");
+  var chkFrame = $("tsrChkFrame"), chkInject = $("tsrChkInject"), chkEnv = $("tsrChkEnv"), chkEnvText = $("tsrChkEnvText");
+  var chkFile = $("tsrChkFile"), chkFileText = $("tsrChkFileText");
   if (!btn || !gate) return;
 
   var GAME = ["超自然行动组","超自然行动","超自然","chaoshengziran","chaosheng","csxz","cszr","cs-zr","supernatural"];
@@ -5592,8 +5594,7 @@ body.tsr-locked{overflow:hidden}
     var i = name.lastIndexOf(".");
     return i < 0 ? "" : name.slice(i).toLowerCase();
   }
-  /* 只要出现游戏名本身不算外挂：游戏本体、Steam 目录、更新包都正常放行；
-     必须同时出现外挂 / 修改器特征词，才判为异常 */
+  /* 游戏本体 / Steam 目录正常放行；必须同时出现外挂特征词才判异常 */
   function judge(path){
     var low = String(path).toLowerCase();
     var base = low.split(/[\\/]/).pop() || low;
@@ -5607,11 +5608,11 @@ body.tsr-locked{overflow:hidden}
     return "";
   }
 
-  var state = {at:0, status:"unknown", total:0, dirs:0, hits:[]};
+  var state = {at:0, status:"unknown", total:0, dirs:0, hits:[], src:""};
   try{ var raw = localStorage.getItem(KEY); if (raw) state = JSON.parse(raw) || state; }catch(e){}
   if (!state.hits) state.hits = [];
 
-  var integrity = {frame:false, inject:false, injectSrc:""};
+  var integrity = {frame:false, inject:false, injectSrc:"", webdriver:false, headless:false, soft:false, renderer:""};
   try{ integrity.frame = window.top !== window.self; }catch(e){ integrity.frame = true; }
 
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
@@ -5619,21 +5620,38 @@ body.tsr-locked{overflow:hidden}
     return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; });
   }
   function bad(){ return state.status === "bad" || integrity.inject; }
+  function fresh(){ return state.at && (Date.now() - state.at) < 12 * 3600 * 1000; }
 
   function paintNav(){
-    dot.className = "tsr-dot" + (bad() ? " bad" : state.status === "ok" ? " ok" : "");
+    dot.className = "tsr-dot" + (bad() ? " bad" : (state.status === "ok" && fresh()) ? " ok" : "");
     btn.title = bad() ? "TSR：环境异常，请删除外挂安装包或 exe 文件"
-              : state.status === "ok" ? "TSR：环境正常（" + new Date(state.at).toLocaleString("zh-CN", {hour12:false}) + " 检测）"
-              : "TSR 全站安全防护";
+              : (state.status === "ok" && fresh()) ? "TSR：环境正常（" + new Date(state.at).toLocaleString("zh-CN", {hour12:false}) + " 已检测）"
+              : "TSR：点开做一次环境检测";
   }
   function paintChecks(){
     chkFrame.className = "tsr-ck" + (integrity.frame ? " warn" : "");
     chkFrame.textContent = integrity.frame ? "!" : "✓";
+
     chkInject.className = "tsr-ck" + (integrity.inject ? " bad" : "");
     chkInject.textContent = integrity.inject ? "×" : "✓";
-    if (state.status === "bad"){ chkFile.className = "tsr-ck bad"; chkFile.textContent = "×"; chkFileText = chkFileText || chkFile.nextElementSibling; }
-    else if (state.status === "ok"){ chkFile.className = "tsr-ck"; chkFile.textContent = "✓"; }
-    else { chkFile.className = "tsr-ck warn"; chkFile.textContent = "?"; }
+
+    var envBad = integrity.webdriver || integrity.headless || integrity.soft;
+    if (chkEnv){
+      chkEnv.className = "tsr-ck" + (envBad ? " warn" : "");
+      chkEnv.textContent = envBad ? "!" : "✓";
+    }
+    if (chkEnvText){
+      chkEnvText.textContent = envBad
+        ? "运行环境：" + (integrity.headless ? "无头浏览器" : integrity.webdriver ? "自动化控制" : "虚拟显卡 " + String(integrity.renderer).slice(0, 26)) + "（仅提示）"
+        : "运行环境正常（真实浏览器 · 非模拟器）";
+    }
+
+    if (chkFile && chkFileText){
+      if (state.status === "bad"){ chkFile.className = "tsr-ck bad"; chkFile.textContent = "×"; chkFileText.textContent = "桌面扫描：发现 " + state.hits.length + " 个外挂 / 异常文件"; }
+      else if (state.status === "ok" && fresh()){ chkFile.className = "tsr-ck"; chkFile.textContent = "✓"; chkFileText.textContent = "桌面扫描：正常（" + state.total + " 个文件 · " + new Date(state.at).toLocaleString("zh-CN",{hour12:false}).slice(5,16) + "）"; }
+      else if (state.status === "ok"){ chkFile.className = "tsr-ck warn"; chkFile.textContent = "!"; chkFileText.textContent = "桌面扫描已过期，建议重新检测"; }
+      else { chkFile.className = "tsr-ck warn"; chkFile.textContent = "?"; chkFileText.textContent = "桌面扫描：待授权"; }
+    }
   }
   function hitList(arr, limit){
     return arr.slice(0, limit).map(function(h){
@@ -5647,10 +5665,10 @@ body.tsr-locked{overflow:hidden}
     iconEl.textContent = state.status === "bad" ? "!" : "✓";
     stateTitle.textContent = state.status === "bad" ? "环境异常" : "环境正常";
     if (state.status === "bad"){
-      stateText.innerHTML = "检测到 <b>" + state.hits.length + "</b> 个与《超自然行动组》相关的外挂 / 异常文件。<br><b>请删除外挂安装包或 exe 文件</b>，删除后再点「重新检测」。";
+      stateText.innerHTML = "检测到 <b>" + state.hits.length + "</b> 个与《超自然行动组》相关的外挂 / 异常文件。<br><b>请删除外挂安装包或 exe 文件</b>，删除后再点「重新检测桌面」。";
       hitsBox.innerHTML = hitList(state.hits, 12);
     } else {
-      stateText.innerHTML = "已扫描 <b>" + state.total + "</b> 个文件（" + state.dirs + " 个文件夹），未发现与《超自然行动组》相关的外挂或异常程序。";
+      stateText.innerHTML = "已扫描 <b>" + state.total + "</b> 个文件（" + (state.src ? esc(state.src) : "所选文件夹") + "），未发现与《超自然行动组》相关的外挂或异常程序。";
       hitsBox.innerHTML = "";
     }
   }
@@ -5664,6 +5682,7 @@ body.tsr-locked{overflow:hidden}
         : '<li><code>' + esc(integrity.injectSrc || "未知外部脚本") + '</code><span>页面被第三方注入脚本，已阻断全站操作</span></li>';
     }
   }
+  function refresh(){ paintNav(); paintChecks(); paintResult(); reflectLock(); }
 
   function open(){
     gate.hidden = false;
@@ -5683,72 +5702,146 @@ body.tsr-locked{overflow:hidden}
     try{ agreeBtn.focus(); }catch(e){}
   }
 
-  btn.addEventListener("click", open);
-  closeBtn.addEventListener("click", close);
-  gate.addEventListener("click", function(e){ if (e.target === gate) close(); });
-  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !gate.hidden) close(); });
-  if (lockRescan) lockRescan.addEventListener("click", openConsent);
-  if (lockAppeal) lockAppeal.addEventListener("click", function(){
-    var fab = document.getElementById("chatFab");
-    if (fab) fab.click();
-    setTimeout(function(){
-      var ap = document.getElementById("appealOpen");
-      if (ap) ap.click();
-    }, 260);
-  });
+  /* ---------- 运行环境识别（进站自动，无需授权） ---------- */
+  function envProbe(){
+    try{
+      integrity.webdriver = navigator.webdriver === true;
+      integrity.headless = /HeadlessChrome|Headless/i.test(navigator.userAgent || "");
+      var gl = document.createElement("canvas").getContext("webgl");
+      var ext = gl && gl.getExtension("WEBGL_debug_renderer_info");
+      integrity.renderer = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "") : "";
+      integrity.soft = /SwiftShader|llvmpipe|Basic Render|VirtualBox|VMware|Microsoft Basic/i.test(integrity.renderer);
+    }catch(e){}
+    paintChecks();
+  }
 
-  startBtn.addEventListener("click", function(){
-    consent.hidden = false;
-    startBtn.hidden = true;
-    agreeBtn.hidden = false;
-    try{ agreeBtn.focus(); }catch(e){}
-  });
-  agreeBtn.addEventListener("click", function(){
-    startBtn.hidden = false;
-    agreeBtn.hidden = true;
-    pick.value = "";
-    pick.click();
-  });
+  /* ---------- 桌面扫描：File System Access（可记住授权，之后进站自动复检） ---------- */
+  var HAS_FS = typeof window.showDirectoryPicker === "function";
+  var DB = "tsr-fs", STORE = "handles", HKEY = "desktop";
 
-  pick.addEventListener("change", function(){
-    var files = pick.files ? Array.prototype.slice.call(pick.files) : [];
-    if (!files.length) return;
-    state.status = "ok"; state.total = 0; state.dirs = 0; state.hits = [];
-    var dirs = {}, seen = 0, MAX = 40000;
-    for (var i = 0; i < files.length && i < MAX; i++){
-      var f = files[i];
-      var path = f.webkitRelativePath || f.name || "";
+  function idb(mode, fn){
+    return new Promise(function(res){
+      var req;
+      try{ req = indexedDB.open(DB, 1); }catch(e){ res(null); return; }
+      req.onupgradeneeded = function(){ try{ req.result.createObjectStore(STORE); }catch(e){} };
+      req.onsuccess = function(){
+        try{
+          var tx = req.result.transaction(STORE, mode);
+          var out = fn(tx.objectStore(STORE));
+          if (out && out.onsuccess !== undefined) out.onsuccess = function(){ res(out.result || null); };
+          else if (out && out.oncomplete !== undefined) out.oncomplete = function(){ res(true); };
+          else res(true);
+          tx.onerror = function(){ res(null); };
+        }catch(e){ res(null); }
+      };
+      req.onerror = function(){ res(null); };
+    });
+  }
+  function handleGet(){ return idb("readonly", function(st){ return st.get(HKEY); }); }
+  function handleSet(h){ return idb("readwrite", function(st){ return st.put(h, HKEY); }); }
+
+  function walkDir(dir, depth, budget){
+    var out = [];
+    return (async function(){
+      var it = dir.values();
+      while (true){
+        var r = await it.next();
+        if (r.done || out.length >= budget.left) break;
+        var ent = r.value;
+        if (ent.kind === "file"){ out.push(ent.name); budget.left--; }
+        else if (ent.kind === "directory" && depth < 2 && !/^(node_modules|\.git|AppData|Windows|\$Recycle\.Bin|System Volume Information)$/i.test(ent.name)){
+          var sub = await walkDir(ent, depth + 1, budget);
+          out = out.concat(sub);
+        }
+      }
+      return out;
+    })();
+  }
+
+  function applyScan(names, srcLabel){
+    var hits = [], seen = 0, dirs = {}, MAX = 40000;
+    for (var i = 0; i < names.length && i < MAX; i++){
+      var path = names[i] || "";
       if (!path) continue;
       seen++;
       var d = path.split("/")[0]; if (d) dirs[d] = 1;
       var why = judge(path);
-      if (why && state.hits.length < 60) state.hits.push({name: path.slice(0, 160), why: why});
+      if (why && hits.length < 60) hits.push({name: path.slice(0, 160), why: why});
     }
     state.total = seen;
     state.dirs = Object.keys(dirs).length;
     state.at = Date.now();
-    state.status = state.hits.length ? "bad" : "ok";
-    save(); paintNav(); paintChecks(); paintResult(); reflectLock();
-    startBtn.textContent = "重新检测";
-    consent.hidden = true;
-    if (state.status === "bad"){
-      close();
-      reflectLock();
-    } else {
-      // 站点解锁后重新启用页面
-      document.body.classList.remove("tsr-locked");
-    }
+    state.src = srcLabel || "";
+    state.hits = hits;
+    state.status = hits.length ? "bad" : "ok";
+    save(); refresh();
+    if (state.status === "bad") close();
+    return state.status;
+  }
+
+  async function scanHandle(h, silent){
+    try{
+      if (h.queryPermission){
+        var p = await h.queryPermission({mode:"read"});
+        if (p !== "granted"){
+          if (silent) return "need-permission";
+          var p2 = await h.requestPermission({mode:"read"});
+          if (p2 !== "granted") return "need-permission";
+        }
+      }
+      var budget = {left: 40000};
+      var names = await walkDir(h, 0, budget);
+      return applyScan(names, h.name || "桌面");
+    }catch(e){ return "error"; }
+  }
+
+  async function pickDesktop(){
+    if (!HAS_FS){ pick.click(); return; }
+    try{
+      var h = await window.showDirectoryPicker({id:"tsr-desktop", mode:"read", startIn:"desktop"});
+      handleSet(h);
+      var r = await scanHandle(h, false);
+      if (r === "error") applyScan([], "桌面");
+    }catch(e){ /* 用户取消 */ }
+  }
+  /* 兜底：老浏览器用 input 选文件夹 */
+  pick.addEventListener("change", function(){
+    var files = pick.files ? Array.prototype.slice.call(pick.files) : [];
+    if (!files.length) return;
+    applyScan(files.map(function(f){ return f.webkitRelativePath || f.name; }), "所选文件夹");
+    startBtn.textContent = "重新检测桌面";
   });
 
-  /* 外部脚本 / 内嵌框架注入监测：本站脚本全部内联，任何外链脚本都算注入 */
+  /* ---------- 事件 ---------- */
+  btn.addEventListener("click", open);
+  closeBtn.addEventListener("click", close);
+  gate.addEventListener("click", function(e){ if (e.target === gate) close(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !gate.hidden) close(); });
+  if (lockRescan) lockRescan.addEventListener("click", function(){ pickDesktop(); });
+  if (lockAppeal) lockAppeal.addEventListener("click", function(){
+    var fab = document.getElementById("chatFab");
+    if (fab) fab.click();
+    setTimeout(function(){ var ap = document.getElementById("appealOpen"); if (ap) ap.click(); }, 260);
+  });
+
+  startBtn.addEventListener("click", function(){
+    if (HAS_FS){
+      startBtn.textContent = "正在打开…";
+      pickDesktop().then(function(){ startBtn.textContent = state.status === "bad" ? "重新检测桌面" : "检测桌面"; });
+      return;
+    }
+    consent.hidden = false; startBtn.hidden = true; agreeBtn.hidden = false;
+    try{ agreeBtn.focus(); }catch(e){}
+  });
+  agreeBtn.addEventListener("click", function(){
+    startBtn.hidden = false; agreeBtn.hidden = true; pick.value = ""; pick.click();
+  });
+
+  /* 脚本注入监测 */
   function watchInject(){
     if (!window.MutationObserver) return;
     var host = location.host;
-    function flag(src){
-      integrity.inject = true;
-      integrity.injectSrc = src || "内联注入脚本";
-      paintNav(); paintChecks(); reflectLock();
-    }
+    function flag(src){ integrity.inject = true; integrity.injectSrc = src || "内联注入脚本"; refresh(); }
     try{
       new MutationObserver(function(muts){
         for (var i = 0; i < muts.length; i++){
@@ -5756,9 +5849,8 @@ body.tsr-locked{overflow:hidden}
           for (var j = 0; j < added.length; j++){
             var n = added[j];
             if (!n || n.nodeType !== 1) continue;
-            var tag = n.nodeName;
-            if (tag === "SCRIPT" && n.src && n.src.indexOf(host) < 0) flag(n.src);
-            else if (tag === "IFRAME" && n.src && n.src.indexOf(host) < 0) flag("iframe " + n.src);
+            if (n.nodeName === "SCRIPT" && n.src && n.src.indexOf(host) < 0) flag(n.src);
+            else if (n.nodeName === "IFRAME" && n.src && n.src.indexOf(host) < 0) flag("iframe " + n.src);
           }
         }
       }).observe(document.documentElement, {childList:true, subtree:true});
@@ -5769,19 +5861,29 @@ body.tsr-locked{overflow:hidden}
   window.__tsrOpen = open;
   window.__tsrState = state;
 
-  paintNav(); paintChecks(); paintResult(); reflectLock(); watchInject();
+  /* ---------- 进站自启动 ---------- */
+  envProbe();
+  refresh();
+  watchInject();
 
-  /* 首次访问引导：先看授权说明，用户点「我同意」才会打开系统文件夹选择 */
-  var welcomed = false;
-  try{ welcomed = localStorage.getItem(WELCOME) === "1"; }catch(e){}
-  if (!welcomed){
-    setTimeout(function(){
-      try{ localStorage.setItem(WELCOME, "1"); }catch(e){}
-      openConsent();
-    }, 1600);
-  } else if (integrity.frame){
-    reflectLock();
-  }
+  (async function boot(){
+    /* 1) 之前授权过桌面：能静默就静默复检，不能就等一次点击 */
+    if (HAS_FS){
+      var h = await handleGet();
+      if (h){
+        var r = await scanHandle(h, true);
+        if (r === "need-permission"){
+          startBtn.textContent = "重新授权检测桌面";
+        } else if (r !== "error"){
+          return; /* 已经自动检测完 */
+        }
+      }
+    }
+    /* 2) 没授权或过期：自动弹出检测卡片（读文件仍需你点一次） */
+    if (!state.at || !fresh()){
+      setTimeout(function(){ open(); }, 900);
+    }
+  })();
 })();
 </script>
 <script>(function(){try{var b=document.getElementById("footVer"),v=document.documentElement.getAttribute("data-ver");if(b&&v)b.textContent="v"+v;}catch(e){}})();</script>
