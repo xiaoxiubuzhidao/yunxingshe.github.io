@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132s">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1134a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -576,40 +576,6 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
 .card-row-time span{font-size:11px;color:var(--text-dim)}
 .card-row.is-ban .card-row-time span{color:#ff9aa8}
 
-/* TSR 外挂检测 */
-.tsr-adm-list{display:flex;flex-direction:column;gap:9px;margin-top:12px;max-height:420px;overflow:auto}
-.tsr-adm-item{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10)}
-.tsr-adm-item.bad{border-color:rgba(255,90,110,.42);background:linear-gradient(135deg,rgba(255,90,110,.10),rgba(255,255,255,.02))}
-.tsr-adm-item.done{opacity:.55}
-.tsr-adm-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tsr-adm-top b{font-size:12.5px}
-.tsr-adm-tag{font-size:10.5px;padding:2px 7px;border-radius:999px;font-weight:700}
-.tsr-adm-tag.bad{color:#ff9aa8;background:rgba(255,90,110,.16);border:1px solid rgba(255,90,110,.4)}
-.tsr-adm-tag.ok{color:#8fe3c6;background:rgba(66,211,146,.14);border:1px solid rgba(66,211,146,.36)}
-.tsr-adm-tag.done{color:#c9c2ff;background:rgba(162,148,248,.16);border:1px solid rgba(162,148,248,.38)}
-.tsr-adm-time{margin-left:auto;font-size:10.5px;color:var(--text-faint);font-family:ui-monospace,Menlo,monospace}
-.tsr-adm-meta{margin-top:5px;font-size:11px;color:var(--text-dim);word-break:break-all}
-.tsr-adm-hits{margin:7px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
-.tsr-adm-hits li{font-size:10.5px;line-height:1.5;color:#ffd0d6;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
-.tsr-adm-hits li span{color:var(--text-faint);font-family:inherit}
-.tsr-adm-btns{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
-.tsr-adm-btns button{height:28px;padding:0 11px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--text);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
-.tsr-adm-btns button.danger{border-color:rgba(255,90,110,.42);color:#ff9aa8}
-/* 后台弹出：检测到外挂用户 */
-.tsr-alert{position:fixed;inset:0;z-index:1250;display:grid;place-items:center;padding:18px;background:rgba(6,4,10,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.tsr-alert[hidden]{display:none}
-.tsr-alert-card{width:min(460px,100%);max-height:min(86vh,720px);overflow:auto;padding:22px;border-radius:24px;
-  background:linear-gradient(160deg,#22141b,#0f0a10);border:1px solid rgba(255,90,110,.45);
-  box-shadow:0 30px 70px -30px rgba(255,60,90,.45),inset 0 1px 0 rgba(255,255,255,.1)}
-.tsr-alert-card h3{margin:0;font-size:17px;font-weight:800;color:#ff8b99;display:flex;align-items:center;gap:8px}
-.tsr-alert-card h3 i{width:22px;height:22px;border-radius:50%;background:#ff5a6e;color:#26060d;display:grid;place-items:center;font-size:12px;font-style:normal}
-.tsr-alert-card p{margin:8px 0 0;font-size:12px;line-height:1.7;color:var(--text-dim)}
-.tsr-alert-row{margin-top:9px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);text-align:left}
-.tsr-alert-row b{font-size:12.5px}
-.tsr-alert-row div{margin-top:3px;font-size:10.5px;color:var(--text-faint);word-break:break-all}
-.tsr-alert-acts{display:flex;gap:8px;margin-top:14px}
-.tsr-alert-acts button{flex:1;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:var(--text);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
-.tsr-alert-acts button.primary{border:0;background:linear-gradient(135deg,#ff5a6e,#d5233c);color:#fff}
 
 /* 公共聊天 */
 .pub-list{display:flex;flex-direction:column;gap:9px;margin-top:12px;max-height:470px;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -787,19 +753,6 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     <p class="cs-empty">含违禁词的发言会标红提示；点「禁言」选天数，该账号前台立刻不能发言，到期自动解除；位置只显示到城市。</p>
   </section>
 
-  <section class="board liquid" aria-labelledby="tsrTitle">
-    <div class="notice-head">
-      <h2 id="tsrTitle">外挂检测（TSR）</h2>
-      <div class="ap-head-tools">
-        <span class="notice-state" id="tsrState">还没有检测记录</span>
-        <button class="ghost-btn" id="tsrRefresh" type="button">刷新</button>
-        <button class="ghost-btn" id="tsrClean" type="button">清理已恢复</button>
-      </div>
-    </div>
-    <div class="tsr-adm-list" id="tsrList"><p class="cs-empty">用户在 前台 TSR 检测到外挂后会出现在这里</p></div>
-    <p class="cs-empty">只显示每位用户的最近一次检测结果；「外挂异常」会弹窗提醒，点「标记已处理」后不再提醒。游戏本体、Steam 目录、更新包都算正常。</p>
-  </section>
-
   <section class="board liquid" aria-labelledby="cardTitle">
     <div class="notice-head">
       <h2 id="cardTitle">卡密状态</h2>
@@ -915,17 +868,6 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     <span>数据来源：云端 submissions 表 + 本机缓存（xiaoxiu-tasks-v1），多设备自动同步</span>
     <span>跨设备迁移可用「导出 / 导入」</span>
   </footer>
-<div class="tsr-alert" id="tsrAlert" hidden role="alertdialog" aria-modal="true" aria-label="检测到外挂用户">
-  <div class="tsr-alert-card">
-    <h3><i>!</i>检测到外挂用户</h3>
-    <p id="tsrAlertSub">以下用户在前台 TSR 检测中被判为环境异常，已禁止提交。</p>
-    <div id="tsrAlertList"></div>
-    <div class="tsr-alert-acts">
-      <button type="button" id="tsrAlertLater">稍后处理</button>
-      <button type="button" class="primary" id="tsrAlertOk">全部标记已处理</button>
-    </div>
-  </div>
-</div>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1442,7 +1384,6 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       || id.indexOf("PUB-") === 0 || id.indexOf("MUTE-") === 0
       || id.indexOf("APPEAL") === 0 || id.indexOf("ORDERDONE") === 0
       || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0
-      || id.indexOf("TSR-") === 0 || id.indexOf("TSRDONE") === 0;
   }
   function cloudList(){
     var sb = sbGet("/rest/v1/submissions?select=id,at,data&order=at.desc&limit=500")
@@ -2211,175 +2152,6 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       });
     });
   })();
-
-  /* ---------- 外挂检测（TSR） ---------- */
-  var tsrLatest = [], tsrDoneMap = {};
-  function tsrSafe(k){ return String(k || "").replace(/[^a-zA-Z0-9]/g, "-"); }
-  function tsrWhen(t){
-    var d = new Date(Number(t) || 0);
-    function p2(n){ return (n < 10 ? "0" : "") + n; }
-    return (d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
-  }
-  function tsrWho(r){
-    var d = r && r.data ? (asObj(r.data) || {}) : (r || {});
-    if (d.name) return d.name;
-    if (d.key) return (String(d.key).indexOf("phone:") === 0 ? "手机 " : "QQ ") + String(d.key).split(":")[1];
-    return "未知用户";
-  }
-  function tsrDev(id){
-    var v = String(id || "");
-    if (v.charAt(0) === "{"){ try{ var o = JSON.parse(v); if (o && o.id) return o.id; }catch(e){} }
-    return v || "—";
-  }
-  function tsrRead(){
-    var a = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("TSR-*") + "&select=id,at,data&order=at.desc&limit=300")
-      .then(function(r){ return r.json(); }).catch(function(){ return null; });
-    var b = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("TSRDONE-*") + "&select=id,at,data&order=at.desc&limit=300")
-      .then(function(r){ return r.json(); }).catch(function(){ return null; });
-    return Promise.all([a, b]).then(function(res){
-      var rows = res[0] || [], dones = res[1] || [];
-      var map = {};
-      rows.forEach(function(r){
-        var d = asObj(r.data) || {};
-        var key = d.key || String(r.id || "");
-        var at = Number(d.at || r.at || 0);
-        var cur = map[key];
-        if (!cur || at > cur.at) map[key] = {id:String(r.id || ""), key:key, at:at,
-          status:d.status === "bad" ? "bad" : "ok", total:Number(d.total) || 0, dirs:Number(d.dirs) || 0,
-          src:d.src || "", dev:d.dev || "", name:d.name || "", hits:d.hits || [], ua:d.ua || "", ver:d.ver || ""};
-      });
-      tsrDoneMap = {};
-      dones.forEach(function(r){
-        var d = asObj(r.data) || {};
-        if (!d.key) return;
-        var at = Number(d.at || r.at || 0);
-        if (!tsrDoneMap[d.key] || at > tsrDoneMap[d.key]) tsrDoneMap[d.key] = at;
-      });
-      tsrLatest = Object.keys(map).map(function(k){ return map[k]; }).sort(function(x, y){ return y.at - x.at; });
-      tsrRender();
-      tsrAlertCheck();
-    });
-  }
-  function tsrIsDone(r){ return (tsrDoneMap[r.key] || 0) >= r.at; }
-  function tsrRender(){
-    var wrap = $("#tsrList"), st = $("#tsrState");
-    if (!wrap) return;
-    if (!tsrLatest.length){
-      wrap.innerHTML = '<p class="cs-empty">用户在 前台 TSR 检测到外挂后会出现在这里</p>';
-      if (st) st.textContent = "还没有检测记录";
-      return;
-    }
-    var badN = tsrLatest.filter(function(r){ return r.status === "bad" && !tsrIsDone(r); }).length;
-    var doneN = tsrLatest.filter(function(r){ return r.status === "bad" && tsrIsDone(r); }).length;
-    if (st) st.textContent = "共 " + tsrLatest.length + " 位用户检测过"
-      + (badN ? " · 外挂异常 " + badN + " 位" : (doneN ? " · 外挂已处理 " + doneN + " 位" : " · 全部正常"));
-    wrap.innerHTML = tsrLatest.map(function(r){
-      var done = tsrIsDone(r);
-      var isBad = r.status === "bad";
-      var cls = "tsr-adm-item" + (isBad ? " bad" : "") + (done ? " done" : "");
-      var tag = isBad
-        ? '<span class="tsr-adm-tag ' + (done ? "done" : "bad") + '">' + (done ? "已处理" : "外挂异常") + '</span>'
-        : '<span class="tsr-adm-tag ok">已恢复</span>';
-      var hits = isBad && r.hits.length
-        ? '<ul class="tsr-adm-hits">' + r.hits.slice(0, 4).map(function(h){
-            return '<li>' + csEsc(h.name || "") + '<span> · ' + csEsc(h.why || "") + '</span></li>';
-          }).join("") + (r.hits.length > 4 ? '<li><span>…还有 ' + (r.hits.length - 4) + ' 个</span></li>' : "") + '</ul>'
-        : '';
-      return '<div class="' + cls + '">'
-        + '<div class="tsr-adm-top"><b>' + csEsc(tsrWho(r)) + '</b>' + tag
-        + '<span class="tsr-adm-time">' + tsrWhen(r.at) + '</span></div>'
-        + '<div class="tsr-adm-meta">本机 ' + csEsc(tsrDev(r.dev)) + ' · 扫描 ' + r.total + ' 个文件'
-        + (r.src ? ' · ' + csEsc(r.src) : '') + (r.ver ? ' · v' + csEsc(r.ver) : '') + '</div>'
-        + hits
-        + (isBad && !done
-            ? '<div class="tsr-adm-btns"><button type="button" data-tsr-ok="' + csEsc(r.key) + '" data-tsr-at="' + r.at + '">标记已处理</button>'
-              + '<button type="button" class="danger" data-tsr-ban="' + csEsc(r.key) + '">封禁该用户</button></div>'
-            : '')
-        + '</div>';
-    }).join("");
-  }
-  function tsrMark(key, at, silent){
-    var row = {id:"TSRDONE-" + tsrSafe(key) + "-" + at, at:Date.now(),
-      data:{kind:"tsrdone", key:key, at:Number(at) || Date.now(), by:"admin"}};
-    return sbForm("/rest/v1/submissions", row).then(function(){
-      tsrDoneMap[key] = Number(at) || Date.now();
-      tsrRender();
-      if (!silent) toast("已标记处理：" + key);
-      return true;
-    }).catch(function(){ if (!silent) toast("操作失败，换个网络再试"); return false; });
-  }
-  function tsrAlertCheck(){
-    var bad = tsrLatest.filter(function(r){ return r.status === "bad" && !tsrIsDone(r); });
-    var gate = $("#adminGate");
-    if (!bad.length || (gate && !gate.hidden)) return;
-    var seen = 0;
-    try{ seen = Number(sessionStorage.getItem("xiaoxiu-tsr-adm-seen") || 0); }catch(e){}
-    var newest = Math.max.apply(null, bad.map(function(r){ return r.at; }));
-    if (newest <= seen) return;
-    var box = $("#tsrAlertList");
-    if (box){
-      box.innerHTML = bad.slice(0, 6).map(function(r){
-        return '<div class="tsr-alert-row"><b>' + csEsc(tsrWho(r)) + '</b> · ' + tsrWhen(r.at)
-          + '<div>本机 ' + csEsc(tsrDev(r.dev)) + '</div>'
-          + '<div>命中：' + csEsc((r.hits[0] && r.hits[0].name) || "外挂 / 异常文件") + (r.hits.length > 1 ? " 等 " + r.hits.length + " 个" : "") + '</div></div>';
-      }).join("");
-      var sub = $("#tsrAlertSub");
-      if (sub) sub.textContent = "以下 " + bad.length + " 位用户在前台 TSR 检测中被判为环境异常，已禁止提交：";
-    }
-    $("#tsrAlert").hidden = false;
-    try{ sessionStorage.setItem("xiaoxiu-tsr-adm-seen", String(newest)); }catch(e){}
-  }
-  if ($("#tsrList")){
-    $("#tsrList").addEventListener("click", function(e){
-      var okBtn = e.target.closest("[data-tsr-ok]");
-      if (okBtn){ tsrMark(okBtn.getAttribute("data-tsr-ok"), Number(okBtn.getAttribute("data-tsr-at"))); return; }
-      var banBtn = e.target.closest("[data-tsr-ban]");
-      if (banBtn){
-        var key = banBtn.getAttribute("data-tsr-ban");
-        var num = String(key).split(":")[1] || "";
-        var input = $("#banInput");
-        if (input && num){ input.value = num; }
-        toast("已填入封禁框，确认后点「封禁」即可");
-        if (input) input.scrollIntoView({block:"center"});
-        return;
-      }
-    });
-    var refreshBtn = $("#tsrRefresh");
-    if (refreshBtn) refreshBtn.addEventListener("click", function(){ tsrRead(); toast("已刷新外挂检测记录"); });
-    (function tsrCleanUI(){
-      var b = $("#tsrClean");
-      if (!b) return;
-      var armed = false, tm = null;
-      b.addEventListener("click", function(){
-        var dead = tsrLatest.filter(function(r){ return r.status !== "bad" || tsrIsDone(r); });
-        if (!armed){
-          if (!dead.length){ toast("没有可清理的记录"); return; }
-          armed = true; b.textContent = "确认清理 " + dead.length + " 条?";
-          tm = setTimeout(function(){ armed = false; b.textContent = "清理已恢复"; }, 4000);
-          return;
-        }
-        clearTimeout(tm); armed = false; b.textContent = "清理已恢复";
-        Promise.all(dead.map(function(r){
-          var url = CLOUD.url + "/rest/v1/submissions?id=eq." + encodeURIComponent(r.id) + "&apikey=" + encodeURIComponent(CLOUD.key);
-          return fetch(url, {method:"DELETE", cache:"no-store"}).catch(function(){});
-        })).then(function(){
-          toast("已清理 " + dead.length + " 条记录");
-          tsrRead();
-        });
-      });
-    })();
-    var al = $("#tsrAlertLater"), ao = $("#tsrAlertOk");
-    if (al) al.addEventListener("click", function(){ $("#tsrAlert").hidden = true; });
-    if (ao) ao.addEventListener("click", function(){
-      var bad = tsrLatest.filter(function(r){ return r.status === "bad" && !tsrIsDone(r); });
-      Promise.all(bad.map(function(r){ return tsrMark(r.key, r.at, true); })).then(function(){
-        $("#tsrAlert").hidden = true;
-        toast("已把 " + bad.length + " 位外挂用户标记为已处理");
-      });
-    });
-    setTimeout(tsrRead, 600);
-    setInterval(function(){ if (!document.hidden) tsrRead(); }, 15000);
-  }
 
   /* ---------- 用户申诉 ---------- */
   var AP_TYPE = {card:"卡密申诉", refund:"未成年退款", ban:"封号申诉"};
