@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132l">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132m">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -5802,7 +5802,11 @@ body.tsr-locked{overflow:hidden}
       handleSet(h);
       var r = await scanHandle(h, false);
       if (r === "error") applyScan([], "桌面");
-    }catch(e){ /* 用户取消 */ }
+    }catch(e){
+      /* 用户主动取消就不打扰；被浏览器拦（非用户手势 / 不支持）则退回普通文件夹选择 */
+      if (e && e.name === "AbortError") return;
+      try{ pick.value = ""; pick.click(); }catch(err){}
+    }
   }
   /* 兜底：老浏览器用 input 选文件夹 */
   pick.addEventListener("change", function(){
