@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132x">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132y">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -752,14 +752,17 @@ body.chat-open .chat-fab{display:none}
 
 @media (max-width:520px){
   .brand-sub{display:none}
-  .nav{flex-direction:column;align-items:stretch;padding:12px 13px;border-radius:22px;gap:11px}
-  .brand{flex:0 0 auto}
-  .brand-name{font-size:15.5px}
-  .tools{margin-left:0;width:100%;flex-wrap:wrap;gap:6px;justify-content:flex-start}
-  .acct{flex:0 1 auto;max-width:none;padding:0 11px}
-  .mini-toggle{flex:0 0 auto}
-  .seg-btn{padding:0 10px;font-size:11.5px;white-space:nowrap}
-  .theme-seg{flex:0 0 auto}
+  /* 顶栏保持单行 + 可横向滑动，避免折成三排挡住内容 */
+  .nav{flex-wrap:nowrap;align-items:center;padding:8px 10px;border-radius:20px;gap:7px;
+    overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .brand{flex:0 0 auto;gap:8px}
+  .brand-name{font-size:12.5px}
+  .tools{margin-left:auto;width:auto;flex-wrap:nowrap;gap:6px;justify-content:flex-start}
+  .acct{flex:0 0 auto;max-width:none;padding:0 10px;height:31px;font-size:11.5px}
+  .mini-toggle{flex:0 0 auto;width:31px;height:31px}
+  .seg-btn{padding:0 9px;font-size:11px;white-space:nowrap;height:27px}
+  .theme-seg{flex:0 0 auto;padding:2px}
   .panel{padding:16px 13px}
   .submit-btn,.ghost-link{width:100%}
   .submit-actions{width:100%}
