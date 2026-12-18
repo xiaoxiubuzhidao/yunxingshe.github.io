@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132j">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132k">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1919,7 +1919,7 @@ body.tsr-locked{overflow:hidden}
       <ul class="tsr-hits" id="tsrHits"></ul>
     </div>
 
-    <p class="tsr-foot" id="tsrFoot">建议检测游戏安装目录、下载目录和桌面。检测到外挂时，请在系统里彻底删除相关安装包与 exe 后重新检测。</p>
+    <p class="tsr-foot" id="tsrFoot">建议检测游戏安装目录、下载目录和桌面。游戏本体、Steam 目录、更新包都算正常；只有出现外挂 / 修改器特征词才判异常。</p>
     <input id="tsrPick" type="file" multiple webkitdirectory directory hidden>
   </div>
 </div>
@@ -5577,7 +5577,7 @@ body.tsr-locked{overflow:hidden}
   if (!btn || !gate) return;
 
   var GAME = ["超自然行动组","超自然行动","超自然","chaoshengziran","chaosheng","csxz","cszr","cs-zr","supernatural"];
-  var CHEAT = ["外挂","辅助","透视","自瞄","自动瞄准","自动开枪","锁头","锁血","无敌","秒杀","飞天","加速器","变速",
+  var CHEAT = ["外挂","辅助","透视","自瞄","自动瞄准","自动开枪","锁头","锁血","无敌","秒杀","飞天","变速",
     "脚本","按键精灵","封包","破解","免卡","绕过","过检","防封","改枪","子弹追踪","内存修改","注入","挂机","内部版",
     "稳定版","过检测","防检测","生成器","卡密生成","自瞄器"];
   var EN = ["hack","cheat","aimbot","esp","wallhack","triggerbot","inject","bypass","trainer","macro","autofire",
@@ -5592,15 +5592,16 @@ body.tsr-locked{overflow:hidden}
     var i = name.lastIndexOf(".");
     return i < 0 ? "" : name.slice(i).toLowerCase();
   }
+  /* 只要出现游戏名本身不算外挂：游戏本体、Steam 目录、更新包都正常放行；
+     必须同时出现外挂 / 修改器特征词，才判为异常 */
   function judge(path){
     var low = String(path).toLowerCase();
     var base = low.split(/[\\/]/).pop() || low;
     var ext = extOf(base);
     var risky = RISK_EXT.indexOf(ext) >= 0;
     var g = has(GAME, low), c = has(CHEAT, low), e = has(EN, low);
-    if (g && risky) return "名称含「" + g + "」，且是 " + ext + " 可执行 / 安装包";
-    if (g && c) return "名称含「" + g + "」+「" + c + "」";
-    if (g && e) return "名称含「" + g + "」+「" + e + "」";
+    if (g && c) return "游戏目录 / 文件名里同时出现「" + c + "」，判为外挂";
+    if (g && e) return "游戏目录 / 文件名里同时出现「" + e + "」，判为外挂";
     if (c && risky) return "名称含「" + c + "」，且是 " + ext + " 可执行 / 安装包";
     if (e && risky) return "名称含「" + e + "」，且是 " + ext + " 可执行 / 安装包";
     return "";
