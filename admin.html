@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132g">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132r">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2221,8 +2221,15 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     return (d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
   }
   function tsrWho(r){
-    var d = r.data || {};
-    return d.name || (d.key ? (String(d.key).indexOf("phone:") === 0 ? "手机 " : "QQ ") + String(d.key).split(":")[1] : "未知用户");
+    var d = r && r.data ? (asObj(r.data) || {}) : (r || {});
+    if (d.name) return d.name;
+    if (d.key) return (String(d.key).indexOf("phone:") === 0 ? "手机 " : "QQ ") + String(d.key).split(":")[1];
+    return "未知用户";
+  }
+  function tsrDev(id){
+    var v = String(id || "");
+    if (v.charAt(0) === "{"){ try{ var o = JSON.parse(v); if (o && o.id) return o.id; }catch(e){} }
+    return v || "—";
   }
   function tsrRead(){
     var a = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("TSR-*") + "&select=id,at,data&order=at.desc&limit=300")
@@ -2279,7 +2286,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       return '<div class="' + cls + '">'
         + '<div class="tsr-adm-top"><b>' + csEsc(tsrWho(r)) + '</b>' + tag
         + '<span class="tsr-adm-time">' + tsrWhen(r.at) + '</span></div>'
-        + '<div class="tsr-adm-meta">本机 ' + csEsc(r.dev || "—") + ' · 扫描 ' + r.total + ' 个文件'
+        + '<div class="tsr-adm-meta">本机 ' + csEsc(tsrDev(r.dev)) + ' · 扫描 ' + r.total + ' 个文件'
         + (r.src ? ' · ' + csEsc(r.src) : '') + (r.ver ? ' · v' + csEsc(r.ver) : '') + '</div>'
         + hits
         + (isBad && !done
@@ -2311,7 +2318,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     if (box){
       box.innerHTML = bad.slice(0, 6).map(function(r){
         return '<div class="tsr-alert-row"><b>' + csEsc(tsrWho(r)) + '</b> · ' + tsrWhen(r.at)
-          + '<div>本机 ' + csEsc(r.dev || "—") + '</div>'
+          + '<div>本机 ' + csEsc(tsrDev(r.dev)) + '</div>'
           + '<div>命中：' + csEsc((r.hits[0] && r.hits[0].name) || "外挂 / 异常文件") + (r.hits.length > 1 ? " 等 " + r.hits.length + " 个" : "") + '</div></div>';
       }).join("");
       var sub = $("#tsrAlertSub");

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132q">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132r">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -5849,7 +5849,11 @@ body.tsr-locked{overflow:hidden}
   function meInfo(){
     var acct = null;
     try{ acct = JSON.parse(localStorage.getItem("xiaoxiu-account-v1") || "null"); }catch(e){}
-    var dev = ""; try{ dev = localStorage.getItem("xiaoxiu-dev-v1") || ""; }catch(e){}
+    var dev = "";
+    try{
+      dev = localStorage.getItem("xiaoxiu-dev-v1") || "";
+      if (dev.charAt(0) === "{"){ var o = JSON.parse(dev); dev = (o && o.id) ? o.id : ""; }
+    }catch(e){}
     var num = acct && acct.number ? String(acct.number) : "";
     var key = num ? (acct.type + ":" + num) : ("guest:" + (dev || "anon"));
     var name = num ? ((acct.type === "phone" ? "手机 " : "QQ ") + num.slice(0, 3) + "***" + num.slice(-2)) : "游客";
