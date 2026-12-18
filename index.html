@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132t">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1132u">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1905,7 +1905,7 @@ body.tsr-locked{overflow:hidden}
       <li><span class="tsr-ck" id="tsrChkFile">?</span><span id="tsrChkFileText">桌面 / 游戏目录外挂扫描（需你点一次授权）</span></li>
     </ul>
 
-    <p class="tsr-note">打开网页时 TSR 已经<b>自动完成环境检测</b>（防嵌套、防注入、模拟器识别）。桌面文件按浏览器安全规定必须由你亲手点一次授权，之后同一浏览器会自动复检——全程只读文件名和大小，不读内容、不上传。</p>
+    <p class="tsr-note"><b>下面三项进站就已自动检测完成，不需要你做任何操作。</b>桌面文件扫描是可选项——浏览器不允许网页私自读你的硬盘，只有你主动点一次、亲手选中文件夹才会执行；之后同一浏览器自动复检。全程只读文件名和大小，不读内容、不上传。</p>
 
     <div class="tsr-consent" id="tsrConsent" hidden>
       <h4>系统文件访问授权</h4>
@@ -1918,7 +1918,7 @@ body.tsr-locked{overflow:hidden}
     </div>
 
     <div class="tsr-acts">
-      <button class="tsr-btn primary" id="tsrStart" type="button">默认检测桌面</button>
+      <button class="tsr-btn primary" id="tsrStart" type="button">可选：扫描桌面文件</button>
       <button class="tsr-btn" id="tsrAgree" type="button" hidden>我同意，选择桌面</button>
     </div>
 
@@ -5658,7 +5658,7 @@ body.tsr-locked{overflow:hidden}
       if (state.status === "bad"){ chkFile.className = "tsr-ck bad"; chkFile.textContent = "×"; chkFileText.textContent = "桌面扫描：发现 " + state.hits.length + " 个外挂 / 异常文件"; }
       else if (state.status === "ok" && fresh()){ chkFile.className = "tsr-ck"; chkFile.textContent = "✓"; chkFileText.textContent = "桌面扫描：正常（" + state.total + " 个文件 · " + new Date(state.at).toLocaleString("zh-CN",{hour12:false}).slice(5,16) + "）"; }
       else if (state.status === "ok"){ chkFile.className = "tsr-ck warn"; chkFile.textContent = "!"; chkFileText.textContent = "桌面扫描已过期，建议重新检测"; }
-      else { chkFile.className = "tsr-ck warn"; chkFile.textContent = "?"; chkFileText.textContent = "桌面扫描：待授权"; }
+      else { chkFile.className = "tsr-ck"; chkFile.style.background = "rgba(255,255,255,.24)"; chkFile.textContent = "–"; chkFileText.textContent = "桌面文件扫描：未启用（可选）"; }
     }
   }
   function hitList(arr, limit){
@@ -5943,11 +5943,8 @@ body.tsr-locked{overflow:hidden}
     return r;
   }
   (async function boot(){
-    var r = await autoDesktop();
-    if (r === "ok" || r === "bad") return;   /* 已静默自动检测完 */
-    if (!state.at || !fresh()){
-      setTimeout(function(){ open(); }, 700);  /* 第一次来：给一次引导，点一下即可 */
-    }
+    /* 进站只做不需要权限的自动检测；桌面扫描属于可选项，不主动弹卡片、不主动开系统窗口 */
+    await autoDesktop();
   })();
 
   /* 回到页面时，超过 30 分钟没检测就自动复检一次（无需再点） */
