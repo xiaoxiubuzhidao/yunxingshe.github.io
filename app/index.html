@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1147a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1148a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1929,6 +1929,29 @@ body:before{opacity:.13!important}
 @media (max-height:820px){.app-rail .rail-item{height:52px}}
 @media (max-height:700px){.app-rail .rail-item{height:46px;font-size:10px}}
 </style>
+<style id="chat-sheet">
+/* 客服会话：居中玻璃面板，不再压在内容上 */
+.chat-veil{position:fixed;inset:0;z-index:220;background:rgba(14,22,32,.30);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:chatVeilIn .22s ease both}
+.chat-veil[hidden]{display:none}
+@keyframes chatVeilIn{from{opacity:0}to{opacity:1}}
+#chatDock{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:221;background:rgba(248,250,253,.96)!important;
+  width:min(460px,calc(100vw - 44px));height:min(620px,calc(100vh - 130px));
+  border-radius:22px;animation:chatSheetIn .30s cubic-bezier(.22,1.2,.36,1) both}
+@keyframes chatSheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#chatDock .chat-head{padding:14px 16px 12px;background:rgba(255,255,255,.42)}
+[data-theme="dark"] #chatDock .chat-head{background:rgba(255,255,255,.04)}
+#chatDock .chat-head b{font-size:14px}
+#chatDock .chat-head small{font-size:11px;line-height:1.5}
+#chatDock .chat-log{padding:14px 16px 8px;gap:10px}
+#chatDock .chat-bubble{font-size:13px;max-width:80%}
+#chatDock .chat-form{padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+[data-theme="dark"] #chatDock{background:rgba(14,18,26,.94)!important}
+@media (max-width:560px){
+  #chatDock{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;
+    height:min(82vh,660px);border-radius:22px 22px 0 0;animation:chatSheetUp .30s cubic-bezier(.22,1.2,.36,1) both}
+  @keyframes chatSheetUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+}
+</style>
 </head>
 <body>
 
@@ -2272,6 +2295,7 @@ body:before{opacity:.13!important}
     </form>
   </div>
 </div>
+<div class="chat-veil" id="chatVeil" hidden></div>
 <div class="chat-dock liquid" id="chatDock" hidden role="dialog" aria-labelledby="chatTitle">
   <div class="chat-head">
     <div><b id="chatTitle">客服会话</b><small>留言后客服会尽快回复</small></div>
@@ -6346,6 +6370,20 @@ body:before{opacity:.13!important}
     var amtEl = document.getElementById('amount');
     if (amtEl) amtEl.addEventListener('input', syncSum);
   });
+})();
+</script>
+<script id="chat-sheet-js">
+(function(){
+  var dock=document.getElementById('chatDock'), veil=document.getElementById('chatVeil');
+  if(!dock||!veil) return;
+  // 挂到 body 下，避免被带 transform 的父容器影响 fixed 定位
+  try{ document.body.appendChild(veil); document.body.appendChild(dock); }catch(e){}
+  function close(){ var c=document.getElementById('chatClose'); if(c) c.click(); }
+  function sync(){ veil.hidden = dock.hidden; }
+  try{ new MutationObserver(sync).observe(dock,{attributes:true,attributeFilter:['hidden']}); }catch(e){}
+  veil.addEventListener('click', close);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !dock.hidden) close(); });
+  sync();
 })();
 </script>
 </body>
