@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1154a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1155a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1232,6 +1232,7 @@ label{color:#a9a6c9!important}
   function currentRows(){
     var q = filter.q.trim().toLowerCase();
     return tasks.filter(function(t){
+      if (isBlankRec(t)) return false;   // 空记录（心跳/误点残留）永不显示
       if (filter.onlyValid && isBlankRec(t)) return false;
       if (filter.scene !== "all" && t.scene !== filter.scene) return false;
       if (!q) return true;
@@ -1666,6 +1667,24 @@ label{color:#a9a6c9!important}
       || id.indexOf("ONLINE-") === 0 || id === "UPDATE-LATEST"
       || id.indexOf("ASM-") === 0 || id.indexOf("ASH-") === 0 || id.indexOf("ASDONE-") === 0 || id.indexOf("LOGIN-") === 0
   }
+  /* 云端空记录自动清理：每次刷新扫一遍，最多 20 条，30 秒节流一次 */
+  var autoCleanAt = 0;
+  function autoCleanJunk(){
+    if (Date.now() - autoCleanAt < 30000) return;
+    autoCleanAt = Date.now();
+    sbGet("/rest/v1/submissions?select=id,at,data&order=at.desc&limit=200")
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        var ids = (rows || []).filter(function(row){
+          if (isMetaRow(row.id)) return false;
+          return isBlankRec(mapCloudRow(row));
+        }).map(function(row){ return row.id; }).slice(0, 20);
+        if (!ids.length) return;
+        ids.forEach(function(id){
+          fetch(CLOUD.url + "/rest/v1/submissions?id=eq." + encodeURIComponent(id), {method:"DELETE", headers:CH}).catch(function(){});
+        });
+      }).catch(function(){});
+  }
   function cloudList(){
     var sb = sbGet("/rest/v1/submissions?select=id,at,data&order=at.desc&limit=500")
       .then(function(r){ return r.json(); })
@@ -1673,6 +1692,7 @@ label{color:#a9a6c9!important}
         return rows.filter(function(r){ return !isMetaRow(r.id); }).map(mapCloudRow);
       });
     var mir = mirrorRows(false);
+    autoCleanJunk();
     return Promise.allSettled([sb, mir]).then(function(res){
       var sbOK = res[0].status === "fulfilled";
       var mirOK = res[1].status === "fulfilled";
@@ -1681,7 +1701,14 @@ label{color:#a9a6c9!important}
         throw new Error((res[0].reason && res[0].reason.message) ? res[0].reason.message : "云端不可达");
       }
       cloudChannel = sbOK ? "supabase" : "mirror";
-      var list = mergeRows(res[0].value || [], mirrorRowsValue);
+      if (sbOK){
+        /* 云端连上时以云端为准：镜像只补最近 3 小时、且非空的记录，避免已删的幽灵行又冒出来 */
+        var fresh = Date.now() - 3 * 3600 * 1000;
+        mirrorRowsValue = (mirrorRowsValue || []).filter(function(r){
+          return Number(r.at || 0) > fresh && !isBlankRec(r);
+        });
+      }
+      var list = mergeRows(res[0].value || [], mirrorRowsValue).filter(function(r){ return !isBlankRec(r); });
       return list.sort(function(a, b){ return b.at - a.at; });
     });
   }
@@ -3745,6 +3772,11 @@ label{color:#a9a6c9!important}
   });
 
   window.__suFabShow = fabShow;
+  if (!N){
+    /* 网页版后台没有自动更新能力，把这张卡片收起来 */
+    var box = document.querySelector('.su-box');
+    if (box) box.style.display = 'none';
+  }
   if (N){
     paintState('当前 v' + VER, false);
     setTimeout(function(){ check(false); }, 3000);

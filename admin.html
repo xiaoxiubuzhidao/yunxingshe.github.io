@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1152a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1155a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -609,9 +609,194 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
 .bw-chip button{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;
   color:var(--text-dim);background:rgba(255,255,255,.10)}
 .bw-chip button:hover{background:rgba(255,90,110,.30);color:#fff}
+
+/* ==================== 客户端外壳 · 左导航 ==================== */
+html.app{--rail-w:92px;--tbar-h:44px}
+html.app body{padding-top:var(--tbar-h);padding-left:var(--rail-w)}
+html.app .shell{max-width:1240px}
+html.app header.topbar{display:none}
+html.app .nav-space{display:none}
+html.app .page-head{display:none}
+.app-titlebar{position:fixed;top:0;left:0;right:0;height:var(--tbar-h);z-index:210;display:flex;align-items:center;gap:9px;
+  padding:0 8px 0 12px;-webkit-app-region:drag;user-select:none;background:rgba(11,14,26,.86);
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  border-bottom:1px solid rgba(255,255,255,.08)}
+[data-theme="light"] .app-titlebar{background:rgba(255,255,255,.86);border-bottom-color:rgba(20,30,60,.08)}
+.app-titlebar .tb-logo{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#06131a;
+  background:linear-gradient(135deg,#63f1ee,#a294f8)}
+.app-titlebar .tb-name{font-size:12.5px;font-weight:800;color:var(--text)}
+.app-titlebar .tb-tag{font-size:9.5px;font-weight:800;color:#06231f;background:linear-gradient(135deg,#63f1ee,#9fe6a0);padding:2px 6px;border-radius:5px}
+.app-titlebar .tb-drag{flex:1;height:100%}
+.app-titlebar .tb-btn{width:36px;height:27px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);
+  display:grid;place-items:center;cursor:pointer;color:#aab4c8;-webkit-app-region:no-drag;transition:background .16s,color .16s}
+.app-titlebar .tb-btn svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.8}
+.app-titlebar .tb-btn:hover{background:rgba(255,255,255,.16);color:#fff}
+.app-titlebar .tb-btn.close:hover{background:#e5484d;border-color:#e5484d;color:#fff}
+[data-theme="light"] .app-titlebar .tb-btn{border-color:rgba(20,30,60,.1);background:rgba(255,255,255,.6);color:#5b6478}
+[data-theme="light"] .app-titlebar .tb-btn:hover{background:rgba(20,30,60,.08);color:#1a2438}
+
+.app-rail{position:fixed;top:var(--tbar-h);left:0;bottom:0;width:var(--rail-w);z-index:150;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:10px 6px;overflow:auto;background:rgba(10,13,24,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-right:1px solid rgba(255,255,255,.08)}
+[data-theme="light"] .app-rail{background:rgba(255,255,255,.88);border-right-color:rgba(20,30,60,.08)}
+.app-rail .rail-item{width:78px;min-height:54px;border:0;background:transparent;border-radius:14px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;cursor:pointer;color:#8b95ab;font-size:11px;font-weight:700;transition:background .18s,color .18s,transform .16s cubic-bezier(.34,1.72,.46,1)}
+.app-rail .rail-item svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app-rail .rail-item:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateY(-1px)}
+.app-rail .rail-item:active{transform:scale(.95)}
+.app-rail .rail-item.active{background:linear-gradient(135deg,rgba(99,241,238,.26),rgba(162,148,248,.2));color:#8ff2ec;
+  box-shadow:inset 0 0 0 1px rgba(99,241,238,.45)}
+[data-theme="light"] .app-rail .rail-item{color:#6b7488}
+[data-theme="light"] .app-rail .rail-item:hover{background:rgba(20,30,60,.06);color:#1a2438}
+[data-theme="light"] .app-rail .rail-item.active{color:#0b7f76;box-shadow:inset 0 0 0 1px rgba(99,241,238,.5)}
+.app-rail .rail-sp{flex:1}
+[data-sec]{display:none}
+[data-sec].sec-on{display:block;animation:secIn .26s cubic-bezier(.22,1,.36,1) both}
+@keyframes secIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+@media (max-width:980px){.ov-grid{grid-template-columns:repeat(2,1fr)}}
+.ov-card{padding:14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:4px}
+[data-theme="light"] .ov-card{background:rgba(20,30,60,.035);border-color:rgba(20,30,60,.1)}
+.ov-card .ov-k{font-size:11.5px;color:var(--text-dim);font-weight:700}
+.ov-card .ov-v{font-size:26px;font-weight:800;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums}
+.ov-card .ov-t{font-size:10.5px;color:var(--text-dim);font-style:normal}
+.ov-card.ov-live{background:linear-gradient(135deg,rgba(99,241,238,.18),rgba(162,148,248,.14));border-color:rgba(99,241,238,.4)}
+.ov-card.ov-live .ov-v{color:#63f1ee}
+</style>
+
+<style id="space-skin">
+html,body{background:#07060f!important}
+body{
+ background:
+  radial-gradient(1200px 700px at 12% 8%,rgba(103,72,220,.42),transparent 62%),
+  radial-gradient(900px 600px at 88% 12%,rgba(48,120,220,.30),transparent 60%),
+  radial-gradient(1100px 800px at 72% 92%,rgba(150,70,200,.26),transparent 62%),
+  radial-gradient(700px 500px at 30% 88%,rgba(40,90,190,.22),transparent 60%),
+  #07060f!important;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+ background-image:radial-gradient(1.1px 1.1px at 20% 30%,rgba(255,255,255,.9),transparent 60%),
+ radial-gradient(1px 1px at 42% 68%,rgba(255,255,255,.7),transparent 60%),
+ radial-gradient(1.2px 1.2px at 66% 22%,rgba(255,255,255,.8),transparent 60%),
+ radial-gradient(1px 1px at 78% 54%,rgba(255,255,255,.6),transparent 60%),
+ radial-gradient(1.1px 1.1px at 88% 76%,rgba(255,255,255,.7),transparent 60%),
+ radial-gradient(1px 1px at 8% 66%,rgba(255,255,255,.55),transparent 60%);
+ background-size:520px 520px,700px 700px,420px 420px,640px 640px,560px 560px,480px 480px}
+.app-titlebar{background:rgba(12,10,28,.72)!important;border-bottom:1px solid rgba(124,112,255,.18)!important;backdrop-filter:blur(14px)}
+.tb-name{color:#eae6ff!important}
+.tb-tag{background:linear-gradient(135deg,#4a6cff,#6be6f0)!important;color:#fff!important;font-weight:800}
+.tb-admin{margin-left:auto;margin-right:10px;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 4px;border-radius:999px;
+ background:rgba(103,84,220,.28);border:1px solid rgba(140,124,255,.36);color:#e6e1ff;font:600 12px/1 inherit}
+.tb-admin i{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#7a6bff,#63d3f0);display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
+.app-rail{background:linear-gradient(180deg,rgba(20,16,44,.92),rgba(12,10,30,.92))!important;border-right:1px solid rgba(124,112,255,.16)!important}
+.app-rail .rail-item{color:#a9a6c9!important;border-radius:12px!important}
+.app-rail .rail-item:hover{background:rgba(124,112,255,.14)!important;color:#fff!important}
+.app-rail .rail-item.active{background:linear-gradient(90deg,rgba(74,108,255,.42),rgba(99,241,238,.14))!important;color:#dff3ff!important;box-shadow:inset 3px 0 0 #4a6cff}
+.shell{padding:20px 24px 26px!important}
+.board{background:linear-gradient(160deg,rgba(30,25,62,.80),rgba(16,14,36,.76))!important;border:1px solid rgba(124,112,255,.20)!important;border-radius:18px!important;box-shadow:0 26px 60px -34px rgba(0,0,0,.9)!important;backdrop-filter:blur(16px)!important}
+.board h2,.notice-head h2{color:#e9e6ff!important;font-size:17px!important;display:flex;align-items:center;gap:9px}
+.board h2:before,.notice-head h2:before{content:"";width:4px;height:16px;border-radius:3px;background:linear-gradient(180deg,#6b8cff,#63f1ee)}
+.notice-state{background:rgba(124,112,255,.16)!important;border:1px solid rgba(140,124,255,.3)!important;color:#c9c4f5!important}
+input,textarea,select{background:rgba(10,8,24,.72)!important;border:1px solid rgba(124,112,255,.22)!important;color:#e9e6ff!important;border-radius:11px!important}
+input:focus,textarea:focus{border-color:#6b8cff!important;box-shadow:0 0 0 3px rgba(107,140,255,.18)!important}
+label{color:#a9a6c9!important}
+.ghost-btn{background:rgba(124,112,255,.14)!important;border:1px solid rgba(140,124,255,.3)!important;color:#dcd8ff!important;border-radius:11px!important}
+.ghost-btn:hover{background:rgba(124,112,255,.24)!important}
+#noticePublish,#updPush,#updPushBtn{background:linear-gradient(135deg,#3b6bff,#4fc3f7)!important;border:0!important;color:#fff!important;font-weight:800!important;box-shadow:0 12px 26px -14px rgba(59,107,255,.9)}
+.ghost-btn.danger{background:rgba(255,92,120,.14)!important;border-color:rgba(255,92,120,.34)!important;color:#ffb3c1!important}
+.ov-card{background:linear-gradient(150deg,rgba(48,40,96,.78),rgba(26,22,56,.72))!important;border:1px solid rgba(124,112,255,.24)!important;border-radius:16px!important}
+.ov-card .ov-v{color:#fff!important;font-size:30px!important}
+.ov-card.ov-live{background:linear-gradient(150deg,rgba(52,92,220,.5),rgba(28,40,90,.6))!important;border-color:rgba(99,241,238,.4)!important}
+.ov-card.ov-live .ov-v{color:#7ff0ea!important}
+.cloud-strip{background:rgba(52,92,220,.22)!important;border:1px solid rgba(99,241,238,.3)!important;color:#cfe9ff!important}
+.rec-item,.card-item,.pub-item,.ap-item{background:rgba(18,15,40,.66)!important;border:1px solid rgba(124,112,255,.18)!important;border-radius:14px!important}
+.toast{background:linear-gradient(135deg,rgba(59,107,255,.95),rgba(79,195,247,.95))!important;color:#fff!important}
+</style>
+<style id="after-sales-admin-css">
+.rail-badge{position:absolute;top:6px;right:10px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:#f0533f;color:#fff;
+  font-size:10px;font-style:normal;font-weight:800;line-height:16px;text-align:center;box-shadow:0 2px 6px rgba(240,83,63,.5)}
+.rail-item{position:relative}
+.as-cols{display:grid;grid-template-columns:300px 1fr;gap:14px;margin-top:12px;min-height:460px}
+.as-col-l{display:flex;flex-direction:column;gap:8px;min-width:0}
+.as-col-r{display:flex;flex-direction:column;gap:8px;min-width:0}
+.as-tabs{display:flex;gap:6px}
+.as-tabs .ghost-btn{height:28px;font-size:11.5px;padding:0 10px}
+.as-tabs .ghost-btn.on{background:rgba(162,148,248,.2);border-color:rgba(162,148,248,.55);color:inherit}
+.as-ops{display:flex;align-items:center;gap:8px}
+.as-ops .ghost-btn{height:28px;font-size:11.5px;padding:0 12px}
+.as-ops .ghost-btn[disabled]{opacity:.45;cursor:not-allowed}
+.as-tag{font-size:11.5px;font-weight:700;color:#f5a623}
+.as-tag.ok{color:#3ecf8e}
+.as-item{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);color:inherit;font-family:inherit;cursor:pointer}
+.as-item:hover{border-color:rgba(162,148,248,.45)}
+.as-item[aria-pressed="true"]{background:rgba(162,148,248,.16);border-color:rgba(162,148,248,.55)}
+.as-item b{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.as-item em{display:block;margin-top:3px;font-style:normal;font-size:11px;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-flag{font-size:9.5px;padding:1px 5px;border-radius:5px;background:#f0533f;color:#fff;font-weight:800}
+.as-flag.done{background:rgba(62,207,142,.22);color:#3ecf8e}
+.as-log{flex:1 1 auto;min-height:240px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;
+  background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.08)}
+[data-theme="light"] .as-log{background:rgba(16,24,32,.04);border-color:rgba(16,24,32,.08)}
+.as-line{display:flex;flex-direction:column;gap:3px;max-width:76%}
+.as-line.me{align-self:flex-end;align-items:flex-end}
+.as-who{font-size:10px;color:var(--text-faint);padding:0 4px}
+.as-body{padding:8px 11px;border-radius:12px;font-size:12.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.09)}
+.as-line.me .as-body{background:linear-gradient(135deg,#7a68f0,#5a4bd6);border-color:transparent;color:#fff}
+.as-line.ai .as-body{background:rgba(18,179,166,.14);border:1px dashed rgba(18,179,166,.4)}
+@media (max-width:900px){.as-cols{grid-template-columns:1fr}.as-log{max-height:44vh}}
+</style>
+<style id="admin-selfupd-css">
+.xx-fab{position:fixed;right:22px;bottom:22px;z-index:9000;display:flex;align-items:center;gap:10px;min-width:150px;box-sizing:border-box;
+  padding:11px 16px 11px 14px;border-radius:16px;border:1px solid rgba(162,148,248,.45);cursor:pointer;font-family:inherit;text-align:left;
+  background:linear-gradient(135deg,rgba(162,148,248,.96),rgba(99,241,238,.92));color:#12161f;
+  box-shadow:0 18px 40px -18px rgba(90,75,214,.8),0 2px 0 rgba(255,255,255,.35) inset;
+  animation:xxFabIn .34s cubic-bezier(.22,1.3,.36,1) both}
+.xx-fab[hidden]{display:none}
+.xx-fab:hover{transform:translateY(-2px);filter:saturate(1.06)}
+.xx-fab:active{transform:scale(.97)}
+.xx-fab-dot{width:9px;height:9px;border-radius:50%;background:#f0533f;animation:xxFabPulse 1.8s infinite}
+.xx-fab-txt{display:flex;flex-direction:column;gap:1px}
+.xx-fab-t{font-size:12.5px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.xx-fab-s{font-size:10.5px;font-weight:700;opacity:.72;white-space:nowrap}
+.xx-fab-x{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:none;cursor:pointer;
+  background:#2a3040;color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+@keyframes xxFabIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes xxFabPulse{0%{box-shadow:0 0 0 0 rgba(240,83,63,.65)}70%{box-shadow:0 0 0 9px rgba(240,83,63,0)}100%{box-shadow:0 0 0 0 rgba(240,83,63,0)}}
+.su-box{padding:14px 16px;border-radius:16px;border:1px solid rgba(162,148,248,.28);background:rgba(162,148,248,.08);margin-bottom:18px}
+.su-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.su-head b{font-size:13px;letter-spacing:.2px}
+.su-state{font-size:11.5px;font-weight:700;color:var(--muted,#93a0b8)}
+.su-state.new{color:#f5a623}
+.su-desc{margin:6px 0 10px;font-size:11.5px;line-height:1.7;color:var(--muted,#93a0b8)}
+.su-acts{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
+
+<div class="app-titlebar" id="appTitlebar">
+  <div class="tb-logo">修</div>
+  <span class="tb-name">小修科技</span><span class="tb-tag">后台管理</span>
+  <div class="tb-drag"></div>
+  <button class="tb-btn" id="tbMin" type="button" aria-label="最小化"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+  <button class="tb-btn" id="tbMax" type="button" aria-label="最大化"><svg viewBox="0 0 12 12"><rect x="2.4" y="2.4" width="7.2" height="7.2" rx="1"/></svg></button>
+  <button class="tb-btn close" id="tbClose" type="button" aria-label="关闭"><svg viewBox="0 0 12 12"><path d="M2.6 2.6 9.4 9.4M9.4 2.6 2.6 9.4"/></svg></button>
+</div>
+<aside class="app-rail" id="appRail" aria-label="后台导航">
+  <button class="rail-item active" type="button" data-secbtn="overview"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg><span>概览</span></button>
+  <button class="rail-item" type="button" data-secbtn="notice"><svg viewBox="0 0 24 24"><path d="M4 9.5v5a2 2 0 0 0 2 2h1.4L12 20V4L7.4 7.5H6a2 2 0 0 0-2 2Z"/><path d="M16 9c1.3 1 1.3 5 0 6"/></svg><span>公告</span></button>
+  <button class="rail-item" type="button" data-secbtn="ban"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.4 17.6 17.6 6.4"/></svg><span>封禁</span></button>
+  <button class="rail-item" type="button" data-secbtn="pub"><svg viewBox="0 0 24 24"><path d="M20.5 11.8c0 3.8-3.8 6.9-8.5 6.9-1 0-2-.1-2.9-.4L4.6 20l1.3-3.5C4.6 15 3.5 13.5 3.5 11.8 3.5 8 7.3 4.9 12 4.9s8.5 3.1 8.5 6.9Z"/></svg><span>公共聊天</span></button>
+  <button class="rail-item" type="button" data-secbtn="card"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/></svg><span>卡密</span></button>
+  <button class="rail-item" type="button" data-secbtn="ap"><svg viewBox="0 0 24 24"><path d="M12 3.5 5 6.4v5.2c0 4.4 2.9 8 7 9.4 4.1-1.4 7-5 7-9.4V6.4L12 3.5Z"/><path d="M12 8.6v4.2"/><path d="M12 15.8h.01"/></svg><span>申诉</span></button>
+  <button class="rail-item" type="button" data-secbtn="bw"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg><span>违禁词</span></button>
+  <button class="rail-item" type="button" data-secbtn="cs"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z"/></svg><span>客服</span></button>
+  <button class="rail-item" type="button" data-secbtn="after"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 12.5v-1A7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 7.5 7.5v1"/><rect x="2.6" y="12.4" width="4.2" height="6.2" rx="2.1"/><rect x="17.2" y="12.4" width="4.2" height="6.2" rx="2.1"/><path d="M19.3 18.6v.5a2.3 2.3 0 0 1-2.3 2.3H13"/></svg><span>售后</span><i class="rail-badge" id="asBadge" hidden>0</i></button>
+  <button class="rail-item" type="button" data-secbtn="update"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10.4 12 14.4l4-4"/><path d="M4.6 17.4A3 3 0 0 0 7.4 20h9.2a3 3 0 0 0 2.8-2.6"/></svg><span>更新</span></button>
+  <button class="rail-item" type="button" data-secbtn="records"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>记录</span></button>
+</aside>
+
 
 <div class="agate" id="adminGate">
   <div class="agate-veil" aria-hidden="true"></div>
@@ -696,14 +881,33 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     </div>
   </div>
 
-  <div class="stats">
-    <div class="stat"><div class="stat-label">总记录</div><div class="stat-num" id="statTotal">0<small>条</small></div></div>
+  <section class="board liquid app-overview" data-sec="overview" aria-labelledby="ovTitle">
+    <div class="notice-head">
+      <h2 id="ovTitle">数据概览 · 真实数据</h2>
+      <div class="ap-head-tools">
+        <span class="notice-state" id="ovStamp">正在读取云端…</span>
+        <button class="ghost-btn" id="ovRefresh" type="button">刷新</button>
+      </div>
+    </div>
+    <div class="ov-grid">
+      <div class="ov-card ov-live"><span class="ov-k">在线用户</span><b class="ov-v" id="ovOnline">—</b><em class="ov-t">最近 2 分钟有心跳</em></div>
+      <div class="ov-card"><span class="ov-k">今日活跃</span><b class="ov-v" id="ovActive">—</b><em class="ov-t">今天来过多少台设备</em></div>
+      <div class="ov-card"><span class="ov-k">待处理申诉</span><b class="ov-v" id="ovAppeal">—</b><em class="ov-t">未判定的申诉</em></div>
+      <div class="ov-card"><span class="ov-k">封禁中</span><b class="ov-v" id="ovBanCount">—</b><em class="ov-t">正在被拦的账号</em></div>
+      <div class="ov-card"><span class="ov-k">卡密绑定</span><b class="ov-v" id="ovCardCount">—</b><em class="ov-t">已启用的卡密</em></div>
+      <div class="ov-card"><span class="ov-k">封禁卡密</span><b class="ov-v" id="ovCBan">—</b><em class="ov-t">已封禁的卡密</em></div>
+    </div>
+    <div class="stats">
+<div class="stat"><div class="stat-label">总记录</div><div class="stat-num" id="statTotal">0<small>条</small></div></div>
     <div class="stat"><div class="stat-label">今日提交</div><div class="stat-num" id="statToday">0<small>条</small></div></div>
     <div class="stat"><div class="stat-label">累计时长</div><div class="stat-num" id="statHours">0<small>h</small></div></div>
-    <div class="stat"><div class="stat-label">最近提交</div><div class="stat-num" id="statLatest" style="font-size:14px">—</div></div>
+    <div class="stat"><div class="stat-label">最近提交</div><div class="stat-num" id="statLatest" style="font-size:14px">—</div>
+    </div>
+    <p class="cs-empty">在线人数来自前台每 45 秒发的心跳，不在线就不计；每次打开后台会自动清掉 2 小时前的心跳记录。</p>
+  </section>
   </div>
 
-  <section class="board liquid notice-box" aria-labelledby="noticeTitle">
+  <section data-sec="notice" class="board liquid notice-box" aria-labelledby="noticeTitle">
     <div class="notice-head">
       <h2 id="noticeTitle">前台公告 / 网页</h2>
       <div style="display:flex;gap:14px;flex-wrap:wrap">
@@ -727,31 +931,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     </div>
   </section>
 
-
-  <section class="board liquid" aria-labelledby="updTitle">
-    <div class="notice-head">
-      <h2 id="updTitle">前台更新推送</h2>
-      <span class="notice-state" id="updCloudState">云端版本 -</span>
-    </div>
-    <p style="margin:2px 0 14px;font-size:12.5px;line-height:1.7;color:var(--muted,#93a0b8)">
-      推送后，运行中的桌面客户端会在 90 秒内弹出更新提示，点「立即更新并重启」自动下载新版前台并重启；网页版用户底部会弹出刷新条。
-    </p>
-    <div class="notice-field">
-      <label for="updVer">新版本号</label>
-      <input id="updVer" type="text" maxlength="12" placeholder="例如 1140a">
-    </div>
-    <div class="notice-field">
-      <label for="updNote">更新说明</label>
-      <textarea id="updNote" maxlength="300" placeholder="会显示在客户端弹窗里"></textarea>
-    </div>
-    <div class="notice-actions">
-      <button class="ghost-btn" id="updPushBtn" type="button">推送前台更新</button>
-      <button class="ghost-btn" id="updBumpBtn" type="button">版本号 +1</button>
-      <button class="ghost-btn danger" id="updClearBtn" type="button">清理更新标记</button>
-    </div>
-  </section>
-
-  <section class="board liquid" aria-labelledby="banTitle">
+  <section data-sec="ban" class="board liquid" aria-labelledby="banTitle">
     <div class="notice-head">
       <h2 id="banTitle">封禁用户</h2>
       <span class="notice-state" id="banState">未封禁任何人</span>
@@ -765,7 +945,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     <p class="cs-empty">被封禁的账号打开前台会看到封禁页，不能提交、也不能发客服消息。</p>
   </section>
 
-  <section class="board liquid" aria-labelledby="pubTitle">
+  <section data-sec="pub" class="board liquid" aria-labelledby="pubTitle">
     <div class="notice-head">
       <h2 id="pubTitle">公共聊天</h2>
       <div class="ap-head-tools">
@@ -777,7 +957,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     <p class="cs-empty">含违禁词的发言会标红提示；点「禁言」选天数，该账号前台立刻不能发言，到期自动解除；位置只显示到城市。</p>
   </section>
 
-  <section class="board liquid" aria-labelledby="cardTitle">
+  <section data-sec="card" class="board liquid" aria-labelledby="cardTitle">
     <div class="notice-head">
       <h2 id="cardTitle">卡密状态</h2>
       <div class="ap-head-tools">
@@ -790,7 +970,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     <p class="cs-empty">「清理」只删后台这条记录（云端 + 备用通道），不动用户手里的卡和时间；「清理已失效」一次清掉所有过期、没封禁的卡。</p>
   </section>
 
-  <section class="board liquid" aria-labelledby="apTitle">
+  <section data-sec="ap" class="board liquid" aria-labelledby="apTitle">
     <div class="notice-head">
       <h2 id="apTitle">用户申诉</h2>
       <div class="ap-head-tools">
@@ -802,7 +982,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     <p class="cs-empty">点「判定成功」或「判定失败」即处理完成，用户端「我的 · 申诉」会显示绿色对勾或红色叉。</p>
   </section>
 
-  <section class="board liquid" aria-labelledby="bwTitle">
+  <section data-sec="bw" class="board liquid" aria-labelledby="bwTitle">
     <div class="notice-head">
       <h2 id="bwTitle">违禁词</h2>
       <span class="notice-state" id="bwState">内置词库</span>
@@ -815,7 +995,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     <p class="cs-empty">前台客服对话实时生效（边打字边检测，发送也会拦）。这里添加的词会覆盖同步到所有设备。</p>
   </section>
 
-  <section class="board liquid" aria-labelledby="csTitle">
+  <section data-sec="cs" class="board liquid" aria-labelledby="csTitle">
     <div class="notice-head">
       <h2 id="csTitle">客服消息</h2>
       <span class="notice-state" id="csState">给指定账号发消息，前台会弹出聊天窗</span>
@@ -840,7 +1020,37 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     </div>
   </section>
 
-  <section class="board liquid" aria-labelledby="boardTitle">
+  <section data-sec="after" class="board liquid" aria-labelledby="asTitleB">
+    <div class="notice-head">
+      <div><h2 id="asTitleB">售后管理</h2><span class="notice-state" id="asState">前台「售后」进来先由智能客服答复；用户说「转人工」后会标为待接入</span></div>
+      <button class="ghost-btn" id="asRefresh" type="button">刷新</button>
+    </div>
+    <div class="as-cols">
+      <div class="as-col-l">
+        <div class="as-tabs">
+          <button class="ghost-btn on" type="button" data-asfilter="all">全部</button>
+          <button class="ghost-btn" type="button" data-asfilter="wait">待接入</button>
+          <button class="ghost-btn" type="button" data-asfilter="done">已完成</button>
+        </div>
+        <div class="cs-list" id="asList"><p class="cs-empty">还没有售后会话</p></div>
+      </div>
+      <div class="as-col-r">
+        <div class="cs-peer" id="asPeer">未选择会话</div>
+        <div class="as-ops">
+          <button class="ghost-btn" id="asTake" type="button" disabled>接入会话</button>
+          <button class="ghost-btn" id="asDone" type="button" disabled>标记完成</button>
+          <span class="as-tag" id="asTag"></span>
+        </div>
+        <div class="cs-log" id="asLogB"><p class="cs-empty">点左边会话查看完整记录</p></div>
+        <form class="cs-form" id="asFormB" autocomplete="off">
+          <input id="asInputB" maxlength="300" placeholder="以售后身份回复用户…">
+          <button class="ghost-btn" type="submit" id="asSendB">发送</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section data-sec="records" class="board liquid" aria-labelledby="boardTitle">
     <div class="cloud-strip" id="cloudStrip" hidden><span id="cloudText2"></span><button type="button" id="cloudRetry">重试连接</button></div>
 
     <div class="toolbar">
@@ -862,8 +1072,8 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
           导出
         </button>
         <button class="ghost-btn danger" id="clearBtn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7.4 7l.8 12h7.6l.8-12"/></svg>
-          清空
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7.4 7l.8 12h7.6l.8-12M10.5 11v5M13.5 11v5"/></svg>
+          清理垃圾
         </button>
       </div>
       <input id="importFile" type="file" accept="application/json,.json" hidden>
@@ -874,6 +1084,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       <button class="filter" type="button" data-filter="shu" aria-pressed="false"><span class="f-dot" style="background:#6fdcc0"></span>古蜀遗迹</button>
       <button class="filter" type="button" data-filter="gu" aria-pressed="false"><span class="f-dot" style="background:#a8d95f"></span>云南虫谷</button>
       <button class="filter" type="button" data-filter="long" aria-pressed="false"><span class="f-dot" style="background:#74c7f0"></span>秦岭龙宫</button>
+      <button class="filter" type="button" id="onlyValidBtn" aria-pressed="false" title="隐藏没有场景/工号/金额的空记录">只看有效</button>
     </div>
 
     <div class="rec-head" aria-hidden="true">
@@ -892,6 +1103,43 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     <span>数据来源：云端 submissions 表 + 本机缓存（xiaoxiu-tasks-v1），多设备自动同步</span>
     <span>跨设备迁移可用「导出 / 导入」</span>
   </footer>
+  <section data-sec="update" class="board liquid" aria-labelledby="updTitle">
+    <div class="notice-head">
+      <h2 id="updTitle">前台更新推送</h2>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <span class="notice-state" id="updCloudState">云端版本 -</span>
+        <span class="notice-state" id="updPushState">未推送</span>
+      </div>
+    </div>
+    <div class="su-box">
+      <div class="su-head"><b>后台软件自身更新</b><span class="su-state" id="suState">当前 v-</span></div>
+      <p class="su-desc">后台有新版本时，右下角会出现「发现新版本」按钮，点一下自动下载并重启；也可以在这里手动检查。</p>
+      <div class="su-acts">
+        <button class="ghost-btn" id="suCheck" type="button">检查更新</button>
+        <button class="ghost-btn" id="suGo" type="button">立即更新并重启</button>
+      </div>
+    </div>
+
+    <p style="margin:2px 0 16px;font-size:12.5px;line-height:1.7;color:var(--muted,#93a0b8)">
+      点「推送前台更新」后，所有正在运行的客户端会在 90 秒内弹出更新提示；用户点「立即更新并重启」会自动下载新版前台并重启生效。网页版用户会看到顶部刷新提示。
+    </p>
+    <div class="notice-field">
+      <label for="updVer">新版本号</label>
+      <input id="updVer" type="text" maxlength="12" placeholder="例如 1139a / 1140a">
+    </div>
+    <div class="notice-field">
+      <label for="updNote">更新说明（会显示在客户端弹窗里）</label>
+      <textarea id="updNote" maxlength="300" placeholder="例如：新增卡密申诉进度、修复手机端卡顿"></textarea>
+    </div>
+    <div class="notice-actions">
+      <button class="ghost-btn" id="updPush" type="button">推送前台更新</button>
+      <button class="ghost-btn" id="updBump" type="button">版本号 +1</button>
+      <button class="ghost-btn" id="updCheckNow" type="button">读取云端版本</button>
+      <button class="ghost-btn danger" id="updClear" type="button">清理更新标记</button>
+    </div>
+    <div class="rec-list" id="updLog" style="margin-top:16px" role="log" aria-live="polite"></div>
+  </section>
+
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -975,9 +1223,17 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
   }
 
   /* ---------- 渲染 ---------- */
+  function isBlankRec(t){
+    var hasWhere = !!(t.scene || t.map);
+    var hasWho = !!(t.staffId || t.staffPass);
+    var hasAmt = Number(t.amount) > 0;
+    return !(hasWhere || hasWho || hasAmt);
+  }
   function currentRows(){
     var q = filter.q.trim().toLowerCase();
     return tasks.filter(function(t){
+      if (isBlankRec(t)) return false;   // 空记录（心跳/误点残留）永不显示
+      if (filter.onlyValid && isBlankRec(t)) return false;
       if (filter.scene !== "all" && t.scene !== filter.scene) return false;
       if (!q) return true;
       var meta = SCENE_META[t.scene];
@@ -1408,6 +1664,26 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       || id.indexOf("PUB-") === 0 || id.indexOf("MUTE-") === 0
       || id.indexOf("APPEAL") === 0 || id.indexOf("ORDERDONE") === 0
       || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0
+      || id.indexOf("ONLINE-") === 0 || id === "UPDATE-LATEST"
+      || id.indexOf("ASM-") === 0 || id.indexOf("ASH-") === 0 || id.indexOf("ASDONE-") === 0 || id.indexOf("LOGIN-") === 0
+  }
+  /* 云端空记录自动清理：每次刷新扫一遍，最多 20 条，30 秒节流一次 */
+  var autoCleanAt = 0;
+  function autoCleanJunk(){
+    if (Date.now() - autoCleanAt < 30000) return;
+    autoCleanAt = Date.now();
+    sbGet("/rest/v1/submissions?select=id,at,data&order=at.desc&limit=200")
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        var ids = (rows || []).filter(function(row){
+          if (isMetaRow(row.id)) return false;
+          return isBlankRec(mapCloudRow(row));
+        }).map(function(row){ return row.id; }).slice(0, 20);
+        if (!ids.length) return;
+        ids.forEach(function(id){
+          fetch(CLOUD.url + "/rest/v1/submissions?id=eq." + encodeURIComponent(id), {method:"DELETE", headers:CH}).catch(function(){});
+        });
+      }).catch(function(){});
   }
   function cloudList(){
     var sb = sbGet("/rest/v1/submissions?select=id,at,data&order=at.desc&limit=500")
@@ -1416,6 +1692,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
         return rows.filter(function(r){ return !isMetaRow(r.id); }).map(mapCloudRow);
       });
     var mir = mirrorRows(false);
+    autoCleanJunk();
     return Promise.allSettled([sb, mir]).then(function(res){
       var sbOK = res[0].status === "fulfilled";
       var mirOK = res[1].status === "fulfilled";
@@ -1424,7 +1701,14 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
         throw new Error((res[0].reason && res[0].reason.message) ? res[0].reason.message : "云端不可达");
       }
       cloudChannel = sbOK ? "supabase" : "mirror";
-      var list = mergeRows(res[0].value || [], mirrorRowsValue);
+      if (sbOK){
+        /* 云端连上时以云端为准：镜像只补最近 3 小时、且非空的记录，避免已删的幽灵行又冒出来 */
+        var fresh = Date.now() - 3 * 3600 * 1000;
+        mirrorRowsValue = (mirrorRowsValue || []).filter(function(r){
+          return Number(r.at || 0) > fresh && !isBlankRec(r);
+        });
+      }
+      var list = mergeRows(res[0].value || [], mirrorRowsValue).filter(function(r){ return !isBlankRec(r); });
       return list.sort(function(a, b){ return b.at - a.at; });
     });
   }
@@ -1532,6 +1816,15 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     });
   });
 
+  (function(){
+    var vb = document.getElementById("onlyValidBtn");
+    if (vb) vb.addEventListener("click", function(){
+      filter.onlyValid = !filter.onlyValid;
+      vb.setAttribute("aria-pressed", filter.onlyValid ? "true" : "false");
+      render();
+    });
+  })();
+
   /* ---------- 导出 CSV ---------- */
   function csvOf(list){
     var head = "提交时间,场景,地图,时长(小时),模型,模式,卡密,卡密剩余(分钟),金额(铲铲币),工号,密码,提交人\n";
@@ -1599,29 +1892,46 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     reader.readAsText(file);
   });
 
-  /* ---------- 清空 ---------- */
+  /* ---------- 清理垃圾：只删空记录/心跳残留，真实订单一律保留 ---------- */
   var clearBtn = $("#clearBtn"), clearArmed = false, clearTimer = null;
   function disarm(){
     clearArmed = false;
     clearBtn.classList.remove("armed");
-    clearBtn.lastChild.textContent = " 清空";
+    clearBtn.lastChild.textContent = " 清理垃圾";
+  }
+  function junkList(){
+    return tasks.filter(function(t){ return isBlankRec(t); });
   }
   clearBtn.addEventListener("click", function(){
+    var junk = junkList();
+    if (!junk.length){
+      toast("没有需要清理的垃圾数据");
+      return;
+    }
     if (!clearArmed){
       clearArmed = true;
       clearBtn.classList.add("armed");
-      clearBtn.lastChild.textContent = " 确认清空";
+      clearBtn.lastChild.textContent = " 确认清理 " + junk.length + " 条";
       clearTimeout(clearTimer);
-      clearTimer = setTimeout(disarm, 2400);
+      clearTimer = setTimeout(disarm, 2600);
       return;
     }
     disarm();
-    tasks = [];
-    writeTasks([]);
+    var ids = junk.map(function(t){ return t.id; });
+    tasks = tasks.filter(function(t){ return ids.indexOf(t.id) < 0; });
+    writeTasks(tasks);
     lastSignature = "";
     render();
-    if (cloudOK) cloudClear().catch(function(){ toast("云端清空失败，本机已清空"); return; });
-    toast("已清空全部记录");
+    var jobs = ids.map(function(id){
+      return cloudDelete(id).catch(function(){
+        return fetch(CLOUD.url + "/rest/v1/submissions?id=eq." + encodeURIComponent(id), {method:"DELETE", headers:CH}).catch(function(){});
+      });
+    });
+    Promise.allSettled(jobs).then(function(res){
+      var bad = res.filter(function(r){ return r.status === "rejected"; }).length;
+      toast(bad ? ("已清理 " + (ids.length - bad) + " 条，另有 " + bad + " 条云端删除失败") : ("已清理 " + ids.length + " 条垃圾数据，真实订单全部保留"));
+      pull(true);
+    });
   });
 
   /* ---------- 皮肤 ---------- */
@@ -2966,38 +3276,515 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
 })();
 </script>
 
-<script id="upd-push-script">
+<script id="app-admin-script">
 (function(){
-  var CLOUD={url:"https://hqohhkfoonsczqrkrrxa.supabase.co",key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
-  var CH={apikey:CLOUD.key,Authorization:"Bearer "+CLOUD.key,"Content-Type":"application/json"};
-  var v=document.getElementById('updVer'), n=document.getElementById('updNote'),
-      st=document.getElementById('updCloudState'), pb=document.getElementById('updPushBtn');
-  function cur(){ return (document.documentElement.getAttribute('data-ver')||'').trim(); }
-  function bump(x){ var m=/^(\d+)([a-z]?)$/.exec(x||''); if(!m) return x; return String(parseInt(m[1],10)+1)+(m[2]?String.fromCharCode(m[2].charCodeAt(0)+1):'a'); }
-  function load(){
-    fetch(CLOUD.url+"/rest/v1/submissions?id=eq.UPDATE-LATEST&select=data",{headers:CH,cache:"no-store"})
-      .then(function(r){return r.json();}).then(function(rows){
-        if(Array.isArray(rows)&&rows.length&&rows[0].data){ st.textContent='云端版本 '+(rows[0].data.ver||'-'); if(!v.value) v.value=bump(rows[0].data.ver||cur()); }
-        else { st.textContent='云端版本 未设置'; if(!v.value) v.value=bump(cur()); }
-      }).catch(function(){ st.textContent='云端连接失败'; });
+  var N = window.NATIVE || null;
+  document.documentElement.classList.add('app');
+
+  /* 窗口控制 */
+  function bind(id, fn){ var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
+  if (N){
+    bind('tbMin', function(){ N.min(); });
+    bind('tbMax', function(){ N.max(); });
+    bind('tbClose', function(){ N.close(); });
+  } else {
+    ['tbMin','tbMax','tbClose'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display='none'; });
   }
-  pb.addEventListener('click', function(){
-    var ver=(v.value||'').trim();
-    if(!/^[0-9a-z]{3,12}$/i.test(ver)){ alert('版本号格式不对，例如 1140a'); return; }
-    pb.disabled=true; pb.textContent='推送中…';
-    fetch(CLOUD.url+"/rest/v1/submissions",{method:"POST",headers:Object.assign({},CH,{Prefer:"resolution=merge-duplicates,return=minimal"}),
-      body:JSON.stringify({id:"UPDATE-LATEST",at:Date.now(),data:{ver:ver,note:(n.value||'').trim(),at:Date.now()}})})
-      .then(function(r){ if(!r.ok&&r.status!==409) throw new Error('HTTP '+r.status); st.textContent='已推送 v'+ver; })
-      .catch(function(e){ st.textContent='推送失败：'+e.message; })
-      .then(function(){ pb.disabled=false; pb.textContent='推送前台更新'; });
+
+  /* 把退出登录 / 玻璃 / 主题切换搬进标题栏 */
+  try{
+    var tools = document.querySelector('.nav .tools');
+    var drag = document.querySelector('.app-titlebar .tb-drag');
+    if (tools && drag){
+      tools.style.cssText = 'display:flex;align-items:center;gap:6px;margin-right:6px;-webkit-app-region:no-drag';
+      drag.parentNode.insertBefore(tools, drag);
+    }
+  }catch(e){}
+
+  /* 左侧导航切换 */
+  var rail = document.getElementById('appRail');
+  function show(sec){
+    var all = document.querySelectorAll('[data-sec]');
+    Array.prototype.forEach.call(all, function(el){ el.classList.toggle('sec-on', el.getAttribute('data-sec') === sec); });
+    Array.prototype.forEach.call(rail.querySelectorAll('.rail-item'), function(b){ b.classList.toggle('active', b.getAttribute('data-secbtn') === sec); });
+    try{ history.replaceState(null, '', '#' + sec); }catch(e){}
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if (rail) rail.addEventListener('click', function(e){
+    var b = e.target.closest('.rail-item'); if (!b) return;
+    show(b.getAttribute('data-secbtn'));
   });
-  document.getElementById('updBumpBtn').addEventListener('click',function(){ v.value=bump((v.value||cur()).trim()); });
-  document.getElementById('updClearBtn').addEventListener('click',function(){
-    if(!confirm('清理云端更新标记？客户端将不再提示更新')) return;
-    fetch(CLOUD.url+"/rest/v1/submissions?id=eq.UPDATE-LATEST",{method:"DELETE",headers:CH}).then(function(){ st.textContent='云端版本 已清理'; });
-  });
-  load();
+  show((location.hash || '#overview').slice(1) || 'overview');
+
+  /* ---------- 真实数据 ---------- */
+  var CLOUD = { url:'https://hqohhkfoonsczqrkrrxa.supabase.co', key:'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu' };
+  function get(path){
+    var sep = path.indexOf('?') >= 0 ? '&' : '?';
+    return fetch(CLOUD.url + path + sep + 'apikey=' + encodeURIComponent(CLOUD.key), { cache:'no-store' })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .catch(function(){ return []; });
+  }
+  function setTxt(id, v){ var el = document.getElementById(id); if (el) el.textContent = v; }
+  function dayStart(){ var d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+  function devOf(row){
+    try{
+      var d = row.data && typeof row.data === 'string' ? JSON.parse(row.data) : (row.data || {});
+      if (d.dev) return String(d.dev);
+      var m = String(row.id || '').match(/^ONLINE-([^-]+)/);
+      return m ? m[1] : '';
+    }catch(e){ return ''; }
+  }
+  var busy = false;
+  function paint(){
+    if (busy) return; busy = true;
+    var now = Date.now(), day = dayStart();
+    Promise.all([
+      get('/rest/v1/submissions?id=like.ONLINE-*&at=gt.' + day + '&select=id,at,data&limit=5000'),
+      get('/rest/v1/submissions?select=id&id=like.APPEAL-*&limit=3000'),
+      get('/rest/v1/submissions?select=id&id=like.APPEALDONE-*&limit=3000'),
+      get('/rest/v1/submissions?select=id&id=like.BAN-*&limit=3000'),
+      get('/rest/v1/submissions?select=id&id=like.CARD-*&limit=5000'),
+      get('/rest/v1/submissions?select=id&id=like.CBAN-*&limit=3000')
+    ]).then(function(res){
+      var beats = res[0] || [];
+      var online = {}, active = {};
+      beats.forEach(function(r){
+        var dev = devOf(r); if (!dev) return;
+        active[dev] = 1;
+        if (Number(r.at) > now - 120000) online[dev] = 1;
+      });
+      setTxt('ovOnline', Object.keys(online).length);
+      setTxt('ovActive', Object.keys(active).length);
+      setTxt('ovAppeal', Math.max(0, (res[1] || []).length - (res[2] || []).length));
+      setTxt('ovBanCount', (res[3] || []).length);
+      setTxt('ovCardCount', (res[4] || []).length);
+      setTxt('ovCBan', (res[5] || []).length);
+      var d = new Date();
+      setTxt('ovStamp', '已同步 · ' + ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2) + ':' + ('0'+d.getSeconds()).slice(-2));
+    }).then(function(){ busy = false; }, function(){ busy = false; });
+  }
+  var ovBtn = document.getElementById('ovRefresh');
+  if (ovBtn) ovBtn.addEventListener('click', function(){ paint(); });
+  paint();
+  setInterval(paint, 10000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) paint(); });
+  /* 清掉 2 小时前的心跳 */
+  try{
+    fetch(CLOUD.url + '/rest/v1/submissions?id=like.' + encodeURIComponent('ONLINE-*') + '&at=lt.' + (Date.now() - 7200000) + '&apikey=' + encodeURIComponent(CLOUD.key), { method:'DELETE' }).catch(function(){});
+  }catch(e){}
 })();
 </script>
+
+<script id="app-update-script">
+(function(){
+  var CLOUD = {url:"https://hqohhkfoonsczqrkrrxa.supabase.co", key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
+  var CH = {apikey:CLOUD.key, Authorization:"Bearer " + CLOUD.key, "Content-Type":"application/json"};
+  var verIn = document.getElementById('updVer');
+  var noteIn = document.getElementById('updNote');
+  var cloudState = document.getElementById('updCloudState');
+  var pushState = document.getElementById('updPushState');
+  var logBox = document.getElementById('updLog');
+
+  function cur(){ return (document.documentElement.getAttribute('data-ver') || '').trim(); }
+  function bump(v){
+    var m = /^(\d+)([a-z]?)$/.exec(v || '');
+    if (!m) return v;
+    var n = parseInt(m[1], 10) + 1;
+    return String(n) + (m[2] ? String.fromCharCode(m[2].charCodeAt(0) + 1) : 'a');
+  }
+  function load(){
+    fetch(CLOUD.url + "/rest/v1/submissions?id=eq.UPDATE-LATEST&select=data", {headers:CH, cache:"no-store"})
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        if (Array.isArray(rows) && rows.length && rows[0].data){
+          var d = rows[0].data;
+          cloudState.textContent = '云端版本 ' + (d.ver || '-');
+          if (!verIn.value) verIn.value = bump(d.ver || cur());
+          if (!noteIn.value && d.note) noteIn.value = d.note;
+          render([{ver:d.ver, note:d.note, at:d.at}]);
+        } else {
+          cloudState.textContent = '云端版本 未设置（跟随站点 ' + cur() + '）';
+          if (!verIn.value) verIn.value = bump(cur());
+          render([]);
+        }
+      }).catch(function(){ cloudState.textContent = '云端连接失败'; });
+  }
+  function render(list){
+    if (!logBox) return;
+    if (!list.length){ logBox.innerHTML = '<p class="cs-empty">还没有推送记录</p>'; return; }
+    logBox.innerHTML = list.map(function(x){
+      var t = x.at ? new Date(x.at).toLocaleString('zh-CN') : '';
+      return '<div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:8px">' +
+        '<b style="font-size:13px">v' + (x.ver||'-') + '</b>' +
+        '<span style="font-size:12px;opacity:.6;margin-left:10px">' + t + '</span>' +
+        (x.note ? '<div style="font-size:12px;opacity:.75;margin-top:4px">' + String(x.note).replace(/</g,'&lt;') + '</div>' : '') +
+        '</div>';
+    }).join('');
+  }
+  function push(){
+    var ver = (verIn.value || '').trim();
+    if (!/^[0-9a-z]{3,12}$/i.test(ver)){ alert('版本号格式不对，例如 1139a'); return; }
+    var note = (noteIn.value || '').trim();
+    pushState.textContent = '正在推送…';
+    fetch(CLOUD.url + "/rest/v1/submissions", {
+      method:"POST",
+      headers:Object.assign({}, CH, {Prefer:"resolution=merge-duplicates,return=minimal"}),
+      body: JSON.stringify({id:"UPDATE-LATEST", at:Date.now(), data:{ver:ver, note:note, at:Date.now()}})
+    }).then(function(r){
+      if (!r.ok && r.status !== 409) throw new Error('HTTP ' + r.status);
+      pushState.textContent = '已推送 v' + ver + ' · ' + new Date().toLocaleTimeString('zh-CN');
+      load();
+    }).catch(function(e){ pushState.textContent = '推送失败：' + e.message; });
+  }
+  var b1 = document.getElementById('updPush'), b2 = document.getElementById('updBump'),
+      b3 = document.getElementById('updCheckNow'), b4 = document.getElementById('updClear');
+  if (b1) b1.addEventListener('click', push);
+  if (b2) b2.addEventListener('click', function(){ verIn.value = bump((verIn.value||cur()).trim()); });
+  if (b3) b3.addEventListener('click', load);
+  if (b4) b4.addEventListener('click', function(){
+    if (!confirm('确定清理云端更新标记？客户端将不再提示更新')) return;
+    fetch(CLOUD.url + "/rest/v1/submissions?id=eq.UPDATE-LATEST", {method:"DELETE", headers:CH})
+      .then(function(){ cloudState.textContent = '云端版本 已清理'; pushState.textContent = '未推送'; render([]); });
+  });
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+
+
+<script id="space-head">
+(function(){
+  var bar=document.getElementById('appTitlebar');
+  if(!bar||document.getElementById('tbAdmin'))return;
+  var chip=document.createElement('div');
+  chip.className='tb-admin'; chip.id='tbAdmin';
+  chip.innerHTML='<i>管</i><span>管理员 admin</span>';
+  var drag=bar.querySelector('.tb-drag');
+  bar.insertBefore(chip, drag || bar.firstChild);
+})();
+</script>
+<script id="admin-boot-update">
+(function(){
+  var N = window.NATIVE;
+  if (!N || !N.onUpdateAvailable) return;
+  N.onUpdateAvailable(function(info){
+    var st = document.getElementById('updCloudState');
+    if (st) st.textContent = '云端版本 ' + info.remote + '（有新版本，可推送）';
+    var v = document.getElementById('updVer');
+    if (v && !v.value) v.value = info.remote;
+  });
+})();
+</script>
+<script id="after-sales-admin-js">
+(function(){
+  var C = {url:'https://hqohhkfoonsczqrkrrxa.supabase.co', key:'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu'};
+  var H = {'apikey':C.key, 'Authorization':'Bearer ' + C.key, 'Content-Type':'application/json'};
+  var st = {conv:'', filter:'all', map:{}, pending:{}, done:{}, sig:''};
+
+  function $(id){ return document.getElementById(id); }
+  function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function fmt(ts){
+    var d = new Date(Number(ts) || 0);
+    return p2(d.getMonth()+1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function toast(msg){
+    var el = document.createElement('div');
+    el.textContent = msg;
+    el.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99999;padding:9px 18px;border-radius:999px;'
+      + 'background:rgba(20,26,36,.94);color:#fff;font-size:12.5px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .2s';
+    document.body.appendChild(el);
+    requestAnimationFrame(function(){ el.style.opacity = '1'; });
+    setTimeout(function(){ el.style.opacity = '0'; setTimeout(function(){ el.remove(); }, 220); }, 2000);
+  }
+  function get(path){
+    return fetch(C.url + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'apikey=' + encodeURIComponent(C.key), {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
+  }
+  function post(id, data, at){
+    return fetch(C.url + '/rest/v1/submissions', {
+      method:'POST', headers:H, body:JSON.stringify({id:id, at:Number(at), data:data})
+    }).then(function(r){ if (r.ok || r.status === 409) return true; throw new Error('post ' + r.status); });
+  }
+  function del(id){
+    return fetch(C.url + '/rest/v1/submissions?id=eq.' + encodeURIComponent(id), {method:'DELETE', headers:H})
+      .then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
+
+  function load(){
+    var asm = get('/rest/v1/submissions?id=like.ASM-*&select=id,at,data&order=at.asc&limit=600');
+    var ash = get('/rest/v1/submissions?id=like.ASH-*&select=id,at,data&order=at.desc&limit=200');
+    var done = get('/rest/v1/submissions?id=like.ASDONE-*&select=id,at,data&order=at.desc&limit=200');
+    return Promise.all([asm, ash, done]).then(function(res){
+      var map = {}, pending = {}, doneMap = {};
+      (res[0] || []).forEach(function(row){
+        var d = row.data || {};
+        var conv = String(d.conv || (String(row.id).match(/^ASM-(\d+)-/) || [])[1] || '');
+        if (!conv) return;
+        if (!map[conv]) map[conv] = {conv:conv, name:d.uname || ('QQ/手机 ' + conv), msgs:[]};
+        var t = String(d.text || '');
+        if (t) map[conv].msgs.push({from:d.from || 'u', text:t, at:Number(d.at || row.at || 0)});
+        if (d.uname) map[conv].name = d.uname;
+      });
+      (res[1] || []).forEach(function(row){
+        var d = row.data || {};
+        var conv = String(d.conv || (String(row.id).match(/^ASH-(\d+)-/) || [])[1] || '');
+        if (conv) pending[conv] = {id:row.id, at:Number(d.at || row.at || 0), reason:d.reason || ''};
+      });
+      (res[2] || []).forEach(function(row){
+        var d = row.data || {};
+        var conv = String(d.conv || (String(row.id).match(/^ASDONE-(\d+)-/) || [])[1] || '');
+        if (conv) doneMap[conv] = Number(d.at || row.at || 0);
+      });
+      st.map = map; st.pending = pending; st.done = doneMap;
+      renderList();
+      if (st.conv && map[st.conv]) renderThread(map[st.conv]);
+      badge();
+    });
+  }
+
+  function badge(){
+    var n = Object.keys(st.pending).filter(function(c){ return !st.done[c]; }).length;
+    var b = $('asBadge');
+    if (!b) return;
+    if (n > 0){ b.hidden = false; b.textContent = n > 99 ? '99+' : String(n); } else b.hidden = true;
+  }
+
+  function renderList(){
+    var box = $('asList');
+    if (!box) return;
+    var list = Object.keys(st.map).map(function(c){ return st.map[c]; });
+    list.forEach(function(x){
+      x.lastAt = x.msgs.length ? x.msgs[x.msgs.length - 1].at : 0;
+      x.last = x.msgs.length ? x.msgs[x.msgs.length - 1].text : '';
+    });
+    if (st.filter === 'wait') list = list.filter(function(x){ return st.pending[x.conv] && !st.done[x.conv]; });
+    if (st.filter === 'done') list = list.filter(function(x){ return !!st.done[x.conv]; });
+    list.sort(function(a,b){ return (b.lastAt || 0) - (a.lastAt || 0); });
+    var sig = JSON.stringify(list.map(function(x){ return [x.conv, x.lastAt, x.last, !!st.pending[x.conv], !!st.done[x.conv]]; }));
+    if (sig === st.sig) return;
+    st.sig = sig;
+    if (!list.length){ box.innerHTML = '<p class="cs-empty">' + (st.filter === 'wait' ? '没有待接入的会话' : '还没有售后会话') + '</p>'; return; }
+    box.innerHTML = list.map(function(x){
+      var flag = st.done[x.conv] ? '<span class="as-flag done">已完成</span>' : (st.pending[x.conv] ? '<span class="as-flag">待接入</span>' : '');
+      return '<button class="as-item" type="button" data-conv="' + esc(x.conv) + '"><b>' + esc(x.name) + flag + '</b>'
+        + '<em>' + esc(String(x.last || '').replace(/\s+/g, ' ').slice(0, 34)) + '</em>'
+        + '<em>' + fmt(x.lastAt) + ' · ' + x.msgs.length + ' 条</em></button>';
+    }).join('');
+    box.querySelectorAll('.as-item').forEach(function(b){
+      b.addEventListener('click', function(){ openConv(b.getAttribute('data-conv')); });
+    });
+  }
+
+  function renderThread(x){
+    var log = $('asLogB');
+    if (!log) return;
+    if (!x || !x.msgs.length){ log.innerHTML = '<p class="cs-empty">这个会话还没有消息</p>'; return; }
+    log.innerHTML = x.msgs.map(function(m){
+      var who = m.from === 'a' ? '售后' : (m.from === 'ai' ? '智能客服' : '用户');
+      var cls = m.from === 'a' ? 'me' : (m.from === 'ai' ? 'ai' : 'them');
+      return '<div class="as-line ' + cls + '"><span class="as-who">' + who + ' · ' + fmt(m.at) + '</span><div class="as-body">' + esc(m.text) + '</div></div>';
+    }).join('');
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function openConv(conv){
+    st.conv = conv;
+    var x = st.map[conv];
+    var peer = $('asPeer');
+    if (peer) peer.textContent = '会话：' + (x ? x.name : conv) + '（' + conv + '）';
+    renderThread(x);
+    var tag = $('asTag');
+    if (tag){
+      if (st.done[conv]){ tag.className = 'as-tag ok'; tag.textContent = '已完成 · ' + fmt(st.done[conv]); }
+      else if (st.pending[conv]){ tag.className = 'as-tag'; tag.textContent = '待接入 · ' + fmt(st.pending[conv].at) + (st.pending[conv].reason ? ' · ' + st.pending[conv].reason.slice(0, 20) : ''); }
+      else { tag.className = 'as-tag ok'; tag.textContent = '智能客服处理中'; }
+    }
+    var take = $('asTake'), done = $('asDone');
+    if (take) take.disabled = !st.pending[conv] || !!st.done[conv];
+    if (done) done.disabled = !!st.done[conv];
+    st.sig = '';
+    renderList();
+  }
+
+  function send(text){
+    var t = String(text || '').trim();
+    if (!t) return;
+    if (!st.conv){ toast('先选择左边一个售后会话'); return; }
+    var at = Date.now();
+    var conv = st.conv;
+    var inp = $('asInputB');
+    if (inp) inp.value = '';
+    post('ASM-' + conv + '-' + at + Math.random().toString(36).slice(2,5), {conv:conv, from:'a', text:t.slice(0,300), at:at, uname:'售后'}, at)
+      .then(function(){
+        if (st.pending[conv] && !st.done[conv]) takeOver(true);
+        return load();
+      })
+      .then(function(){ toast('已回复 ' + conv); }, function(){ toast('发送失败，检查网络'); });
+  }
+
+  function takeOver(silent){
+    var conv = st.conv, p = st.pending[conv];
+    if (!p) return;
+    del(p.id).then(function(ok){
+      delete st.pending[conv];
+      openConv(conv);
+      if (!silent) toast(ok ? '已接入会话，用户的消息会继续在这里' : '接入状态更新失败，重试一次');
+      load();
+    });
+  }
+
+  function markDone(){
+    var conv = st.conv;
+    if (!conv) return;
+    var at = Date.now();
+    post('ASDONE-' + conv + '-' + at, {conv:conv, at:at}, at).then(function(){
+      if (st.pending[conv]) return del(st.pending[conv].id);
+      return true;
+    }).then(function(){
+      delete st.pending[conv];
+      st.done[conv] = at;
+      openConv(conv);
+      toast('已标记完成');
+      load();
+    }, function(){ toast('标记失败，检查网络'); });
+  }
+
+  document.addEventListener('click', function(e){
+    var f = e.target.closest ? e.target.closest('[data-asfilter]') : null;
+    if (f){
+      st.filter = f.getAttribute('data-asfilter');
+      document.querySelectorAll('[data-asfilter]').forEach(function(b){ b.classList.toggle('on', b === f); });
+      st.sig = '';
+      renderList();
+      return;
+    }
+    var r = e.target.closest ? e.target.closest('#asRefresh') : null;
+    if (r){ load().then(function(){ toast('已刷新'); }); return; }
+    var tk = e.target.closest ? e.target.closest('#asTake') : null;
+    if (tk){ takeOver(false); return; }
+    var dn = e.target.closest ? e.target.closest('#asDone') : null;
+    if (dn){ markDone(); return; }
+    var nav = e.target.closest ? e.target.closest('[data-secbtn="after"]') : null;
+    if (nav){ load(); }
+  });
+  var form = $('asFormB');
+  if (form) form.addEventListener('submit', function(e){ e.preventDefault(); send($('asInputB').value); });
+
+  var timer = setInterval(function(){
+    var sec = document.querySelector('[data-sec="after"]');
+    if (!sec || !sec.classList.contains('sec-on') || document.hidden) return;
+    load();
+  }, 12000);
+  setTimeout(load, 2000);
+})();
+</script>
+
+<button class="xx-fab" id="xxUpdFab" type="button" hidden>
+  <span class="xx-fab-dot" aria-hidden="true"></span>
+  <span class="xx-fab-txt"><span class="xx-fab-t" id="xxUpdFabT">发现新版本</span><span class="xx-fab-s" id="xxUpdFabS">点击立即更新</span></span>
+  <span class="xx-fab-x" id="xxUpdFabX" role="button" aria-label="关闭提示">×</span>
+</button>
+<script id="admin-selfupd-js">
+(function(){
+  var N = window.NATIVE || null;
+  var VER = document.documentElement.getAttribute('data-ver') || '';
+  var busy = false, remote = '';
+
+  function $(id){ return document.getElementById(id); }
+  function toast(msg){
+    var el = document.createElement('div');
+    el.textContent = msg;
+    el.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99999;padding:9px 18px;border-radius:999px;'
+      + 'background:rgba(20,26,36,.94);color:#fff;font-size:12.5px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .2s';
+    document.body.appendChild(el);
+    requestAnimationFrame(function(){ el.style.opacity = '1'; });
+    setTimeout(function(){ el.style.opacity = '0'; setTimeout(function(){ el.remove(); }, 220); }, 2000);
+  }
+  function paintState(txt, isNew){
+    var el = $('suState');
+    if (!el) return;
+    el.textContent = txt;
+    el.className = 'su-state' + (isNew ? ' new' : '');
+  }
+  function fabShow(info){
+    var fab = $('xxUpdFab');
+    if (!fab) return;
+    if (info && info.remote && info.remote === VER) return;
+    remote = (info && info.remote) || remote;
+    var t = $('xxUpdFabT'), sub = $('xxUpdFabS');
+    if (t) t.textContent = '发现新版本 v' + remote;
+    if (sub) sub.textContent = '点击立即更新';
+    fab.hidden = false;
+  }
+  function fabHide(){ var f = $('xxUpdFab'); if (f) f.hidden = true; }
+  function setBusy(on, txt){
+    var f = $('xxUpdFab'), t = $('xxUpdFabT'), sub = $('xxUpdFabS');
+    if (f) f.hidden = false;
+    if (t) t.textContent = on ? '更新中，请稍候' : (txt === 'fail' ? '没更新成功' : '发现新版本 v' + remote);
+    if (sub) sub.textContent = on ? '正在下载…' : (txt === 'fail' ? '点击重试' : '点击立即更新');
+    var go = $('suGo');
+    if (go) go.textContent = on ? '正在下载…' : '立即更新并重启';
+  }
+  function run(){
+    if (busy || !N || !N.applyUpdate) return;
+    busy = true;
+    setBusy(true);
+    paintState('正在下载新版后台…', true);
+    N.applyUpdate().then(function(r){
+      paintState('更新完成（v' + (r && r.ver || '') + '），正在重启…', true);
+      var sub = $('xxUpdFabS'); if (sub) sub.textContent = '更新完成，正在重启…';
+    }).catch(function(err){
+      busy = false;
+      var msg = (err && err.message) ? err.message : '网络异常';
+      setBusy(false, 'fail');
+      paintState('更新失败：' + msg.slice(0, 40), false);
+      toast('后台更新失败：' + msg.slice(0, 30));
+    });
+  }
+  function check(manual){
+    if (!N || !N.checkUpdate || busy) return;
+    paintState('正在检查…', false);
+    N.checkUpdate().then(function(info){
+      if (!info || info.error === 'offline'){
+        paintState('当前 v' + VER + ' · 没取到线上版本', false);
+        if (manual) toast('网络不通或线上版本还没放出来，稍后再试');
+        return;
+      }
+      if (info.hasNew){
+        remote = info.remote;
+        fabShow(info);
+        paintState(info.hasNew && info.remote !== VER ? ('有新版本 v' + info.remote + '（当前 v' + VER + '）') : ('当前 v' + VER + ' · 已是最新'), true);
+        if (manual) toast('发现新版本 v' + info.remote);
+      } else {
+        paintState('当前 v' + VER + ' · 已是最新', false);
+        if (manual) toast('已是最新版本 v' + VER);
+      }
+    }).catch(function(){ paintState('当前 v' + VER, false); });
+  }
+
+  document.addEventListener('click', function(e){
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest('#xxUpdFabX')){ fabHide(); e.stopPropagation(); return; }
+    if (e.target.closest('#xxUpdFab')){ run(); return; }
+    if (e.target.closest('#suCheck')){ check(true); return; }
+    if (e.target.closest('#suGo')){ run(); return; }
+  });
+
+  window.__suFabShow = fabShow;
+  if (!N){
+    /* 网页版后台没有自动更新能力，把这张卡片收起来 */
+    var box = document.querySelector('.su-box');
+    if (box) box.style.display = 'none';
+  }
+  if (N){
+    paintState('当前 v' + VER, false);
+    setTimeout(function(){ check(false); }, 3000);
+    setInterval(function(){ if (!document.hidden) check(false); }, 120000);
+    if (N.onUpdateAvailable) N.onUpdateAvailable(function(info){ fabShow(info); });
+  }
+})();
+</script>
+
 </body>
 </html>
