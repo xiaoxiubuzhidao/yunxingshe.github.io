@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1159a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1160a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1945,6 +1945,7 @@ a.dl-entry:active{transform:translateY(0)}
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1160a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">手机端更新独立：后台「手机端更新」单独推送，不影响电脑端；手机上会弹「发现新版本」小条，点一下刷新，点稍后留个小按钮</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1153a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">工号密码下方新增「更新公告」，每次更新都写清改了什么</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1152a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">后台「清空」改为「清理垃圾」：只删空记录，真实订单不会再被误删</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1151a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">后台不再把在线心跳当成订单记录；记录页新增「只看有效」</p></div>
@@ -2223,7 +2224,7 @@ a.dl-entry:active{transform:translateY(0)}
 </div>
 
 <footer class="foot">
-    <span>小修科技 × 宣夜电竞 · 前台提交页 · <b id="footVer">v1159a</b></span>
+    <span>小修科技 × 宣夜电竞 · 前台提交页 · <b id="footVer">v1160a</b></span>
     <span>数据保存在浏览器 localStorage</span>
     <button class="net-check" id="netCheck" type="button">网络自检</button>
   </footer>
@@ -5953,35 +5954,79 @@ a.dl-entry:active{transform:translateY(0)}
 })();
 </script>
 
-<script id="web-update-check">
+<script id="mobile-update-check">
 (function(){
-  var cur = (document.documentElement.getAttribute('data-ver')||'').trim();
-  var bar = null;
-  function show(v){
-    if (bar || !v || v === cur) return;
-    bar = document.createElement('div');
-    bar.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px) scale(.96);z-index:9997;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:18px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 22px 54px -24px rgba(30,40,90,.5),0 1px 0 rgba(255,255,255,.9) inset;border:1px solid rgba(255,255,255,.9);font:600 13px/1.2 inherit;color:#2b3446;opacity:0;transition:all .42s cubic-bezier(.34,1.72,.46,1)';
-    bar.innerHTML = '<span>站长更新了前台 · 最新 v' + v + '</span>';
-    var b = document.createElement('button');
-    b.type = 'button'; b.textContent = '立即刷新';
-    b.style.cssText = 'border:0;border-radius:12px;padding:8px 14px;font:700 12.5px/1 inherit;color:#fff;cursor:pointer;background:linear-gradient(135deg,#a294f8,#63f1ee);transition:transform .3s cubic-bezier(.34,1.72,.46,1)';
-    b.addEventListener('click', function(){ location.reload(); });
-    var x = document.createElement('button');
-    x.type='button'; x.textContent='×';
-    x.style.cssText='border:0;background:transparent;font-size:16px;line-height:1;color:#94a0b6;cursor:pointer;padding:2px 4px';
-    x.addEventListener('click', function(){ bar.remove(); bar=null; });
-    bar.appendChild(b); bar.appendChild(x);
-    document.body.appendChild(bar);
-    requestAnimationFrame(function(){ bar.style.opacity='1'; bar.style.transform='translateX(-50%) translateY(0) scale(1)'; });
+  var SB = 'https://hqohhkfoonsczqrkrrxa.supabase.co';
+  var KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
+  var APPLIED = 'xx-m-applied-ver';
+  var cur = (document.documentElement.getAttribute('data-ver') || '').trim();
+  var applied = '';
+  try{ applied = (localStorage.getItem(APPLIED) || '').trim(); }catch(e){}
+  if (!applied) applied = cur;
+  var bar = null, mini = null;
+
+  function clear(){ if (bar){ bar.remove(); bar = null; } }
+
+  function miniBtn(v){
+    if (mini) return;
+    mini = document.createElement('button');
+    mini.type = 'button';
+    mini.title = '发现新版本 v' + v;
+    mini.style.cssText = 'position:fixed;right:14px;top:calc(66px + env(safe-area-inset-top));z-index:9998;width:44px;height:44px;border:0;'
+      + 'border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 11px/1 inherit;cursor:pointer;'
+      + 'background:linear-gradient(135deg,#3b6bff,#4fc3f7);box-shadow:0 14px 30px -12px rgba(59,107,255,.85);animation:mupdPop .3s cubic-bezier(.34,1.7,.46,1) both';
+    mini.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v9"/><path d="M8 10.4 12 14.4l4-4"/><path d="M5 18h14"/></svg>';
+    mini.addEventListener('click', function(){ clear(); show(v); });
+    document.body.appendChild(mini);
   }
+
+  function show(v){
+    if (bar) return;
+    bar = document.createElement('div');
+    bar.id = 'mUpdBar';
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;'
+      + 'padding:11px 12px 11px 15px;border-radius:16px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);'
+      + 'box-shadow:0 20px 46px -22px rgba(30,40,90,.5),0 1px 0 rgba(255,255,255,.9) inset;border:1px solid rgba(120,150,230,.28);'
+      + 'font:600 12.5px/1.35 inherit;color:#2b3446;opacity:0;transform:translateY(12px);transition:all .34s cubic-bezier(.34,1.6,.46,1)';
+    bar.innerHTML = '<span style="flex:1">发现新版本 <b>v' + v + '</b><br><span style="font-weight:500;color:#7b8698;font-size:11.5px">点「立即更新」刷新到最新</span></span>';
+    var go = document.createElement('button');
+    go.type = 'button'; go.textContent = '立即更新';
+    go.style.cssText = 'border:0;border-radius:11px;padding:9px 13px;font:700 12.5px/1 inherit;color:#fff;cursor:pointer;background:linear-gradient(135deg,#3b6bff,#4fc3f7)';
+    go.addEventListener('click', function(){ apply(v); });
+    var later = document.createElement('button');
+    later.type = 'button'; later.textContent = '稍后';
+    later.style.cssText = 'border:0;border-radius:11px;padding:9px 11px;font:600 12.5px/1 inherit;color:#5a6478;cursor:pointer;background:rgba(120,140,190,.12)';
+    later.addEventListener('click', function(){ clear(); miniBtn(v); });
+    bar.appendChild(go); bar.appendChild(later);
+    document.body.appendChild(bar);
+    requestAnimationFrame(function(){ bar.style.opacity='1'; bar.style.transform='translateY(0)'; });
+  }
+
+  function apply(v){
+    try{ localStorage.setItem(APPLIED, v); }catch(e){}
+    try{ sessionStorage.clear(); }catch(e){}
+    var u = location.pathname + '?v=' + encodeURIComponent(v) + (location.hash || '');
+    location.replace(u);
+  }
+
   function check(){
-    fetch('version.txt?t=' + Date.now(), {cache:'no-store'})
-      .then(function(r){ return r.text(); })
-      .then(function(t){ var v=(t||'').trim(); if (/^[0-9a-z]{3,12}$/i.test(v)) show(v); })
+    fetch(SB + '/rest/v1/submissions?id=eq.DIAG-MOBILE-UPDATE&select=data&apikey=' + encodeURIComponent(KEY), {cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        if (!Array.isArray(rows) || !rows.length) return;
+        var d = rows[0].data || {}, v = String(d.ver || '').trim();
+        if (!/^[0-9a-z]{3,12}$/i.test(v)) return;
+        if (v === applied || v === cur) return;
+        if (!document.getElementById('gate') || document.getElementById('gate').hidden) show(v);
+        else setTimeout(function(){ show(v); }, 4000);
+      })
       .catch(function(){});
   }
-  setTimeout(check, 6000);
-  setInterval(check, 180000);
+  setTimeout(check, 2500);
+  setInterval(check, 60000);
+  var st = document.createElement('style');
+  st.textContent = '@keyframes mupdPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}';
+  document.head.appendChild(st);
 })();
 </script>
 <script id="changelog-js">
