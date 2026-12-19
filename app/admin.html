@@ -774,6 +774,28 @@ label{color:#a9a6c9!important}
 .su-desc{margin:6px 0 10px;font-size:11.5px;line-height:1.7;color:var(--muted,#93a0b8)}
 .su-acts{display:flex;gap:8px;flex-wrap:wrap}
 </style>
+
+<style id="mobile-admin-css">
+  .mob-desc{margin:2px 0 14px;font-size:12.5px;line-height:1.75;color:var(--text-faint)}
+  .mob-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+  .mob-k{position:relative;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09)}
+  [data-theme="light"] .mob-k{background:rgba(255,255,255,.72);border-color:rgba(120,140,190,.16)}
+  .mob-k b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+  .mob-k span{display:block;margin-top:3px;font-size:11.5px;color:var(--text-faint)}
+  .mob-head,.mob-row{display:grid;grid-template-columns:1.15fr 1fr .72fr .72fr .42fr .95fr;gap:8px;align-items:center}
+  .mob-head{padding:0 12px 8px;font-size:11.5px;color:var(--text-faint)}
+  .mob-list{display:grid;gap:7px;max-height:430px;overflow:auto;-webkit-overflow-scrolling:touch}
+  .mob-row{padding:10px 12px;border-radius:12px;font-size:12.5px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+  [data-theme="light"] .mob-row{background:rgba(255,255,255,.66);border-color:rgba(255,255,255,.96)}
+  .mob-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mob-row .mob-dev{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--text-faint)}
+  .mob-ops{display:flex;gap:6px;justify-content:flex-end}
+  .mob-ops button{padding:4px 9px;border-radius:9px;font-size:11.5px;cursor:pointer;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+  [data-theme="light"] .mob-ops button{background:#fff;border-color:rgba(120,140,190,.22)}
+  .mob-ops button:hover{border-color:rgba(162,148,248,.6)}
+  .mob-tip{margin:12px 0 0;font-size:11.5px;line-height:1.7;color:var(--text-faint)}
+  @media (max-width:760px){.mob-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.mob-head{display:none}.mob-row{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
 
@@ -797,6 +819,7 @@ label{color:#a9a6c9!important}
   <button class="rail-item" type="button" data-secbtn="after"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 12.5v-1A7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 7.5 7.5v1"/><rect x="2.6" y="12.4" width="4.2" height="6.2" rx="2.1"/><rect x="17.2" y="12.4" width="4.2" height="6.2" rx="2.1"/><path d="M19.3 18.6v.5a2.3 2.3 0 0 1-2.3 2.3H13"/></svg><span>售后</span><i class="rail-badge" id="asBadge" hidden>0</i></button>
   <button class="rail-item" type="button" data-secbtn="update"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10.4 12 14.4l4-4"/><path d="M4.6 17.4A3 3 0 0 0 7.4 20h9.2a3 3 0 0 0 2.8-2.6"/></svg><span>更新</span></button>
   <button class="rail-item" type="button" data-secbtn="records"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>记录</span></button>
+  <button class="rail-item" type="button" data-secbtn="mobile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.6" width="10" height="18.8" rx="2.4"/><path d="M10.6 5.4h2.8"/><path d="M11 18.4h2"/></svg><span>手机端</span></button>
 </aside>
 
 
@@ -1106,6 +1129,27 @@ label{color:#a9a6c9!important}
     <span>数据来源：云端 submissions 表 + 本机缓存（xiaoxiu-tasks-v1），多设备自动同步</span>
     <span>跨设备迁移可用「导出 / 导入」</span>
   </footer>
+  <section data-sec="mobile" class="board liquid" aria-labelledby="mobTitle">
+    <div class="notice-head">
+      <h2 id="mobTitle">手机端管理</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="notice-state" id="mobCloudState">等待刷新</span>
+        <button class="ghost-btn" id="mobRefresh" type="button">刷新</button>
+        <a class="ghost-btn" id="mobOpen" href="m/index.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">打开手机端页面</a>
+      </div>
+    </div>
+    <p class="mob-desc">手机端和电脑端共用同一个云端库，手机端提交的订单会自动带「手机端」标记。这里集中看：手机端下过多少单、有多少台设备登录过、谁最近登录过，还能一键跳到记录页只看某一台设备的订单。</p>
+    <div class="mob-kpi">
+      <div class="mob-k"><b id="mobOrder">0</b><span>手机端订单</span></div>
+      <div class="mob-k"><b id="mobDevN">0</b><span>登录设备</span></div>
+      <div class="mob-k"><b id="mobToday">0</b><span>今日登录次数</span></div>
+      <div class="mob-k"><b id="mobOnline">0</b><span>45 秒内在线</span></div>
+    </div>
+    <div class="mob-head"><span>账号</span><span>设备号</span><span>首次登录</span><span>最近登录</span><span>次数</span><span style="text-align:right">操作</span></div>
+    <div class="mob-list" id="mobList"><div class="cs-empty">正在读取云端…</div></div>
+    <p class="mob-tip">设备号是手机第一次打开页面时自动生成的标识（M- 开头），清浏览器缓存会变。「看订单」会把记录页的搜索框填成这个账号并只显示手机端订单；「封禁」会跳到封禁页并自动填好账号，确认一下即可生效。</p>
+  </section>
+
   <section data-sec="update" class="board liquid" aria-labelledby="updTitle">
     <div class="notice-head">
       <h2 id="updTitle">前台更新推送</h2>
@@ -1165,7 +1209,7 @@ label{color:#a9a6c9!important}
   };
 
   var tasks = [];
-  var filter = {scene:"all", q:""};
+  var filter = {scene:"all", q:"", mobile:false};
   var lastSignature = "";
   var lastNewId = null;
 
@@ -3337,6 +3381,102 @@ label{color:#a9a6c9!important}
     show(b.getAttribute('data-secbtn'));
   });
   show((location.hash || '#overview').slice(1) || 'overview');
+
+  /* ---------- 手机端管理 ---------- */
+  var MOB = {url:"https://hqohhkfoonsczqrkrrxa.supabase.co", key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
+  function mobQ(sel){ return document.querySelector(sel); }
+  function mobAt(t){
+    var n = Number(t) || 0; if (!n) return "—";
+    var d = new Date(n), p = function(x){ return x < 10 ? "0" + x : "" + x; };
+    return (d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function mobObj(v){
+    if (v && typeof v === "object") return v;
+    try{ return JSON.parse(String(v || "{}")) || {}; }catch(e){ return {}; }
+  }
+  function mobMask(num){
+    num = String(num || ""); if (!num) return "游客";
+    if (num.length <= 6) return num;
+    return num.slice(0, 3) + "***" + num.slice(-3);
+  }
+  function renderMobile(){
+    var listEl = mobQ("#mobList"); if (!listEl) return;
+    var st = mobQ("#mobCloudState"); if (st) st.textContent = "读取中…";
+    var url = MOB.url + "/rest/v1/submissions?select=id,at,data&order=at.desc&limit=400&apikey=" + encodeURIComponent(MOB.key);
+    fetch(url, {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(raw){
+      var rows = raw || [], devs = {}, orderN = 0, todayN = 0, live = {};
+      var online = 0;
+      var d0 = new Date(); d0.setHours(0,0,0,0); var d0t = d0.getTime();
+      rows.forEach(function(r){
+        var id = String(r.id || ""), d = mobObj(r.data), at = Number(r.at) || 0;
+        if (id.indexOf("LOGIN-M-") === 0){
+          var num = String(d.number || d.num || d.user_number || "");
+          var dev = String(d.dev || "");
+          var k = dev + "|" + num;
+          var it = devs[k] || (devs[k] = {num:num, dev:dev, first:at, last:at, n:0});
+          if (at && (!it.first || at < it.first)) it.first = at;
+          if (at > it.last) it.last = at;
+          it.n++;
+          if (at >= d0t) todayN++;
+          return;
+        }
+        if (id.indexOf("ONLINE-") === 0){
+          if (Date.now() - at < 45000 && String(d.dev || "").indexOf("M-") > -1){ live[String(d.dev)] = 1; }
+          return;
+        }
+        if (/^(CBAN|BAN|APPEAL|MSG|ASM|ASH|ASDONE|NOTICE|SITE|CARD|PUB|MUTE|BADWORD|ORDERDONE|CHATLIST|FORM-TEST|JSON-TEST|DIAG)/.test(id)) return;
+        if (d.plat === "mobile" && (d.scene || d.model)) orderN++;
+      });
+      online = Object.keys(live).length;
+      var list = Object.keys(devs).map(function(k){ return devs[k]; }).sort(function(a,b){ return b.last - a.last; });
+      if (mobQ("#mobOrder")) mobQ("#mobOrder").textContent = orderN;
+      if (mobQ("#mobDevN")) mobQ("#mobDevN").textContent = list.length;
+      if (mobQ("#mobToday")) mobQ("#mobToday").textContent = todayN;
+      if (mobQ("#mobOnline")) mobQ("#mobOnline").textContent = online;
+      if (!list.length){
+        listEl.innerHTML = '<div class="cs-empty">还没有手机端登录记录。用手机打开 m/index.html 登录一次，这里就会出现。</div>';
+      } else {
+        listEl.innerHTML = list.slice(0, 60).map(function(d){
+          var nm = String(d.num || "").replace(/"/g, "");
+          return '<div class="mob-row">'
+            + '<span>' + mobMask(nm) + '</span>'
+            + '<span class="mob-dev">' + (d.dev || "—") + '</span>'
+            + '<span>' + mobAt(d.first) + '</span>'
+            + '<span>' + mobAt(d.last) + '</span>'
+            + '<span>' + d.n + ' 次</span>'
+            + '<span class="mob-ops"><button type="button" data-mob-view="' + nm + '">看订单</button>'
+            + '<button type="button" data-mob-ban="' + nm + '">封禁</button></span>'
+            + '</div>';
+        }).join("");
+      }
+      if (st) st.textContent = "共 " + rows.length + " 条云端记录 · " + mobAt(Date.now());
+    }).catch(function(){
+      if (st) st.textContent = "云端读取失败";
+      listEl.innerHTML = '<div class="cs-empty">连不上云端，检查网络后点「刷新」重试。</div>';
+    });
+  }
+  var mobRailBtn = document.querySelector('[data-secbtn="mobile"]');
+  if (mobRailBtn) mobRailBtn.addEventListener("click", function(){ renderMobile(); });
+  if (String(location.hash || "").replace("#","") === "mobile") renderMobile();
+
+  if (mobQ("#mobRefresh")) mobQ("#mobRefresh").addEventListener("click", renderMobile);
+  if (mobQ("#mobList")) mobQ("#mobList").addEventListener("click", function(e){
+    var v = e.target.closest("[data-mob-view]"), b = e.target.closest("[data-mob-ban]");
+    if (v){
+      var num = v.getAttribute("data-mob-view") || "";
+      var mb = mobQ("#mobileBtn");
+      if (mb && mb.getAttribute("aria-pressed") !== "true") mb.click();
+      show("records");
+      var si = mobQ("#searchInput");
+      if (si){ si.value = num; si.dispatchEvent(new Event("input", {bubbles:true})); }
+      return;
+    }
+    if (b){
+      show("ban");
+      var bi = mobQ("#banInput");
+      if (bi){ bi.value = b.getAttribute("data-mob-ban") || ""; try{ bi.focus(); }catch(err){} }
+    }
+  });
 
   /* ---------- 真实数据 ---------- */
   var CLOUD = { url:'https://hqohhkfoonsczqrkrrxa.supabase.co', key:'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu' };
