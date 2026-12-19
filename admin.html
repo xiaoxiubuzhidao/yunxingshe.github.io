@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1156a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1157a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1621,7 +1621,12 @@ label{color:#a9a6c9!important}
       if (!r || !r.id) return;
       var cur = map[r.id];
       if (!cur){ map[r.id] = r; order.push(r.id); }
-      else if (Number(r.at || 0) >= Number(cur.at || 0)) map[r.id] = r;
+      else if (Number(r.at || 0) >= Number(cur.at || 0)){
+        /* 镜像行没有 plat/dev 字段：合并时保留云端来源信息，避免「手机端」筛选失效 */
+        if (!r.plat && cur.plat) r.plat = cur.plat;
+        if (!r.dev && cur.dev) r.dev = cur.dev;
+        map[r.id] = r;
+      }
     }
     (a || []).forEach(put);
     (b || []).forEach(put);
@@ -1814,7 +1819,9 @@ label{color:#a9a6c9!important}
   });
   $$(".filter").forEach(function(btn){
     btn.addEventListener("click", function(){
-      filter.scene = btn.getAttribute("data-filter");
+      var fval = btn.getAttribute("data-filter");
+      if (!fval) return;   /* 「只看有效」「手机端」是独立开关，不参与场景筛选 */
+      filter.scene = fval;
       $$(".filter").forEach(function(b){
         b.setAttribute("aria-pressed", b === btn ? "true" : "false");
       });
