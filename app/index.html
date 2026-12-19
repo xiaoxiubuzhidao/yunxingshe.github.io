@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1156a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1157a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2196,6 +2196,7 @@ body:before{opacity:.13!important}
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1157a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">修面板重叠：开着客服再点申诉/售后/设置，客服面板会自动收起，不会再叠在一起</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1156a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">有新版本不再弹窗：右下角出现「发现新版本」小按钮，点一下自动下载并重启；点「稍后提醒」按钮也留在那里（修复已是最新版也误显示按钮）</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1154a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">设置里新增「账号与安全」查看登录设备；导航新增「售后」，智能客服先答疑，说「转人工」由管理员接入</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1153a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">工号密码下方新增「更新公告」，每次更新都写清改了什么</p></div>
@@ -5273,8 +5274,16 @@ body:before{opacity:.13!important}
     chatFab.addEventListener("click", function(){
       if (!state.account){ openGate(); return; }
       if (banHit(state.account)){ banApply(state.account); return; }
-      chatDock.hidden = !chatDock.hidden;
-      document.body.classList.toggle("chat-open", !chatDock.hidden);
+      var willOpen = chatDock.hidden;
+      if (willOpen){
+        ['myGate','pubGate','appealGate','musicDock','supGate','profile','setGate','asGate'].forEach(function(id){
+          var el = document.getElementById(id);
+          if (el) el.hidden = true;
+        });
+        document.body.classList.remove('pub-open');
+      }
+      chatDock.hidden = !willOpen;
+      document.body.classList.toggle("chat-open", willOpen);
       if (!chatDock.hidden){ chatBusy = false; chatPoll(); }
     });
     $("#chatClose").addEventListener("click", function(){ chatDock.hidden = true; document.body.classList.remove("chat-open"); });
@@ -6265,11 +6274,15 @@ body:before{opacity:.13!important}
 
   /* 左侧导航 */
   function hideOverlays(){
-    ['myGate','pubGate','appealGate','musicDock','supGate','noticeCard','profile'].forEach(function(id){
+    ['myGate','pubGate','appealGate','musicDock','supGate','noticeCard','profile','setGate','asGate'].forEach(function(id){
       var el = document.getElementById(id);
       if (el && el.id !== 'noticeCard') el.hidden = true;
     });
+    var dock = document.getElementById('chatDock'), veil = document.getElementById('chatVeil');
+    if (dock) dock.hidden = true;
+    if (veil) veil.hidden = true;
     document.body.classList.remove('pub-open');
+    document.body.classList.remove('chat-open');
   }
   function click(id){ var el = document.getElementById(id); if (el) el.click(); }
   function scrollToCard(){
@@ -6674,6 +6687,12 @@ body:before{opacity:.13!important}
   var secPane = document.getElementById('setSecPane');
   var listPane = document.getElementById('setList');
 
+  function closeChatPanel(){
+    var d = document.getElementById('chatDock'), v = document.getElementById('chatVeil');
+    if (d) d.hidden = true;
+    if (v) v.hidden = true;
+    document.body.classList.remove('chat-open');
+  }
   function closeSet(){ if (setGate) setGate.hidden = true; if (secPane && listPane){ secPane.hidden = true; listPane.hidden = false; } }
   function renderDevices(rows){
     if (!sdList) return;
@@ -6704,6 +6723,7 @@ body:before{opacity:.13!important}
   }
   if (window.__setOpen === undefined){
     window.__setOpen = function(){
+      closeChatPanel();
       var v = document.getElementById('setVer');
       if (v) v.textContent = 'v' + VER;
       var t = document.getElementById('setThemeVal');
@@ -6829,6 +6849,7 @@ body:before{opacity:.13!important}
 
   if (window.__asOpen === undefined){
     window.__asOpen = function(){
+      closeChatPanel();
       if (asGate){ asGate.hidden = false; asSeen = Date.now(); if (asDot) asDot.hidden = true; }
       if (!conv()){ asSys = ['请先登录再使用售后']; asRender(); return; }
       asLoad();
