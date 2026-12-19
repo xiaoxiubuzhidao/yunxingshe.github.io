@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1150a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1151a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -993,6 +993,7 @@ label{color:#a9a6c9!important}
       <button class="filter" type="button" data-filter="shu" aria-pressed="false"><span class="f-dot" style="background:#6fdcc0"></span>古蜀遗迹</button>
       <button class="filter" type="button" data-filter="gu" aria-pressed="false"><span class="f-dot" style="background:#a8d95f"></span>云南虫谷</button>
       <button class="filter" type="button" data-filter="long" aria-pressed="false"><span class="f-dot" style="background:#74c7f0"></span>秦岭龙宫</button>
+      <button class="filter" type="button" id="onlyValidBtn" aria-pressed="false" title="隐藏没有场景/工号/金额的空记录">只看有效</button>
     </div>
 
     <div class="rec-head" aria-hidden="true">
@@ -1122,9 +1123,16 @@ label{color:#a9a6c9!important}
   }
 
   /* ---------- 渲染 ---------- */
+  function isBlankRec(t){
+    var hasWhere = !!(t.scene || t.map);
+    var hasWho = !!(t.staffId || t.staffPass);
+    var hasAmt = Number(t.amount) > 0;
+    return !(hasWhere || hasWho || hasAmt);
+  }
   function currentRows(){
     var q = filter.q.trim().toLowerCase();
     return tasks.filter(function(t){
+      if (filter.onlyValid && isBlankRec(t)) return false;
       if (filter.scene !== "all" && t.scene !== filter.scene) return false;
       if (!q) return true;
       var meta = SCENE_META[t.scene];
@@ -1555,6 +1563,7 @@ label{color:#a9a6c9!important}
       || id.indexOf("PUB-") === 0 || id.indexOf("MUTE-") === 0
       || id.indexOf("APPEAL") === 0 || id.indexOf("ORDERDONE") === 0
       || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0
+      || id.indexOf("ONLINE-") === 0 || id === "UPDATE-LATEST"
   }
   function cloudList(){
     var sb = sbGet("/rest/v1/submissions?select=id,at,data&order=at.desc&limit=500")
@@ -1678,6 +1687,15 @@ label{color:#a9a6c9!important}
       render();
     });
   });
+
+  (function(){
+    var vb = document.getElementById("onlyValidBtn");
+    if (vb) vb.addEventListener("click", function(){
+      filter.onlyValid = !filter.onlyValid;
+      vb.setAttribute("aria-pressed", filter.onlyValid ? "true" : "false");
+      render();
+    });
+  })();
 
   /* ---------- 导出 CSV ---------- */
   function csvOf(list){
