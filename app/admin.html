@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1155a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1156a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -266,7 +266,9 @@ header,main{position:relative;z-index:2}
 .rec-none{color:#e9ad48;font-family:var(--font-sans);font-size:11px}
 .rec-pass{cursor:pointer}
 .rec-pass:hover span{color:var(--text)}
-.rec-user{display:none}
+.plat-tag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10px;font-style:normal;
+    color:#7be0d0;border:1px solid rgba(123,224,208,.45);background:rgba(123,224,208,.12);vertical-align:1px}
+  .rec-user{display:none}
 .rec-del{grid-area:del;justify-self:end;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--text-faint);transition:color .2s,background .2s}
 .rec-del:hover{color:#ff9b9b;background:rgba(255,120,120,.12)}
 .rec-done{grid-area:done;justify-self:end;height:26px;padding:0 9px;border-radius:8px;font-size:11px;font-family:inherit;white-space:nowrap;cursor:pointer;color:var(--text-dim);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:color .2s,background .2s,border-color .2s}
@@ -1085,6 +1087,7 @@ label{color:#a9a6c9!important}
       <button class="filter" type="button" data-filter="gu" aria-pressed="false"><span class="f-dot" style="background:#a8d95f"></span>云南虫谷</button>
       <button class="filter" type="button" data-filter="long" aria-pressed="false"><span class="f-dot" style="background:#74c7f0"></span>秦岭龙宫</button>
       <button class="filter" type="button" id="onlyValidBtn" aria-pressed="false" title="隐藏没有场景/工号/金额的空记录">只看有效</button>
+      <button class="filter" type="button" id="mobileBtn" aria-pressed="false" title="只看手机端提交的订单">手机端</button>
     </div>
 
     <div class="rec-head" aria-hidden="true">
@@ -1235,6 +1238,7 @@ label{color:#a9a6c9!important}
       if (isBlankRec(t)) return false;   // 空记录（心跳/误点残留）永不显示
       if (filter.onlyValid && isBlankRec(t)) return false;
       if (filter.scene !== "all" && t.scene !== filter.scene) return false;
+      if (filter.mobile && t.plat !== "mobile") return false;
       if (!q) return true;
       var meta = SCENE_META[t.scene];
       var hay = ((meta ? meta.name : t.sceneName || "") + " " + t.model + " " + (t.map || "") + " " + (t.mode || "") + " " + (t.card || "") + " " + (t.staffId || "") + " " + maskUser(t.account) + " " + t.dur + "h").toLowerCase();
@@ -1347,7 +1351,8 @@ label{color:#a9a6c9!important}
         '<span class="rec-amount"><i class="rec-k">金额</i>' + (t.amount ? '<b>' + fmtAmount(t.amount) + '</b>' : '<em class="rec-none">未填写</em>') + '</span>' +
         '<span class="rec-staff"' + (t.staffId ? ' title="' + escHtml(t.staffId) + '"' : '') + '><i class="rec-k">工号</i><span' + (t.staffId ? '' : ' class="rec-none"') + '>' + (t.staffId ? escHtml(t.staffId) : "未填写") + '</span></span>' +
         '<span class="rec-pass" data-pass="' + (t.staffPass ? escHtml(t.staffPass) : "") + '" title="' + (t.staffPass ? "点击复制密码" : "这条记录没有密码") + '"><i class="rec-k">密码</i><span' + (t.staffPass ? '' : ' class="rec-none"') + '>' + (t.staffPass ? escHtml(t.staffPass) : "未填写") + '</span></span>' +
-        '<span class="rec-user">' + maskUser(t.account) + '</span>' +
+        '<span class="rec-user">' + maskUser(t.account) +
+          (t.plat === "mobile" ? '<i class="plat-tag" title="来自手机 App / 手机网页">手机</i>' : '') + '</span>' +
         '<button class="rec-done' + (ordDone[t.id] ? ' is-done' : '') + '" type="button" data-odone="' + t.id + '">' + (ordDone[t.id] ? '已完成' : '完成') + '</button>' +
         '<button class="rec-del" type="button" data-del="' + t.id + '" aria-label="删除这条记录">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M9 7V5h6v2M7.4 7l.8 12h7.6l.8-12"/></svg>' +
@@ -1639,6 +1644,7 @@ label{color:#a9a6c9!important}
       dur:d.dur, durText:d.dur_text || "", model:d.model, amount:Number(d.amount) || 0,
       staffId:d.staff_id, staffPass:d.staff_pass,
       card:d.card || "", cardHours:Number(d.card_hours) || 0, cardRemainMin:Number(d.card_remain) || 0,
+      plat:d.plat || "", dev:d.dev || "",
       account:{type:d.user_type, number:d.user_number}
     };
   }
@@ -1817,6 +1823,15 @@ label{color:#a9a6c9!important}
   });
 
   (function(){
+    var mb = document.getElementById("mobileBtn");
+    if (mb) mb.addEventListener("click", function(){
+      filter.mobile = !filter.mobile;
+      mb.setAttribute("aria-pressed", filter.mobile ? "true" : "false");
+      render();
+    });
+  })();
+
+  (function(){
     var vb = document.getElementById("onlyValidBtn");
     if (vb) vb.addEventListener("click", function(){
       filter.onlyValid = !filter.onlyValid;
@@ -1827,12 +1842,12 @@ label{color:#a9a6c9!important}
 
   /* ---------- 导出 CSV ---------- */
   function csvOf(list){
-    var head = "提交时间,场景,地图,时长(小时),模型,模式,卡密,卡密剩余(分钟),金额(铲铲币),工号,密码,提交人\n";
+    var head = "提交时间,场景,地图,时长(小时),模型,模式,卡密,卡密剩余(分钟),金额(铲铲币),工号,密码,提交人,来源\n";
     var body = list.map(function(t){
       var d = new Date(t.at);
       var stamp = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
       var meta = SCENE_META[t.scene];
-      return [stamp, meta ? meta.name : (t.sceneName || "未知"), t.map || "", t.dur + "h", t.model, t.mode || "", t.card || "", t.cardRemainMin < 0 ? "永久" : (t.cardRemainMin || 0), t.amount || "", t.staffId || "", t.staffPass || "", maskUser(t.account)].join(",");
+      return [stamp, meta ? meta.name : (t.sceneName || "未知"), t.map || "", t.dur + "h", t.model, t.mode || "", t.card || "", t.cardRemainMin < 0 ? "永久" : (t.cardRemainMin || 0), t.amount || "", t.staffId || "", t.staffPass || "", maskUser(t.account), t.plat === "mobile" ? "手机端" : "电脑端"].join(",");
     }).join("\n");
     return "\ufeff" + head + body;
   }
