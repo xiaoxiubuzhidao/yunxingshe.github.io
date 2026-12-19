@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1152a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1153a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -712,6 +712,41 @@ label{color:#a9a6c9!important}
 .rec-item,.card-item,.pub-item,.ap-item{background:rgba(18,15,40,.66)!important;border:1px solid rgba(124,112,255,.18)!important;border-radius:14px!important}
 .toast{background:linear-gradient(135deg,rgba(59,107,255,.95),rgba(79,195,247,.95))!important;color:#fff!important}
 </style>
+<style id="after-sales-admin-css">
+.rail-badge{position:absolute;top:6px;right:10px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:#f0533f;color:#fff;
+  font-size:10px;font-style:normal;font-weight:800;line-height:16px;text-align:center;box-shadow:0 2px 6px rgba(240,83,63,.5)}
+.rail-item{position:relative}
+.as-cols{display:grid;grid-template-columns:300px 1fr;gap:14px;margin-top:12px;min-height:460px}
+.as-col-l{display:flex;flex-direction:column;gap:8px;min-width:0}
+.as-col-r{display:flex;flex-direction:column;gap:8px;min-width:0}
+.as-tabs{display:flex;gap:6px}
+.as-tabs .ghost-btn{height:28px;font-size:11.5px;padding:0 10px}
+.as-tabs .ghost-btn.on{background:rgba(162,148,248,.2);border-color:rgba(162,148,248,.55);color:inherit}
+.as-ops{display:flex;align-items:center;gap:8px}
+.as-ops .ghost-btn{height:28px;font-size:11.5px;padding:0 12px}
+.as-ops .ghost-btn[disabled]{opacity:.45;cursor:not-allowed}
+.as-tag{font-size:11.5px;font-weight:700;color:#f5a623}
+.as-tag.ok{color:#3ecf8e}
+.as-item{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);color:inherit;font-family:inherit;cursor:pointer}
+.as-item:hover{border-color:rgba(162,148,248,.45)}
+.as-item[aria-pressed="true"]{background:rgba(162,148,248,.16);border-color:rgba(162,148,248,.55)}
+.as-item b{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.as-item em{display:block;margin-top:3px;font-style:normal;font-size:11px;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-flag{font-size:9.5px;padding:1px 5px;border-radius:5px;background:#f0533f;color:#fff;font-weight:800}
+.as-flag.done{background:rgba(62,207,142,.22);color:#3ecf8e}
+.as-log{flex:1 1 auto;min-height:240px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;
+  background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.08)}
+[data-theme="light"] .as-log{background:rgba(16,24,32,.04);border-color:rgba(16,24,32,.08)}
+.as-line{display:flex;flex-direction:column;gap:3px;max-width:76%}
+.as-line.me{align-self:flex-end;align-items:flex-end}
+.as-who{font-size:10px;color:var(--text-faint);padding:0 4px}
+.as-body{padding:8px 11px;border-radius:12px;font-size:12.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.09)}
+.as-line.me .as-body{background:linear-gradient(135deg,#7a68f0,#5a4bd6);border-color:transparent;color:#fff}
+.as-line.ai .as-body{background:rgba(18,179,166,.14);border:1px dashed rgba(18,179,166,.4)}
+@media (max-width:900px){.as-cols{grid-template-columns:1fr}.as-log{max-height:44vh}}
+</style>
 </head>
 <body>
 
@@ -732,6 +767,7 @@ label{color:#a9a6c9!important}
   <button class="rail-item" type="button" data-secbtn="ap"><svg viewBox="0 0 24 24"><path d="M12 3.5 5 6.4v5.2c0 4.4 2.9 8 7 9.4 4.1-1.4 7-5 7-9.4V6.4L12 3.5Z"/><path d="M12 8.6v4.2"/><path d="M12 15.8h.01"/></svg><span>申诉</span></button>
   <button class="rail-item" type="button" data-secbtn="bw"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg><span>违禁词</span></button>
   <button class="rail-item" type="button" data-secbtn="cs"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z"/></svg><span>客服</span></button>
+  <button class="rail-item" type="button" data-secbtn="after"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 12.5v-1A7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 7.5 7.5v1"/><rect x="2.6" y="12.4" width="4.2" height="6.2" rx="2.1"/><rect x="17.2" y="12.4" width="4.2" height="6.2" rx="2.1"/><path d="M19.3 18.6v.5a2.3 2.3 0 0 1-2.3 2.3H13"/></svg><span>售后</span><i class="rail-badge" id="asBadge" hidden>0</i></button>
   <button class="rail-item" type="button" data-secbtn="update"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10.4 12 14.4l4-4"/><path d="M4.6 17.4A3 3 0 0 0 7.4 20h9.2a3 3 0 0 0 2.8-2.6"/></svg><span>更新</span></button>
   <button class="rail-item" type="button" data-secbtn="records"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>记录</span></button>
 </aside>
@@ -954,6 +990,36 @@ label{color:#a9a6c9!important}
         <form class="cs-form" id="csForm" autocomplete="off">
           <input id="csInput" maxlength="300" placeholder="输入要发送的内容…">
           <button class="ghost-btn" type="submit">发送</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section data-sec="after" class="board liquid" aria-labelledby="asTitleB">
+    <div class="notice-head">
+      <div><h2 id="asTitleB">售后管理</h2><span class="notice-state" id="asState">前台「售后」进来先由智能客服答复；用户说「转人工」后会标为待接入</span></div>
+      <button class="ghost-btn" id="asRefresh" type="button">刷新</button>
+    </div>
+    <div class="as-cols">
+      <div class="as-col-l">
+        <div class="as-tabs">
+          <button class="ghost-btn on" type="button" data-asfilter="all">全部</button>
+          <button class="ghost-btn" type="button" data-asfilter="wait">待接入</button>
+          <button class="ghost-btn" type="button" data-asfilter="done">已完成</button>
+        </div>
+        <div class="cs-list" id="asList"><p class="cs-empty">还没有售后会话</p></div>
+      </div>
+      <div class="as-col-r">
+        <div class="cs-peer" id="asPeer">未选择会话</div>
+        <div class="as-ops">
+          <button class="ghost-btn" id="asTake" type="button" disabled>接入会话</button>
+          <button class="ghost-btn" id="asDone" type="button" disabled>标记完成</button>
+          <span class="as-tag" id="asTag"></span>
+        </div>
+        <div class="cs-log" id="asLogB"><p class="cs-empty">点左边会话查看完整记录</p></div>
+        <form class="cs-form" id="asFormB" autocomplete="off">
+          <input id="asInputB" maxlength="300" placeholder="以售后身份回复用户…">
+          <button class="ghost-btn" type="submit" id="asSendB">发送</button>
         </form>
       </div>
     </div>
@@ -1564,6 +1630,7 @@ label{color:#a9a6c9!important}
       || id.indexOf("APPEAL") === 0 || id.indexOf("ORDERDONE") === 0
       || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0
       || id.indexOf("ONLINE-") === 0 || id === "UPDATE-LATEST"
+      || id.indexOf("ASM-") === 0 || id.indexOf("ASH-") === 0 || id.indexOf("ASDONE-") === 0 || id.indexOf("LOGIN-") === 0
   }
   function cloudList(){
     var sb = sbGet("/rest/v1/submissions?select=id,at,data&order=at.desc&limit=500")
@@ -3347,5 +3414,210 @@ label{color:#a9a6c9!important}
   });
 })();
 </script>
+<script id="after-sales-admin-js">
+(function(){
+  var C = {url:'https://hqohhkfoonsczqrkrrxa.supabase.co', key:'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu'};
+  var H = {'apikey':C.key, 'Authorization':'Bearer ' + C.key, 'Content-Type':'application/json'};
+  var st = {conv:'', filter:'all', map:{}, pending:{}, done:{}, sig:''};
+
+  function $(id){ return document.getElementById(id); }
+  function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function fmt(ts){
+    var d = new Date(Number(ts) || 0);
+    return p2(d.getMonth()+1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function toast(msg){
+    var el = document.createElement('div');
+    el.textContent = msg;
+    el.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99999;padding:9px 18px;border-radius:999px;'
+      + 'background:rgba(20,26,36,.94);color:#fff;font-size:12.5px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .2s';
+    document.body.appendChild(el);
+    requestAnimationFrame(function(){ el.style.opacity = '1'; });
+    setTimeout(function(){ el.style.opacity = '0'; setTimeout(function(){ el.remove(); }, 220); }, 2000);
+  }
+  function get(path){
+    return fetch(C.url + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'apikey=' + encodeURIComponent(C.key), {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
+  }
+  function post(id, data, at){
+    return fetch(C.url + '/rest/v1/submissions', {
+      method:'POST', headers:H, body:JSON.stringify({id:id, at:Number(at), data:data})
+    }).then(function(r){ if (r.ok || r.status === 409) return true; throw new Error('post ' + r.status); });
+  }
+  function del(id){
+    return fetch(C.url + '/rest/v1/submissions?id=eq.' + encodeURIComponent(id), {method:'DELETE', headers:H})
+      .then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
+
+  function load(){
+    var asm = get('/rest/v1/submissions?id=like.ASM-*&select=id,at,data&order=at.asc&limit=600');
+    var ash = get('/rest/v1/submissions?id=like.ASH-*&select=id,at,data&order=at.desc&limit=200');
+    var done = get('/rest/v1/submissions?id=like.ASDONE-*&select=id,at,data&order=at.desc&limit=200');
+    return Promise.all([asm, ash, done]).then(function(res){
+      var map = {}, pending = {}, doneMap = {};
+      (res[0] || []).forEach(function(row){
+        var d = row.data || {};
+        var conv = String(d.conv || (String(row.id).match(/^ASM-(\d+)-/) || [])[1] || '');
+        if (!conv) return;
+        if (!map[conv]) map[conv] = {conv:conv, name:d.uname || ('QQ/手机 ' + conv), msgs:[]};
+        var t = String(d.text || '');
+        if (t) map[conv].msgs.push({from:d.from || 'u', text:t, at:Number(d.at || row.at || 0)});
+        if (d.uname) map[conv].name = d.uname;
+      });
+      (res[1] || []).forEach(function(row){
+        var d = row.data || {};
+        var conv = String(d.conv || (String(row.id).match(/^ASH-(\d+)-/) || [])[1] || '');
+        if (conv) pending[conv] = {id:row.id, at:Number(d.at || row.at || 0), reason:d.reason || ''};
+      });
+      (res[2] || []).forEach(function(row){
+        var d = row.data || {};
+        var conv = String(d.conv || (String(row.id).match(/^ASDONE-(\d+)-/) || [])[1] || '');
+        if (conv) doneMap[conv] = Number(d.at || row.at || 0);
+      });
+      st.map = map; st.pending = pending; st.done = doneMap;
+      renderList();
+      if (st.conv && map[st.conv]) renderThread(map[st.conv]);
+      badge();
+    });
+  }
+
+  function badge(){
+    var n = Object.keys(st.pending).filter(function(c){ return !st.done[c]; }).length;
+    var b = $('asBadge');
+    if (!b) return;
+    if (n > 0){ b.hidden = false; b.textContent = n > 99 ? '99+' : String(n); } else b.hidden = true;
+  }
+
+  function renderList(){
+    var box = $('asList');
+    if (!box) return;
+    var list = Object.keys(st.map).map(function(c){ return st.map[c]; });
+    list.forEach(function(x){
+      x.lastAt = x.msgs.length ? x.msgs[x.msgs.length - 1].at : 0;
+      x.last = x.msgs.length ? x.msgs[x.msgs.length - 1].text : '';
+    });
+    if (st.filter === 'wait') list = list.filter(function(x){ return st.pending[x.conv] && !st.done[x.conv]; });
+    if (st.filter === 'done') list = list.filter(function(x){ return !!st.done[x.conv]; });
+    list.sort(function(a,b){ return (b.lastAt || 0) - (a.lastAt || 0); });
+    var sig = JSON.stringify(list.map(function(x){ return [x.conv, x.lastAt, x.last, !!st.pending[x.conv], !!st.done[x.conv]]; }));
+    if (sig === st.sig) return;
+    st.sig = sig;
+    if (!list.length){ box.innerHTML = '<p class="cs-empty">' + (st.filter === 'wait' ? '没有待接入的会话' : '还没有售后会话') + '</p>'; return; }
+    box.innerHTML = list.map(function(x){
+      var flag = st.done[x.conv] ? '<span class="as-flag done">已完成</span>' : (st.pending[x.conv] ? '<span class="as-flag">待接入</span>' : '');
+      return '<button class="as-item" type="button" data-conv="' + esc(x.conv) + '"><b>' + esc(x.name) + flag + '</b>'
+        + '<em>' + esc(String(x.last || '').replace(/\s+/g, ' ').slice(0, 34)) + '</em>'
+        + '<em>' + fmt(x.lastAt) + ' · ' + x.msgs.length + ' 条</em></button>';
+    }).join('');
+    box.querySelectorAll('.as-item').forEach(function(b){
+      b.addEventListener('click', function(){ openConv(b.getAttribute('data-conv')); });
+    });
+  }
+
+  function renderThread(x){
+    var log = $('asLogB');
+    if (!log) return;
+    if (!x || !x.msgs.length){ log.innerHTML = '<p class="cs-empty">这个会话还没有消息</p>'; return; }
+    log.innerHTML = x.msgs.map(function(m){
+      var who = m.from === 'a' ? '售后' : (m.from === 'ai' ? '智能客服' : '用户');
+      var cls = m.from === 'a' ? 'me' : (m.from === 'ai' ? 'ai' : 'them');
+      return '<div class="as-line ' + cls + '"><span class="as-who">' + who + ' · ' + fmt(m.at) + '</span><div class="as-body">' + esc(m.text) + '</div></div>';
+    }).join('');
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function openConv(conv){
+    st.conv = conv;
+    var x = st.map[conv];
+    var peer = $('asPeer');
+    if (peer) peer.textContent = '会话：' + (x ? x.name : conv) + '（' + conv + '）';
+    renderThread(x);
+    var tag = $('asTag');
+    if (tag){
+      if (st.done[conv]){ tag.className = 'as-tag ok'; tag.textContent = '已完成 · ' + fmt(st.done[conv]); }
+      else if (st.pending[conv]){ tag.className = 'as-tag'; tag.textContent = '待接入 · ' + fmt(st.pending[conv].at) + (st.pending[conv].reason ? ' · ' + st.pending[conv].reason.slice(0, 20) : ''); }
+      else { tag.className = 'as-tag ok'; tag.textContent = '智能客服处理中'; }
+    }
+    var take = $('asTake'), done = $('asDone');
+    if (take) take.disabled = !st.pending[conv] || !!st.done[conv];
+    if (done) done.disabled = !!st.done[conv];
+    st.sig = '';
+    renderList();
+  }
+
+  function send(text){
+    var t = String(text || '').trim();
+    if (!t) return;
+    if (!st.conv){ toast('先选择左边一个售后会话'); return; }
+    var at = Date.now();
+    var conv = st.conv;
+    var inp = $('asInputB');
+    if (inp) inp.value = '';
+    post('ASM-' + conv + '-' + at + Math.random().toString(36).slice(2,5), {conv:conv, from:'a', text:t.slice(0,300), at:at, uname:'售后'}, at)
+      .then(function(){
+        if (st.pending[conv] && !st.done[conv]) takeOver(true);
+        return load();
+      })
+      .then(function(){ toast('已回复 ' + conv); }, function(){ toast('发送失败，检查网络'); });
+  }
+
+  function takeOver(silent){
+    var conv = st.conv, p = st.pending[conv];
+    if (!p) return;
+    del(p.id).then(function(ok){
+      delete st.pending[conv];
+      openConv(conv);
+      if (!silent) toast(ok ? '已接入会话，用户的消息会继续在这里' : '接入状态更新失败，重试一次');
+      load();
+    });
+  }
+
+  function markDone(){
+    var conv = st.conv;
+    if (!conv) return;
+    var at = Date.now();
+    post('ASDONE-' + conv + '-' + at, {conv:conv, at:at}, at).then(function(){
+      if (st.pending[conv]) return del(st.pending[conv].id);
+      return true;
+    }).then(function(){
+      delete st.pending[conv];
+      st.done[conv] = at;
+      openConv(conv);
+      toast('已标记完成');
+      load();
+    }, function(){ toast('标记失败，检查网络'); });
+  }
+
+  document.addEventListener('click', function(e){
+    var f = e.target.closest ? e.target.closest('[data-asfilter]') : null;
+    if (f){
+      st.filter = f.getAttribute('data-asfilter');
+      document.querySelectorAll('[data-asfilter]').forEach(function(b){ b.classList.toggle('on', b === f); });
+      st.sig = '';
+      renderList();
+      return;
+    }
+    var r = e.target.closest ? e.target.closest('#asRefresh') : null;
+    if (r){ load().then(function(){ toast('已刷新'); }); return; }
+    var tk = e.target.closest ? e.target.closest('#asTake') : null;
+    if (tk){ takeOver(false); return; }
+    var dn = e.target.closest ? e.target.closest('#asDone') : null;
+    if (dn){ markDone(); return; }
+    var nav = e.target.closest ? e.target.closest('[data-secbtn="after"]') : null;
+    if (nav){ load(); }
+  });
+  var form = $('asFormB');
+  if (form) form.addEventListener('submit', function(e){ e.preventDefault(); send($('asInputB').value); });
+
+  var timer = setInterval(function(){
+    var sec = document.querySelector('[data-sec="after"]');
+    if (!sec || !sec.classList.contains('sec-on') || document.hidden) return;
+    load();
+  }, 12000);
+  setTimeout(load, 2000);
+})();
+</script>
+
 </body>
 </html>

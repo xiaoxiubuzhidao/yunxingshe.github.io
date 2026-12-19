@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1153a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1154a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1952,6 +1952,53 @@ body:before{opacity:.13!important}
   @keyframes chatSheetUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 }
 </style>
+<style id="after-sales-css">
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.set-list{display:grid;gap:9px;margin-top:14px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 14px;border-radius:14px;
+  border:1px solid rgba(20,40,60,.09);background:rgba(255,255,255,.6);font-family:inherit;text-align:left;cursor:pointer}
+[data-theme="dark"] .set-row{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.09)}
+.set-row.static{cursor:default}
+.set-row:hover{filter:brightness(1.02)}
+.sr-k{display:block;font-size:13.5px;font-weight:700;color:var(--text)}
+.sr-k em{display:block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:500;color:var(--text-faint,#8a97a6)}
+.set-row i{font-style:normal;font-size:16px;color:var(--text-faint,#8a97a6)}
+.set-pane{margin-top:14px}
+.sp-title{font-size:13.5px}
+.set-hint{margin:8px 0 10px;font-size:11.5px;line-height:1.6;color:var(--text-faint,#8a97a6)}
+.sd-list{display:grid;gap:8px;max-height:300px;overflow:auto}
+.sd-item{padding:10px 12px;border-radius:12px;background:rgba(18,179,166,.06);border:1px solid rgba(18,179,166,.16)}
+[data-theme="dark"] .sd-item{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.09)}
+.sd-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.sd-dev{font-size:12px;font-weight:800;color:#12b3a6;font-family:ui-monospace,Menlo,monospace}
+[data-theme="dark"] .sd-dev{color:#63f1ee}
+.sd-now{font-size:10px;padding:1px 6px;border-radius:6px;background:#12b3a6;color:#fff;font-weight:700}
+.sd-meta{font-size:11.5px;line-height:1.6;color:var(--text-soft,#4a5a68)}
+[data-theme="dark"] .sd-meta{color:#a9b7c4}
+.sd-empty{margin:6px 0;font-size:12px;color:var(--text-faint,#8a97a6)}
+.as-card{position:relative;width:min(520px,calc(100vw - 40px));height:min(660px,calc(100vh - 110px));display:flex;flex-direction:column;
+  background:rgba(248,250,253,.97);border-radius:22px;border:1px solid rgba(20,40,60,.10);box-shadow:0 30px 80px -30px rgba(6,20,30,.6);
+  padding:16px 18px 14px;animation:asIn .3s cubic-bezier(.22,1.2,.36,1) both}
+[data-theme="dark"] .as-card{background:rgba(15,20,28,.97);border-color:rgba(255,255,255,.10)}
+@keyframes asIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.as-sub{display:block;margin-top:3px;font-size:11px;color:var(--text-faint,#8a97a6)}
+.as-chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 10px}
+.as-chip{height:28px;padding:0 11px;border-radius:999px;border:1px solid rgba(18,179,166,.35);background:rgba(18,179,166,.08);
+  color:#0f9d92;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+[data-theme="dark"] .as-chip{color:#63f1ee;border-color:rgba(99,241,238,.3);background:rgba(99,241,238,.08)}
+.as-log{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:4px 2px 8px}
+.as-row{display:flex}.as-row.me{justify-content:flex-end}
+.as-bub{max-width:82%;padding:9px 12px;border-radius:13px;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.as-row.them .as-bub{background:rgba(20,40,60,.06);border:1px solid rgba(20,40,60,.08);color:var(--text)}
+[data-theme="dark"] .as-row.them .as-bub{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.09)}
+.as-row.me .as-bub{background:linear-gradient(135deg,#12b3a6,#0d9a8f);color:#fff}
+.as-row.ai .as-bub{background:rgba(18,179,166,.10);border:1px dashed rgba(18,179,166,.35);color:var(--text)}
+.as-sys{margin:2px auto;font-size:11px;color:var(--text-faint,#8a97a6);text-align:center}
+@media (max-width:560px){
+  .as-card{width:100%;height:min(86vh,720px);border-radius:20px 20px 0 0;align-self:flex-end}
+  .gate:has(.as-card){align-items:flex-end;padding:0}
+}
+</style>
 </head>
 <body>
 
@@ -1973,6 +2020,7 @@ body:before{opacity:.13!important}
   <button class="rail-item" type="button" data-rail="notice"><svg viewBox="0 0 24 24"><path d="M4 9.5v5a2 2 0 0 0 2 2h1.4L12 20V4L7.4 7.5H6a2 2 0 0 0-2 2Z"/><path d="M16 9c1.3 1 1.3 5 0 6"/></svg><span>公告</span></button>
   <button class="rail-item" type="button" data-rail="chat"><svg viewBox="0 0 24 24"><path d="M20.5 11.8c0 3.8-3.8 6.9-8.5 6.9-1 0-2-.1-2.9-.4L4.6 20l1.3-3.5C4.6 15 3.5 13.5 3.5 11.8 3.5 8 7.3 4.9 12 4.9s8.5 3.1 8.5 6.9Z"/></svg><span>聊天</span></button>
   <button class="rail-item" type="button" data-rail="cs"><svg viewBox="0 0 24 24"><path d="M4.5 13v-1.5a7.5 7.5 0 0 1 15 0V13"/><rect x="2.8" y="12.6" width="4.4" height="6.4" rx="2.2"/><rect x="16.8" y="12.6" width="4.4" height="6.4" rx="2.2"/><path d="M19 19v.6a2.4 2.4 0 0 1-2.4 2.4H13"/></svg><span>客服</span><i class="rail-dot" id="csDot" aria-hidden="true"></i></button>
+  <button class="rail-item" type="button" data-rail="after"><svg viewBox="0 0 24 24"><path d="M4.5 12.5v-1A7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 7.5 7.5v1"/><rect x="2.6" y="12.4" width="4.2" height="6.2" rx="2.1"/><rect x="17.2" y="12.4" width="4.2" height="6.2" rx="2.1"/><path d="M19.3 18.6v.5a2.3 2.3 0 0 1-2.3 2.3H13"/></svg><span>售后</span><i class="rail-dot" id="asDot" hidden aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="appeal"><svg viewBox="0 0 24 24"><path d="M12 3.5 5 6.4v5.2c0 4.4 2.9 8 7 9.4 4.1-1.4 7-5 7-9.4V6.4L12 3.5Z"/><path d="M12 8.6v4.2"/><path d="M12 15.8h.01"/></svg><span>申诉</span></button>
   <button class="rail-item" type="button" data-rail="music"><svg viewBox="0 0 24 24"><path d="M9 18.2V6.5l9-2v11.2"/><circle cx="6.8" cy="18.4" r="2.4"/><circle cx="15.8" cy="15.9" r="2.4"/></svg><span>音乐</span></button>
   <button class="rail-item" type="button" data-rail="setting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/></svg><span>设置</span></button>
@@ -2131,6 +2179,7 @@ body:before{opacity:.13!important}
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1154a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">设置里新增「账号与安全」查看登录设备；导航新增「售后」，智能客服先答疑，说「转人工」由管理员接入</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1153a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">工号密码下方新增「更新公告」，每次更新都写清改了什么</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1152a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">后台「清空」改为「清理垃圾」：只删空记录，真实订单不会再被误删</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1151a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">后台不再把在线心跳当成订单记录；记录页新增「只看有效」</p></div>
@@ -2450,6 +2499,46 @@ body:before{opacity:.13!important}
 </div>
 
 <!-- ===== 个人主页 ===== -->
+<div class="gate" id="setGate" hidden>
+  <div class="gate-veil" aria-hidden="true" data-close="1"></div>
+  <div class="gate-card liquid" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet-head"><h2 class="gate-title" id="setTitle" style="margin:0">设置</h2><button class="chat-close" id="setClose" type="button" aria-label="关闭">×</button></div>
+    <p class="gate-desc">账号、安全与外观</p>
+    <div class="set-list" id="setList">
+      <button class="set-row" id="setSecurity" type="button"><span class="sr-k">账号与安全<em>登录设备 · 登录位置 · 登录时间</em></span><i>›</i></button>
+      <button class="set-row" id="setThemeBtn" type="button"><span class="sr-k">主题<em id="setThemeVal">浅色</em></span><i>›</i></button>
+      <div class="set-row static"><span class="sr-k">当前版本<em id="setVer">v—</em></span></div>
+    </div>
+    <div class="set-pane" id="setSecPane" hidden>
+      <div class="sheet-head"><b class="sp-title">账号与安全</b><button class="ghost-link" id="setBack" type="button">返回</button></div>
+      <p class="set-hint">只记录登录过的设备、所在城市与时间；换设备登录需要先解绑卡密。</p>
+      <div class="sd-list" id="sdList"><p class="sd-empty">正在读取登录设备…</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="gate" id="asGate" hidden>
+  <div class="gate-veil" aria-hidden="true" data-close="1"></div>
+  <div class="as-card liquid" role="dialog" aria-modal="true" aria-labelledby="asTitle">
+    <div class="sheet-head">
+      <div><h2 class="gate-title" id="asTitle" style="margin:0">售后</h2><small class="as-sub" id="asSub">24 小时为你保障 · 先由智能客服接待</small></div>
+      <button class="chat-close" id="asClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="as-chips" id="asChips">
+      <button class="as-chip" type="button" data-q="卡密时间不走了">卡密时间不走</button>
+      <button class="as-chip" type="button" data-q="卡密被封禁了">卡密封禁</button>
+      <button class="as-chip" type="button" data-q="提交后后台没有记录">提交没记录</button>
+      <button class="as-chip" type="button" data-q="超六活动怎么参加">超六活动</button>
+      <button class="as-chip" type="button" data-q="我要转人工">转人工</button>
+    </div>
+    <div class="as-log" id="asLog"><p class="chat-empty">有任何问题直接说，智能客服先帮你判断</p></div>
+    <form class="chat-form" id="asForm" autocomplete="off">
+      <input id="asInput" maxlength="300" placeholder="描述你遇到的问题…">
+      <button type="submit" id="asSendBtn">发送</button>
+    </form>
+  </div>
+</div>
+
 <div class="gate" id="profile" hidden>
   <div class="gate-veil" aria-hidden="true" data-close="1"></div>
   <div class="gate-card liquid" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
@@ -6192,11 +6281,10 @@ body:before{opacity:.13!important}
     },
     music: function(){ click('mxOpen'); },
     setting: function(){
-      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-      var target = document.querySelector('[data-set-theme="' + (cur === 'dark' ? 'light' : 'dark') + '"]');
-      if (target) target.click();
-      try{ localStorage.setItem('xiaoxiu-theme-v1', cur === 'dark' ? 'light' : 'dark'); }catch(e){}
+      var el = document.getElementById('setGate');
+      if (el){ el.hidden = false; if (window.__setOpen) window.__setOpen(); }
     },
+    after: function(){ if (window.__asOpen) window.__asOpen(); },
     admin: function(){ alert('管理后台是独立的软件，请运行「小修科技管理后台」'); }
   };
   if (rail){
@@ -6431,5 +6519,260 @@ body:before{opacity:.13!important}
   });
 })();
 </script>
+<script id="after-sales-js">
+(function(){
+  var CLOUD = {url:"https://hqohhkfoonsczqrkrrxa.supabase.co", key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
+  var CH = {"apikey":CLOUD.key, "Authorization":"Bearer " + CLOUD.key, "Content-Type":"application/json", "Prefer":"return=minimal"};
+  var VER = document.documentElement.getAttribute('data-ver') || '';
+
+  function acct(){
+    try{
+      var a = JSON.parse(localStorage.getItem('xiaoxiu-account-v1') || 'null');
+      if (a && a.account && a.account.number) return a.account;
+      if (a && a.number) return a;
+    }catch(e){}
+    return null;
+  }
+  function conv(){ var a = acct(); return a && a.number ? String(a.number).replace(/\D/g,'') : ''; }
+  function uname(){ var a = acct(); if (!a) return '游客'; return (a.type === 'qq' ? 'QQ ' : '手机 ') + a.number; }
+  function dev(){
+    try{
+      var d = JSON.parse(localStorage.getItem('xiaoxiu-dev-v1') || 'null');
+      if (d && d.id) return String(d.id);
+    }catch(e){}
+    return '';
+  }
+  function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function asToast(msg){
+    if (window.__toast) { try{ return window.__toast(msg); }catch(e){} }
+    var el = document.createElement('div');
+    el.textContent = msg;
+    el.style.cssText = 'position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:999px;'
+      + 'background:rgba(16,24,32,.9);color:#fff;font-size:12.5px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.3);opacity:0;transition:opacity .2s';
+    document.body.appendChild(el);
+    requestAnimationFrame(function(){ el.style.opacity = '1'; });
+    setTimeout(function(){ el.style.opacity = '0'; setTimeout(function(){ el.remove(); }, 240); }, 2200);
+  }
+  function fmt(ts){
+    var d = new Date(Number(ts) || 0);
+    return (d.getMonth()+1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function rowsGet(query){
+    return fetch(CLOUD.url + '/rest/v1/submissions?id=like.' + encodeURIComponent(query) + '&select=id,at,data&order=at.asc&limit=300', {headers:{apikey:CLOUD.key}, cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
+  }
+  function rowPut(id, data, at){
+    return fetch(CLOUD.url + '/rest/v1/submissions', {
+      method:'POST', headers:CH, body:JSON.stringify({id:id, at:Number(at), data:data})
+    }).then(function(r){ if (r.ok || r.status === 409) return true; throw new Error('row ' + r.status); });
+  }
+
+  /* ========== 登录设备 ========== */
+  var K_GEO = 'xiaoxiu-login-geo-v1';
+  function ipGeo(){
+    try{
+      var c = JSON.parse(localStorage.getItem(K_GEO) || 'null');
+      if (c && c.at && Date.now() - c.at < 12*3600*1000) return Promise.resolve(c);
+    }catch(e){}
+    return fetch('https://ipwho.is/?lang=zh-CN', {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        var g = {city:(j && j.success !== false && j.city) ? j.city : '', region:(j && j.region) || '', at:Date.now()};
+        try{ localStorage.setItem(K_GEO, JSON.stringify(g)); }catch(e){}
+        return g;
+      }).catch(function(){ return {city:'', region:'', at:Date.now()}; });
+  }
+  function ensureLoginRow(){
+    var c = conv(), d = dev();
+    if (!c) return Promise.resolve(false);
+    var day = new Date(); day.setHours(0,0,0,0);
+    var id = 'LOGIN-' + c + '-' + (d || 'NODEV') + '-' + Math.floor(day.getTime()/1000);
+    return ipGeo().then(function(g){
+      return rowPut(id, {num:c, name:uname(), dev:d, city:g.city || '', region:g.region || '', at:Date.now(), ver:VER, app:1}, Date.now());
+    }).catch(function(){ return false; });
+  }
+
+  var setGate = document.getElementById('setGate');
+  var sdList = document.getElementById('sdList');
+  var secPane = document.getElementById('setSecPane');
+  var listPane = document.getElementById('setList');
+
+  function closeSet(){ if (setGate) setGate.hidden = true; if (secPane && listPane){ secPane.hidden = true; listPane.hidden = false; } }
+  function renderDevices(rows){
+    if (!sdList) return;
+    var mine = dev();
+    var list = (rows || []).map(function(r){
+      var d = r.data || {};
+      return {dev:d.dev || '', city:d.city || '', region:d.region || '', at:Number(d.at || r.at || 0), ver:d.ver || ''};
+    }).sort(function(a,b){ return b.at - a.at; });
+    var seen = {}, uniq = [];
+    list.forEach(function(x){ var k = x.dev + '|' + x.city; if (!seen[k]){ seen[k] = 1; uniq.push(x); } });
+    if (!uniq.length){ sdList.innerHTML = '<p class="sd-empty">还没有登录记录，登录后会自动记录</p>'; return; }
+    sdList.innerHTML = uniq.map(function(x){
+      var isNow = x.dev && mine && x.dev === mine;
+      return '<div class="sd-item"><div class="sd-top"><b class="sd-dev">' + esc(x.dev || '未知设备') + '</b>' +
+        (isNow ? '<span class="sd-now">当前设备</span>' : '') + '</div>' +
+        '<div class="sd-meta">位置：' + esc(x.city ? (x.region ? x.region + ' · ' : '') + x.city : '未获取到') +
+        '<br>登录时间：' + fmt(x.at) + (x.ver ? ' · ' + esc(x.ver) : '') + '</div></div>';
+    }).join('');
+  }
+  function loadDevices(){
+    var c = conv();
+    if (!sdList) return;
+    if (!c){ sdList.innerHTML = '<p class="sd-empty">请先登录再查看登录设备</p>'; return; }
+    sdList.innerHTML = '<p class="sd-empty">正在读取登录设备…</p>';
+    ensureLoginRow().then(function(){
+      return rowsGet('LOGIN-' + c + '-*');
+    }).then(renderDevices);
+  }
+  if (window.__setOpen === undefined){
+    window.__setOpen = function(){
+      var v = document.getElementById('setVer');
+      if (v) v.textContent = 'v' + VER;
+      var t = document.getElementById('setThemeVal');
+      if (t) t.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '深色' : '浅色';
+      if (secPane) secPane.hidden = true;
+      if (listPane) listPane.hidden = false;
+    };
+  }
+  var setClose = document.getElementById('setClose');
+  if (setClose) setClose.addEventListener('click', closeSet);
+  var setBack = document.getElementById('setBack');
+  if (setBack) setBack.addEventListener('click', function(){ if (secPane) secPane.hidden = true; if (listPane) listPane.hidden = false; });
+  var setSec = document.getElementById('setSecurity');
+  if (setSec) setSec.addEventListener('click', function(){ if (listPane) listPane.hidden = true; if (secPane) secPane.hidden = false; loadDevices(); });
+  var setThemeBtn = document.getElementById('setThemeBtn');
+  if (setThemeBtn) setThemeBtn.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    var target = document.querySelector('[data-set-theme="' + next + '"]');
+    if (target) target.click();
+    var t = document.getElementById('setThemeVal');
+    if (t) t.textContent = next === 'dark' ? '深色' : '浅色';
+  });
+  if (setGate) setGate.addEventListener('click', function(e){ if (e.target && e.target.getAttribute('data-close')) closeSet(); });
+
+  /* ========== 售后 ========== */
+  var asGate = document.getElementById('asGate');
+  var asLog = document.getElementById('asLog');
+  var asForm = document.getElementById('asForm');
+  var asInput = document.getElementById('asInput');
+  var asSub = document.getElementById('asSub');
+  var asDot = document.getElementById('asDot');
+  var asMsgs = [], asBusy = false, asTimer = null, asSys = [], asSeen = 0;
+  function xferKey(){ return 'xiaoxiu-as-xfer-v1'; }
+  function isXfer(){ try{ return !!JSON.parse(localStorage.getItem(xferKey()) || '{}')[conv()]; }catch(e){ return false; } }
+  function setXfer(v){ try{ var o = JSON.parse(localStorage.getItem(xferKey()) || '{}'); o[conv()] = v ? Date.now() : 0; localStorage.setItem(xferKey(), JSON.stringify(o)); }catch(e){} }
+
+  function aiReply(text){
+    var t = String(text || '');
+    if (/转人工|人工|真人|客服接/.test(t)) return null;
+    if (/卡密.*(时间|计时|不走|停止)|时间.*(不走|不动|停止)/.test(t))
+      return '卡密时间是实时扣减的：\n· 超六活动期间（周六 07:00–14:00）会自动暂停，结束后自动恢复，不会少你时间\n· 封禁状态下也会暂停\n如果你看到时间还在走但没法用，把卡密前 8 位发我，我帮你查。需要人工处理可以直接说「转人工」。';
+    if (/封禁|封号|被封/.test(t))
+      return '卡密封禁只有管理员能解封。请把卡密前 8 位发我，说明一下使用情况；你也可以点左侧「申诉」提交卡密申诉。要我现在帮你转人工吗？说「转人工」即可。';
+    if (/提交|记录|后台.*(没有|不显示)/.test(t))
+      return '提交成功后 5–8 秒内后台就会出现。排查顺序：\n1. 看顶部状态是否「云端已连接」\n2. 场景/地图至少选一个，金额必填\n3. 活动期不需要卡密，非活动期必须绑定有效卡密\n还不行就说「转人工」，我让管理员查后台日志。';
+    if (/超六|活动|免卡密/.test(t))
+      return '超六限时活动：每周六 07:00–14:00，全站免卡密，活动期间已绑定的卡密会自动暂停计时。周五 22:00 会提前预告。';
+    if (/退款|未成年/.test(t))
+      return '未成年退款走专门流程：顶部「我的」→「申诉」→ 选「未成年退款」，按向导填监护人和订单信息，审核 1–7 个工作日。需要我转人工跟进可以说「转人工」。';
+    if (/价格|多少钱|收费/.test(t))
+      return '价格按卡密时长走：小时卡 / 天卡 / 月卡 / 永久卡，前台「卡密」面板有购买入口。活动期（周六 07:00–14:00）全站免卡密。';
+    return '收到，我先帮你记下来。为了更快判断，麻烦补充：\n· 你的账号（手机/QQ 后四位）\n· 具体现象和出现时间\n如果希望真人处理，直接说「转人工」，我会通知管理员接入。';
+  }
+  function asRender(){
+    if (!asLog) return;
+    var html = asMsgs.map(function(m){
+      var cls = m.from === 'u' ? 'me' : (m.from === 'ai' ? 'ai' : 'them');
+      return '<div class="as-row ' + cls + '"><div class="as-bub">' + esc(m.text) + '</div></div>';
+    }).join('');
+    html += asSys.map(function(t){ return '<div class="as-sys">' + esc(t) + '</div>'; }).join('');
+    if (!html) html = '<p class="chat-empty">有任何问题直接说，智能客服先帮你判断</p>';
+    asLog.innerHTML = html;
+    asLog.scrollTop = asLog.scrollHeight;
+    if (asSub) asSub.textContent = isXfer() ? '已转人工 · 管理员接入后会在这里回复' : '24 小时为你保障 · 先由智能客服接待';
+  }
+  function asWrite(from, text){
+    var c = conv();
+    if (!c) return Promise.resolve(false);
+    var at = Date.now();
+    var id = 'ASM-' + c + '-' + at + Math.random().toString(36).slice(2,5);
+    var row = {conv:c, from:from, text:String(text), at:at, uname:uname(), dev:dev()};
+    asMsgs.push({from:from, text:String(text), at:at});
+    asRender();
+    return rowPut(id, row, at).catch(function(){ return false; });
+  }
+  function asLoad(){
+    var c = conv();
+    if (!c || asBusy) return;
+    asBusy = true;
+    rowsGet('ASM-' + c + '-*').then(function(rows){
+      asBusy = false;
+      var list = (rows || []).map(function(r){
+        var d = r.data || {};
+        return {from:(d.from || 'u'), text:String(d.text || ''), at:Number(d.at || r.at || 0)};
+      }).filter(function(m){ return m.text; });
+      if (list.length === asMsgs.length && !list.length) return;
+      var prevStaff = 0;
+      asMsgs.forEach(function(m){ if (m.from === 'a') prevStaff = Math.max(prevStaff, m.at); });
+      asMsgs = list;
+      asRender();
+      var last = 0;
+      list.forEach(function(m){ if (m.from === 'a') last = Math.max(last, m.at); });
+      if (last > asSeen && asGate && asGate.hidden){
+        asSeen = last;
+        if (asDot) asDot.hidden = false;
+        asToast('售后客服回复了你');
+      }
+    });
+  }
+  function asSend(text){
+    var t = String(text || '').trim();
+    if (!t) return;
+    if (!conv()){ asToast('请先登录再使用售后'); return; }
+    if (t.length > 300) t = t.slice(0,300);
+    asInput.value = '';
+    var wantHuman = /转人工|人工|真人/.test(t);
+    asWrite('u', t).then(function(){
+      if (wantHuman && !isXfer()){
+        setXfer(true);
+        var c = conv(), at = Date.now();
+        rowPut('ASH-' + c + '-' + at, {conv:c, uname:uname(), num:c, at:at, reason:t.slice(0,60)}, at).catch(function(){});
+        asSys.push('已为你转人工，管理员接入后会在这里回复（24 小时保障）');
+        asRender();
+        asToast('已通知管理员，请稍候');
+        return;
+      }
+      if (isXfer()) return;
+      var reply = aiReply(t);
+      if (reply) setTimeout(function(){ asWrite('ai', reply); }, 420);
+    });
+  }
+
+  if (window.__asOpen === undefined){
+    window.__asOpen = function(){
+      if (asGate){ asGate.hidden = false; asSeen = Date.now(); if (asDot) asDot.hidden = true; }
+      if (!conv()){ asSys = ['请先登录再使用售后']; asRender(); return; }
+      asLoad();
+      if (!asTimer) asTimer = setInterval(function(){ if (asGate && !asGate.hidden && !document.hidden) asLoad(); }, 10000);
+    };
+  }
+  var asClose = document.getElementById('asClose');
+  if (asClose) asClose.addEventListener('click', function(){ if (asGate) asGate.hidden = true; });
+  if (asGate) asGate.addEventListener('click', function(e){ if (e.target && e.target.getAttribute('data-close')) asGate.hidden = true; });
+  if (asForm) asForm.addEventListener('submit', function(e){ e.preventDefault(); asSend(asInput.value); });
+  var chips = document.getElementById('asChips');
+  if (chips) chips.addEventListener('click', function(e){
+    var b = e.target.closest('.as-chip');
+    if (b) asSend(b.getAttribute('data-q'));
+  });
+
+  /* 启动时记录一次登录设备 */
+  setTimeout(function(){ try{ ensureLoginRow(); }catch(e){} }, 3500);
+})();
+</script>
+
 </body>
 </html>
