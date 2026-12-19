@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1151a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1152a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -981,8 +981,8 @@ label{color:#a9a6c9!important}
           导出
         </button>
         <button class="ghost-btn danger" id="clearBtn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7.4 7l.8 12h7.6l.8-12"/></svg>
-          清空
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7.4 7l.8 12h7.6l.8-12M10.5 11v5M13.5 11v5"/></svg>
+          清理垃圾
         </button>
       </div>
       <input id="importFile" type="file" accept="application/json,.json" hidden>
@@ -1764,29 +1764,46 @@ label{color:#a9a6c9!important}
     reader.readAsText(file);
   });
 
-  /* ---------- 清空 ---------- */
+  /* ---------- 清理垃圾：只删空记录/心跳残留，真实订单一律保留 ---------- */
   var clearBtn = $("#clearBtn"), clearArmed = false, clearTimer = null;
   function disarm(){
     clearArmed = false;
     clearBtn.classList.remove("armed");
-    clearBtn.lastChild.textContent = " 清空";
+    clearBtn.lastChild.textContent = " 清理垃圾";
+  }
+  function junkList(){
+    return tasks.filter(function(t){ return isBlankRec(t); });
   }
   clearBtn.addEventListener("click", function(){
+    var junk = junkList();
+    if (!junk.length){
+      toast("没有需要清理的垃圾数据");
+      return;
+    }
     if (!clearArmed){
       clearArmed = true;
       clearBtn.classList.add("armed");
-      clearBtn.lastChild.textContent = " 确认清空";
+      clearBtn.lastChild.textContent = " 确认清理 " + junk.length + " 条";
       clearTimeout(clearTimer);
-      clearTimer = setTimeout(disarm, 2400);
+      clearTimer = setTimeout(disarm, 2600);
       return;
     }
     disarm();
-    tasks = [];
-    writeTasks([]);
+    var ids = junk.map(function(t){ return t.id; });
+    tasks = tasks.filter(function(t){ return ids.indexOf(t.id) < 0; });
+    writeTasks(tasks);
     lastSignature = "";
     render();
-    if (cloudOK) cloudClear().catch(function(){ toast("云端清空失败，本机已清空"); return; });
-    toast("已清空全部记录");
+    var jobs = ids.map(function(id){
+      return cloudDelete(id).catch(function(){
+        return fetch(CLOUD.url + "/rest/v1/submissions?id=eq." + encodeURIComponent(id), {method:"DELETE", headers:CH}).catch(function(){});
+      });
+    });
+    Promise.allSettled(jobs).then(function(res){
+      var bad = res.filter(function(r){ return r.status === "rejected"; }).length;
+      toast(bad ? ("已清理 " + (ids.length - bad) + " 条，另有 " + bad + " 条云端删除失败") : ("已清理 " + ids.length + " 条垃圾数据，真实订单全部保留"));
+      pull(true);
+    });
   });
 
   /* ---------- 皮肤 ---------- */
