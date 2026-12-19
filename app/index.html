@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1139a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1140a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1753,8 +1753,7 @@ html.app .shell{max-width:1040px}
   <button class="rail-item" type="button" data-rail="setting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/></svg><span>设置</span></button>
   <div class="rail-sp"></div>
   <div class="rail-sep"></div>
-  <button class="rail-item" type="button" data-rail="admin"><svg viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="15" rx="3"/><path d="M4 9.5h16M8.5 13.5h3"/></svg><span>后台</span></button>
-</aside>
+  </aside>
 
 <div class="app-splash" id="appSplash">
   <div class="splash-glyph"><span class="g1">小修</span><span class="g2">科技</span></div>
@@ -5955,7 +5954,7 @@ html.app .shell{max-width:1040px}
       if (target) target.click();
       try{ localStorage.setItem('xiaoxiu-theme-v1', cur === 'dark' ? 'light' : 'dark'); }catch(e){}
     },
-    admin: function(){ if (N && N.openAdmin) N.openAdmin(); else window.open('admin.html','_blank'); }
+    admin: function(){ alert('管理后台是独立的软件，请运行「小修科技管理后台」'); }
   };
   if (rail){
     rail.addEventListener('click', function(e){
@@ -5991,17 +5990,6 @@ html.app .shell{max-width:1040px}
   setInterval(hb, 45000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) hb(); });
 
-  /* 顶部品牌区加一个“管理后台”入口（桌面端用） */
-  try{
-    var tools = document.querySelector('.nav .tools');
-    if (tools && N){
-      var b = document.createElement('button');
-      b.className = 'mini-toggle'; b.type = 'button'; b.textContent = '后'; b.title = '管理后台';
-      b.style.cssText = 'margin-left:2px';
-      b.addEventListener('click', function(){ N.openAdmin(); });
-      tools.appendChild(b);
-    }
-  }catch(e){}
   /* ===== 前台热更新：后台推送后弹窗 → 下载 → 重启 ===== */
   var updBox = document.getElementById('xxUpd');
   var updVer = document.getElementById('xxUpdVer');

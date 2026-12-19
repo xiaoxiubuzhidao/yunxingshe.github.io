@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1139a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1140a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -738,7 +738,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
     </p>
     <div class="notice-field">
       <label for="updVer">新版本号</label>
-      <input id="updVer" type="text" maxlength="12" placeholder="例如 1139a">
+      <input id="updVer" type="text" maxlength="12" placeholder="例如 1140a">
     </div>
     <div class="notice-field">
       <label for="updNote">更新说明</label>
@@ -2983,7 +2983,7 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
   }
   pb.addEventListener('click', function(){
     var ver=(v.value||'').trim();
-    if(!/^[0-9a-z]{3,12}$/i.test(ver)){ alert('版本号格式不对，例如 1139a'); return; }
+    if(!/^[0-9a-z]{3,12}$/i.test(ver)){ alert('版本号格式不对，例如 1140a'); return; }
     pb.disabled=true; pb.textContent='推送中…';
     fetch(CLOUD.url+"/rest/v1/submissions",{method:"POST",headers:Object.assign({},CH,{Prefer:"resolution=merge-duplicates,return=minimal"}),
       body:JSON.stringify({id:"UPDATE-LATEST",at:Date.now(),data:{ver:ver,note:(n.value||'').trim(),at:Date.now()}})})
