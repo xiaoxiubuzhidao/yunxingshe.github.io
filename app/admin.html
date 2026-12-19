@@ -1,0 +1,3243 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1138a">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小修科技 × 宣夜电竞 · 后台管理</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0e17'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%239d8cfa' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2373e6ff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --font-sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei","Source Han Sans SC","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"SF Mono","Cascadia Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+
+  --bg-page:
+    radial-gradient(44% 40% at 2% 24%, rgba(46,86,205,.30), transparent 68%),
+    radial-gradient(40% 36% at 100% 6%, rgba(122,48,186,.28), transparent 66%),
+    radial-gradient(56% 44% at 84% 84%, rgba(96,40,168,.20), transparent 70%),
+    #07080e;
+  --text:#eef0f6;
+  --text-dim:#a7abb8;
+  --text-faint:#7a8092;
+  --accent:#a294f8;
+  --accent-soft:rgba(157,140,250,.15);
+
+  --glass:linear-gradient(155deg,rgba(255,255,255,.105) 0%,rgba(255,255,255,.052) 34%,rgba(255,255,255,.026) 64%,rgba(255,255,255,.058) 100%);
+  --glass-line:rgba(255,255,255,.085);
+  --glass-solid:rgba(29,32,41,.93);
+  --shadow-glass:0 30px 64px -34px rgba(0,0,0,.9),0 2px 10px -4px rgba(0,0,0,.55);
+  --grain-op:.05;
+
+  --scene:#a294f8;
+  --scene-rgb:162,148,248;
+}
+[data-theme="light"]{
+  --bg-page:
+    radial-gradient(44% 40% at 2% 22%, rgba(120,152,235,.32), transparent 68%),
+    radial-gradient(40% 36% at 100% 6%, rgba(186,146,238,.28), transparent 66%),
+    radial-gradient(56% 44% at 84% 84%, rgba(158,168,236,.24), transparent 70%),
+    #eaeef7;
+  --text:#151a24;
+  --text-dim:#4c5464;
+  --text-faint:#79818f;
+  --accent:#6a55d8;
+  --accent-soft:rgba(106,85,216,.12);
+  --glass:linear-gradient(155deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,.58) 40%,rgba(255,255,255,.48) 70%,rgba(255,255,255,.62) 100%);
+  --glass-line:rgba(255,255,255,.95);
+  --glass-solid:rgba(248,250,255,.94);
+  --shadow-glass:0 26px 54px -30px rgba(24,36,70,.42),0 2px 8px -4px rgba(24,36,70,.18);
+  --grain-op:.07;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:0}
+body{min-height:100vh;background:var(--bg-page);color:var(--text);font-family:var(--font-sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+::selection{background:rgba(157,140,250,.32)}
+
+.bg-veil{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.veil{position:absolute;border-radius:50%;filter:blur(54px);will-change:transform}
+.veil.a{width:48vw;height:48vw;left:-12vw;top:8vh;background:radial-gradient(circle,rgba(56,96,224,.52),transparent 68%);animation:drift-a 40s ease-in-out infinite alternate}
+.veil.b{width:44vw;height:44vw;right:-10vw;top:-8vh;background:radial-gradient(circle,rgba(140,58,206,.46),transparent 68%);animation:drift-b 52s ease-in-out infinite alternate}
+.veil.c{width:56vw;height:40vw;right:2vw;bottom:-14vh;background:radial-gradient(circle,rgba(80,40,160,.40),transparent 70%);animation:drift-c 58s ease-in-out infinite alternate}
+@keyframes drift-a{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(6vw,4vh,0) scale(1.12)}}
+@keyframes drift-b{from{transform:translate3d(0,0,0) scale(1.05)}to{transform:translate3d(-5vw,7vh,0) scale(.94)}}
+@keyframes drift-c{from{transform:translate3d(0,0,0) scale(.96)}to{transform:translate3d(-7vw,-5vh,0) scale(1.1)}}
+.grain{position:fixed;inset:0;width:100%;height:100%;z-index:3;opacity:var(--grain-op);mix-blend-mode:overlay;pointer-events:none}
+
+.liquid{
+  position:relative;border-radius:24px;background:var(--glass);border:1px solid var(--glass-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.28),inset 0 -40px 70px -50px rgba(255,255,255,.18),var(--shadow-glass);
+  backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);
+  isolation:isolate;overflow:hidden;
+}
+.liquid::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(112deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.04) 26%,rgba(255,255,255,0) 55%,rgba(255,255,255,.10) 100%);
+  mix-blend-mode:screen;opacity:.8;
+}
+.liquid::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(62% 46% at 14% -6%,rgba(var(--scene-rgb),.18),transparent 68%),radial-gradient(50% 40% at 92% 106%,rgba(255,255,255,.10),transparent 68%);
+  opacity:.7;
+}
+.liquid > *{position:relative;z-index:2}
+[data-glass="off"] .liquid{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--glass-solid);border-color:rgba(255,255,255,.18)}
+[data-glass="off"] .liquid::before{opacity:.45}
+
+.shell{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
+header,main{position:relative;z-index:2}
+.topbar{padding-top:22px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:28px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{
+  flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  font-size:17px;font-weight:700;color:#cfc7ff;
+  background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.22),rgba(255,255,255,.05) 58%,rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 20px -12px rgba(125,108,240,.9);
+}
+[data-theme="light"] .logo{color:#5b47c9;border-color:rgba(106,85,216,.35);box-shadow:inset 0 1px 0 #fff}
+.brand-text{min-width:0}
+.brand-name{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.25;white-space:nowrap}
+.brand-sub{font-size:11.5px;color:var(--text-faint);white-space:nowrap}
+/* 联动品牌 */
+.brand-joint{display:inline-flex;align-items:center;height:16px;padding:0 5px;margin:0 5px;border-radius:6px;
+  font-size:9.5px;font-weight:800;letter-spacing:.02em;line-height:1;
+  color:#0b1020;background:linear-gradient(135deg,var(--cyan,#63f1ee),#9fe6a0);vertical-align:2px}
+[data-theme="light"] .brand-joint{background:linear-gradient(135deg,#5fd8d5,#8fdc93);color:#08222a}
+@media (max-width:560px){
+  .brand-name{font-size:13px}
+  .brand-joint{height:14px;font-size:8.5px;padding:0 4px;margin:0 3px;vertical-align:1px}
+}
+
+
+.db-pill{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+  font-size:11.5px;color:var(--text-dim);white-space:nowrap;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
+}
+[data-theme="light"] .db-pill{background:rgba(255,255,255,.66);border-color:rgba(255,255,255,.95)}
+.db-dot{width:6px;height:6px;border-radius:50%;background:#3fd977;box-shadow:0 0 8px rgba(63,217,119,.9);animation:breathe 2.6s ease-in-out infinite;flex:0 0 auto}
+.db-dot.syncing{animation:syncPulse .7s ease-out;background:#e9ad48;box-shadow:0 0 10px rgba(233,173,72,.9)}
+@keyframes breathe{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes syncPulse{0%{transform:scale(1)}45%{transform:scale(1.5)}100%{transform:scale(1)}}
+
+.tools{display:flex;align-items:center;gap:7px;flex:0 0 auto;margin-left:auto}
+.mini-toggle{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;color:var(--text-dim);
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  transition:background .2s,color .2s,border-color .2s;
+}
+.mini-toggle:hover{color:var(--text);background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.2)}
+.mini-toggle[aria-pressed="false"]{color:var(--accent);border-color:rgba(157,140,250,.4);background:var(--accent-soft)}
+[data-theme="light"] .mini-toggle{background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.95)}
+.theme-seg{display:flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.085)}
+[data-theme="light"] .theme-seg{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.95)}
+.seg-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;font-size:12px;color:var(--text-faint);transition:background .22s,color .22s}
+.seg-btn:hover{color:var(--text-dim)}
+.seg-btn[aria-pressed="true"]{color:#d6cfff;background:rgba(125,108,240,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+[data-theme="light"] .seg-btn[aria-pressed="true"]{color:#4e3cb6;background:rgba(106,85,216,.15)}
+.seg-btn svg{width:13px;height:13px;flex:0 0 auto;opacity:.85}
+
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 18px;margin:26px 2px 16px}
+.page-head h1{font-size:clamp(26px,6.4vw,32px);font-weight:800;letter-spacing:-.028em;line-height:1.16}
+.page-head p{margin-top:7px;font-size:12.5px;color:var(--text-faint);line-height:1.7}
+
+.notice-box{margin-bottom:12px}
+.notice-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.notice-head h2{font-size:14px;font-weight:800;letter-spacing:-.01em}
+.notice-state{font-size:11px;color:var(--text-faint)}
+.notice-state.ok{color:var(--green)}
+.notice-field{margin-bottom:10px}
+.notice-field label{display:block;font-size:11.5px;color:var(--text-faint);margin-bottom:6px}
+.notice-field input,.notice-field textarea{
+  width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(0,0,0,.22);color:var(--text);font-family:inherit;font-size:14px;padding:10px 12px;
+}
+.notice-field textarea{min-height:96px;resize:vertical;line-height:1.7}
+.nmodal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px}
+.nmodal[hidden]{display:none}
+.nmodal-veil{position:absolute;inset:0;background:rgba(4,6,12,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nmodal-card{
+  position:relative;z-index:2;width:100%;max-width:400px;padding:20px;border-radius:20px;box-sizing:border-box;
+}
+.nmodal-title{font-size:15px;font-weight:800;line-height:1.5;word-break:break-word}
+.nmodal-label{margin-top:14px;font-size:11px;color:var(--text-faint);letter-spacing:.02em}
+.nmodal-body{
+  margin-top:6px;max-height:180px;overflow:auto;font-size:13px;line-height:1.8;color:var(--text-dim);
+  white-space:pre-wrap;word-break:break-word;
+}
+.nmodal-actions{display:flex;gap:9px;margin-top:18px}
+.nmodal-actions button{flex:1 1 0;height:42px;border-radius:12px;font-size:13px;font-family:inherit;cursor:pointer}
+.nmodal-ghost{color:var(--text);background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16)}
+.nmodal-danger{color:#ffd9d9;background:rgba(255,107,107,.16);border:1px solid rgba(255,107,107,.36)}
+.notice-actions{display:flex;flex-wrap:wrap;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:12px}
+.stat{padding:12px 13px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+[data-theme="light"] .stat{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.9)}
+.stat-label{font-size:10.5px;color:var(--text-faint)}
+.stat-num{margin-top:4px;font-family:var(--font-mono);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat-num small{font-size:11px;font-weight:500;color:var(--text-faint);margin-left:2px}
+
+.board{padding:16px 14px 18px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.search{
+  position:relative;flex:1 1 180px;min-width:0;
+  display:flex;align-items:center;gap:8px;
+  height:36px;padding:0 12px;border-radius:10px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+}
+[data-theme="light"] .search{background:rgba(255,255,255,.66);border-color:rgba(255,255,255,.95)}
+.search svg{width:14px;height:14px;color:var(--text-faint);flex:0 0 auto}
+.search input{
+  flex:1 1 auto;min-width:0;height:100%;border:0;background:transparent;
+  font-size:16px;color:var(--text);
+}
+.search input::placeholder{color:var(--text-faint);font-size:12.5px}
+.search input:focus{outline:none}
+.search:focus-within{border-color:rgba(157,140,250,.5);box-shadow:0 0 0 3px rgba(125,108,240,.14)}
+
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.ghost-btn{
+  display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:10px;
+  font-size:12px;color:var(--text-dim);
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  transition:background .2s,color .2s,border-color .2s;
+}
+.ghost-btn:hover{color:var(--text);background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.2)}
+.ghost-btn svg{width:13px;height:13px;opacity:.8}
+[data-theme="light"] .ghost-btn{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.95);color:#3d4557}
+.ghost-btn.danger.armed{color:#ff9b9b;border-color:rgba(255,120,120,.45);background:rgba(255,120,120,.12)}
+
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filter{
+  height:30px;padding:0 11px;border-radius:999px;font-size:11.5px;color:var(--text-dim);
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  transition:background .2s,color .2s,border-color .2s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.filter:hover{color:var(--text);background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.18)}
+.filter[aria-pressed="true"]{color:var(--text);background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.26)}
+[data-theme="light"] .filter{background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.9)}
+[data-theme="light"] .filter[aria-pressed="true"]{background:#fff;border-color:rgba(21,26,36,.18)}
+.filter .f-dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+
+.rec-head{
+  display:none;grid-template-columns:38px 86px 1fr 80px 1fr 66px 1fr 1fr 1fr 74px 30px;
+  gap:10px;align-items:center;padding:0 12px 8px;
+  font-size:10.5px;color:var(--text-faint);letter-spacing:.04em;
+}
+.rec-list{display:grid;gap:7px}
+.rec{
+  display:grid;gap:6px 10px;align-items:center;
+  grid-template-columns:1fr auto auto;grid-template-areas:"scene hours hours" "model time time" "amount amount amount" "staff pass pass" "no done del";
+  padding:12px 13px;border-radius:12px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.075);
+  transition:background .2s,border-color .2s;
+}
+.rec:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+[data-theme="light"] .rec{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.9)}
+[data-theme="light"] .rec:hover{background:#fff;border-color:#fff}
+.rec.is-new{
+  animation:recIn .55s cubic-bezier(.22,1,.36,1);
+  border-color:rgba(157,140,250,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 16px 32px -24px rgba(157,140,250,.8);
+}
+@keyframes recIn{0%{opacity:0;transform:translateY(-10px) scale(.985)}100%{opacity:1;transform:none}}
+.rec-no{grid-area:no;font-family:var(--font-mono);font-size:11px;color:var(--text-faint);font-variant-numeric:tabular-nums}
+.rec-time{grid-area:time;justify-self:end;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec-scene{grid-area:scene;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 7px;min-width:0}
+.rec-dot{grid-row:1;grid-column:1;width:7px;height:7px;border-radius:50%}
+.rec-scene-name{grid-row:1;grid-column:2;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-map{grid-row:2;grid-column:2;font-size:10px;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-hours{grid-area:hours;justify-self:end;font-family:var(--font-mono);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec-hours small{font-size:10.5px;font-weight:500;color:var(--text-faint);margin-left:1px}
+.rec-model{grid-area:model;font-size:12px;color:var(--text-dim);min-width:0;overflow:hidden}
+.rec-model .rec-map{display:block;margin-top:2px}
+.rec-staff{grid-area:staff;font-size:11.5px;color:var(--text-dim);min-width:0;display:flex;gap:5px;align-items:baseline}
+.rec-pass{grid-area:pass;font-size:11.5px;color:var(--text-dim);min-width:0;display:flex;gap:5px;align-items:baseline}
+.rec-staff span,.rec-pass span{font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-k{flex:0 0 auto;font-size:10px;font-style:normal;color:var(--text-faint)}
+.rec-amount{grid-area:amount;display:flex;align-items:baseline;gap:5px;font-size:12px;color:var(--text-dim);min-width:0}
+.rec-amount b{font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec-none{color:#e9ad48;font-family:var(--font-sans);font-size:11px}
+.rec-pass{cursor:pointer}
+.rec-pass:hover span{color:var(--text)}
+.rec-user{display:none}
+.rec-del{grid-area:del;justify-self:end;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--text-faint);transition:color .2s,background .2s}
+.rec-del:hover{color:#ff9b9b;background:rgba(255,120,120,.12)}
+.rec-done{grid-area:done;justify-self:end;height:26px;padding:0 9px;border-radius:8px;font-size:11px;font-family:inherit;white-space:nowrap;cursor:pointer;color:var(--text-dim);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:color .2s,background .2s,border-color .2s}
+.rec-done:hover{color:#8fe3c6;border-color:rgba(111,220,192,.45);background:rgba(111,220,192,.12)}
+.rec-done.is-ask{color:#ffd08a;border-color:rgba(233,173,72,.55);background:rgba(233,173,72,.14)}
+.rec-done.is-done{color:#8fe3c6;border-color:rgba(111,220,192,.42);background:rgba(111,220,192,.12);cursor:default}
+.rec-del svg{width:13px;height:13px}
+
+.cloud-bar{
+  position:relative;z-index:5;margin:10px auto 0;max-width:var(--shell,1180px);padding:10px 14px;
+  border-radius:12px;font-size:13px;font-weight:600;line-height:1.6;text-align:center;
+}
+.cloud-bar.ok{color:#8ff0b4;background:rgba(63,217,119,.14);border:1px solid rgba(63,217,119,.34)}
+.cloud-bar.bad{color:#ffd08a;background:rgba(233,173,72,.14);border:1px solid rgba(233,173,72,.36)}
+[data-theme="light"] .cloud-bar.ok{color:#1f8f4e;background:rgba(63,217,119,.16)}
+[data-theme="light"] .cloud-bar.bad{color:#8a5d10;background:rgba(233,173,72,.2)}
+
+.cloud-strip{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
+  margin:-4px 2px 12px;padding:9px 12px;border-radius:11px;font-size:11.5px;line-height:1.6;
+}
+.cloud-strip.ok{color:#7fe3a3;background:rgba(63,217,119,.10);border:1px solid rgba(63,217,119,.26)}
+[data-theme="light"] .cloud-strip.ok{color:#1f8f4e;background:rgba(63,217,119,.12)}
+.cloud-strip.bad{color:#f0c476;background:rgba(233,173,72,.10);border:1px solid rgba(233,173,72,.30)}
+[data-theme="light"] .cloud-strip.bad{color:#8a5d10;background:rgba(233,173,72,.16)}
+.cloud-strip strong{font-weight:700}
+.cloud-strip button{
+  height:26px;padding:0 10px;border-radius:8px;font-size:11.5px;color:var(--text-dim);
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+}
+.cloud-strip button:hover{color:var(--text);background:rgba(255,255,255,.13)}
+
+.empty{display:grid;place-items:center;gap:8px;padding:38px 16px;border-radius:14px;text-align:center;border:1px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.02)}
+[data-theme="light"] .empty{border-color:rgba(21,26,36,.16);background:rgba(255,255,255,.4)}
+.empty-title{font-size:13.5px;font-weight:600}
+.empty-desc{font-size:12px;color:var(--text-faint);max-width:30em;line-height:1.75}
+.empty-cta{
+  margin-top:4px;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:10px;
+  font-size:12px;color:var(--text-dim);text-decoration:none;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
+}
+.empty-cta:hover{color:var(--text);background:rgba(255,255,255,.11)}
+[data-theme="light"] .empty-cta{background:#fff;border-color:rgba(21,26,36,.12);color:#3d4557}
+
+.foot{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;
+  margin:18px 2px 30px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06);font-size:11.5px;color:var(--text-faint);
+}
+[data-theme="light"] .foot{border-top-color:rgba(21,26,36,.10)}
+
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:90;
+  max-width:min(90vw,460px);display:flex;align-items:center;gap:9px;overflow:hidden;
+  padding:11px 17px 11px 13px;border-radius:16px;font-size:13px;line-height:1.55;color:var(--text);
+  background:linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 24px 48px -24px rgba(0,0,0,.9),0 0 0 1px rgba(162,148,248,.14);
+  backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
+  opacity:0;pointer-events:none;transition:opacity .26s,transform .26s cubic-bezier(.22,1,.36,1);
+}
+[data-theme="light"] .toast{background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,255,255,.78));border-color:rgba(255,255,255,.98);color:#161b26}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast-icon{
+  flex:0 0 auto;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#0a1016;
+  background:linear-gradient(160deg,#b7abff,#8c7bf0);box-shadow:0 0 0 3px rgba(157,140,250,.18);
+}
+.toast-icon svg{width:11px;height:11px;display:block}
+.toast::after{content:"";position:absolute;top:0;left:-40%;width:38%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-14deg);opacity:0;pointer-events:none}
+.toast.sheen::after{animation:toastSheen 1.4s .06s ease-out}
+@keyframes toastSheen{0%{left:-40%;opacity:.35}55%{opacity:.75}100%{left:120%;opacity:0}}
+
+[hidden]{display:none!important}
+
+@media (max-width:520px){
+  .brand-sub{display:none}
+  .db-pill #dbText{display:none}
+  .db-pill{padding:6px 9px}
+  .nav{flex-direction:column;align-items:stretch;padding:12px 13px;border-radius:22px;gap:10px}
+  .brand{flex:0 0 auto;align-self:flex-start}
+  .tools{margin-left:0;width:100%;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+  .db-pill{display:none}
+  .theme-seg{flex:0 0 auto}
+  .mini-toggle{flex:0 0 auto}
+  .board{padding:14px 12px 16px}
+  .actions{width:100%}
+  .ghost-btn{flex:1 1 0;justify-content:center}
+  .cloud-bar{margin:8px 8px 0;padding:8px 10px;border-radius:11px;font-size:11.5px;line-height:1.55}
+  .cloud-strip{margin:-2px 0 10px;padding:8px 10px;font-size:11px;gap:6px}
+  .notice-head{flex-direction:column;align-items:flex-start;gap:5px}
+  .notice-head h2{font-size:13.5px}
+  .notice-state{font-size:10.5px}
+  .notice-actions .ghost-btn{flex:1 1 46%;min-width:46%}
+  .page-head h1{font-size:26px}
+  .shell{padding:0 12px}
+  .page-head{margin:20px 0 14px;gap:6px}
+  .page-head p{font-size:12px}
+  /* 客服 / 封禁：手机竖排，输入与按钮更好点按 */
+  .cs-wrap{grid-template-columns:minmax(0,1fr);gap:10px}
+  .cs-list{max-height:200px}
+  .cs-log{height:216px}
+  .cs-target input{flex:1 1 130px;height:44px}
+  .cs-target .ghost-btn{height:44px;padding:0 16px;flex:0 0 auto}
+  .cs-form input{height:46px}
+  .cs-form .ghost-btn{height:46px;padding:0 18px}
+  .cs-item{padding:10px 12px}
+  .cs-item strong{font-size:13px}
+  .stats{gap:8px}
+  .stat{padding:11px 12px}
+  .stat-num{font-size:19px}
+  .ghost-btn{height:40px}
+  .filter{height:34px}
+  .foot{margin-bottom:24px}
+}
+@media (min-width:640px){
+  .stats{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:760px){
+  .shell{padding:0 24px}
+  .topbar{padding-top:28px}
+  .rec-head{display:grid}
+  .rec{
+    grid-template-columns:38px 86px 1fr 80px 1fr 66px 1fr 1fr 1fr 74px 30px;
+    grid-template-areas:none;
+  }
+  .rec-user{display:block;font-size:11px;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-staff,.rec-pass{display:flex;gap:5px;font-size:11.5px;color:var(--text-dim);white-space:nowrap;overflow:hidden}
+  .rec-staff span,.rec-pass span{overflow:hidden;text-overflow:ellipsis;font-family:var(--font-mono)}
+  .rec-k{display:none}
+  .rec-no,.rec-time,.rec-scene,.rec-hours,.rec-model,.rec-del,.rec-staff,.rec-pass,.rec-amount,.rec-done{grid-area:auto;justify-self:auto}
+  .rec-amount .rec-k{display:none}
+  .rec-time{justify-self:start}
+  .rec-hours{justify-self:start}
+  .rec-del{justify-self:center}
+  .board{padding:18px 18px 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .veil{animation:none!important}
+}
+  .cs-lang{margin:0;padding:6px 2px 0;font-size:11px;line-height:1.5;color:#ffb4b4}
+  .cs-lang[hidden]{display:none}
+
+/* ---------- 客服 / 封禁 通用模块 ---------- */
+.cs-target{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cs-target input{
+  flex:1 1 150px;min-width:0;height:40px;padding:0 12px;border-radius:11px;
+  font-family:inherit;font-size:16px;color:var(--text);
+  background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);
+}
+.cs-target input::placeholder{color:var(--text-faint);font-size:12.5px}
+.cs-target input:focus{outline:none;border-color:rgba(162,148,248,.6);box-shadow:0 0 0 3px rgba(125,108,240,.16)}
+[data-theme="light"] .cs-target input{background:rgba(255,255,255,.78);border-color:rgba(21,26,36,.14);color:#151a24}
+.cs-target .ghost-btn{height:40px;flex:0 0 auto;padding:0 14px}
+
+.cs-wrap{display:grid;grid-template-columns:minmax(190px,280px) minmax(0,1fr);gap:12px;align-items:start}
+.cs-left,.cs-right{min-width:0}
+.cs-list{display:grid;gap:7px;margin-top:9px;max-height:280px;overflow:auto;-webkit-overflow-scrolling:touch}
+.cs-item{
+  display:block;width:100%;text-align:left;padding:9px 11px;border-radius:11px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);
+  transition:background .18s,border-color .18s;
+}
+[data-theme="light"] .cs-item{background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.95)}
+.cs-item:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+.cs-item[aria-pressed="true"]{background:rgba(162,148,248,.16);border-color:rgba(162,148,248,.5)}
+.cs-item strong{display:block;font-size:12.5px;font-weight:700;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-item span{display:block;margin-top:2px;font-size:11px;line-height:1.5;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-empty{margin:0;padding:9px 2px;font-size:11.5px;line-height:1.7;color:var(--text-faint)}
+
+.cs-peer{
+  margin-bottom:9px;padding:9px 12px;border-radius:11px;font-size:12.5px;font-weight:700;word-break:break-all;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+}
+[data-theme="light"] .cs-peer{background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.95)}
+.cs-log{
+  display:grid;gap:8px;align-content:start;height:250px;overflow:auto;padding:10px;border-radius:12px;
+  background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.07);-webkit-overflow-scrolling:touch;
+}
+[data-theme="light"] .cs-log{background:rgba(255,255,255,.5);border-color:rgba(21,26,36,.08)}
+.cs-row{display:flex}
+.cs-row.me{justify-content:flex-end}
+.cs-bubble{
+  max-width:84%;padding:8px 11px;border-radius:13px;font-size:12.5px;line-height:1.65;word-break:break-word;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.10);
+}
+[data-theme="light"] .cs-bubble{background:#fff;border-color:rgba(21,26,36,.08)}
+.cs-row.me .cs-bubble{background:rgba(162,148,248,.22);border-color:rgba(162,148,248,.34)}
+[data-theme="light"] .cs-row.me .cs-bubble{background:rgba(106,85,216,.14);border-color:rgba(106,85,216,.26)}
+.cs-form{display:flex;gap:8px;margin-top:9px}
+.cs-form input{
+  flex:1 1 auto;min-width:0;height:42px;padding:0 12px;border-radius:11px;
+  font-family:inherit;font-size:16px;color:var(--text);
+  background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);
+}
+.cs-form input::placeholder{color:var(--text-faint);font-size:12.5px}
+.cs-form input:focus{outline:none;border-color:rgba(162,148,248,.6);box-shadow:0 0 0 3px rgba(125,108,240,.16)}
+[data-theme="light"] .cs-form input{background:rgba(255,255,255,.78);border-color:rgba(21,26,36,.14);color:#151a24}
+.cs-form .ghost-btn{height:42px;flex:0 0 auto;padding:0 16px}
+
+/* 宽屏：名单多列排布，别一条占满整行 */
+@media (min-width:561px){
+  .cs-list{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+}
+/* 手机：客服区竖排，避免右侧被挤成一条线 */
+@media (max-width:560px){
+  .cs-wrap{grid-template-columns:minmax(0,1fr);gap:10px}
+  .cs-left,.cs-right{width:100%}
+  .cs-list{max-height:190px}
+  .cs-log{height:210px}
+  .cs-target{gap:7px}
+  .cs-target input{height:44px;flex:1 1 140px}
+  .cs-target .ghost-btn{height:44px;flex:0 0 auto;padding:0 14px}
+  .cs-form input{height:46px}
+  .cs-form .ghost-btn{height:46px;padding:0 16px}
+  .cs-item{padding:10px 12px}
+  .cs-bubble{max-width:90%}
+}
+
+/* ---------- 管理员登录 ---------- */
+.agate{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:24px;}
+.agate[hidden]{display:none;}
+body.admin-locked{overflow:hidden;}
+.agate-veil{position:absolute;inset:0;background:
+  radial-gradient(46% 40% at 16% 18%, rgba(96,86,220,.34), transparent 70%),
+  radial-gradient(44% 40% at 86% 78%, rgba(46,150,205,.26), transparent 72%),
+  rgba(6,7,12,.72);
+  backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);}
+.agate-card{position:relative;width:min(400px,100%);padding:30px 26px 24px;border-radius:26px;
+  background:linear-gradient(180deg,rgba(28,32,48,.9),rgba(16,19,29,.94));
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.09);
+  text-align:center;}
+.agate-logo{width:52px;height:52px;margin:0 auto 14px;border-radius:16px;display:grid;place-items:center;
+  font-size:22px;font-weight:800;color:#0a0b10;
+  background:linear-gradient(145deg,#c7bcfb,#8b78f2 60%,#63f1ee);
+  box-shadow:0 10px 26px -12px rgba(140,120,242,.9);}
+.agate-title{margin:0 0 6px;font-size:19px;letter-spacing:.02em;color:#f2f3f9;}
+.agate-sub{margin:0 0 20px;font-size:12.5px;line-height:1.6;color:#9aa0b4;}
+.agate-field{display:block;text-align:left;margin-bottom:12px;}
+.agate-field>span{display:block;font-size:11.5px;color:#8c93a8;margin:0 0 6px 4px;letter-spacing:.06em;}
+.agate-field input{width:100%;height:46px;padding:0 14px;border-radius:13px;font-size:15px;color:#eef0f6;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);outline:none;transition:border-color .18s,background .18s;}
+.agate-field input:focus{border-color:rgba(162,148,248,.85);background:rgba(255,255,255,.08);}
+.agate-err{margin:2px 0 10px;font-size:12.5px;color:#ff9a9a;line-height:1.5;}
+.agate-btn{width:100%;height:48px;margin-top:4px;border:0;border-radius:14px;cursor:pointer;
+  font-size:15px;font-weight:700;color:#0a0b10;
+  background:linear-gradient(145deg,#cfc4ff,#9c8bf6 55%,#63f1ee);
+  box-shadow:0 14px 34px -16px rgba(150,130,245,.95);transition:transform .16s,filter .16s;}
+.agate-btn:hover{filter:brightness(1.05);}
+.agate-btn:active{transform:scale(.985);}
+.agate-btn[disabled]{opacity:.6;cursor:default;}
+.agate-note{margin:14px 0 0;font-size:11.5px;color:#767d92;line-height:1.6;}
+html[data-theme="light"] .agate-veil{background:
+  radial-gradient(46% 40% at 16% 18%, rgba(150,140,255,.28), transparent 70%),
+  rgba(240,242,250,.76);}
+html[data-theme="light"] .agate-card{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(246,247,252,.98));border-color:rgba(20,24,40,.08);}
+html[data-theme="light"] .agate-title{color:#161a26;}
+html[data-theme="light"] .agate-sub,html[data-theme="light"] .agate-note{color:#5d6478;}
+html[data-theme="light"] .agate-field>span{color:#6b7286;}
+html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,40,.04);border-color:rgba(20,24,40,.12);}
+@media (max-width:560px){
+  .agate{padding:16px;}
+  .agate-card{padding:26px 18px 20px;border-radius:22px;}
+  .agate-field input,.agate-btn{height:48px;font-size:16px;}
+}
+
+/* 卡密状态列表 */
+.card-list{display:flex;flex-direction:column;gap:9px;margin-top:12px;max-height:420px;overflow:auto}
+.card-row{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:16px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+[data-theme="light"] .card-row{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.95)}
+.card-row.is-ban{background:rgba(255,90,110,.10);border-color:rgba(255,90,110,.38)}
+.card-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.card-row-main strong{font-size:13px;letter-spacing:.04em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-row-main span{font-size:11.5px;color:var(--text-dim)}
+.card-row-main .card-dev{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--accent);opacity:.85;letter-spacing:.04em}
+.card-row-btns{flex:0 0 auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ap-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.ap-row{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;gap:7px}
+.ap-row.is-done{opacity:.82}
+.ap-row-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ap-tag{font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(162,148,248,.18);border:1px solid rgba(162,148,248,.4);color:#cfc6ff}
+.ap-row-top b{font-size:12.5px}
+.ap-meta{font-size:11px;color:var(--text-dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.ap-text{font-size:12.5px;line-height:1.72;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.ap-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ap-acts .ghost-btn{padding:5px 11px;font-size:11.5px}
+.ap-done{font-size:12px;font-weight:700}
+.ap-done.ok{color:#42d392}
+.ap-done.bad{color:#ff6b81}
+.ap-done.need{color:#ffa94d}
+.ap-tag.rf{background:rgba(255,200,97,.16);border-color:rgba(255,200,97,.42);color:#ffd08a}
+.ap-rf{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+.ap-rf>div{display:flex;gap:7px;font-size:12px;line-height:1.6;min-width:0}
+.ap-rf span{flex:0 0 auto;color:var(--text-dim);font-size:11.5px}
+.ap-rf b{font-weight:600;word-break:break-word}
+@media (max-width:640px){ .ap-rf{grid-template-columns:1fr} }
+.ap-head-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#apClean{padding:5px 11px;font-size:11.5px}
+.ap-sup{display:flex;flex-direction:column;gap:4px;padding:9px 11px;border-radius:11px;background:rgba(255,200,97,.08);border:1px solid rgba(255,200,97,.26)}
+.ap-sup>div{font-size:11.5px;line-height:1.65;color:var(--text)}
+.ap-sup span{color:#ffc861;font-family:ui-monospace,monospace;margin-right:7px}
+.ap-reply{width:100%;height:32px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);font-family:inherit;font-size:12px}
+.card-row-btns .ghost-btn{padding:6px 10px;font-size:11.5px;white-space:nowrap}
+.card-row-time{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;gap:1px}
+.card-row-time em{font-style:normal;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.card-row-time span{font-size:11px;color:var(--text-dim)}
+.card-row.is-ban .card-row-time span{color:#ff9aa8}
+
+
+/* 公共聊天 */
+.pub-list{display:flex;flex-direction:column;gap:9px;margin-top:12px;max-height:470px;overflow:auto;-webkit-overflow-scrolling:touch}
+.pub-row{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;border-radius:16px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+[data-theme="light"] .pub-row{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.95)}
+.pub-row.is-bad{background:rgba(255,90,110,.09);border-color:rgba(255,90,110,.34)}
+.pub-row.is-mute{box-shadow:inset 3px 0 0 rgba(255,200,97,.75)}
+.pub-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pub-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--text-dim)}
+.pub-top b{font-size:12.5px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pub-city{padding:1px 8px;border-radius:999px;font-size:10.5px;color:#a9e8ff;background:rgba(99,241,238,.12);border:1px solid rgba(99,241,238,.26)}
+.pub-time{font-family:ui-monospace,monospace;font-size:10.5px;color:var(--text-faint)}
+.pub-tag{font-size:10.5px;padding:1px 8px;border-radius:999px;background:rgba(255,90,110,.16);border:1px solid rgba(255,90,110,.40);color:#ff9aa8}
+.pub-tag.mute{background:rgba(255,200,97,.16);border-color:rgba(255,200,97,.42);color:#ffd08a}
+.pub-txt{margin:0;font-size:12.5px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.pub-row.is-bad .pub-txt{color:#ffb3bf}
+.pub-days{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;border-radius:11px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+.pub-days[hidden]{display:none}
+.pub-days span{font-size:11px;color:var(--text-dim)}
+.pub-days .ghost-btn{height:auto;padding:4px 10px;font-size:11px}
+.pub-btns{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
+.pub-btns .ghost-btn{padding:5px 10px;font-size:11.5px;white-space:nowrap}
+#pubClean{padding:5px 11px;font-size:11.5px}
+
+.bw-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bw-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 8px 6px 11px;border-radius:999px;font-size:12.5px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}
+[data-theme="light"] .bw-chip{background:rgba(255,255,255,.82);border-color:rgba(255,255,255,.98)}
+.bw-chip button{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;
+  color:var(--text-dim);background:rgba(255,255,255,.10)}
+.bw-chip button:hover{background:rgba(255,90,110,.30);color:#fff}
+
+/* ==================== 客户端外壳 · 左导航 ==================== */
+html.app{--rail-w:92px;--tbar-h:44px}
+html.app body{padding-top:var(--tbar-h);padding-left:var(--rail-w)}
+html.app .shell{max-width:1240px}
+html.app header.topbar{display:none}
+html.app .nav-space{display:none}
+html.app .page-head{display:none}
+.app-titlebar{position:fixed;top:0;left:0;right:0;height:var(--tbar-h);z-index:210;display:flex;align-items:center;gap:9px;
+  padding:0 8px 0 12px;-webkit-app-region:drag;user-select:none;background:rgba(11,14,26,.86);
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  border-bottom:1px solid rgba(255,255,255,.08)}
+[data-theme="light"] .app-titlebar{background:rgba(255,255,255,.86);border-bottom-color:rgba(20,30,60,.08)}
+.app-titlebar .tb-logo{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#06131a;
+  background:linear-gradient(135deg,#63f1ee,#a294f8)}
+.app-titlebar .tb-name{font-size:12.5px;font-weight:800;color:var(--text)}
+.app-titlebar .tb-tag{font-size:9.5px;font-weight:800;color:#06231f;background:linear-gradient(135deg,#63f1ee,#9fe6a0);padding:2px 6px;border-radius:5px}
+.app-titlebar .tb-drag{flex:1;height:100%}
+.app-titlebar .tb-btn{width:36px;height:27px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);
+  display:grid;place-items:center;cursor:pointer;color:#aab4c8;-webkit-app-region:no-drag;transition:background .16s,color .16s}
+.app-titlebar .tb-btn svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.8}
+.app-titlebar .tb-btn:hover{background:rgba(255,255,255,.16);color:#fff}
+.app-titlebar .tb-btn.close:hover{background:#e5484d;border-color:#e5484d;color:#fff}
+[data-theme="light"] .app-titlebar .tb-btn{border-color:rgba(20,30,60,.1);background:rgba(255,255,255,.6);color:#5b6478}
+[data-theme="light"] .app-titlebar .tb-btn:hover{background:rgba(20,30,60,.08);color:#1a2438}
+
+.app-rail{position:fixed;top:var(--tbar-h);left:0;bottom:0;width:var(--rail-w);z-index:150;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:10px 6px;overflow:auto;background:rgba(10,13,24,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-right:1px solid rgba(255,255,255,.08)}
+[data-theme="light"] .app-rail{background:rgba(255,255,255,.88);border-right-color:rgba(20,30,60,.08)}
+.app-rail .rail-item{width:78px;min-height:54px;border:0;background:transparent;border-radius:14px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;cursor:pointer;color:#8b95ab;font-size:11px;font-weight:700;transition:background .18s,color .18s,transform .16s cubic-bezier(.34,1.72,.46,1)}
+.app-rail .rail-item svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app-rail .rail-item:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateY(-1px)}
+.app-rail .rail-item:active{transform:scale(.95)}
+.app-rail .rail-item.active{background:linear-gradient(135deg,rgba(99,241,238,.26),rgba(162,148,248,.2));color:#8ff2ec;
+  box-shadow:inset 0 0 0 1px rgba(99,241,238,.45)}
+[data-theme="light"] .app-rail .rail-item{color:#6b7488}
+[data-theme="light"] .app-rail .rail-item:hover{background:rgba(20,30,60,.06);color:#1a2438}
+[data-theme="light"] .app-rail .rail-item.active{color:#0b7f76;box-shadow:inset 0 0 0 1px rgba(99,241,238,.5)}
+.app-rail .rail-sp{flex:1}
+[data-sec]{display:none}
+[data-sec].sec-on{display:block;animation:secIn .26s cubic-bezier(.22,1,.36,1) both}
+@keyframes secIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+@media (max-width:980px){.ov-grid{grid-template-columns:repeat(2,1fr)}}
+.ov-card{padding:14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:4px}
+[data-theme="light"] .ov-card{background:rgba(20,30,60,.035);border-color:rgba(20,30,60,.1)}
+.ov-card .ov-k{font-size:11.5px;color:var(--text-dim);font-weight:700}
+.ov-card .ov-v{font-size:26px;font-weight:800;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums}
+.ov-card .ov-t{font-size:10.5px;color:var(--text-dim);font-style:normal}
+.ov-card.ov-live{background:linear-gradient(135deg,rgba(99,241,238,.18),rgba(162,148,248,.14));border-color:rgba(99,241,238,.4)}
+.ov-card.ov-live .ov-v{color:#63f1ee}
+</style>
+</head>
+<body>
+
+<div class="app-titlebar" id="appTitlebar">
+  <div class="tb-logo">修</div>
+  <span class="tb-name">小修科技</span><span class="tb-tag">后台管理</span>
+  <div class="tb-drag"></div>
+  <button class="tb-btn" id="tbMin" type="button" aria-label="最小化"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+  <button class="tb-btn" id="tbMax" type="button" aria-label="最大化"><svg viewBox="0 0 12 12"><rect x="2.4" y="2.4" width="7.2" height="7.2" rx="1"/></svg></button>
+  <button class="tb-btn close" id="tbClose" type="button" aria-label="关闭"><svg viewBox="0 0 12 12"><path d="M2.6 2.6 9.4 9.4M9.4 2.6 2.6 9.4"/></svg></button>
+</div>
+<aside class="app-rail" id="appRail" aria-label="后台导航">
+  <button class="rail-item active" type="button" data-secbtn="overview"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg><span>概览</span></button>
+  <button class="rail-item" type="button" data-secbtn="notice"><svg viewBox="0 0 24 24"><path d="M4 9.5v5a2 2 0 0 0 2 2h1.4L12 20V4L7.4 7.5H6a2 2 0 0 0-2 2Z"/><path d="M16 9c1.3 1 1.3 5 0 6"/></svg><span>公告</span></button>
+  <button class="rail-item" type="button" data-secbtn="ban"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.4 17.6 17.6 6.4"/></svg><span>封禁</span></button>
+  <button class="rail-item" type="button" data-secbtn="pub"><svg viewBox="0 0 24 24"><path d="M20.5 11.8c0 3.8-3.8 6.9-8.5 6.9-1 0-2-.1-2.9-.4L4.6 20l1.3-3.5C4.6 15 3.5 13.5 3.5 11.8 3.5 8 7.3 4.9 12 4.9s8.5 3.1 8.5 6.9Z"/></svg><span>公共聊天</span></button>
+  <button class="rail-item" type="button" data-secbtn="card"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/></svg><span>卡密</span></button>
+  <button class="rail-item" type="button" data-secbtn="ap"><svg viewBox="0 0 24 24"><path d="M12 3.5 5 6.4v5.2c0 4.4 2.9 8 7 9.4 4.1-1.4 7-5 7-9.4V6.4L12 3.5Z"/><path d="M12 8.6v4.2"/><path d="M12 15.8h.01"/></svg><span>申诉</span></button>
+  <button class="rail-item" type="button" data-secbtn="bw"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg><span>违禁词</span></button>
+  <button class="rail-item" type="button" data-secbtn="cs"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z"/></svg><span>客服</span></button>
+  <button class="rail-item" type="button" data-secbtn="update"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10.4 12 14.4l4-4"/><path d="M4.6 17.4A3 3 0 0 0 7.4 20h9.2a3 3 0 0 0 2.8-2.6"/></svg><span>更新</span></button>
+  <button class="rail-item" type="button" data-secbtn="records"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>记录</span></button>
+</aside>
+
+
+<div class="agate" id="adminGate">
+  <div class="agate-veil" aria-hidden="true"></div>
+  <form class="agate-card" id="adminForm" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="agateTitle">
+    <div class="agate-logo" aria-hidden="true">修</div>
+    <h1 class="agate-title" id="agateTitle">管理员登录</h1>
+    <p class="agate-sub">后台可发布公告、封禁账号、查看客服消息<br>请先验证管理员身份</p>
+    <label class="agate-field"><span>管理员账号</span>
+      <input id="adminUser" type="text" placeholder="账号" autocomplete="username" autocapitalize="off" spellcheck="false">
+    </label>
+    <label class="agate-field"><span>密码</span>
+      <input id="adminPass" type="password" placeholder="密码" autocomplete="current-password">
+    </label>
+    <p class="agate-err" id="adminErr" hidden></p>
+    <button class="agate-btn" id="adminLogin" type="submit">进入后台</button>
+    <p class="agate-note">登录状态在本机保留 12 小时，可在右上角「退」退出</p>
+  </form>
+</div>
+
+
+<div class="bg-veil" aria-hidden="true">
+  <span class="veil a"></span><span class="veil b"></span><span class="veil c"></span>
+</div>
+<svg class="grain" aria-hidden="true" focusable="false">
+  <filter id="grainFilter"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  <rect width="100%" height="100%" filter="url(#grainFilter)"/>
+</svg>
+
+<div class="cloud-bar" id="cloudBar" hidden><span id="cloudBarText"></span></div>
+
+<header class="topbar">
+  <div class="shell">
+    <nav class="nav liquid" aria-label="后台导航">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">修</div>
+        <div class="brand-text">
+          <div class="brand-name">小修科技<span class="brand-joint">联动</span>宣夜电竞</div>
+          <div class="brand-sub">后台管理</div>
+        </div>
+      </div>
+
+      <span class="db-pill"><span class="db-dot" id="dbDot"></span><span id="dbText">本机数据库 · 自动刷新</span></span>
+
+      <div class="tools">
+        <button class="mini-toggle" id="adminOut" type="button" aria-label="退出登录" title="退出登录">退</button>
+        <button class="mini-toggle" id="glassToggle" type="button" aria-pressed="true" aria-label="切换玻璃材质" title="切换玻璃 / 不透明材质">玻</button>
+        <div class="theme-seg" role="group" aria-label="配色皮肤">
+          <button class="seg-btn" data-set-theme="light" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8v2.2M3 12h2.2M18.8 12h2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
+            浅色
+          </button>
+          <button class="seg-btn" data-set-theme="dark" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.4 8.4 0 1 0 20 14.4Z"/></svg>
+            深色
+          </button>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<div class="nmodal" id="noticeModal" hidden>
+  <div class="nmodal-veil" data-nm-close="1" aria-hidden="true"></div>
+  <div class="nmodal-card liquid" role="dialog" aria-modal="true" aria-labelledby="nmTitle">
+    <div class="nmodal-title" id="nmTitle">关闭前台公告？</div>
+    <p class="nmodal-label">当前公告标题</p>
+    <div class="nmodal-body" id="nmTitleText" style="color:var(--text);font-weight:700">—</div>
+    <p class="nmodal-label">公告内容</p>
+    <div class="nmodal-body" id="nmBodyText">—</div>
+    <div class="nmodal-actions">
+      <button class="nmodal-ghost" id="nmCancel" type="button">取消</button>
+      <button class="nmodal-danger" id="nmConfirm" type="button">确认关闭</button>
+    </div>
+  </div>
+</div>
+
+<main class="shell">
+  <div class="page-head">
+    <div>
+      <h1>提交记录</h1>
+      <p>前台每提交一条，这里 2 秒内自动出现；也可用刷新按钮立即拉取</p>
+    </div>
+  </div>
+
+  <section class="board liquid app-overview" data-sec="overview" aria-labelledby="ovTitle">
+    <div class="notice-head">
+      <h2 id="ovTitle">数据概览 · 真实数据</h2>
+      <div class="ap-head-tools">
+        <span class="notice-state" id="ovStamp">正在读取云端…</span>
+        <button class="ghost-btn" id="ovRefresh" type="button">刷新</button>
+      </div>
+    </div>
+    <div class="ov-grid">
+      <div class="ov-card ov-live"><span class="ov-k">在线用户</span><b class="ov-v" id="ovOnline">—</b><em class="ov-t">最近 2 分钟有心跳</em></div>
+      <div class="ov-card"><span class="ov-k">今日活跃</span><b class="ov-v" id="ovActive">—</b><em class="ov-t">今天来过多少台设备</em></div>
+      <div class="ov-card"><span class="ov-k">待处理申诉</span><b class="ov-v" id="ovAppeal">—</b><em class="ov-t">未判定的申诉</em></div>
+      <div class="ov-card"><span class="ov-k">封禁中</span><b class="ov-v" id="ovBanCount">—</b><em class="ov-t">正在被拦的账号</em></div>
+      <div class="ov-card"><span class="ov-k">卡密绑定</span><b class="ov-v" id="ovCardCount">—</b><em class="ov-t">已启用的卡密</em></div>
+      <div class="ov-card"><span class="ov-k">封禁卡密</span><b class="ov-v" id="ovCBan">—</b><em class="ov-t">已封禁的卡密</em></div>
+    </div>
+    <div class="stats">
+<div class="stat"><div class="stat-label">总记录</div><div class="stat-num" id="statTotal">0<small>条</small></div></div>
+    <div class="stat"><div class="stat-label">今日提交</div><div class="stat-num" id="statToday">0<small>条</small></div></div>
+    <div class="stat"><div class="stat-label">累计时长</div><div class="stat-num" id="statHours">0<small>h</small></div></div>
+    <div class="stat"><div class="stat-label">最近提交</div><div class="stat-num" id="statLatest" style="font-size:14px">—</div>
+    </div>
+    <p class="cs-empty">在线人数来自前台每 45 秒发的心跳，不在线就不计；每次打开后台会自动清掉 2 小时前的心跳记录。</p>
+  </section>
+  </div>
+
+  <section data-sec="notice" class="board liquid notice-box" aria-labelledby="noticeTitle">
+    <div class="notice-head">
+      <h2 id="noticeTitle">前台公告 / 网页</h2>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <span class="notice-state" id="siteState">前台开启中</span>
+        <span class="notice-state" id="noticeState">未发布</span>
+      </div>
+    </div>
+    <div class="notice-field">
+      <label for="noticeTitleInput">公告标题</label>
+      <input id="noticeTitleInput" type="text" maxlength="40" placeholder="例如：服务器维护通知">
+    </div>
+    <div class="notice-field">
+      <label for="noticeBodyInput">公告内容</label>
+      <textarea id="noticeBodyInput" maxlength="600" placeholder="写好后点「发布公告」，前台右下角会弹出悬浮窗"></textarea>
+    </div>
+    <div class="notice-actions">
+      <button class="ghost-btn" id="noticePublish" type="button">发布公告</button>
+      <button class="ghost-btn" id="noticeOff" type="button">关闭公告</button>
+      <button class="ghost-btn danger" id="noticeRetract" type="button">关闭前台网页</button>
+      <button class="ghost-btn" id="siteOpenBtn" type="button">恢复前台</button>
+    </div>
+  </section>
+
+  <section data-sec="ban" class="board liquid" aria-labelledby="banTitle">
+    <div class="notice-head">
+      <h2 id="banTitle">封禁用户</h2>
+      <span class="notice-state" id="banState">未封禁任何人</span>
+    </div>
+    <div class="cs-target" style="margin-top:12px">
+      <input id="banInput" type="text" inputmode="numeric" autocomplete="off" placeholder="QQ 号或手机号">
+      <button class="ghost-btn" id="banAdd" type="button">封禁</button>
+      <button class="ghost-btn" id="banRemove" type="button">解封</button>
+    </div>
+    <div class="cs-list" id="banList"><p class="cs-empty">还没有用户记录</p></div>
+    <p class="cs-empty">被封禁的账号打开前台会看到封禁页，不能提交、也不能发客服消息。</p>
+  </section>
+
+  <section data-sec="pub" class="board liquid" aria-labelledby="pubTitle">
+    <div class="notice-head">
+      <h2 id="pubTitle">公共聊天</h2>
+      <div class="ap-head-tools">
+        <span class="notice-state" id="pubState">还没有人发言</span>
+        <button class="ghost-btn" id="pubClean" type="button">清理 7 天前</button>
+      </div>
+    </div>
+    <div class="pub-list" id="pubList"><p class="cs-empty">用户在前台「公共聊天」发言后会实时出现在这里</p></div>
+    <p class="cs-empty">含违禁词的发言会标红提示；点「禁言」选天数，该账号前台立刻不能发言，到期自动解除；位置只显示到城市。</p>
+  </section>
+
+  <section data-sec="card" class="board liquid" aria-labelledby="cardTitle">
+    <div class="notice-head">
+      <h2 id="cardTitle">卡密状态</h2>
+      <div class="ap-head-tools">
+        <span class="notice-state" id="cardState">还没有用户启用卡密</span>
+        <button class="ghost-btn" id="cardClean" type="button" title="只清理已过期/已用完、且没被封禁、没在冻结中的卡密记录">清理已失效</button>
+      </div>
+    </div>
+    <div class="card-list" id="cardList"><p class="cs-empty">用户验证卡密后，卡密和剩余时间会自动出现在这里</p></div>
+    <p class="cs-empty">封禁后该卡密立刻不可用，用户前台会弹出「您的卡密已封禁，请切换卡密」，必须等待解封。</p>
+    <p class="cs-empty">「清理」只删后台这条记录（云端 + 备用通道），不动用户手里的卡和时间；「清理已失效」一次清掉所有过期、没封禁的卡。</p>
+  </section>
+
+  <section data-sec="ap" class="board liquid" aria-labelledby="apTitle">
+    <div class="notice-head">
+      <h2 id="apTitle">用户申诉</h2>
+      <div class="ap-head-tools">
+        <span class="notice-state" id="apState">还没有用户申诉</span>
+        <button class="ghost-btn" id="apClean" type="button">清理已完成</button>
+      </div>
+    </div>
+    <div class="ap-list" id="apList"><p class="cs-empty">用户提交申诉后会实时出现在这里</p></div>
+    <p class="cs-empty">点「判定成功」或「判定失败」即处理完成，用户端「我的 · 申诉」会显示绿色对勾或红色叉。</p>
+  </section>
+
+  <section data-sec="bw" class="board liquid" aria-labelledby="bwTitle">
+    <div class="notice-head">
+      <h2 id="bwTitle">违禁词</h2>
+      <span class="notice-state" id="bwState">内置词库</span>
+    </div>
+    <div class="cs-target" style="margin-top:12px">
+      <input id="bwInput" type="text" maxlength="20" autocomplete="off" placeholder="输入要拦截的词，回车添加">
+      <button class="ghost-btn" id="bwAdd" type="button">添加</button>
+    </div>
+    <div class="bw-list" id="bwList"></div>
+    <p class="cs-empty">前台客服对话实时生效（边打字边检测，发送也会拦）。这里添加的词会覆盖同步到所有设备。</p>
+  </section>
+
+  <section data-sec="cs" class="board liquid" aria-labelledby="csTitle">
+    <div class="notice-head">
+      <h2 id="csTitle">客服消息</h2>
+      <span class="notice-state" id="csState">给指定账号发消息，前台会弹出聊天窗</span>
+    </div>
+    <div class="cs-wrap">
+      <div class="cs-left">
+        <div class="cs-target">
+          <input id="csTarget" type="text" inputmode="numeric" autocomplete="off" placeholder="QQ 号或手机号">
+          <button class="ghost-btn" id="csOpenBtn" type="button">打开</button>
+        </div>
+        <div class="cs-list" id="csList"><p class="cs-empty">还没有用户发来消息</p></div>
+      </div>
+      <div class="cs-right">
+        <div class="cs-peer" id="csPeer">未选择会话</div>
+        <p class="cs-lang" id="csLang" hidden></p>
+        <div class="cs-log" id="csLog"><p class="cs-empty">点上面的用户，或输入账号后点「打开」</p></div>
+        <form class="cs-form" id="csForm" autocomplete="off">
+          <input id="csInput" maxlength="300" placeholder="输入要发送的内容…">
+          <button class="ghost-btn" type="submit">发送</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section data-sec="records" class="board liquid" aria-labelledby="boardTitle">
+    <div class="cloud-strip" id="cloudStrip" hidden><span id="cloudText2"></span><button type="button" id="cloudRetry">重试连接</button></div>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4.2 4.2"/></svg>
+        <input id="searchInput" type="search" placeholder="搜索场景、模型或提交人" aria-label="搜索记录">
+      </div>
+      <div class="actions">
+        <button class="ghost-btn" id="refreshBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5v5h5M20 19v-5h-5M5.4 15a7 7 0 0 0 12.6 2M18.6 9A7 7 0 0 0 6 7"/></svg>
+          刷新
+        </button>
+        <button class="ghost-btn" id="importBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V5M7.6 9.4 12 5l4.4 4.4M5 19h14"/></svg>
+          导入
+        </button>
+        <button class="ghost-btn" id="exportBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7.6 10.6 12 15l4.4-4.4M5 19h14"/></svg>
+          导出
+        </button>
+        <button class="ghost-btn danger" id="clearBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7.4 7l.8 12h7.6l.8-12"/></svg>
+          清空
+        </button>
+      </div>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+    </div>
+
+    <div class="filters" role="group" aria-label="按场景筛选">
+      <button class="filter" type="button" data-filter="all" aria-pressed="true">全部</button>
+      <button class="filter" type="button" data-filter="shu" aria-pressed="false"><span class="f-dot" style="background:#6fdcc0"></span>古蜀遗迹</button>
+      <button class="filter" type="button" data-filter="gu" aria-pressed="false"><span class="f-dot" style="background:#a8d95f"></span>云南虫谷</button>
+      <button class="filter" type="button" data-filter="long" aria-pressed="false"><span class="f-dot" style="background:#74c7f0"></span>秦岭龙宫</button>
+    </div>
+
+    <div class="rec-head" aria-hidden="true">
+      <span>序号</span><span>提交时间</span><span>场景</span><span>时长</span><span>模型</span><span>金额</span><span>工号</span><span>密码</span><span>提交人</span><span>完成</span><span></span>
+    </div>
+    <div class="rec-list" id="recList" role="log" aria-live="polite"></div>
+
+    <div class="empty" id="emptyState">
+      <div class="empty-title" id="emptyTitle">还没有提交记录</div>
+      <div class="empty-desc" id="emptyDesc">打开前台页选择场景、时长与模型，点提交后这里会自动出现。</div>
+      <a class="empty-cta" href="index.html" target="_blank" rel="noopener">去前台提交</a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>数据来源：云端 submissions 表 + 本机缓存（xiaoxiu-tasks-v1），多设备自动同步</span>
+    <span>跨设备迁移可用「导出 / 导入」</span>
+  </footer>
+  <section data-sec="update" class="board liquid" aria-labelledby="updTitle">
+    <div class="notice-head">
+      <h2 id="updTitle">前台更新推送</h2>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <span class="notice-state" id="updCloudState">云端版本 -</span>
+        <span class="notice-state" id="updPushState">未推送</span>
+      </div>
+    </div>
+    <p style="margin:2px 0 16px;font-size:12.5px;line-height:1.7;color:var(--muted,#93a0b8)">
+      点「推送前台更新」后，所有正在运行的客户端会在 90 秒内弹出更新提示；用户点「立即更新并重启」会自动下载新版前台并重启生效。网页版用户会看到顶部刷新提示。
+    </p>
+    <div class="notice-field">
+      <label for="updVer">新版本号</label>
+      <input id="updVer" type="text" maxlength="12" placeholder="例如 1139a / 1140a">
+    </div>
+    <div class="notice-field">
+      <label for="updNote">更新说明（会显示在客户端弹窗里）</label>
+      <textarea id="updNote" maxlength="300" placeholder="例如：新增卡密申诉进度、修复手机端卡顿"></textarea>
+    </div>
+    <div class="notice-actions">
+      <button class="ghost-btn" id="updPush" type="button">推送前台更新</button>
+      <button class="ghost-btn" id="updBump" type="button">版本号 +1</button>
+      <button class="ghost-btn" id="updCheckNow" type="button">读取云端版本</button>
+      <button class="ghost-btn danger" id="updClear" type="button">清理更新标记</button>
+    </div>
+    <div class="rec-list" id="updLog" style="margin-top:16px" role="log" aria-live="polite"></div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $  = function(s,r){ return (r||document).querySelector(s); };
+  var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+
+  var KEY_TASKS = "xiaoxiu-tasks-v1";
+  /* 云端常量必须在任何初始化调用之前就位，否则 banRefresh 等早执行逻辑会读到 undefined */
+  var CLOUD = {url:"https://hqohhkfoonsczqrkrrxa.supabase.co", key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
+  var MIRROR_URL = "https://textdb.dev/api/data/xxs-cloud-ea290ea62a014f37ae67df947586";
+  var SCENE_META = {
+    shu:{name:"古蜀遗迹", rgb:"111,220,192"},
+    gu:{name:"云南虫谷", rgb:"168,217,95"},
+    long:{name:"秦岭龙宫", rgb:"116,199,240"}
+  };
+
+  var tasks = [];
+  var filter = {scene:"all", q:""};
+  var lastSignature = "";
+  var lastNewId = null;
+
+  /* ---------- 读写 ---------- */
+  function readTasks(){
+    var arr = [];
+    try{
+      var raw = localStorage.getItem(KEY_TASKS);
+      arr = raw ? JSON.parse(raw) : [];
+    }catch(e){ arr = []; }
+    return Array.isArray(arr) ? arr : [];
+  }
+  function writeTasks(list){
+    try{ localStorage.setItem(KEY_TASKS, JSON.stringify(list)); }catch(e){}
+  }
+
+  /* ---------- 动效 ---------- */
+  function replay(el, cls, ms){
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    clearTimeout(el.__animTimer);
+    el.__animTimer = setTimeout(function(){ el.classList.remove(cls); }, ms || 900);
+  }
+  var toastEl = $("#toast"), toastTimer = null;
+  function toast(msg){
+    toastEl.innerHTML = '<span class="toast-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M5 12.6 9.6 17 19 7.4"/></svg></span><span></span>';
+    toastEl.lastChild.textContent = msg;
+    toastEl.classList.add("show");
+    replay(toastEl, "sheen", 1500);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2400);
+  }
+  function markSync(){
+    var dot = $("#dbDot");
+    dot.classList.remove("syncing");
+    void dot.offsetWidth;
+    dot.classList.add("syncing");
+    setTimeout(function(){ dot.classList.remove("syncing"); }, 800);
+  }
+
+  /* ---------- 时间 ---------- */
+  function pad(n){ return String(n).padStart(2, "0"); }
+  function fmtTime(ts){
+    var d = new Date(ts);
+    return pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function isToday(ts){
+    var d = new Date(ts), n = new Date();
+    return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  }
+  function maskUser(acct){
+    if (!acct || !acct.number) return "游客";
+    var n = String(acct.number);
+    if (acct.type === "wechat") return "微信 " + n.slice(-4);
+    return (acct.type === "qq" ? "QQ " : "手机 ") + n.slice(0, 2) + "****" + n.slice(-2);
+  }
+
+  /* ---------- 渲染 ---------- */
+  function currentRows(){
+    var q = filter.q.trim().toLowerCase();
+    return tasks.filter(function(t){
+      if (filter.scene !== "all" && t.scene !== filter.scene) return false;
+      if (!q) return true;
+      var meta = SCENE_META[t.scene];
+      var hay = ((meta ? meta.name : t.sceneName || "") + " " + t.model + " " + (t.map || "") + " " + (t.mode || "") + " " + (t.card || "") + " " + (t.staffId || "") + " " + maskUser(t.account) + " " + t.dur + "h").toLowerCase();
+      return hay.indexOf(q) > -1;
+    });
+  }
+
+  /* ---------- 订单完成标记 ---------- */
+  var ordDone = {}, ordAsk = null, ordAskTimer = null;
+  function orderDoneRead(){
+    return sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("ORDERDONE-*") + "&select=id,at,data&order=at.desc&limit=300")
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        var map = {};
+        (rows || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (!d.recId) return;
+          var at = Number(d.at || r.at || 0);
+          if (!map[d.recId] || at > map[d.recId]) map[d.recId] = at;
+        });
+        var changed = JSON.stringify(map) !== JSON.stringify(ordDone);
+        ordDone = map;
+        if (changed) render();
+      }, function(){});
+  }
+  function orderDoneWrite(id){
+    var at = Date.now();
+    var row = {id:"ORDERDONE-" + id + "-" + at, at:at, data:{kind:"orderdone", recId:id, at:at, by:"admin"}};
+    return sbForm("/rest/v1/submissions", row).then(function(){
+      ordDone[id] = at;
+      render();
+      mirrorUpsert(row).catch(function(){});
+      toast("已完成 · 用户端「我的」会显示订单已完成");
+      return true;
+    }, function(){ toast("操作失败，换个网络再试"); return false; });
+  }
+  $("#recList").addEventListener("click", function(e){
+    var b = e.target.closest("[data-odone]");
+    if (!b) return;
+    var id = b.getAttribute("data-odone");
+    if (ordDone[id]){ toast("这单已经标记过完成了"); return; }
+    if (ordAsk !== id){
+      if (ordAskTimer) clearTimeout(ordAskTimer);
+      ordAsk = id;
+      b.classList.add("is-ask");
+      b.textContent = "确认完成?";
+      ordAskTimer = setTimeout(function(){
+        b.classList.remove("is-ask");
+        b.textContent = "完成";
+        ordAsk = null;
+      }, 4000);
+      return;
+    }
+    if (ordAskTimer) clearTimeout(ordAskTimer);
+    ordAsk = null;
+    b.disabled = true;
+    b.textContent = "提交中…";
+    orderDoneWrite(id).then(function(ok){ if (!ok){ b.disabled = false; b.textContent = "完成"; } });
+  });
+
+  function render(){
+    var total = tasks.length;
+    var today = 0, hours = 0;
+    tasks.forEach(function(t){
+      if (isToday(t.at)) today++;
+      hours += Number(t.dur) || 0;
+    });
+    $("#statTotal").innerHTML = total + "<small>条</small>";
+    $("#statToday").innerHTML = today + "<small>条</small>";
+    $("#statHours").innerHTML = hours + "<small>h</small>";
+    $("#statLatest").textContent = total ? fmtTime(tasks[0].at) : "—";
+
+    var rows = currentRows();
+    var list = $("#recList");
+    var empty = $("#emptyState");
+
+    if (!total){
+      list.innerHTML = "";
+      list.hidden = true;
+      empty.hidden = false;
+      $("#emptyTitle").textContent = "还没有提交记录";
+      $("#emptyDesc").textContent = "打开前台页选择场景、时长与模型，点提交后这里会自动出现。";
+      return;
+    }
+    if (!rows.length){
+      list.innerHTML = "";
+      list.hidden = true;
+      empty.hidden = false;
+      $("#emptyTitle").textContent = "没有匹配的记录";
+      $("#emptyDesc").textContent = "换个关键词，或把场景筛选切回「全部」。";
+      return;
+    }
+
+    list.hidden = false;
+    empty.hidden = true;
+
+    list.innerHTML = rows.map(function(t, i){
+      var meta = SCENE_META[t.scene] || {name:t.sceneName || "未选场景", rgb:(t.scene ? "157,140,250" : "120,126,140")};
+      var isNew = lastNewId && t.id === lastNewId;
+      return '<div class="rec' + (isNew ? " is-new" : "") + '">' +
+        '<span class="rec-no">' + pad(rows.length - i) + '</span>' +
+        '<span class="rec-time">' + fmtTime(t.at) + '</span>' +
+        '<span class="rec-scene"><span class="rec-dot" style="background:rgb(' + meta.rgb + ')"></span>' +
+          '<span class="rec-scene-name">' + meta.name + '</span>' +
+          '<small class="rec-map' + (t.map ? '' : ' rec-none') + '">地图 · ' + (t.map ? escHtml(t.map) : "未选地图") + '</small></span>' +
+        '<span class="rec-hours">' + (t.durText ? escHtml(t.durText) : (t.dur ? t.dur + '<small>h</small>' : '<em class="rec-none">未填</em>')) + '</span>' +
+        '<span class="rec-model">' + escHtml(t.model || "—") +
+          '<small class="rec-map' + (t.mode ? '' : ' rec-none') + '">模式 · ' + (t.mode ? escHtml(t.mode) : "未选模式") + '</small>' +
+          '<small class="rec-map' + (t.card ? '' : ' rec-none') + '">卡密 · ' + (t.card ? escHtml(t.card) + ' · ' + (t.cardRemainMin < 0 ? "永久" : "剩 " + fmtSpan(t.cardRemainMin)) : "未填写") + '</small></span>' +
+        '<span class="rec-amount"><i class="rec-k">金额</i>' + (t.amount ? '<b>' + fmtAmount(t.amount) + '</b>' : '<em class="rec-none">未填写</em>') + '</span>' +
+        '<span class="rec-staff"' + (t.staffId ? ' title="' + escHtml(t.staffId) + '"' : '') + '><i class="rec-k">工号</i><span' + (t.staffId ? '' : ' class="rec-none"') + '>' + (t.staffId ? escHtml(t.staffId) : "未填写") + '</span></span>' +
+        '<span class="rec-pass" data-pass="' + (t.staffPass ? escHtml(t.staffPass) : "") + '" title="' + (t.staffPass ? "点击复制密码" : "这条记录没有密码") + '"><i class="rec-k">密码</i><span' + (t.staffPass ? '' : ' class="rec-none"') + '>' + (t.staffPass ? escHtml(t.staffPass) : "未填写") + '</span></span>' +
+        '<span class="rec-user">' + maskUser(t.account) + '</span>' +
+        '<button class="rec-done' + (ordDone[t.id] ? ' is-done' : '') + '" type="button" data-odone="' + t.id + '">' + (ordDone[t.id] ? '已完成' : '完成') + '</button>' +
+        '<button class="rec-del" type="button" data-del="' + t.id + '" aria-label="删除这条记录">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M9 7V5h6v2M7.4 7l.8 12h7.6l.8-12"/></svg>' +
+        '</button></div>';
+    }).join("");
+    lastNewId = null;
+  }
+
+  /* ---------- 拉取（轮询 + 事件） ---------- */
+  /* 清掉完全空白的测试记录（没场景/地图/模型/金额/卡密/工号，也没登录账号） */
+  function pruneEmpty(){
+    var rows = readTasks();
+    if (!rows.length) return 0;
+    var bad = rows.filter(function(r){
+      var empty = !r.scene && !r.map && !r.mode && !r.model && !r.amount && !r.card && !r.staffId && !r.staffPass;
+      var guest = !(r.account && r.account.number);
+      return empty && guest;
+    });
+    if (!bad.length) return 0;
+    var ids = {};
+    bad.forEach(function(r){ ids[r.id] = 1; if (r.id) cloudDelete(r.id).catch(function(){}); });
+    writeTasks(rows.filter(function(r){ return !ids[r.id]; }));
+    return bad.length;
+  }
+
+  function applyList(fresh){
+    var sig = JSON.stringify(fresh);
+    if (sig === lastSignature) return false;
+    var beforeTop = tasks[0] ? tasks[0].id : null;
+    if (beforeTop && fresh[0] && fresh[0].id !== beforeTop) lastNewId = fresh[0].id;
+    tasks = fresh;
+    lastSignature = sig;
+    render();
+    return true;
+  }
+
+  function showStrip(ok, msg){
+    var strip = $("#cloudStrip"), txt = $("#cloudText2");
+    strip.hidden = false;
+    strip.className = "cloud-strip " + (ok ? "ok" : "bad");
+    txt.textContent = msg;
+    var bar = $("#cloudBar"), barTxt = $("#cloudBarText");
+    if (bar && barTxt){
+      bar.hidden = false;
+      bar.className = "cloud-bar " + (ok ? "ok" : "bad");
+      barTxt.textContent = msg;
+    }
+  }
+  function pull(force){
+    orderDoneRead();
+    return cloudList().then(function(list){
+      setPill(true);
+      showStrip(true, (cloudChannel === "mirror" ? "备用通道已连接 · 主通道自动重试中" : "云端已连接") + " · 共 " + list.length + " 条记录 · 每 8 秒自动刷新");
+      if (applyList(list)) markSync();
+      if (cloudChannel === "mirror"){
+        clearTimeout(pullRetryTimer);
+        pullRetryTimer = setTimeout(function(){ pull(true); }, 3000);
+      }
+    }, function(err){
+      setPill(false);
+      var why = (err && err.message ? err.message : "网络请求失败").replace(/\s+/g, " ").slice(0, 140);
+      showStrip(false, "云端连接失败：" + why + " · 现在显示本机数据 · 3 秒后自动重试");
+      if (applyList(readTasks())) markSync();
+      clearTimeout(pullRetryTimer);
+      pullRetryTimer = setTimeout(function(){ pull(true); }, 3000);
+    });
+  }
+  var pullRetryTimer = null;
+
+  /* 放到脚本末尾之后再跑：删云端要用的 mirrorQueue 等变量此时才初始化完 */
+  setTimeout(function(){ try{ pruneEmpty(); }catch(e){} }, 400);
+  $("#cloudRetry").addEventListener("click", function(){
+    showStrip(true, "正在重新连接云端…");
+    pull(true);
+  });
+
+  setTimeout(function(){ pull(true); }, 0);
+  setInterval(function(){ if (!document.hidden) pull(false); }, 8000);
+
+  var bc = null;
+  try{ bc = new BroadcastChannel("xiaoxiu-tasks"); }catch(e){ bc = null; }
+  if (bc){
+    bc.onmessage = function(e){
+      if (e.data && e.data.type === "tasks-updated") pull(false);
+    };
+  }
+  window.addEventListener("storage", function(e){
+    if (e.key === KEY_TASKS) pull(false);
+  });
+  window.addEventListener("focus", function(){ pull(false); });
+
+  if ($("#banAdd")){
+    $("#banAdd").addEventListener("click", function(){
+      var num = csDigits($("#banInput").value);
+      if (num.length < 5){ toast("请输入 5–11 位 QQ 号或手机号"); return; }
+      $("#banInput").value = "";
+      banToggle(num, true);
+    });
+    $("#banRemove").addEventListener("click", function(){
+      var num = csDigits($("#banInput").value);
+      if (num.length < 5){ toast("请输入要解封的 QQ 号或手机号"); return; }
+      if (!banIsBanned(num)){ toast("这个账号本来就没被封"); return; }
+      $("#banInput").value = "";
+      banToggle(num, false);
+    });
+    banRefresh();
+    setTimeout(banRefresh, 2500);
+    setInterval(function(){ if (!document.hidden) banRefresh(); }, 12000);
+    cardRead();
+    setInterval(function(){ if (!document.hidden) cardRead(); }, 8000);
+    apRead();
+    setInterval(function(){ if (!document.hidden) apRead(); }, 6000);
+    bwRead();
+    setInterval(function(){ if (!document.hidden) bwRead(); }, 30000);
+  }
+  if ($("#csForm")){
+    $("#csForm").addEventListener("submit", csSend);
+    $("#csOpenBtn").addEventListener("click", function(){
+      var raw = String($("#csTarget").value || "").trim();
+      csResolve(raw, function(conv){
+        if (!conv){ toast("请输入 5–11 位 QQ 号或 11 位手机号"); return; }
+        csOpen(conv);
+      });
+    });
+    csPoll();
+    setTimeout(csPoll, 2500);
+    setInterval(csPoll, 8000);
+  }
+
+
+  function fmtAmount(v){
+    if (!v) return "—";
+    function trim(n){ return String(Math.round(n * 100) / 100).replace(/\.0+$/, ""); }
+    if (v >= 1e8) return trim(v / 1e8) + " 亿";
+    if (v >= 1e4) return trim(v / 1e4) + " 万";
+    return String(v);
+  }
+  /* ---------- 云端（Supabase） ---------- */
+  var cloudOK = false;
+  var CH = {"apikey":CLOUD.key, "Authorization":"Bearer " + CLOUD.key};
+  /* 读：key 放 query，避免自定义头触发 CORS 预检（手机端预检常被拦，表现为"主通道不通"） */
+  function sbUrl(path){
+    return CLOUD.url + path + (path.indexOf("?") >= 0 ? "&" : "?") + "apikey=" + encodeURIComponent(CLOUD.key);
+  }
+  function sbGetOnce(path, timeoutMs){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, timeoutMs || 9000) : null;
+    return fetch(sbUrl(path), {
+      cache:"no-store", signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){
+      if (t) clearTimeout(t);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r;
+    }, function(e){ if (t) clearTimeout(t); throw e; });
+  }
+  /* 表单编码写库：不触发 CORS 预检，受限网络也能写进去 */
+  /* data 列经表单编码写入后可能落成 JSON 字符串，这里统一还原成对象 */
+  function asObj(v){
+    if (!v) return {};
+    if (typeof v === "string"){
+      try{ var o = JSON.parse(v); return (o && typeof o === "object") ? o : {}; }catch(e){ return {}; }
+    }
+    return (typeof v === "object") ? v : {};
+  }
+  function sbForm(path, obj){
+    var parts = [];
+    Object.keys(obj).forEach(function(k){
+      var v = obj[k];
+      parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(typeof v === "string" ? v : JSON.stringify(v)));
+    });
+    return fetch(sbUrl(path), {
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:parts.join("&")
+    }).then(function(r){
+      if (r.ok || r.status === 409) return true;
+      return r.text().then(function(t){ throw new Error("sb " + r.status + " " + String(t).slice(0,80)); });
+    });
+  }
+  /* 读失败自动重试一次，手机信号抖动不至于直接判死 */
+  function sbGet(path, timeoutMs){
+    return sbGetOnce(path, timeoutMs).catch(function(){
+      return new Promise(function(res){ setTimeout(res, 900); }).then(function(){
+        return sbGetOnce(path, timeoutMs);
+      });
+    });
+  }
+  /* ---------- 备用通道：textdb.dev 快照（主通道不可达时兜底） ---------- */
+  var cloudChannel = "supabase";
+  function mirrorRead(){
+    return fetch(MIRROR_URL + "?t=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ if (!r.ok) throw new Error("mirror http " + r.status); return r.text(); })
+      .then(function(t){
+        if (!t) return null;
+        var s = JSON.parse(t);
+        if (!s || !s.rows) return null;
+        return s;
+      });
+  }
+  function mirrorWrite(rows){
+    return fetch(MIRROR_URL, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain"},
+      body:JSON.stringify({v:1, at:Date.now(), rows:rows})
+    }).then(function(r){ if (!r.ok) throw new Error("mirror write " + r.status); });
+  }
+  var mirrorQueue = Promise.resolve();
+  function mirrorReadRetry(left){
+    return mirrorRead().catch(function(err){
+      if (left <= 0) throw err;
+      return new Promise(function(resolve){ setTimeout(resolve, 350); })
+        .then(function(){ return mirrorReadRetry(left - 1); });
+    });
+  }
+  function mirrorMutate(fn){
+    var job = function(){
+      /* 读失败时绝不写入，避免把整份快照清空 */
+      return mirrorReadRetry(1).then(function(s){
+        var rows = (s && s.rows) ? s.rows.slice() : [];
+        return mirrorWrite(fn(rows));
+      });
+    };
+    mirrorQueue = mirrorQueue.then(job, job);
+    return mirrorQueue;
+  }
+  function mirrorGetRow(id){
+    return mirrorRead().catch(function(){ return null; }).then(function(s){
+      if (!s || !s.rows) return null;
+      return s.rows.filter(function(r){ return r.id === id; })[0] || null;
+    });
+  }
+  function mirrorUpsert(row){
+    function attempt(left){
+      return mirrorMutate(function(rows){
+        var i = -1;
+        for (var k = 0; k < rows.length; k++){ if (rows[k].id === row.id){ i = k; break; } }
+        if (i < 0) rows.push(row);
+        else rows[i] = row;
+        return rows;
+      }).then(function(){
+        return mirrorGetRow(row.id);
+      }).then(function(got){
+        if ((!got || Number(got.at || 0) < Number(row.at || 0)) && left > 0) return attempt(left - 1);
+      });
+    }
+    return attempt(2);
+  }
+  function mirrorRemove(id){
+    function attempt(left){
+      return mirrorMutate(function(rows){ return rows.filter(function(r){ return r.id !== id; }); })
+        .then(function(){ return mirrorGetRow(id); })
+        .then(function(got){
+          if (got && left > 0) return attempt(left - 1);
+        });
+    }
+    return attempt(2);
+  }
+  function mirrorDropRecords(){
+    return mirrorMutate(function(rows){
+      return rows.filter(function(r){ return !isMetaRow(r.id); });
+    });
+  }
+  function mergeRows(a, b){
+    var map = {}, order = [];
+    function put(r){
+      if (!r || !r.id) return;
+      var cur = map[r.id];
+      if (!cur){ map[r.id] = r; order.push(r.id); }
+      else if (Number(r.at || 0) >= Number(cur.at || 0)) map[r.id] = r;
+    }
+    (a || []).forEach(put);
+    (b || []).forEach(put);
+    return order.map(function(id){ return map[id]; });
+  }
+  var pillState = null;
+  function setPill(ok){
+    cloudOK = ok;
+    if (pillState === ok) return;
+    pillState = ok;
+    $("#dbText").textContent = ok ? "云端数据库 · 自动刷新" : "本机数据库 · 自动刷新";
+    var dot = $("#dbDot");
+    dot.style.background = ok ? "#3fd977" : "#e9ad48";
+    dot.style.boxShadow = ok ? "0 0 8px rgba(63,217,119,.9)" : "0 0 8px rgba(233,173,72,.85)";
+  }
+  function mapCloudRow(r){
+    var d = asObj(r.data);
+    return {
+      id:r.id, at:Number(r.at), scene:d.scene, sceneName:d.scene_name, map:d.map, mode:d.mode || "",
+      dur:d.dur, durText:d.dur_text || "", model:d.model, amount:Number(d.amount) || 0,
+      staffId:d.staff_id, staffPass:d.staff_pass,
+      card:d.card || "", cardHours:Number(d.card_hours) || 0, cardRemainMin:Number(d.card_remain) || 0,
+      account:{type:d.user_type, number:d.user_number}
+    };
+  }
+  var mirrorCache = [], mirrorCachedAt = 0;
+  function mirrorRows(force){
+    mirrorCache = mirrorCache || [];
+    mirrorCachedAt = mirrorCachedAt || 0;
+    var stale = Date.now() - mirrorCachedAt > 6000;
+    if (!force && !stale && mirrorCache.length) return Promise.resolve(mirrorCache);
+    return mirrorRead().then(function(snap){
+      var rows = (snap && snap.rows) ? snap.rows : [];
+      mirrorCache = rows.filter(function(r){ return !isMetaRow(r.id); }).map(mapCloudRow);
+      mirrorCachedAt = Date.now();
+      return mirrorCache;
+    });
+  }
+  function isMetaRow(id){
+    id = String(id || "");
+    return id === "NOTICE-1" || id === "SITE-1" || id === "BAN-1" || id === "DIAG-1"
+      || id.indexOf("CARD-") === 0 || id.indexOf("NOTICE-") === 0 || id.indexOf("SITE-") === 0
+      || id.indexOf("BAN-") === 0 || id.indexOf("MSG-") === 0 || id.indexOf("DIAG-") === 0
+      || id.indexOf("CBAN-") === 0 || id.indexOf("BADWORD-") === 0
+      || id.indexOf("PUB-") === 0 || id.indexOf("MUTE-") === 0
+      || id.indexOf("APPEAL") === 0 || id.indexOf("ORDERDONE") === 0
+      || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0
+  }
+  function cloudList(){
+    var sb = sbGet("/rest/v1/submissions?select=id,at,data&order=at.desc&limit=500")
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        return rows.filter(function(r){ return !isMetaRow(r.id); }).map(mapCloudRow);
+      });
+    var mir = mirrorRows(false);
+    return Promise.allSettled([sb, mir]).then(function(res){
+      var sbOK = res[0].status === "fulfilled";
+      var mirOK = res[1].status === "fulfilled";
+      var mirrorRowsValue = mirOK ? (res[1].value || []) : mirrorCache;
+      if (!sbOK && !mirOK && !mirrorCache.length){
+        throw new Error((res[0].reason && res[0].reason.message) ? res[0].reason.message : "云端不可达");
+      }
+      cloudChannel = sbOK ? "supabase" : "mirror";
+      var list = mergeRows(res[0].value || [], mirrorRowsValue);
+      return list.sort(function(a, b){ return b.at - a.at; });
+    });
+  }
+  function cloudDelete(id){
+    var sb = fetch(CLOUD.url + "/rest/v1/submissions?id=eq." + encodeURIComponent(id), {method:"DELETE", headers:CH})
+      .then(function(r){ if (!r.ok) throw new Error("delete failed"); });
+    var mir = mirrorRemove(id).then(function(){
+      mirrorCache = mirrorCache.filter(function(r){ return r.id !== id; });
+      mirrorCachedAt = 0;
+    });
+    return Promise.allSettled([sb, mir]).then(function(res){
+      if (res[0].status === "rejected" && res[1].status === "rejected") throw new Error("delete failed");
+    });
+  }
+  function cloudClear(){
+    var sb = fetch(CLOUD.url + "/rest/v1/submissions?id=not.like.NOTICE-*&id=not.like.SITE-*", {method:"DELETE", headers:CH})
+      .then(function(r){ if (!r.ok) throw new Error("clear failed"); });
+    var mir = mirrorDropRecords().then(function(){
+      mirrorCache = [];
+      mirrorCachedAt = 0;
+    });
+    return Promise.allSettled([sb, mir]).then(function(res){
+      if (res[0].status === "rejected" && res[1].status === "rejected") throw new Error("clear failed");
+    });
+  }
+  function cloudPush(rec){
+    var row = {
+      id:rec.id, at:rec.at,
+      data:{
+        scene:rec.scene, scene_name:rec.sceneName, map:rec.map, mode:rec.mode,
+        card:rec.card, card_hours:rec.cardHours, card_remain:rec.cardRemainMin,
+        dur:rec.dur, model:rec.model, amount:rec.amount,
+        staff_id:rec.staffId, staff_pass:rec.staffPass,
+        user_type:(rec.account||{}).type, user_number:(rec.account||{}).number
+      }
+    };
+    return sbForm("/rest/v1/submissions", row).catch(function(){
+      return fetch(sbUrl("/rest/v1/submissions"), {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(row)
+      }).then(function(r){ if (!r.ok && r.status !== 409) throw new Error("push failed"); });
+    });
+  }
+
+  function fmtSpan(min){
+    var m = Math.max(0, Math.round(Number(min) || 0));
+    var d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), r = m % 60;
+    if (d > 0) return d + " 天" + (h ? " " + h + " 小时" : "");
+    if (!h) return r + " 分钟";
+    return h + " 小时" + (r ? " " + r + " 分钟" : "");
+  }
+
+  function escHtml(v){
+    return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  /* ---------- 复制密码 ---------- */
+  $("#recList").addEventListener("click", function(e){
+    var cell = e.target.closest(".rec-pass");
+    if (!cell || e.target.closest("[data-del]")) return;
+    var val = cell.getAttribute("data-pass");
+    if (!val) return;
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(val).then(function(){ toast("密码已复制到剪贴板"); }, function(){ toast("复制失败，请手动选中"); });
+    } else {
+      toast("密码：" + val);
+    }
+  });
+
+  /* ---------- 删除 ---------- */
+  $("#recList").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-del]");
+    if (!btn) return;
+    var id = btn.getAttribute("data-del");
+    tasks = tasks.filter(function(t){ return t.id !== id; });
+    writeTasks(tasks);
+    lastSignature = JSON.stringify(tasks);
+    render();
+    if (cloudOK) cloudDelete(id).catch(function(){ toast("云端删除失败，本机已移除"); });
+    toast("已删除一条记录");
+  });
+
+  /* ---------- 刷新 ---------- */
+  $("#refreshBtn").addEventListener("click", function(){
+    pull(true);
+    toast("已刷新，共 " + tasks.length + " 条记录");
+  });
+
+  /* ---------- 搜索 / 筛选 ---------- */
+  var searchInput = $("#searchInput");
+  var searchTimer = null;
+  searchInput.addEventListener("input", function(){
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function(){
+      filter.q = searchInput.value;
+      render();
+    }, 160);
+  });
+  $$(".filter").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      filter.scene = btn.getAttribute("data-filter");
+      $$(".filter").forEach(function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      render();
+    });
+  });
+
+  /* ---------- 导出 CSV ---------- */
+  function csvOf(list){
+    var head = "提交时间,场景,地图,时长(小时),模型,模式,卡密,卡密剩余(分钟),金额(铲铲币),工号,密码,提交人\n";
+    var body = list.map(function(t){
+      var d = new Date(t.at);
+      var stamp = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      var meta = SCENE_META[t.scene];
+      return [stamp, meta ? meta.name : (t.sceneName || "未知"), t.map || "", t.dur + "h", t.model, t.mode || "", t.card || "", t.cardRemainMin < 0 ? "永久" : (t.cardRemainMin || 0), t.amount || "", t.staffId || "", t.staffPass || "", maskUser(t.account)].join(",");
+    }).join("\n");
+    return "\ufeff" + head + body;
+  }
+  function downloadCSV(list){
+    var blob = new Blob([csvOf(list)], {type:"text/csv;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "提交记录-" + new Date().toISOString().slice(0,10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+  $("#exportBtn").addEventListener("click", function(){
+    var rows = currentRows();
+    if (!rows.length){ toast("当前没有可导出的记录"); return; }
+    downloadCSV(rows);
+    toast("已导出 " + rows.length + " 条记录");
+  });
+
+  /* ---------- 导入 JSON ---------- */
+  $("#importBtn").addEventListener("click", function(){ $("#importFile").click(); });
+  $("#importFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var parsed = JSON.parse(String(reader.result));
+        var incoming = Array.isArray(parsed) ? parsed : (parsed && parsed.tasks) || [];
+        if (!Array.isArray(incoming) || !incoming.length) throw new Error("empty");
+        var existing = readTasks();
+        var ids = {};
+        existing.forEach(function(t){ ids[t.id] = true; });
+        var addedList = [];
+        incoming.forEach(function(t){
+          if (!t || !t.id || ids[t.id]) return;
+          if (typeof t.dur !== "number" || !t.scene) return;
+          existing.push(t);
+          ids[t.id] = true;
+          addedList.push(t);
+        });
+        existing.sort(function(a, b){ return b.at - a.at; });
+        writeTasks(existing);
+        lastSignature = "";
+        if (cloudOK){
+          addedList.forEach(function(t){ cloudPush(t).catch(function(){}); });
+        }
+        pull(true);
+        toast(addedList.length ? "已导入 " + addedList.length + " 条记录" : "没有新记录可导入");
+      }catch(err){
+        toast("导入失败，请选择有效的记录文件");
+      }
+      $("#importFile").value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- 清空 ---------- */
+  var clearBtn = $("#clearBtn"), clearArmed = false, clearTimer = null;
+  function disarm(){
+    clearArmed = false;
+    clearBtn.classList.remove("armed");
+    clearBtn.lastChild.textContent = " 清空";
+  }
+  clearBtn.addEventListener("click", function(){
+    if (!clearArmed){
+      clearArmed = true;
+      clearBtn.classList.add("armed");
+      clearBtn.lastChild.textContent = " 确认清空";
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(disarm, 2400);
+      return;
+    }
+    disarm();
+    tasks = [];
+    writeTasks([]);
+    lastSignature = "";
+    render();
+    if (cloudOK) cloudClear().catch(function(){ toast("云端清空失败，本机已清空"); return; });
+    toast("已清空全部记录");
+  });
+
+  /* ---------- 皮肤 ---------- */
+  var glassToggle = $("#glassToggle");
+  glassToggle.addEventListener("click", function(){
+    var on = glassToggle.getAttribute("aria-pressed") === "true";
+    glassToggle.setAttribute("aria-pressed", on ? "false" : "true");
+    document.documentElement.setAttribute("data-glass", on ? "off" : "on");
+    toast(on ? "已切换为不透明材质" : "已恢复液态玻璃材质");
+  });
+  $$("[data-set-theme]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var mode = btn.getAttribute("data-set-theme");
+      document.documentElement.setAttribute("data-theme", mode);
+      $$("[data-set-theme]").forEach(function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      toast(mode === "light" ? "已切换浅色玻璃皮肤" : "已切换深色玻璃皮肤");
+    });
+  });
+
+  /* 本地双击打开时，前台文件名不是 index.html */
+  if (location.protocol === "file:") $(".empty-cta").href = "小修科技-前台提交.html";
+
+  /* ---------- 前台网页开关 ---------- */
+  var SITE_KEY = "xiaoxiu-site-v1", SITE_ROW = "SITE-1";
+  var siteState = $("#siteState");
+  function readSiteLocal(){
+    try{ return JSON.parse(localStorage.getItem(SITE_KEY) || "null"); }catch(e){ return null; }
+  }
+  function saveSiteLocal(n){ try{ localStorage.setItem(SITE_KEY, JSON.stringify(n)); }catch(e){} }
+  function pushSiteCloud(n){
+    var row = {id:SITE_ROW, at:Number(n.at)||Date.now(), data:{kind:"site", closed:!!n.closed, title:n.title, body:n.body}};
+    var sb = fetch(sbUrl("/rest/v1/submissions"), {
+      method:"POST",
+      headers:Object.assign({"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"}, CH),
+      body:JSON.stringify(row)
+    }).then(function(r){ if (!r.ok) throw new Error("site push failed"); return r; }).catch(function(){
+      return sbForm("/rest/v1/submissions", {id:"SITE-" + row.at, at:row.at, data:row.data});
+    });
+    var mir = mirrorUpsert(row).then(function(){ mirrorCachedAt = 0; });
+    var direct = fetch(MIRROR_URL + "-site", {
+      method:"POST",
+      headers:{"Content-Type":"text/plain"},
+      body:JSON.stringify({at:row.at, closed:row.data.closed, title:row.data.title, body:row.data.body})
+    }).then(function(r){ if (!r.ok) throw new Error("site direct " + r.status); return r; });
+    return Promise.allSettled([sb, mir, direct]).then(function(res){
+      if (res[0].status === "rejected" && res[1].status === "rejected" && res[2].status === "rejected") throw new Error("site push failed");
+      return {ok:true};
+    });
+  }
+  function pullSiteCloud(){
+    var sb = sbGet("/rest/v1/submissions?id=like.SITE-*&select=at,data&order=at.desc&limit=10")
+      .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
+    var direct = fetch(MIRROR_URL + "-site?t=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    return Promise.all([sb, mirrorRead().catch(function(){ return null; }), direct]).then(function(res){
+      var rows = res[0] || [], snap = res[1], directSite = res[2];
+      var mirrorRows = (snap && snap.rows) ? snap.rows.filter(function(r){ return r.id === SITE_ROW; }) : [];
+      var merged = mergeRows(rows, mirrorRows);
+      var row = merged.filter(function(r){ return r.id === SITE_ROW; })[0];
+      var best = null;
+      if (row){
+        var d = asObj(row.data);
+        best = {id:SITE_ROW, at:Number(row.at), closed:!!d.closed, title:d.title || "", body:d.body || ""};
+      }
+      if (directSite && Number(directSite.at || 0) > Number((best && best.at) || 0)){
+        best = {id:SITE_ROW, at:Number(directSite.at), closed:!!directSite.closed, title:directSite.title || "", body:directSite.body || ""};
+      }
+      return best;
+    });
+  }
+  function paintSite(n){
+    if (!siteState) return;
+    if (!n || !n.closed){
+      siteState.textContent = "前台开启中";
+      siteState.classList.add("ok");
+      return;
+    }
+    if (!siteState) return;
+    siteState.textContent = "前台已关闭 · " + new Date(n.at).toLocaleString("zh-CN", {hour12:false});
+    siteState.classList.remove("ok");
+  }
+  function loadSiteForm(){
+    pullSiteCloud().catch(function(){ return null; }).then(function(n){
+      if (!n) n = readSiteLocal();
+      paintSite(n);
+    });
+  }
+  function setSite(closed){
+    var title = noticeTitleInput.value.trim() || "暂停服务";
+    var body = noticeBodyInput.value.trim() || "站点正在维护，请稍后再来。";
+    var n = {id:SITE_ROW, at:Date.now(), closed:!!closed, title:title, body:body};
+    saveSiteLocal(n);
+    paintSite(n);
+    pushSiteCloud(n)
+      .then(function(r){ toast(r.ok ? (closed ? "前台网页已关闭，用户将看到这张关闭页" : "前台网页已恢复") : "已保存到本机，云端写入失败"); })
+      .catch(function(){ toast(closed ? "已关闭（仅本机生效）" : "已恢复（仅本机生效）"); });
+  }
+  /* ---------- GitHub 只读通道（给手机端兜底） ---------- */
+  var GH = {owner:"xiaoxiubuzhidao", repo:"yunxingshe.github.io", branch:"main"};
+  var GH_RAW = "https://raw.githubusercontent.com/" + GH.owner + "/" + GH.repo + "/refs/heads/" + GH.branch + "/";
+  /* ---------- 前台公告 ---------- */
+  var NOTICE_KEY = "xiaoxiu-notice-v1";
+  var NOTICE_ROW = "NOTICE-1";
+  var noticeTitleInput = $("#noticeTitleInput"), noticeBodyInput = $("#noticeBodyInput"), noticeState = $("#noticeState");
+  function saveNoticeLocal(n){ try{ localStorage.setItem(NOTICE_KEY, JSON.stringify(n)); }catch(e){} }
+  function readNoticeLocal(){
+    try{ return JSON.parse(localStorage.getItem(NOTICE_KEY) || "null"); }catch(e){ return null; }
+  }
+  function noticeRow(n){
+    return {id:NOTICE_ROW, at:Number(n.at)||Date.now(), data:{kind:"notice", title:n.title, body:n.body, active:!!n.active}};
+  }
+  function pushNoticeCloud(n){
+    var row = noticeRow(n);
+    var sb = fetch(sbUrl("/rest/v1/submissions"), {
+      method:"POST",
+      headers:Object.assign({"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"}, CH),
+      body:JSON.stringify(row)
+    }).then(function(r){ if (!r.ok) throw new Error("notice push failed"); return r; }).catch(function(){
+      return sbForm("/rest/v1/submissions", {id:"NOTICE-" + row.at, at:row.at, data:row.data});
+    });
+    var mir = mirrorUpsert(row).then(function(){ mirrorCachedAt = 0; });
+    return Promise.allSettled([sb, mir]).then(function(res){
+      if (res[0].status === "rejected" && res[1].status === "rejected") throw new Error("notice push failed");
+      return {ok:true};
+    });
+  }
+  function pullNoticeCloud(){
+    var sb = sbGet("/rest/v1/submissions?id=like.NOTICE-*&select=at,data&order=at.desc&limit=10")
+      .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; });
+    return sb.then(function(rows){
+      return mirrorRead().catch(function(){ return null; }).then(function(snap){
+        var mirrorRows = (snap && snap.rows) ? snap.rows.filter(function(r){ return r.id === NOTICE_ROW; }) : [];
+        var merged = mergeRows(rows || [], mirrorRows);
+        var row = merged.filter(function(r){ return r.id === NOTICE_ROW; })[0];
+        if (!row) return null;
+        var d = asObj(row.data);
+        return {id:NOTICE_ROW, at:Number(row.at), title:d.title || "", body:d.body || "", active:!!d.active};
+      });
+    });
+  }
+  function paintNoticeState(n){
+    if (!n || !n.active){
+      noticeState.textContent = "未发布（前台不显示）";
+      noticeState.classList.remove("ok");
+      return;
+    }
+    noticeState.textContent = "已发布 · " + new Date(n.at).toLocaleString("zh-CN", {hour12:false}) ;
+    noticeState.classList.add("ok");
+  }
+  function loadNoticeForm(){
+    pullNoticeCloud().then(function(cn){
+      if (!cn) return readNoticeLocal();
+      return cn;
+    }).catch(function(){ return readNoticeLocal(); }).then(function(n){
+      if (!n) { paintNoticeState(null); return; }
+      noticeTitleInput.value = n.title || "";
+      noticeBodyInput.value = n.body || "";
+      paintNoticeState(n);
+    });
+  }
+  function publishNotice(active){
+    var title = noticeTitleInput.value.trim();
+    var body = noticeBodyInput.value.trim();
+    if (active && (!title || !body)){
+      toast("公告标题和内容都要填写");
+      return;
+    }
+    var n = {id:NOTICE_ROW, at:Date.now(), title:title, body:body, active:!!active};
+    saveNoticeLocal(n);
+    paintNoticeState(n);
+    pushNoticeCloud(n)
+      .then(function(r){ toast(r.ok ? (active ? "公告已发布，前台将自动弹出" : "已关闭前台公告") : "已存本机，两个通道都没写成功，请点「重试连接」"); })
+      .catch(function(e){
+        var why = (e && e.message ? " · " + e.message : "").replace(/\s+/g, " ").slice(0, 80);
+        toast(active ? ("发布失败，已存本机" + why) : ("公告已在本机关闭" + why));
+      });
+  }
+  var noticeModal = $("#noticeModal");
+  var modalAction = null;
+  function openModal(head, title, body, action){
+    $("#nmTitle").textContent = head;
+    $("#nmTitleText").textContent = title || "（未填写）";
+    $("#nmBodyText").textContent = body || "（未填写）";
+    modalAction = action;
+    noticeModal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function currentNotice(){
+    var local = readNoticeLocal();
+    return local || {title: noticeTitleInput.value.trim(), body: noticeBodyInput.value.trim(), active:true};
+  }
+  function openCloseModal(){
+    openModal(
+      "关闭前台网页？",
+      noticeTitleInput.value.trim() || "暂停服务",
+      noticeBodyInput.value.trim() || "站点正在维护，请稍后再来。",
+      function(){ setSite(true); publishNotice(false); }
+    );
+  }
+  function closeModal(){
+    noticeModal.hidden = true;
+    modalAction = null;
+    document.body.style.overflow = "";
+  }
+  /* ---------- 封禁用户 ---------- */
+  var BAN_URL = MIRROR_URL + "-ban", banData = null, banSig = "";
+  function banRead(){
+    var tb = fetch(BAN_URL + "?t=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; });
+    var sb = sbGet("/rest/v1/submissions?id=like.BAN-*&select=at,data&order=at.desc&limit=5")
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        if (!rows || !rows.length) return null;
+        var d = asObj(rows[0].data);
+        return {v:1, at:Number(rows[0].at || d.at || 0), users:d.users || []};
+      })
+      .catch(function(){ return null; });
+    return Promise.all([tb, sb]).then(function(res){
+      var a = res[0], b = res[1];
+      if (a && b) return Number(b.at || 0) >= Number(a.at || 0) ? b : a;
+      return a || b || null;
+    });
+  }
+  function banSave(users){
+    banData = {v:1, at:Date.now(), users:users.slice(0, 200)};
+    banSig = "";
+    banRenderLocal();
+    var tb = fetch(BAN_URL, {
+      method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(banData)
+    }).then(function(r){ if (!r.ok) throw new Error("ban " + r.status); return true; });
+    /* 每次封禁写一条带时间戳的新行，读的时候取最新，避免依赖 DELETE/PATCH */
+    var sb = sbForm("/rest/v1/submissions", {id:"BAN-" + banData.at, at:banData.at, data:{users:banData.users}})
+      .catch(function(){
+        return fetch(sbUrl("/rest/v1/submissions"), {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({id:"BAN-" + banData.at, at:banData.at, data:{users:banData.users}})
+        }).then(function(r){ if (!r.ok && r.status !== 409) throw new Error("ban sb " + r.status); return true; });
+      });
+    return Promise.all([tb, sb.catch(function(){ return false; })]).then(function(res){
+      if (!res[0] && !res[1]) throw new Error("ban failed");
+      return true;
+    });
+  }
+  function banIsBanned(num){
+    return (banData && banData.users) ? banData.users.some(function(u){ return String((u && u.number) || u) === String(num); }) : false;
+  }
+  function banRenderLocal(){
+    banRender(banKnown || []);
+  }
+  var banKnown = [];
+  function banRender(known){
+    banKnown = known || banKnown;
+    var list = $("#banList"), users = (banData && banData.users) ? banData.users.slice() : [];
+    var nums = {};
+    var rows = [];
+    users.forEach(function(u){ var num = String((u && u.number) || u); nums[num] = 1; rows.push({number:num, banned:true}); });
+    (known || []).forEach(function(u){
+      var num = csDigits(u.id || u.number || "");
+      if (!num || nums[num]) return;
+      nums[num] = 1;
+      rows.push({number:num, banned:false});
+    });
+    $("#banState").textContent = users.length ? ("已封禁 " + users.length + " 个账号") : "未封禁任何人";
+    var sig = JSON.stringify(rows);
+    if (sig === banSig) return;
+    banSig = sig;
+    if (!rows.length){ list.innerHTML = '<p class="cs-empty">还没有用户记录</p>'; return; }
+    list.innerHTML = rows.map(function(r){
+      return '<button class="cs-item" type="button" data-num="' + csEsc(r.number) + '" data-ban="' + (r.banned ? "1" : "0") + '" aria-pressed="' + (r.banned ? "true" : "false") + '">'
+        + '<strong>' + csEsc(r.number) + '</strong><span>' + (r.number.length === 11 ? "手机" : "QQ") + ' · ' + (r.banned ? "已封禁，点一下解封" : "点一下封禁") + '</span></button>';
+    }).join("");
+    [].forEach.call(list.querySelectorAll(".cs-item"), function(btn){
+      btn.addEventListener("click", function(){
+        var num = btn.getAttribute("data-num");
+        var wasBanned = btn.getAttribute("data-ban") === "1";
+        banToggle(num, !wasBanned);
+      });
+    });
+  }
+  function banToggle(num, banned){
+    if (!num) return;
+    var users = (banData && banData.users) ? banData.users.slice() : [];
+    if (banned){
+      if (users.some(function(u){ return String((u && u.number) || u) === String(num); })) return;
+      var known = null;
+      users.forEach(function(){});
+      users.push({number:String(num), name:("QQ " + num), at:Date.now()});
+    } else {
+      users = users.filter(function(u){ return String((u && u.number) || u) !== String(num); });
+    }
+    banSig = "";
+    banSave(users).then(function(){
+      toast(banned ? ("已封禁 " + num) : ("已解封 " + num));
+      banRefresh();
+    }, function(){ toast("封禁失败，换个网络再试"); });
+  }
+  function banRefresh(){
+    Promise.all([banRead(), csIndexRead()]).then(function(res){
+      if (res[0] && (!banData || Number(res[0].at || 0) >= Number(banData.at || 0))) banData = res[0];
+      banRender((res[1] && res[1].users) ? res[1].users : []);
+    });
+  }
+  /* ---------- 卡密状态 / 封禁 ---------- */
+  var cardStates = {};
+  function fmtClockMs(ms){
+    var t = Math.max(0, Math.floor(ms / 1000));
+    var d = Math.floor(t / 86400), h = Math.floor((t % 86400) / 3600), m = Math.floor((t % 3600) / 60);
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    if (d > 0) return d + " 天 " + p(h) + " 小时";
+    if (h > 0) return h + " 小时 " + p(m) + " 分";
+    return m + " 分钟";
+  }
+  function cardRead(){
+    var a = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("CARD-*") + "&select=at,data&order=at.desc&limit=300")
+      .then(function(r){ return r.json(); });
+    var b = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("CBAN-*") + "&select=at,data&order=at.desc&limit=300")
+      .then(function(r){ return r.json(); });
+    return Promise.allSettled([a, b]).then(function(res){
+      var map = {}, bmap = {};
+      if (res[0].status === "fulfilled"){
+        (res[0].value || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (d.kind !== "cardstate" || !d.code) return;
+          var cur = map[d.code];
+          if (!cur || Number(r.at || 0) > cur.at){
+            map[d.code] = {code:d.code, owner:d.owner || "", dev:d.dev || "", secs:Number(d.secs) || 0, exp:Number(d.exp) || 0,
+              frozen:!!d.frozen, froze:Number(d.froze) || 0,
+              tier:d.tier || "", staff:d.staff || "", user_type:d.user_type || "", user_number:d.user_number || "",
+              at:Number(r.at || 0), ban:false};
+          }
+        });
+      }
+      if (res[1].status === "fulfilled"){
+        (res[1].value || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (!d.code) return;
+          if (!bmap[d.code] || Number(r.at || 0) > bmap[d.code].at) bmap[d.code] = {at:Number(r.at || 0), ban:!!d.ban};
+        });
+      }
+      Object.keys(bmap).forEach(function(code){
+        if (map[code]) map[code].ban = bmap[code].ban;
+        else map[code] = {code:code, owner:"", dev:"", secs:-1, exp:0, frozen:false, froze:0, tier:"", staff:"", user_type:"", user_number:"", at:bmap[code].at, ban:bmap[code].ban};
+      });
+      cardStates = map;
+      cardRender();
+      return map;
+    });
+  }
+  function cardRender(){
+    var box = $("#cardList"), st = $("#cardState");
+    if (!box) return;
+    var arr = Object.keys(cardStates).map(function(k){ return cardStates[k]; });
+    if (!arr.length){
+      box.innerHTML = '<p class="cs-empty">用户验证卡密后，卡密和剩余时间会自动出现在这里</p>';
+      if (st) st.textContent = "还没有用户启用卡密";
+      return;
+    }
+    arr.sort(function(x, y){ return (y.ban ? 1 : 0) - (x.ban ? 1 : 0) || y.at - x.at; });
+    var banned = arr.filter(function(x){ return x.ban; }).length;
+    if (st) st.textContent = "共 " + arr.length + " 张" + (banned ? " · 已封禁 " + banned + " 张" : "");
+    box.innerHTML = arr.map(function(c){
+      var leftTxt;
+      if (c.secs < 0) leftTxt = "—";
+      else if (!c.secs) leftTxt = "永久";
+      else if (c.frozen) leftTxt = fmtClockMs(c.froze) + " · 冻结";
+      else {
+        var left = Math.max(0, c.exp - Date.now());
+        leftTxt = left > 0 ? fmtClockMs(left) : "已用完";
+      }
+      var acc = c.user_number ? ((c.user_type === "qq" ? "QQ " : "手机 ") + c.user_number) : (c.owner ? c.owner : "未绑定账号");
+      var devTxt = c.dev ? c.dev : "未记录设备";
+      return '<div class="card-row' + (c.ban ? " is-ban" : "") + '">'
+        + '<div class="card-row-main"><strong>' + csEsc(c.code) + '</strong>'
+        + '<span>' + csEsc(c.tier || "未知类型") + ' · ' + csEsc(acc) + (c.staff ? ' · 工号 ' + csEsc(c.staff) : '') + '</span>'
+        + '<span class="card-dev">本机编号 ' + csEsc(devTxt) + '</span></div>'
+        + '<div class="card-row-time"><em>' + leftTxt + '</em><span>' + (c.ban ? '已封禁' : '正常') + '</span></div>'
+        + '<div class="card-row-btns">'
+        + '<button class="ghost-btn' + (c.ban ? '' : ' danger') + '" type="button" data-cardban="' + csEsc(c.code) + '" data-on="' + (c.ban ? '0' : '1') + '">' + (c.ban ? '解封' : '封禁') + '</button>'
+        + '<button class="ghost-btn" type="button" data-unclaim="' + csEsc(c.code) + '">解绑</button>'
+        + '<button class="ghost-btn" type="button" data-carddrop="' + csEsc(c.code) + '">清理</button>'
+        + '</div>'
+        + '</div>';
+    }).join("");
+  }
+  function cardBanWrite(code, ban){
+    var at = Date.now();
+    var row = {id:"CBAN-" + code + "-" + at, at:at, data:{code:code, ban:!!ban, at:at, by:"admin"}};
+    return sbForm("/rest/v1/submissions", row).then(function(){
+      if (cardStates[code]) cardStates[code].ban = !!ban;
+      cardRender();
+      mirrorUpsert(row).catch(function(){});
+      toast(ban ? ("已封禁卡密 " + code) : ("已解封卡密 " + code));
+      return true;
+    }, function(){ toast("操作失败，换个网络再试"); return false; });
+  }
+  /* ---------- 公共聊天 ---------- */
+  var pubMsgs = [], pubMutes = {};
+  function pubKeyTxt(k){
+    var v = String(k || "");
+    var i = v.indexOf(":");
+    if (i < 0) return v || "未知账号";
+    return (v.slice(0, i) === "phone" ? "手机 " : "QQ ") + v.slice(i + 1);
+  }
+  function pubKeySafe(k){ return String(k || "").replace(/[^a-zA-Z0-9]/g, "-"); }
+  function pubCity(m){
+    if (m.city && m.region && m.region !== m.city) return m.region + " · " + m.city;
+    if (m.city) return m.city;
+    if (m.lat) return "北纬 " + Number(m.lat).toFixed(1) + " · 东经 " + Number(m.lon).toFixed(1) + " 附近";
+    return m.denied ? "未授权定位" : "位置未知";
+  }
+  function pubWhen(t){
+    var d = new Date(Number(t) || 0);
+    function p2(n){ return (n < 10 ? "0" : "") + n; }
+    return (d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  }
+  function pubRead(){
+    var a = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("PUB-*") + "&select=id,at,data&order=at.desc&limit=200")
+      .then(function(r){ return r.json(); }).catch(function(){ return null; });
+    var b = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("MUTE-*") + "&select=at,data&order=at.desc&limit=200")
+      .then(function(r){ return r.json(); }).catch(function(){ return null; });
+    return Promise.all([a, b]).then(function(res){
+      if (res[0] === null){
+        return mirrorRead().then(function(snap){
+          var rows = ((snap && snap.rows) || []).filter(function(x){ return String(x.id || "").indexOf("PUB-") === 0; });
+          apply(rows, []);
+        }).catch(function(){ apply([], []); });
+      }
+      apply(res[0] || [], res[1] || []);
+    });
+    function apply(rows, mrows){
+      pubMsgs = (rows || []).map(function(r){
+        var d = asObj(r.data);
+        return {id:String(r.id || ""), at:Number(r.at || d.at || 0), key:d.key || "", name:d.name || "匿名",
+          text:String(d.text || ""), city:d.city || "", region:d.region || "",
+          lat:Number(d.lat) || 0, lon:Number(d.lon) || 0, denied:!!d.denied,
+          bad:langHit(d.text || "")};
+      }).filter(function(m){ return m.text; }).sort(function(x, y){ return y.at - x.at; });
+      var map = {};
+      (mrows || []).forEach(function(r){
+        var d = asObj(r.data);
+        if (!d.key) return;
+        var cur = map[d.key];
+        if (!cur || Number(d.at || 0) > cur.at){
+          map[d.key] = {until:Number(d.until) || 0, at:Number(d.at) || 0, days:Number(d.days) || 0, reason:d.reason || ""};
+        }
+      });
+      pubMutes = map;
+      pubRender();
+    }
+  }
+  function pubRender(){
+    var wrap = $("#pubList"), st = $("#pubState");
+    if (!wrap) return;
+    if (!pubMsgs.length){
+      wrap.innerHTML = '<p class="cs-empty">用户在前台「公共聊天」发言后会实时出现在这里</p>';
+      if (st) st.textContent = "还没有人发言";
+      return;
+    }
+    var now = Date.now();
+    var badN = pubMsgs.filter(function(m){ return m.bad; }).length;
+    var muteN = Object.keys(pubMutes).filter(function(k){ return pubMutes[k].until > now; }).length;
+    if (st) st.textContent = "共 " + pubMsgs.length + " 条" + (badN ? " · 违禁词 " + badN + " 条" : "") + (muteN ? " · 禁言中 " + muteN + " 人" : "");
+    wrap.innerHTML = pubMsgs.map(function(m){
+      var mu = pubMutes[m.key];
+      var muting = !!(mu && mu.until > now);
+      var leftTxt = muting ? fmtSpan(Math.round((mu.until - now) / 60000)) : "";
+      var keyAttr = csEsc(m.key);
+      return '<div class="pub-row' + (m.bad ? " is-bad" : "") + (muting ? " is-mute" : "") + '">'
+        + '<div class="pub-main"><div class="pub-top">'
+        + '<b>' + csEsc(m.name || pubKeyTxt(m.key)) + '</b>'
+        + '<span class="pub-city">' + csEsc(pubCity(m)) + '</span>'
+        + '<span class="pub-time">' + pubWhen(m.at) + '</span>'
+        + (m.bad ? '<span class="pub-tag">含违规词「' + csEsc(m.bad) + '」</span>' : '')
+        + (muting ? '<span class="pub-tag mute">禁言中 · 剩 ' + csEsc(leftTxt) + '</span>' : '')
+        + '</div><p class="pub-txt">' + csEsc(m.text) + '</p>'
+        + '<div class="pub-days" hidden><span>禁言天数</span>'
+        + ['1', '3', '7', '30'].map(function(d){
+            return '<button class="ghost-btn" type="button" data-pub-days="' + d + '" data-pub-key="' + keyAttr + '">' + d + ' 天</button>';
+          }).join("")
+        + '<button class="ghost-btn" type="button" data-pub-ask="' + keyAttr + '">取消</button>'
+        + '</div></div>'
+        + '<div class="pub-btns">'
+        + (muting
+            ? '<button class="ghost-btn" type="button" data-pub-unmute="' + keyAttr + '">解禁</button>'
+            : '<button class="ghost-btn danger" type="button" data-pub-ask="' + keyAttr + '">禁言</button>')
+        + '</div></div>';
+    }).join("");
+  }
+  function pubMuteWrite(key, days){
+    if (!key){ toast("这条消息没有账号信息，无法禁言"); return Promise.resolve(false); }
+    var at = Date.now();
+    var row = {id:"MUTE-" + pubKeySafe(key) + "-" + at, at:at,
+      data:{kind:"mute", key:key, days:Number(days) || 0, until:(Number(days) || 0) ? at + Number(days) * 86400000 : 0,
+            at:at, by:"admin", reason:"公共聊天违规"}};
+    return sbForm("/rest/v1/submissions", row).then(function(){
+      pubMutes[key] = {until:row.data.until, at:at, days:Number(days) || 0, reason:"公共聊天违规"};
+      pubRender();
+      mirrorUpsert(row).catch(function(){});
+      toast(Number(days) ? ("已禁言 " + pubKeyTxt(key) + " " + days + " 天") : ("已解除禁言 " + pubKeyTxt(key)));
+      return true;
+    }, function(){ toast("操作失败，换个网络再试"); return false; });
+  }
+  if ($("#pubList")){
+    $("#pubList").addEventListener("click", function(e){
+      var askBtn = e.target.closest("[data-pub-ask]");
+      if (askBtn){
+        var rowEl = askBtn.closest(".pub-row");
+        var daysBox = rowEl ? rowEl.querySelector(".pub-days") : null;
+        if (daysBox) daysBox.hidden = !daysBox.hidden;
+        return;
+      }
+      var dayBtn = e.target.closest("[data-pub-days]");
+      if (dayBtn){
+        pubMuteWrite(dayBtn.getAttribute("data-pub-key"), Number(dayBtn.getAttribute("data-pub-days")));
+        var box2 = dayBtn.closest(".pub-days");
+        if (box2) box2.hidden = true;
+        return;
+      }
+      var unBtn = e.target.closest("[data-pub-unmute]");
+      if (unBtn){ pubMuteWrite(unBtn.getAttribute("data-pub-unmute"), 0); return; }
+    });
+    pubRead();
+    setInterval(function(){ if (!document.hidden) pubRead(); }, 6000);
+  }
+  (function pubCleanUI(){
+    var b = $("#pubClean");
+    if (!b) return;
+    var armed = false, tm = null;
+    b.addEventListener("click", function(){
+      if (!armed){
+        armed = true; b.textContent = "确认清理？";
+        tm = setTimeout(function(){ armed = false; b.textContent = "清理 7 天前"; }, 4000);
+        return;
+      }
+      clearTimeout(tm); armed = false; b.textContent = "清理 7 天前";
+      var cut = Date.now() - 7 * 86400000;
+      var sb = fetch(sbUrl("/rest/v1/submissions?id=like." + encodeURIComponent("PUB-*") + "&at=lt." + cut), {method:"DELETE", headers:CH})
+        .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return true; });
+      var mir = mirrorMutate(function(rows){
+        return rows.filter(function(r){
+          var id = String(r.id || "");
+          return !(id.indexOf("PUB-") === 0 && Number(r.at || 0) < cut);
+        });
+      });
+      Promise.allSettled([sb, mir]).then(function(res){
+        if (res[0].status === "rejected" && res[1].status === "rejected"){ toast("清理失败，稍后再试"); return; }
+        toast("已清理 7 天前的公共聊天消息");
+        pubRead();
+      });
+    });
+  })();
+
+  /* ---------- 用户申诉 ---------- */
+  var AP_TYPE = {card:"卡密申诉", refund:"未成年退款", ban:"封号申诉"};
+  var appeals = [];
+  function apDate(t){
+    var d = new Date(Number(t) || 0);
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    return (d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function apRead(){
+    var a = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("APPEAL-*") + "&select=id,at,data&order=at.desc&limit=200")
+      .then(function(r){ return r.json(); });
+    var b = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("APPEALDONE-*") + "&select=id,at,data&order=at.desc&limit=400")
+      .then(function(r){ return r.json(); });
+    var c = sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("APPEALSUP-*") + "&select=id,at,data&order=at.desc&limit=400")
+      .then(function(r){ return r.json(); });
+    return Promise.allSettled([a, b, c]).then(function(res){
+      var done = {}, list = {}, sups = {};
+      if (res[1].status === "fulfilled"){
+        (res[1].value || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (!d.appealId) return;
+          var cur = done[d.appealId];
+          if (!cur || Number(d.at || 0) > cur.at) done[d.appealId] = {at:Number(d.at || 0), result:d.result || "ok", reply:d.reply || ""};
+        });
+      }
+      if (res[2] && res[2].status === "fulfilled"){
+        (res[2].value || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (!d.appealId) return;
+          (sups[d.appealId] = sups[d.appealId] || []).push({text:d.text || "", at:Number(d.at || r.at || 0)});
+        });
+      }
+      if (res[0].status === "fulfilled"){
+        (res[0].value || []).forEach(function(r){
+          var d = asObj(r.data);
+          if (d.kind !== "appeal") return;
+          var st = done[r.id];
+          list[r.id] = {id:r.id, at:Number(d.at || r.at || 0), target:d.target || "", text:d.text || "",
+            owner:d.owner || "", dev:d.dev || "", uname:d.uname || "", refund:d.refund || null,
+            user_type:d.user_type || "", user_number:d.user_number || "",
+            sups:(sups[r.id] || []).sort(function(p, q){ return q.at - p.at; }),
+            done:!!st, result:st ? st.result : "", reply:st ? st.reply : "", doneAt:st ? st.at : 0};
+        });
+      }
+      var arr = Object.keys(list).map(function(k){ return list[k]; });
+      arr.sort(function(x, y){
+        var px = (x.done && x.result !== "pending" && x.result !== "need") ? 1 : 0;
+        var py = (y.done && y.result !== "pending" && y.result !== "need") ? 1 : 0;
+        return px - py || y.at - x.at;
+      });
+      appeals = arr;
+      apRender();
+      return arr;
+    });
+  }
+  function apRender(){
+    var box = $("#apList"), st = $("#apState");
+    if (!box) return;
+    if (!appeals.length){
+      box.innerHTML = '<p class="cs-empty">用户提交申诉后会实时出现在这里</p>';
+      if (st) st.textContent = "还没有用户申诉";
+      return;
+    }
+    var wait = appeals.filter(function(x){ return !x.done; }).length;
+    var supN = appeals.filter(function(x){ return x.result === "need"; }).length;
+    var stat = "共 " + appeals.length + " 条";
+    if (wait) stat += " · 待处理 " + wait + " 条";
+    if (supN) stat += " · 等用户补充 " + supN + " 条";
+    if (!wait && !supN) stat += " · 全部已处理";
+    if (st) st.textContent = stat;
+    box.innerHTML = appeals.map(function(x){
+      var who = x.uname || (x.user_number ? ((x.user_type === "qq" ? "QQ " : "手机 ") + x.user_number) : (x.owner || "未登录账号"));
+      var isRf = x.target === "refund" || !!x.refund;
+      var finished = x.done && x.result !== "pending" && x.result !== "need";
+      var hasSup = !!(x.sups && x.sups.length);
+      var doneCls = x.result === "ok" ? "ok" : (x.result === "need" ? "need" : "bad");
+      var doneTxt = x.result === "ok" ? (isRf ? "已通过并退款 ✓" : "已判定成功 ✓")
+        : x.result === "need" ? "已要求补充材料 · 等用户补充"
+        : (isRf ? "已驳回 ✕" : "已判定失败 ✕");
+      var acts = finished
+        ? ('<div class="ap-done ' + doneCls + '">' + doneTxt
+           + ' · ' + apDate(x.doneAt) + (x.reply ? ' · ' + csEsc(x.reply) : '') + '</div>')
+        : ('<div class="ap-acts">'
+           + '<input class="ap-reply" data-apreply="' + csEsc(x.id) + '" maxlength="80" placeholder="' + (isRf ? '退款说明 / 驳回原因 / 要补的材料' : '处理说明（可留空）') + '">'
+           + '<button class="ghost-btn" type="button" data-apok="' + csEsc(x.id) + '">' + (isRf ? '通过并退款' : '判定成功') + '</button>'
+           + '<button class="ghost-btn danger" type="button" data-apbad="' + csEsc(x.id) + '">' + (isRf ? '驳回' : '判定失败') + '</button>'
+           + '<button class="ghost-btn" type="button" data-apneed="' + csEsc(x.id) + '">' + (isRf ? '要求补充材料' : '让对方补充') + '</button>' 
+           + '</div>');
+      var rfBox = "";
+      if (x.refund){
+        var r = x.refund;
+        function rv(v){ return csEsc(v || "—"); }
+        rfBox = '<div class="ap-rf">'
+          + '<div><span>未成年人</span><b>' + rv(r.minor) + (r.age ? ' · ' + csEsc(r.age) : '') + (r.birth ? ' · ' + csEsc(r.birth) : '') + '</b></div>'
+          + '<div><span>充值账号</span><b>' + rv(r.gameAcc) + '</b></div>'
+          + '<div><span>监护人</span><b>' + rv(r.guardian) + ' · ' + rv(r.relation) + ' · ' + rv(r.phone) + '</b></div>'
+          + '<div><span>订单号</span><b>' + rv(r.order) + '</b></div>'
+          + '<div><span>金额</span><b>' + rv(r.amount) + ' 元 · ' + rv(r.pay) + ' · ' + rv(r.payTime) + '</b></div>'
+          + '<div><span>说明</span><b>' + rv(r.desc) + '</b></div>'
+          + '</div>';
+      }
+      return '<div class="ap-row' + (x.done ? " is-done" : "") + '">'
+        + '<div class="ap-row-top"><span class="ap-tag' + (isRf ? ' rf' : '') + '">' + csEsc(AP_TYPE[x.target] || x.target || "其他") + '</span>'
+        + '<b>' + csEsc(who) + '</b></div>'
+        + '<div class="ap-meta">' + apDate(x.at) + ' · 本机编号 ' + csEsc(x.dev || "未记录") + ' · 编号 ' + csEsc(String(x.id).slice(-4)) + '</div>'
+        + (rfBox || ('<div class="ap-text">' + csEsc(x.text) + '</div>'))
+        + (hasSup ? ('<div class="ap-sup">' + x.sups.map(function(sp){
+            return '<div><span>' + apDate(sp.at) + '</span>' + csEsc(sp.text) + '</div>';
+          }).join("") + '</div>') : '')
+        + (x.result === "pending" ? '<div class="ap-done need">用户已补充 · 待重新审核</div>' : '')
+        + (x.result === "need" ? '<div class="ap-done need">已要求补充材料 · ' + apDate(x.doneAt) + (x.reply ? ' · ' + csEsc(x.reply) : '') + '</div>' : '')
+        + acts + '</div>';
+    }).join("");
+  }
+  function apFinish(id, result, reply){
+    var at = Date.now();
+    var row = {id:"APPEALDONE-" + id + "-" + at, at:at, data:{kind:"appealdone", appealId:id, result:result, reply:reply || "", at:at, by:"admin"}};
+    return sbForm("/rest/v1/submissions", row).then(function(){
+      try{ mirrorUpsert(row).catch(function(){}); }catch(e){}
+      var cur = appeals.filter(function(x){ return x.id === id; })[0];
+      if (cur){ cur.done = true; cur.result = result; cur.reply = reply || ""; cur.doneAt = at; }
+      apRender();
+      toast(result === "ok" ? "已判定成功 · 用户会看到绿色对勾"
+        : result === "need" ? "已要求补充材料 · 用户会看到橙色提示"
+        : "已判定失败 · 用户会看到红色叉");
+      return true;
+    }, function(){ toast("提交失败，换个网络再试"); return false; });
+  }
+  /* 清理已完成申诉：删掉主行 + 处理行 + 补充行，未处理的一律保留 */
+  function apClean(){
+    var gone = appeals.filter(function(x){ return x.done && x.result !== "pending" && x.result !== "need"; });
+    if (!gone.length){ toast("没有已完成的申诉可清理"); return Promise.resolve(false); }
+    var K = encodeURIComponent(CLOUD.key);
+    function del(q){ return fetch(CLOUD.url + "/rest/v1/submissions?" + q + "&apikey=" + K, {method:"DELETE"}).catch(function(){}); }
+    var jobs = [];
+    gone.forEach(function(x){
+      var aid = x.id;
+      jobs.push(del("id=like." + encodeURIComponent(aid)));
+      jobs.push(del("id=like." + encodeURIComponent("APPEALDONE-" + aid) + "*"));
+      jobs.push(del("id=like." + encodeURIComponent("APPEALSUP-" + aid) + "*"));
+    });
+    var ids = gone.map(function(x){ return x.id; });
+    try{
+      mirrorMutate(function(rows){
+        return rows.filter(function(r){
+          var id = String(r.id || "");
+          return !ids.some(function(aid){
+            return id === aid || id.indexOf("APPEALDONE-" + aid) === 0 || id.indexOf("APPEALSUP-" + aid) === 0;
+          });
+        });
+      }).catch(function(){});
+    }catch(e){}
+    return Promise.all(jobs).then(function(){
+      toast("已清理 " + gone.length + " 条已完成申诉");
+      return apRead();
+    });
+  }
+  (function apCleanUI(){
+    var btn = $("#apClean");
+    if (!btn) return;
+    var armed = false, t = null;
+    btn.addEventListener("click", function(){
+      if (!armed){
+        armed = true;
+        btn.textContent = "确认清理?";
+        t = setTimeout(function(){ armed = false; btn.textContent = "清理已完成"; }, 3200);
+        return;
+      }
+      clearTimeout(t); armed = false;
+      btn.textContent = "清理中…"; btn.disabled = true;
+      apClean().then(function(){ btn.textContent = "清理已完成"; btn.disabled = false; });
+    });
+  })();
+  (function apUI(){
+    var list = $("#apList");
+    if (!list) return;
+    list.addEventListener("click", function(e){
+      var ok = e.target.closest("[data-apok]");
+      var bad = e.target.closest("[data-apbad]");
+      var need = e.target.closest("[data-apneed]");
+      var btn = ok || bad || need;
+      if (!btn) return;
+      var id = ok ? ok.getAttribute("data-apok") : (bad ? bad.getAttribute("data-apbad") : need.getAttribute("data-apneed"));
+      var input = list.querySelector('[data-apreply="' + id + '"]');
+      var reply = input ? String(input.value || "").trim() : "";
+      if (need && !reply){ toast("请先写清楚要补充哪些材料"); return; }
+      btn.disabled = true;
+      apFinish(id, ok ? "ok" : (bad ? "fail" : "need"), reply).then(function(){ });
+    });
+  })();
+
+  /* 管理员解绑：删掉该卡的占用与状态行，卡即可被重新绑定 */
+  function cardUnclaim(code){
+    var url = CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent("CARD-" + code + "*") + "&apikey=" + encodeURIComponent(CLOUD.key);
+    return fetch(url, {method:"DELETE", cache:"no-store"}).then(function(r){
+      if (!r.ok) throw new Error("http " + r.status);
+      try{
+        mirrorMutate(function(rows){
+          return rows.filter(function(x){ return String(x.id || "").indexOf("CARD-" + code) !== 0; });
+        }).catch(function(){});
+      }catch(e){}
+      delete cardStates[code];
+      cardRender();
+      toast("已解绑 " + code + "，这张卡可以重新绑定");
+      return true;
+    }).catch(function(){ toast("解绑失败，换个网络再试"); return false; });
+  }
+  /* 删掉一张卡在后台的全部记录（占用行 + 状态行 + 封禁行），不动用户本地 */
+  function cardDelRow(code, silent){
+    function del(prefix){
+      var url = CLOUD.url + "/rest/v1/submissions?id=like." + encodeURIComponent(prefix + code + "*") + "&apikey=" + encodeURIComponent(CLOUD.key);
+      return fetch(url, {method:"DELETE", cache:"no-store"}).then(function(r){
+        if (!r.ok) throw new Error("http " + r.status);
+        return true;
+      });
+    }
+    return Promise.allSettled([del("CARD-"), del("CBAN-")]).then(function(res){
+      if (res[0].status === "rejected" && res[1].status === "rejected"){
+        if (!silent) toast("清理失败，换个网络再试");
+        return false;
+      }
+      try{
+        mirrorMutate(function(rows){
+          return rows.filter(function(x){
+            var id = String(x.id || "");
+            return !(id.indexOf("CARD-" + code) === 0 || id.indexOf("CBAN-" + code) === 0);
+          });
+        }).catch(function(){});
+      }catch(e){}
+      delete cardStates[code];
+      if (silent) cardRender();
+      else { cardRender(); toast("已清理 " + code + " 的后台记录"); }
+      return true;
+    });
+  }
+  function cardDeadKeys(){
+    var now = Date.now();
+    return Object.keys(cardStates).filter(function(k){
+      var c = cardStates[k];
+      if (!c || c.ban || c.frozen) return false;
+      if (!(c.secs > 0)) return false;
+      return !(Number(c.exp) > now);
+    });
+  }
+  function cardDropDead(){
+    var keys = cardDeadKeys();
+    if (!keys.length){ toast("没有可清理的失效卡密"); return Promise.resolve(0); }
+    return Promise.all(keys.map(function(k){ return cardDelRow(k, true); })).then(function(){
+      cardRead();
+      toast("已清理 " + keys.length + " 张失效卡密的后台记录");
+      return keys.length;
+    });
+  }
+  (function cardCleanUI(){
+    var b = $("#cardClean");
+    if (!b) return;
+    var armed = false, tm = null;
+    b.addEventListener("click", function(){
+      if (!armed){
+        var n = cardDeadKeys().length;
+        if (!n){ toast("没有可清理的失效卡密"); return; }
+        armed = true;
+        b.textContent = "确认清理 " + n + " 张?";
+        tm = setTimeout(function(){ armed = false; b.textContent = "清理已失效"; }, 4000);
+        return;
+      }
+      clearTimeout(tm); armed = false; b.textContent = "清理已失效";
+      b.disabled = true;
+      cardDropDead().then(function(){ b.disabled = false; }, function(){ b.disabled = false; });
+    });
+  })();
+  (function cardBindUI(){
+    var list = $("#cardList");
+    if (!list) return;
+    var armed = 0, armedCode = "";
+    list.addEventListener("click", function(e){
+      var un = e.target.closest("[data-unclaim]");
+      if (un){
+        var code = un.getAttribute("data-unclaim");
+        if (armed && armedCode === code){
+          armed = 0;
+          un.textContent = "解绑";
+          un.disabled = true;
+          cardUnclaim(code).then(function(){ un.disabled = false; });
+        } else {
+          armed = 1; armedCode = code;
+          un.textContent = "确认解绑?";
+          setTimeout(function(){
+            if (armed && armedCode === code){ armed = 0; un.textContent = "解绑"; }
+          }, 3200);
+        }
+        return;
+      }
+      var drop = e.target.closest("[data-carddrop]");
+      if (drop){
+        var dcode = drop.getAttribute("data-carddrop");
+        if (armed && armedCode === "drop:" + dcode){
+          armed = 0;
+          drop.textContent = "清理";
+          drop.disabled = true;
+          cardDelRow(dcode, false).then(function(){ drop.disabled = false; }, function(){ drop.disabled = false; });
+        } else {
+          armed = 1; armedCode = "drop:" + dcode;
+          drop.textContent = "确认清理?";
+          setTimeout(function(){
+            if (armed && armedCode === "drop:" + dcode){ armed = 0; drop.textContent = "清理"; }
+          }, 3200);
+        }
+        return;
+      }
+      var btn = e.target.closest("[data-cardban]");
+      if (!btn) return;
+      btn.disabled = true;
+      cardBanWrite(btn.getAttribute("data-cardban"), btn.getAttribute("data-on") === "1")
+        .then(function(){ btn.disabled = false; });
+    });
+  })();
+
+  /* ---------- 违禁词 ---------- */
+  var bwWords = [];
+  function bwRead(){
+    return sbGet("/rest/v1/submissions?id=like." + encodeURIComponent("BADWORD-*") + "&select=at,data&order=at.desc&limit=1")
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        var d = (rows && rows[0]) ? asObj(rows[0].data) : null;
+        bwWords = (d && d.words) ? d.words.slice() : [];
+        bwRender();
+      }).catch(function(){});
+  }
+  function bwRender(){
+    var box = $("#bwList"), st = $("#bwState");
+    if (!box) return;
+    if (st) st.textContent = bwWords.length ? ("自定义 " + bwWords.length + " 条 · 内置 " + BAD_WORDS.length + " 条") : ("内置 " + BAD_WORDS.length + " 条");
+    box.innerHTML = bwWords.length ? bwWords.map(function(w, i){
+      return '<span class="bw-chip">' + csEsc(w) + '<button type="button" data-bwdel="' + i + '" aria-label="删除">×</button></span>';
+    }).join("") : '<span class="cs-empty">还没有自定义词，上面输入即可添加</span>';
+  }
+  function bwSave(){
+    var at = Date.now();
+    var row = {id:"BADWORD-" + at, at:at, data:{words:bwWords.slice(0, 200), at:at}};
+    return sbForm("/rest/v1/submissions", row).then(function(){
+      mirrorUpsert(row).catch(function(){});
+      bwRender();
+    });
+  }
+  (function bwBindUI(){
+    var inp = $("#bwInput"), add = $("#bwAdd"), list = $("#bwList");
+    if (!inp || !add || !list) return;
+    function submit(){
+      var v = String(inp.value == null ? "" : inp.value).trim().slice(0, 20);
+      if (!v) return;
+      if (bwWords.indexOf(v) >= 0){ toast("这个词已经在列表里"); return; }
+      bwWords.push(v);
+      inp.value = "";
+      bwSave().then(function(){ toast("已添加「" + v + "」"); }, function(){ toast("保存失败，换个网络再试"); });
+    }
+    add.addEventListener("click", submit);
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); submit(); } });
+    list.addEventListener("click", function(e){
+      var b = e.target.closest("[data-bwdel]");
+      if (!b) return;
+      var i = Number(b.getAttribute("data-bwdel"));
+      var w = bwWords[i];
+      bwWords.splice(i, 1);
+      bwSave().then(function(){ toast("已删除「" + w + "」"); });
+    });
+  })();
+
+  /* ---------- 客服消息 ---------- */
+  var csConvId = "", csListSig = "";
+  function csEsc(v){
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function csDigits(v){ return String(v || "").replace(/\D/g, ""); }
+  function csConvFromInput(v){
+    var d = csDigits(v);
+    if (d.length >= 5 && d.length <= 11) return d;
+    return "";
+  }
+  function csMerge(a, b){
+    if (!a) return b;
+    if (!b) return a;
+    var out = {v:1, at:Math.max(Number(a.at || 0), Number(b.at || 0)), msgs:(a.msgs || []).slice()};
+    var seen = {};
+    out.msgs.forEach(function(m){ seen[m.id] = 1; });
+    (b.msgs || []).forEach(function(m){ if (!seen[m.id]){ seen[m.id] = 1; out.msgs.push(m); } });
+    out.msgs.sort(function(x, y){ return Number(x.at || 0) - Number(y.at || 0); });
+    return out;
+  }
+  var MSG_ROW = "MSG-";
+  function csRowsRead(conv){
+    var q = MSG_ROW + conv + "-*";
+    return sbGet("/rest/v1/submissions?id=like." + encodeURIComponent(q) + "&select=id,at,data&limit=300&order=at.asc")
+    .then(function(r){ return r.json(); })
+      .then(function(rows){
+        var pre = MSG_ROW.length + String(conv).length + 1, msgs = [];
+        (rows || []).forEach(function(row){
+          var d = asObj(row.data), rid = String(row.id || "");
+          if (!d.text || rid.length <= pre) return;
+          msgs.push({id:rid.slice(pre), from:(d.from === "a" ? "a" : "u"), text:String(d.text), at:Number(d.at || row.at || 0)});
+        });
+        return {v:1, at:Date.now(), msgs:msgs};
+      })
+      .catch(function(){ return null; });
+  }
+  function csRowWrite(conv, msg){
+    var data = {conv:String(conv), from:msg.from, text:String(msg.text), at:Number(msg.at)};
+    return sbForm("/rest/v1/submissions", {id:MSG_ROW + conv + "-" + msg.id, at:Number(msg.at), data:data})
+      .catch(function(){
+        return fetch(sbUrl("/rest/v1/submissions"), {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({id:MSG_ROW + conv + "-" + msg.id, at:Number(msg.at), data:data})
+        }).then(function(r){ if (r.ok || r.status === 409) return true; throw new Error("row " + r.status); });
+      });
+  }
+  var BAD_WORDS = ["傻逼","煞笔","沙比","撒比","妈的","他妈","草你妈","操你妈","你妈死","去死","死全家","狗东西","狗日的","贱人","婊子","尼玛","滚出去","滚蛋","废物","智障","脑残","变态","色情","黄色网站","黄片","黄网","成人片","三级片","无码","有码","情色","淫秽","淫荡","淫乱","手淫","自慰","撸管","打飞机","口交","肛交","性交","做爱","射精","高潮","乱伦","强奸","迷奸","轮奸","猥亵","嫖娼","卖淫","援交","包养","楼凤","特殊服务","全套服务","小姐上门","裸聊","裸照","裸体","露出","约炮","一夜情","开房","调教","性奴","奶子","阴茎","阴道","龟头","鸡巴","骚货","浪叫","变态","博彩","赌球","刷单","返利","代练","外挂","加微信","微信转账","支付宝转账","私聊我","fuck","shit","bitch","asshole","dick","porn","nude","naked","blowjob","handjob","masturbat","orgasm","hentai","onlyfans","nigger"];
+  /* 英文词单列，按词边界匹配 */
+  var EN_WORDS = BAD_WORDS.filter(function(w){ return /^[a-z]+$/.test(w); });
+  /* 正常表达白名单：先剔除再匹配，避免误报 */
+  var BAD_WHITE = ["露出笑容","露出微笑","露出笑脸","露出破绽","不露声色","高潮部分","高潮迭起","技术高潮","情绪高潮","废物利用","变态辣","变态反应","开房间","开房卡"];
+  function langNorm(v){
+    var s = String(v == null ? "" : v)
+      .replace(/[\u200b-\u200f\ufeff]/g, "")
+      .replace(/[０-９Ａ-Ｚａ-ｚ]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+      .toLowerCase()
+      .replace(/[\s\p{P}\p{S}]/gu, "");
+    /* 汉字之间夹一个字母或数字是常见绕过写法，检测副本里直接抹掉 */
+    s = s.replace(/([\u4e00-\u9fa5])[a-z0-9](?=[\u4e00-\u9fa5])/g, "$1");
+    return s;
+  }
+  function langHit(text){
+    var raw = String(text == null ? "" : text);
+    if (!raw) return "";
+    var low = raw.toLowerCase();
+    /* 英文词按词边界判断，避免子串误伤（如 news 里含 ws）；长词再按词尾兜一次，挡 wdfuck 这类拼接 */
+    for (var e = 0; e < EN_WORDS.length; e++){
+      var ew = EN_WORDS[e];
+      if (new RegExp("(?:^|[^a-z])" + ew + "(?:[^a-z]|$)").test(low)) return ew;
+      if (ew.length >= 4 && new RegExp(ew + "(?![a-z])").test(low)) return ew;
+    }
+    var n = langNorm(raw);
+    if (!n) return "";
+    for (var k = 0; k < BAD_WHITE.length; k++){
+      var w = langNorm(BAD_WHITE[k]);
+      if (w) n = n.split(w).join("|");
+    }
+    for (var i = 0; i < BAD_WORDS.length; i++){
+      if (/^[a-z]+$/.test(BAD_WORDS[i])) continue;
+      var bw = langNorm(BAD_WORDS[i]);
+      if (bw && n.indexOf(bw) >= 0) return BAD_WORDS[i];
+    }
+    return "";
+  }
+  function langLoad(conv){
+    return fetch(MIRROR_URL + "-lang-" + conv + "?t=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; });
+  }
+  function langPaint(conv){
+    var box = $("#csLang");
+    if (!box) return;
+    langLoad(conv).then(function(doc){
+      var items = (doc && doc.items) ? doc.items : [];
+      if (!items.length){ box.hidden = true; box.textContent = ""; return; }
+      var last = items[items.length - 1];
+      box.hidden = false;
+      box.textContent = "不良语言 " + items.length + " 条 · 最近「" + (last.word || "") + "」：" + String(last.text || "").slice(0, 40);
+    });
+  }
+  function csRead(conv){
+    var stamp = "?t=" + Date.now();
+    function one(url){
+      return fetch(url, {cache:"no-store"})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .catch(function(){ return null; });
+    }
+    return Promise.all([
+      one(MIRROR_URL + "-chat-" + conv + stamp),
+      one(GH_RAW + "chat/" + conv + ".json" + stamp),
+      one(MIRROR_URL + "-chat-q" + conv + stamp),
+      one(MIRROR_URL + "-chat-p" + conv + stamp),
+      one("chat/" + conv + ".json" + stamp),
+      csRowsRead(conv)
+    ]).then(function(res){
+      return csMerge(csMerge(csMerge(csMerge(res[0], res[1]), csMerge(res[2], res[3])), res[4]), res[5]);
+    });
+  }
+  function csWrite(conv, doc){
+    return fetch(MIRROR_URL + "-chat-" + conv, {
+      method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(doc)
+    }).then(function(r){ if (!r.ok) throw new Error("chat " + r.status); return true; });
+  }
+  function csIndexRead(){
+    var tb = fetch(MIRROR_URL + "-chat-list?t=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; });
+    /* 主路改成读 Supabase 的消息行，textdb 只能算补充 */
+    var sb = sbGet("/rest/v1/submissions?id=like.MSG-*&select=id,at,data&order=at.desc&limit=800")
+      .then(function(r){ return r.json(); })
+      .catch(function(){ return []; });
+    return Promise.all([tb, sb]).then(function(res){
+      var map = {}, list = [];
+      function add(id, name, lastText, lastAt, from){
+        var cur = map[id];
+        if (cur){ if (lastAt > cur.lastAt){ cur.lastText = lastText; cur.lastAt = lastAt; cur.from = from; if (name) cur.name = name; } return; }
+        var u = {id:id, name:name || ((id.length === 11 ? "手机 " : "QQ ") + id), lastText:lastText || "", lastAt:Number(lastAt || 0), from:from || "u"};
+        map[id] = u; list.push(u);
+      }
+      ((res[0] && res[0].users) || []).forEach(function(u){
+        var id = csDigits(u.id) || String(u.id || "");
+        if (id) add(id, u.name, u.lastText || "", Number(u.lastAt || 0), u.from || "u");
+      });
+      (res[1] || []).forEach(function(row){
+        var d = asObj(row.data), raw = String(row.id || "");
+        var m = raw.match(/^MSG-(\d+)-/);
+        var id = csDigits(d.conv || (m ? m[1] : ""));
+        if (!id) return;
+        add(id, d.uname || "", String(d.text || "").slice(0, 40), Number(d.at || row.at || 0), d.from || "u");
+      });
+      return {v:1, at:Date.now(), users:list};
+    });
+  }
+  function csRenderList(idx){
+    var users = (idx && idx.users) ? idx.users.slice() : [];
+    var listEl = $("#csList");
+    users.sort(function(a, b){ return Number(b.lastAt || 0) - Number(a.lastAt || 0); });
+    var sig = JSON.stringify(users.slice(0, 40));
+    if (sig === csListSig) return;
+    csListSig = sig;
+    if (!users.length){
+      listEl.innerHTML = '<p class="cs-empty">还没有用户发来消息</p>';
+      return;
+    }
+    listEl.innerHTML = users.slice(0, 40).map(function(u){
+      var name = u.name || ("QQ " + csDigits(u.id));
+      return '<button class="cs-item" type="button" data-conv="' + csEsc(u.id) + '" aria-pressed="' + (u.id === csConvId) + '">'
+        + '<strong>' + csEsc(name) + '</strong><span>' + csEsc(u.lastText || "") + '</span></button>';
+    }).join("");
+    [].forEach.call(listEl.querySelectorAll(".cs-item"), function(btn){
+      btn.addEventListener("click", function(){
+        var cv = btn.getAttribute("data-conv");
+        var input = $("#csTarget");
+        if (input) input.value = String(cv || "").slice(1);
+        csOpen(cv);
+        if ($("#csInput")) setTimeout(function(){ $("#csInput").focus(); }, 120);
+      });
+    });
+  }
+  function csRenderLog(doc){
+    var logEl = $("#csLog");
+    var msgs = (doc && doc.msgs) ? doc.msgs.slice(-80) : [];
+    if (!msgs.length){
+      logEl.innerHTML = '<p class="cs-empty">还没有消息，写一句发过去</p>';
+      return;
+    }
+    logEl.innerHTML = msgs.map(function(m){
+      return '<div class="cs-row ' + (m.from === "a" ? "me" : "them") + '"><div class="cs-bubble">' + csEsc(m.text) + '</div></div>';
+    }).join("");
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function csResolve(raw, cb){
+    var direct = csConvFromInput(raw);
+    csIndexRead().then(function(idx){
+      var users = (idx && idx.users) ? idx.users : [];
+      var hit = users.filter(function(u){ return u.id === raw || u.id.slice(1) === raw; })[0];
+      cb(hit ? hit.id : direct);
+    });
+  }
+  function csOpen(conv){
+    if (!conv) return;
+    csConvId = conv;
+    if (typeof langPaint === "function") langPaint(conv);
+    $("#csPeer").textContent = "会话：" + conv;
+    csListSig = "";
+    csRead(conv).then(csRenderLog);
+    csIndexRead().then(csRenderList);
+  }
+  function csSend(e){
+    if (e) e.preventDefault();
+    var text = String($("#csInput").value || "").trim();
+    if (!text) return;
+    if (!csConvId){
+      var raw = String($("#csTarget").value || "").trim();
+      if (!csConvFromInput(raw)){ toast("先点左侧用户，或输入 QQ 号 / 手机号"); return; }
+      csResolve(raw, function(cv){ if (cv) csSendTo(cv, text); });
+      return;
+    }
+    csSendTo(csConvId, text);
+  }
+  function csSendTo(conv, text){
+    var bad = langHit(text);
+    if (bad){ toast("内容含不良用语「" + bad + "」，请修改后再发"); return; }
+    csConvId = conv;
+    var msg = {id:"a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), from:"a", text:text.slice(0, 300), at:Date.now()};
+    $("#csInput").value = "";
+    csRead(conv).then(function(doc){
+      var d = (doc && doc.msgs) ? {v:1, msgs:doc.msgs.slice(-199)} : {v:1, msgs:[]};
+      d.msgs.push(msg); d.at = Date.now();
+      var rowed = false;
+      return Promise.all([
+        csWrite(conv, d).catch(function(){}),
+        csRowWrite(conv, msg).then(function(){ rowed = true; }).catch(function(){})
+      ]).then(function(){ return rowed; });
+    }).then(function(){
+      return csIndexRead().then(function(idx){
+        var users = (idx && idx.users) ? idx.users.slice() : [];
+        var i = -1;
+        for (var k = 0; k < users.length; k++){ if (users[k].id === conv){ i = k; break; } }
+        var entry = {id:conv, name:(users[i] && users[i].name) || ((conv.charAt(0) === "q" ? "QQ " : "手机 ") + conv.slice(1)), lastText:text.slice(0, 40), lastAt:msg.at, from:"a"};
+        if (i < 0) users.push(entry); else users[i] = entry;
+        return fetch(MIRROR_URL + "-chat-list", {method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify({v:1, at:Date.now(), users:users.slice(0, 120)})})
+          .then(function(r){ if (!r.ok) throw new Error("index " + r.status); });
+      });
+    }).then(function(){
+      csOpen(conv);
+      toast("已发送给 " + conv);
+    }, function(){ toast("发送失败，换个网络再试"); });
+  }
+  function csPoll(){
+    if (document.hidden) return;
+    csIndexRead().then(function(idx){
+      csRenderList(idx);
+      if (csConvId) csRead(csConvId).then(csRenderLog);
+    });
+  }
+  $("#noticePublish").addEventListener("click", function(){ publishNotice(true); });
+  $("#noticeOff").addEventListener("click", function(){
+    publishNotice(false);
+    noticeTitleInput.value = "";
+    noticeBodyInput.value = "";
+  });
+  $("#siteOpenBtn").addEventListener("click", function(){ setSite(false); });
+  $("#noticeRetract").addEventListener("click", openCloseModal);
+  $("#nmCancel").addEventListener("click", closeModal);
+  $("#nmConfirm").addEventListener("click", function(){
+    var fn = modalAction;
+    closeModal();
+    modalAction = null;
+    if (fn) fn();
+  });
+  noticeModal.addEventListener("click", function(e){
+    if (e.target.getAttribute("data-nm-close") === "1") closeModal();
+  });
+  loadNoticeForm();
+
+
+  /* ---------- 管理员登录 ---------- */
+  (function(){
+    var GATE_KEY = "xiaoxiu-admin-auth-v1";
+    var USER = "admin";
+    var PASS_SHA = "d8b7b817479b14ae6e5ac54568ca3c06d172c0bba028eb266b636b55ebb705b8";
+    var PASS_FNV = "335d4668";
+    var gate = $("#adminGate"), form = $("#adminForm"), errEl = $("#adminErr");
+    if (!gate || !form) return;
+    var lockKey = "xiaoxiu-admin-lock-v1";
+
+    function fnv(str){
+      var h = 0x811c9dc5;
+      for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+      return ("0000000" + h.toString(16)).slice(-8);
+    }
+    function hexOf(buf){
+      var b = new Uint8Array(buf), out = "";
+      for (var i = 0; i < b.length; i++) out += ("0" + b[i].toString(16)).slice(-2);
+      return out;
+    }
+    function checkPass(pass){
+      var text = String(pass || "");
+      if (window.crypto && window.crypto.subtle && window.TextEncoder){
+        return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
+          .then(function(buf){ return hexOf(buf) === PASS_SHA; })
+          .catch(function(){ return fnv(text + "#xs") === PASS_FNV; });
+      }
+      return Promise.resolve(fnv(text + "#xs") === PASS_FNV);
+    }
+
+    function authed(){
+      try{
+        var o = JSON.parse(localStorage.getItem(GATE_KEY) || "null");
+        return !!(o && Number(o.exp) > Date.now());
+      }catch(e){ return false; }
+    }
+    function saveAuth(){
+      try{ localStorage.setItem(GATE_KEY, JSON.stringify({u:USER, exp:Date.now() + 12*3600*1000})); }catch(e){}
+    }
+    function showGate(){
+      gate.hidden = false;
+      document.body.classList.add("admin-locked");
+      setTimeout(function(){ try{ $("#adminUser").focus(); }catch(e){} }, 180);
+    }
+    function hideGate(){
+      gate.hidden = true;
+      document.body.classList.remove("admin-locked");
+    }
+
+    function lockedLeft(){
+      try{
+        var o = JSON.parse(localStorage.getItem(lockKey) || "null");
+        if (!o) return 0;
+        return Math.max(0, Number(o.until || 0) - Date.now());
+      }catch(e){ return 0; }
+    }
+    function bumpFail(){
+      var o = null;
+      try{ o = JSON.parse(localStorage.getItem(lockKey) || "null"); }catch(e){ o = null; }
+      var n = (o && Number(o.n) || 0) + 1, until = 0;
+      if (n >= 5) until = Date.now() + 60000;
+      try{ localStorage.setItem(lockKey, JSON.stringify({n:n, until:until})); }catch(e){}
+      return until;
+    }
+    function clearFail(){ try{ localStorage.removeItem(lockKey); }catch(e){} }
+
+    function fail(msg){
+      errEl.hidden = false;
+      errEl.textContent = msg;
+      $("#adminPass").value = "";
+      try{ $("#adminPass").focus(); }catch(e){}
+    }
+
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      var wait = lockedLeft();
+      if (wait > 0){ fail("密码错误次数过多，请 " + Math.ceil(wait/1000) + " 秒后再试"); return; }
+      var u = String($("#adminUser").value || "").trim();
+      var p = String($("#adminPass").value || "");
+      if (!u || !p){ fail("账号和密码都要填"); return; }
+      var btn = $("#adminLogin");
+      btn.disabled = true;
+      errEl.hidden = true;
+      Promise.resolve(checkPass(p)).then(function(ok){
+        btn.disabled = false;
+        if (u.toLowerCase() !== USER || !ok){
+          var until = bumpFail();
+          fail(until > 0 ? "密码错误 5 次，已锁定 60 秒" : "账号或密码不对");
+          return;
+        }
+        clearFail();
+        saveAuth();
+        hideGate();
+        try{ pull(true); csPoll(); banRefresh(); }catch(e){}
+        toast("已进入后台");
+      }, function(){
+        btn.disabled = false;
+        fail("浏览器不支持安全校验，请用微信/浏览器重新打开本页");
+      });
+    });
+
+    var out = $("#adminOut");
+    if (out) out.addEventListener("click", function(){
+      try{ localStorage.removeItem(GATE_KEY); }catch(e){}
+      showGate();
+      try{ toast("已退出登录"); }catch(e){}
+    });
+
+    if (authed()) hideGate(); else showGate();
+    window.addEventListener("storage", function(e){
+      if (e.key === GATE_KEY && !authed()) showGate();
+    });
+  })();
+
+  /* ---------- 初始化 ---------- */
+  tasks = readTasks();
+  lastSignature = JSON.stringify(tasks);
+  render();
+})();
+</script>
+<script>
+/* 版本自检：命中旧缓存时自动跳过一次，避免用户看到旧功能 */
+(function(){
+  try{
+    var KEY = "xiaoxiu-ver-" + location.pathname;
+    if (sessionStorage.getItem(KEY)) return;
+    fetch("version.txt?t=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.text() : ""; })
+      .then(function(v){
+        v = (v || "").trim();
+        var cur = document.documentElement.getAttribute("data-ver") || "";
+        if (v && cur && v !== cur){
+          sessionStorage.setItem(KEY, "1");
+          location.replace(location.pathname + "?v=" + encodeURIComponent(v));
+        }
+      }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+
+<script id="app-admin-script">
+(function(){
+  var N = window.NATIVE || null;
+  document.documentElement.classList.add('app');
+
+  /* 窗口控制 */
+  function bind(id, fn){ var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
+  if (N){
+    bind('tbMin', function(){ N.min(); });
+    bind('tbMax', function(){ N.max(); });
+    bind('tbClose', function(){ N.close(); });
+  } else {
+    ['tbMin','tbMax','tbClose'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display='none'; });
+  }
+
+  /* 把退出登录 / 玻璃 / 主题切换搬进标题栏 */
+  try{
+    var tools = document.querySelector('.nav .tools');
+    var drag = document.querySelector('.app-titlebar .tb-drag');
+    if (tools && drag){
+      tools.style.cssText = 'display:flex;align-items:center;gap:6px;margin-right:6px;-webkit-app-region:no-drag';
+      drag.parentNode.insertBefore(tools, drag);
+    }
+  }catch(e){}
+
+  /* 左侧导航切换 */
+  var rail = document.getElementById('appRail');
+  function show(sec){
+    var all = document.querySelectorAll('[data-sec]');
+    Array.prototype.forEach.call(all, function(el){ el.classList.toggle('sec-on', el.getAttribute('data-sec') === sec); });
+    Array.prototype.forEach.call(rail.querySelectorAll('.rail-item'), function(b){ b.classList.toggle('active', b.getAttribute('data-secbtn') === sec); });
+    try{ history.replaceState(null, '', '#' + sec); }catch(e){}
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if (rail) rail.addEventListener('click', function(e){
+    var b = e.target.closest('.rail-item'); if (!b) return;
+    show(b.getAttribute('data-secbtn'));
+  });
+  show((location.hash || '#overview').slice(1) || 'overview');
+
+  /* ---------- 真实数据 ---------- */
+  var CLOUD = { url:'https://hqohhkfoonsczqrkrrxa.supabase.co', key:'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu' };
+  function get(path){
+    var sep = path.indexOf('?') >= 0 ? '&' : '?';
+    return fetch(CLOUD.url + path + sep + 'apikey=' + encodeURIComponent(CLOUD.key), { cache:'no-store' })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .catch(function(){ return []; });
+  }
+  function setTxt(id, v){ var el = document.getElementById(id); if (el) el.textContent = v; }
+  function dayStart(){ var d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+  function devOf(row){
+    try{
+      var d = row.data && typeof row.data === 'string' ? JSON.parse(row.data) : (row.data || {});
+      if (d.dev) return String(d.dev);
+      var m = String(row.id || '').match(/^ONLINE-([^-]+)/);
+      return m ? m[1] : '';
+    }catch(e){ return ''; }
+  }
+  var busy = false;
+  function paint(){
+    if (busy) return; busy = true;
+    var now = Date.now(), day = dayStart();
+    Promise.all([
+      get('/rest/v1/submissions?id=like.ONLINE-*&at=gt.' + day + '&select=id,at,data&limit=5000'),
+      get('/rest/v1/submissions?select=id&id=like.APPEAL-*&limit=3000'),
+      get('/rest/v1/submissions?select=id&id=like.APPEALDONE-*&limit=3000'),
+      get('/rest/v1/submissions?select=id&id=like.BAN-*&limit=3000'),
+      get('/rest/v1/submissions?select=id&id=like.CARD-*&limit=5000'),
+      get('/rest/v1/submissions?select=id&id=like.CBAN-*&limit=3000')
+    ]).then(function(res){
+      var beats = res[0] || [];
+      var online = {}, active = {};
+      beats.forEach(function(r){
+        var dev = devOf(r); if (!dev) return;
+        active[dev] = 1;
+        if (Number(r.at) > now - 120000) online[dev] = 1;
+      });
+      setTxt('ovOnline', Object.keys(online).length);
+      setTxt('ovActive', Object.keys(active).length);
+      setTxt('ovAppeal', Math.max(0, (res[1] || []).length - (res[2] || []).length));
+      setTxt('ovBanCount', (res[3] || []).length);
+      setTxt('ovCardCount', (res[4] || []).length);
+      setTxt('ovCBan', (res[5] || []).length);
+      var d = new Date();
+      setTxt('ovStamp', '已同步 · ' + ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2) + ':' + ('0'+d.getSeconds()).slice(-2));
+    }).then(function(){ busy = false; }, function(){ busy = false; });
+  }
+  var ovBtn = document.getElementById('ovRefresh');
+  if (ovBtn) ovBtn.addEventListener('click', function(){ paint(); });
+  paint();
+  setInterval(paint, 10000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) paint(); });
+  /* 清掉 2 小时前的心跳 */
+  try{
+    fetch(CLOUD.url + '/rest/v1/submissions?id=like.' + encodeURIComponent('ONLINE-*') + '&at=lt.' + (Date.now() - 7200000) + '&apikey=' + encodeURIComponent(CLOUD.key), { method:'DELETE' }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+
+<script id="app-update-script">
+(function(){
+  var CLOUD = {url:"https://hqohhkfoonsczqrkrrxa.supabase.co", key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
+  var CH = {apikey:CLOUD.key, Authorization:"Bearer " + CLOUD.key, "Content-Type":"application/json"};
+  var verIn = document.getElementById('updVer');
+  var noteIn = document.getElementById('updNote');
+  var cloudState = document.getElementById('updCloudState');
+  var pushState = document.getElementById('updPushState');
+  var logBox = document.getElementById('updLog');
+
+  function cur(){ return (document.documentElement.getAttribute('data-ver') || '').trim(); }
+  function bump(v){
+    var m = /^(\d+)([a-z]?)$/.exec(v || '');
+    if (!m) return v;
+    var n = parseInt(m[1], 10) + 1;
+    return String(n) + (m[2] ? String.fromCharCode(m[2].charCodeAt(0) + 1) : 'a');
+  }
+  function load(){
+    fetch(CLOUD.url + "/rest/v1/submissions?id=eq.UPDATE-LATEST&select=data", {headers:CH, cache:"no-store"})
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        if (Array.isArray(rows) && rows.length && rows[0].data){
+          var d = rows[0].data;
+          cloudState.textContent = '云端版本 ' + (d.ver || '-');
+          if (!verIn.value) verIn.value = bump(d.ver || cur());
+          if (!noteIn.value && d.note) noteIn.value = d.note;
+          render([{ver:d.ver, note:d.note, at:d.at}]);
+        } else {
+          cloudState.textContent = '云端版本 未设置（跟随站点 ' + cur() + '）';
+          if (!verIn.value) verIn.value = bump(cur());
+          render([]);
+        }
+      }).catch(function(){ cloudState.textContent = '云端连接失败'; });
+  }
+  function render(list){
+    if (!logBox) return;
+    if (!list.length){ logBox.innerHTML = '<p class="cs-empty">还没有推送记录</p>'; return; }
+    logBox.innerHTML = list.map(function(x){
+      var t = x.at ? new Date(x.at).toLocaleString('zh-CN') : '';
+      return '<div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:8px">' +
+        '<b style="font-size:13px">v' + (x.ver||'-') + '</b>' +
+        '<span style="font-size:12px;opacity:.6;margin-left:10px">' + t + '</span>' +
+        (x.note ? '<div style="font-size:12px;opacity:.75;margin-top:4px">' + String(x.note).replace(/</g,'&lt;') + '</div>' : '') +
+        '</div>';
+    }).join('');
+  }
+  function push(){
+    var ver = (verIn.value || '').trim();
+    if (!/^[0-9a-z]{3,12}$/i.test(ver)){ alert('版本号格式不对，例如 1139a'); return; }
+    var note = (noteIn.value || '').trim();
+    pushState.textContent = '正在推送…';
+    fetch(CLOUD.url + "/rest/v1/submissions", {
+      method:"POST",
+      headers:Object.assign({}, CH, {Prefer:"resolution=merge-duplicates,return=minimal"}),
+      body: JSON.stringify({id:"UPDATE-LATEST", at:Date.now(), data:{ver:ver, note:note, at:Date.now()}})
+    }).then(function(r){
+      if (!r.ok && r.status !== 409) throw new Error('HTTP ' + r.status);
+      pushState.textContent = '已推送 v' + ver + ' · ' + new Date().toLocaleTimeString('zh-CN');
+      load();
+    }).catch(function(e){ pushState.textContent = '推送失败：' + e.message; });
+  }
+  var b1 = document.getElementById('updPush'), b2 = document.getElementById('updBump'),
+      b3 = document.getElementById('updCheckNow'), b4 = document.getElementById('updClear');
+  if (b1) b1.addEventListener('click', push);
+  if (b2) b2.addEventListener('click', function(){ verIn.value = bump((verIn.value||cur()).trim()); });
+  if (b3) b3.addEventListener('click', load);
+  if (b4) b4.addEventListener('click', function(){
+    if (!confirm('确定清理云端更新标记？客户端将不再提示更新')) return;
+    fetch(CLOUD.url + "/rest/v1/submissions?id=eq.UPDATE-LATEST", {method:"DELETE", headers:CH})
+      .then(function(){ cloudState.textContent = '云端版本 已清理'; pushState.textContent = '未推送'; render([]); });
+  });
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+
+</body>
+</html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1138a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1139a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -5719,6 +5719,38 @@ body.pub-open{overflow:hidden}
   window.addEventListener('resize',sync);
   window.addEventListener('orientationchange',function(){setTimeout(sync,220)});
   if(window.ResizeObserver){try{new ResizeObserver(sync).observe(nav)}catch(e){}}
+})();
+</script>
+
+<script id="web-update-check">
+(function(){
+  var cur = (document.documentElement.getAttribute('data-ver')||'').trim();
+  var bar = null;
+  function show(v){
+    if (bar || !v || v === cur) return;
+    bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px) scale(.96);z-index:9997;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:18px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 22px 54px -24px rgba(30,40,90,.5),0 1px 0 rgba(255,255,255,.9) inset;border:1px solid rgba(255,255,255,.9);font:600 13px/1.2 inherit;color:#2b3446;opacity:0;transition:all .42s cubic-bezier(.34,1.72,.46,1)';
+    bar.innerHTML = '<span>站长更新了前台 · 最新 v' + v + '</span>';
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = '立即刷新';
+    b.style.cssText = 'border:0;border-radius:12px;padding:8px 14px;font:700 12.5px/1 inherit;color:#fff;cursor:pointer;background:linear-gradient(135deg,#a294f8,#63f1ee);transition:transform .3s cubic-bezier(.34,1.72,.46,1)';
+    b.addEventListener('click', function(){ location.reload(); });
+    var x = document.createElement('button');
+    x.type='button'; x.textContent='×';
+    x.style.cssText='border:0;background:transparent;font-size:16px;line-height:1;color:#94a0b6;cursor:pointer;padding:2px 4px';
+    x.addEventListener('click', function(){ bar.remove(); bar=null; });
+    bar.appendChild(b); bar.appendChild(x);
+    document.body.appendChild(bar);
+    requestAnimationFrame(function(){ bar.style.opacity='1'; bar.style.transform='translateX(-50%) translateY(0) scale(1)'; });
+  }
+  function check(){
+    fetch('version.txt?t=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.text(); })
+      .then(function(t){ var v=(t||'').trim(); if (/^[0-9a-z]{3,12}$/i.test(v)) show(v); })
+      .catch(function(){});
+  }
+  setTimeout(check, 6000);
+  setInterval(check, 180000);
 })();
 </script>
 </body>

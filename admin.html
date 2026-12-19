@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1138a">
+<html lang="zh-CN" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1139a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -724,6 +724,30 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
       <button class="ghost-btn" id="noticeOff" type="button">关闭公告</button>
       <button class="ghost-btn danger" id="noticeRetract" type="button">关闭前台网页</button>
       <button class="ghost-btn" id="siteOpenBtn" type="button">恢复前台</button>
+    </div>
+  </section>
+
+
+  <section class="board liquid" aria-labelledby="updTitle">
+    <div class="notice-head">
+      <h2 id="updTitle">前台更新推送</h2>
+      <span class="notice-state" id="updCloudState">云端版本 -</span>
+    </div>
+    <p style="margin:2px 0 14px;font-size:12.5px;line-height:1.7;color:var(--muted,#93a0b8)">
+      推送后，运行中的桌面客户端会在 90 秒内弹出更新提示，点「立即更新并重启」自动下载新版前台并重启；网页版用户底部会弹出刷新条。
+    </p>
+    <div class="notice-field">
+      <label for="updVer">新版本号</label>
+      <input id="updVer" type="text" maxlength="12" placeholder="例如 1139a">
+    </div>
+    <div class="notice-field">
+      <label for="updNote">更新说明</label>
+      <textarea id="updNote" maxlength="300" placeholder="会显示在客户端弹窗里"></textarea>
+    </div>
+    <div class="notice-actions">
+      <button class="ghost-btn" id="updPushBtn" type="button">推送前台更新</button>
+      <button class="ghost-btn" id="updBumpBtn" type="button">版本号 +1</button>
+      <button class="ghost-btn danger" id="updClearBtn" type="button">清理更新标记</button>
     </div>
   </section>
 
@@ -2939,6 +2963,40 @@ html[data-theme="light"] .agate-field input{color:#1a1e2b;background:rgba(20,24,
         }
       }).catch(function(){});
   }catch(e){}
+})();
+</script>
+
+<script id="upd-push-script">
+(function(){
+  var CLOUD={url:"https://hqohhkfoonsczqrkrrxa.supabase.co",key:"sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu"};
+  var CH={apikey:CLOUD.key,Authorization:"Bearer "+CLOUD.key,"Content-Type":"application/json"};
+  var v=document.getElementById('updVer'), n=document.getElementById('updNote'),
+      st=document.getElementById('updCloudState'), pb=document.getElementById('updPushBtn');
+  function cur(){ return (document.documentElement.getAttribute('data-ver')||'').trim(); }
+  function bump(x){ var m=/^(\d+)([a-z]?)$/.exec(x||''); if(!m) return x; return String(parseInt(m[1],10)+1)+(m[2]?String.fromCharCode(m[2].charCodeAt(0)+1):'a'); }
+  function load(){
+    fetch(CLOUD.url+"/rest/v1/submissions?id=eq.UPDATE-LATEST&select=data",{headers:CH,cache:"no-store"})
+      .then(function(r){return r.json();}).then(function(rows){
+        if(Array.isArray(rows)&&rows.length&&rows[0].data){ st.textContent='云端版本 '+(rows[0].data.ver||'-'); if(!v.value) v.value=bump(rows[0].data.ver||cur()); }
+        else { st.textContent='云端版本 未设置'; if(!v.value) v.value=bump(cur()); }
+      }).catch(function(){ st.textContent='云端连接失败'; });
+  }
+  pb.addEventListener('click', function(){
+    var ver=(v.value||'').trim();
+    if(!/^[0-9a-z]{3,12}$/i.test(ver)){ alert('版本号格式不对，例如 1139a'); return; }
+    pb.disabled=true; pb.textContent='推送中…';
+    fetch(CLOUD.url+"/rest/v1/submissions",{method:"POST",headers:Object.assign({},CH,{Prefer:"resolution=merge-duplicates,return=minimal"}),
+      body:JSON.stringify({id:"UPDATE-LATEST",at:Date.now(),data:{ver:ver,note:(n.value||'').trim(),at:Date.now()}})})
+      .then(function(r){ if(!r.ok&&r.status!==409) throw new Error('HTTP '+r.status); st.textContent='已推送 v'+ver; })
+      .catch(function(e){ st.textContent='推送失败：'+e.message; })
+      .then(function(){ pb.disabled=false; pb.textContent='推送前台更新'; });
+  });
+  document.getElementById('updBumpBtn').addEventListener('click',function(){ v.value=bump((v.value||cur()).trim()); });
+  document.getElementById('updClearBtn').addEventListener('click',function(){
+    if(!confirm('清理云端更新标记？客户端将不再提示更新')) return;
+    fetch(CLOUD.url+"/rest/v1/submissions?id=eq.UPDATE-LATEST",{method:"DELETE",headers:CH}).then(function(){ st.textContent='云端版本 已清理'; });
+  });
+  load();
 })();
 </script>
 </body>
