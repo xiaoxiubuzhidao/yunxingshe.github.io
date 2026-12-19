@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1143a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1144a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -6213,8 +6213,11 @@ body:before{opacity:.13!important}
     }).catch(function(){});
   };
   if (N && N.checkUpdate && updBox){
-    setTimeout(function(){ window.__xxCheckUpdate(false); }, 7000);
+    setTimeout(function(){ window.__xxCheckUpdate(false); }, 2500);
     setInterval(function(){ window.__xxCheckUpdate(false); }, 90000);
+    if (N.onUpdateAvailable) {
+      N.onUpdateAvailable(function(info){ try{ sessionStorage.removeItem('xx-upd-snooze'); }catch(e){}; updOpen(info); });
+    }
     if (updLater) updLater.addEventListener('click', function(){
       try{ sessionStorage.setItem('xx-upd-snooze', updRemote); }catch(e){}
       updClose();

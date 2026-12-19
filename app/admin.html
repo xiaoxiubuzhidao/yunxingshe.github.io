@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1143a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1144a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3298,6 +3298,18 @@ label{color:#a9a6c9!important}
   chip.innerHTML='<i>管</i><span>管理员 admin</span>';
   var drag=bar.querySelector('.tb-drag');
   bar.insertBefore(chip, drag || bar.firstChild);
+})();
+</script>
+<script id="admin-boot-update">
+(function(){
+  var N = window.NATIVE;
+  if (!N || !N.onUpdateAvailable) return;
+  N.onUpdateAvailable(function(info){
+    var st = document.getElementById('updCloudState');
+    if (st) st.textContent = '云端版本 ' + info.remote + '（有新版本，可推送）';
+    var v = document.getElementById('updVer');
+    if (v && !v.value) v.value = info.remote;
+  });
 })();
 </script>
 </body>
