@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1149a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1150a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3877,9 +3877,9 @@ body:before{opacity:.13!important}
       amount: state.amount,
       map: state.map || "",
       mode: state.mode || "",
-      card: activeCard.code,
-      cardHours: Math.round((activeCard.secs / 3600) * 100) / 100,
-      cardRemainMin: activeCard && !activeCard.secs ? -1 : Math.floor(cardRemainMs() / 60000),
+      card: promoFree ? "活动免卡密" : (activeCard ? activeCard.code : ""),
+      cardHours: activeCard && activeCard.secs ? Math.round((activeCard.secs / 3600) * 100) / 100 : 0,
+      cardRemainMin: activeCard ? (activeCard.secs ? Math.floor(cardRemainMs() / 60000) : -1) : 0,
       account: {type: state.account.type, number: state.account.number}
     };
     var list = loadTasks();
