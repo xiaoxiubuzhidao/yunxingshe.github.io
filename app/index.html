@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1155a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1156a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1691,7 +1691,7 @@ html.app .shell{max-width:1040px}
 @keyframes splashUp{to{opacity:1;transform:translateY(0)}}
 @keyframes barRun{0%{transform:translateX(-115%)}100%{transform:translateX(320%)}}
 @media (prefers-reduced-motion:reduce){.splash-glyph .g1,.splash-glyph .g2{animation-duration:.01s}.splash-bar i{animation:none;width:100%}}
-.xx-fab{position:fixed;right:22px;bottom:22px;z-index:9000;display:flex;align-items:center;gap:10px;padding:11px 16px 11px 14px;
+.xx-fab{position:fixed;right:22px;bottom:22px;z-index:9000;display:flex;min-width:150px;box-sizing:border-box;align-items:center;gap:10px;padding:11px 16px 11px 14px;
   border-radius:16px;border:1px solid rgba(162,148,248,.4);cursor:pointer;font-family:inherit;text-align:left;
   background:linear-gradient(135deg,rgba(162,148,248,.96),rgba(99,241,238,.92));color:#12161f;
   box-shadow:0 18px 40px -18px rgba(90,75,214,.75),0 2px 0 rgba(255,255,255,.35) inset;
@@ -1701,8 +1701,8 @@ html.app .shell{max-width:1040px}
 .xx-fab:active{transform:scale(.97)}
 .xx-fab-dot{width:9px;height:9px;border-radius:50%;background:#f0533f;box-shadow:0 0 0 0 rgba(240,83,63,.7);animation:xxFabPulse 1.8s infinite}
 .xx-fab-txt{display:flex;flex-direction:column;gap:1px}
-.xx-fab-t{font-size:12.5px;font-weight:800;letter-spacing:.2px}
-.xx-fab-s{font-size:10.5px;font-weight:700;opacity:.72}
+.xx-fab-t{font-size:12.5px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.xx-fab-s{font-size:10.5px;font-weight:700;opacity:.72;white-space:nowrap}
 .xx-fab-x{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:none;cursor:pointer;
   background:#2a3040;color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0;box-shadow:0 4px 10px rgba(0,0,0,.3)}
 @keyframes xxFabIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
@@ -2196,7 +2196,7 @@ body:before{opacity:.13!important}
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
-        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1155a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">有新版本不再弹窗打扰：右下角出现「发现新版本」小按钮，点一下自动下载并重启；点「稍后提醒」后按钮也留在那里</p></div>
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1156a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">有新版本不再弹窗：右下角出现「发现新版本」小按钮，点一下自动下载并重启；点「稍后提醒」按钮也留在那里（修复已是最新版也误显示按钮）</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1154a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">设置里新增「账号与安全」查看登录设备；导航新增「售后」，智能客服先答疑，说「转人工」由管理员接入</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1153a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">工号密码下方新增「更新公告」，每次更新都写清改了什么</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1152a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">后台「清空」改为「清理垃圾」：只删空记录，真实订单不会再被误删</p></div>
@@ -6373,6 +6373,8 @@ body:before{opacity:.13!important}
   /* 右下角小按钮：有新版本就挂在这里，点一下直接更新 */
   function updFabShow(info){
     if (!updEls()) return;
+    var cur = document.documentElement.getAttribute('data-ver') || '';
+    if (info && info.remote && cur && String(info.remote) === cur){ updFabHide(); return; }
     updRemote = (info && info.remote) || updRemote;
     if (updFabT) updFabT.textContent = '发现新版本 v' + updRemote;
     if (updFabS) updFabS.textContent = '点击立即更新';
