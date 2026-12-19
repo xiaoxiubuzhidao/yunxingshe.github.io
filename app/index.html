@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1157a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1158a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2196,6 +2196,7 @@ body:before{opacity:.13!important}
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1158a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">彻底修面板重叠：打开我的/申诉/售后/设置/聊天时，客服会话一律自动收起</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1157a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">修面板重叠：开着客服再点申诉/售后/设置，客服面板会自动收起，不会再叠在一起</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1156a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">有新版本不再弹窗：右下角出现「发现新版本」小按钮，点一下自动下载并重启；点「稍后提醒」按钮也留在那里（修复已是最新版也误显示按钮）</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1154a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">设置里新增「账号与安全」查看登录设备；导航新增「售后」，智能客服先答疑，说「转人工」由管理员接入</p></div>
@@ -6865,6 +6866,42 @@ body:before{opacity:.13!important}
     var b = e.target.closest('.as-chip');
     if (b) asSend(b.getAttribute('data-q'));
   });
+
+  /* ===== 面板互斥：任何一个面板打开时，客服会话自动收起；反之亦然 ===== */
+  (function(){
+    var GATES = ['myGate','appealGate','pubGate','setGate','asGate','profile','musicDock','supGate','noticeCard'];
+    var dock = document.getElementById('chatDock');
+    var veil = document.getElementById('chatVeil');
+    if (!dock || typeof MutationObserver === 'undefined') return;
+    function closeChat(){
+      if (!dock.hidden){
+        dock.hidden = true;
+        if (veil) veil.hidden = true;
+        document.body.classList.remove('chat-open');
+      }
+    }
+    function closeGates(){
+      GATES.forEach(function(id){
+        var el = document.getElementById(id);
+        if (el && el.id !== 'noticeCard') el.hidden = true;
+      });
+      document.body.classList.remove('pub-open');
+    }
+    var moGate = new MutationObserver(function(){
+      GATES.forEach(function(id){
+        var el = document.getElementById(id);
+        if (el && !el.hidden && id !== 'noticeCard') closeChat();
+      });
+    });
+    GATES.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) moGate.observe(el, {attributes:true, attributeFilter:['hidden']});
+    });
+    var moChat = new MutationObserver(function(){
+      if (!dock.hidden) closeGates();
+    });
+    moChat.observe(dock, {attributes:true, attributeFilter:['hidden']});
+  })();
 
   /* 启动时记录一次登录设备 */
   setTimeout(function(){ try{ ensureLoginRow(); }catch(e){} }, 3500);
