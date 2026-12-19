@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1150a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1153a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2130,6 +2130,21 @@ body:before{opacity:.13!important}
           <input id="staffPass" type="password" autocomplete="new-password" spellcheck="false" maxlength="24" placeholder="请输入密码">
         </div>
       </div>
+      <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1153a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">工号密码下方新增「更新公告」，每次更新都写清改了什么</p></div>
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1152a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">后台「清空」改为「清理垃圾」：只删空记录，真实订单不会再被误删</p></div>
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1151a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">后台不再把在线心跳当成订单记录；记录页新增「只看有效」</p></div>
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1150a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">修复超六活动期没填卡密点提交无反应（空卡报错）</p></div>
+        <div class="cl-more" hidden>
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1149a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">桌面快捷方式每次启动自动校验并纠正指向</p></div>
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1148a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">客服会话改为居中玻璃面板，不再压住页面内容</p></div>
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1147a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">「联系客服」悬浮按钮移入左侧导航，矮屏导航可滚动</p></div>
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1146a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">修复更新失败（const 报错），新增 4 个下载源自动切换</p></div>
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1145a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">更新包先完整下载校验再落盘，不再写坏文件</p></div>
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1144a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">打开软件立即检测更新，有新版直接弹窗</p></div>
+        </div>
+      </div>
+      <button class="cl-toggle" id="clToggle" type="button">展开全部更新</button>
     </section>
 
     <section class="panel panel-amount liquid" aria-labelledby="p5Title">
@@ -6384,6 +6399,36 @@ body:before{opacity:.13!important}
   veil.addEventListener('click', close);
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !dock.hidden) close(); });
   sync();
+})();
+</script>
+<style id="changelog-css">
+.cl-list{display:grid;gap:8px;margin-top:14px}
+.cl-item{padding:10px 12px;border-radius:13px;background:rgba(18,179,166,.06);border:1px solid rgba(18,179,166,.16)}
+[data-theme="dark"] .cl-item{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.09)}
+.cl-top{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.cl-ver{font-size:11.5px;font-weight:800;letter-spacing:.02em;color:#12b3a6}
+[data-theme="dark"] .cl-ver{color:#63f1ee}
+.cl-dot{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.4}
+.cl-date{font-size:11px;color:var(--text-faint,#8a97a6);font-family:ui-monospace,Menlo,monospace}
+.cl-note{margin:0;font-size:12.5px;line-height:1.6;color:var(--text-soft,#4a5a68)}
+[data-theme="dark"] .cl-note{color:#a9b7c4}
+.cl-toggle{margin-top:10px;width:100%;height:34px;border-radius:11px;border:1px dashed rgba(18,179,166,.35);
+  background:transparent;color:#12b3a6;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+[data-theme="dark"] .cl-toggle{color:#63f1ee;border-color:rgba(99,241,238,.28)}
+.cl-toggle:hover{background:rgba(18,179,166,.06)}
+</style>
+<script id="changelog-js">
+(function(){
+  function ready(fn){ if(document.readyState!=='loading') fn(); else document.addEventListener('DOMContentLoaded',fn); }
+  ready(function(){
+    var btn=document.getElementById('clToggle'), more=document.querySelector('.cl-more');
+    if(!btn||!more) return;
+    btn.addEventListener('click', function(){
+      var open = more.hidden;
+      more.hidden = !open;
+      btn.textContent = open ? '收起更新记录' : '展开全部更新';
+    });
+  });
 })();
 </script>
 </body>
