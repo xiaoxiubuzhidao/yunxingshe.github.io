@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1165a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1166a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1814,6 +1814,11 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 .fx-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .25s}
 .fx-row[aria-pressed="true"] .fx-sw{background:linear-gradient(135deg,#22d3a6,#0fb894)}
 .fx-row[aria-pressed="true"] .fx-sw::after{transform:translateX(18px)}
+.my-logout{margin:10px 0 2px;width:100%;height:44px;border-radius:14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+  color:#d64a4a;background:rgba(255,107,107,.09);border:1px solid rgba(255,107,107,.32);transition:background .18s,transform .18s}
+.my-logout:hover{background:rgba(255,107,107,.16)}
+.my-logout:active{transform:scale(.985)}
+[data-theme="dark"] .my-logout{color:#ffb4b4}
 /* 开启动画：首屏入场 + 点按回弹（关掉动效时全部静止） */
 @keyframes mFadeUp{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
 @keyframes mPop{0%{transform:scale(.96)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
@@ -1993,6 +1998,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1166a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">「我的 → 账号与安全」新增「退出登录」，退出后回到登录页，卡密和订单都保留</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1165a</b><span class="cl-dot"></span><span class="cl-date">12-20</span></div><p class="cl-note">重新开启界面动效：光斑漂移、场景呼吸、点按回弹都回来了；「我的 → 外观」新增动效开关，觉得费电可以关掉</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1164a</b><span class="cl-dot"></span><span class="cl-date">12-20</span></div><p class="cl-note">手机端提速：场景图从 11MB 压到 300KB，关掉大面积动画和大模糊；卡密不再每秒倒计时，验证成功直接显示到期时间（几月几日 时:分:秒）</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1160a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">手机端更新独立：后台「手机端更新」单独推送，不影响电脑端；手机上会弹「发现新版本」小条，点一下刷新，点稍后留个小按钮</p></div>
@@ -2254,6 +2260,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     <div class="my-acct"><span id="myAcct">未登录</span><code id="myDev">DEV-</code></div>
     <div class="my-sec-title">账号与安全<span>本机</span></div>
     <div class="my-list" id="mySec"><p class="my-empty">读取中…</p></div>
+    <button class="my-logout" id="myLogout" type="button">退出登录</button>
     <div class="my-sec-title">外观<span>本机</span></div>
     <div class="my-list" style="padding:10px">
       <button class="fx-row" id="fxToggle" type="button" aria-pressed="true">
@@ -6580,6 +6587,25 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     try{ toast(off ? '界面动效已关闭' : '界面动效已开启'); }catch(e){}
   });
   sync();
+})();
+
+/* 「我的 → 账号与安全 → 退出登录」：清本机账号并回到登录页 */
+(function(){
+  var b = document.getElementById('myLogout');
+  if (!b) return;
+  b.addEventListener('click', function(){
+    try{
+      localStorage.removeItem('xiaoxiu-account-v1');
+      localStorage.removeItem('xx-m-logged-v2');
+    }catch(e){}
+    try{ var mg = document.getElementById('myGate'); if (mg) mg.hidden = true; }catch(e){}
+    try{ var g = document.getElementById('gate'); if (g) g.hidden = true; }catch(e){}
+    try{ var f = document.getElementById('mlNum'); }catch(e){}
+    var ml = document.getElementById('mLogin');
+    if (ml){ ml.hidden = false; document.body.style.overflow = 'hidden'; }
+    var n = document.getElementById('mlNum'); if (n) setTimeout(function(){ try{ n.value=''; n.focus(); }catch(e){} }, 200);
+    var e2 = document.getElementById('mlErr'); if (e2) e2.textContent = '已退出登录，重新登录后继续使用';
+  });
 })();
 </script>
 </body>

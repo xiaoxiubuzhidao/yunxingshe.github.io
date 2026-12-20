@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1184a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1185a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -724,6 +724,11 @@ body.chat-open .chat-fab{display:none}
   color:#ffb4b4;background:rgba(255,107,107,.10);border:1px solid rgba(255,107,107,.32);
 }
 .prof-logout:hover{background:rgba(255,107,107,.18)}
+.sec-logout{margin-top:14px;width:100%;height:44px;border-radius:13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  color:#d64a4a;background:rgba(255,107,107,.10);border:1px solid rgba(255,107,107,.34);transition:background .18s,transform .18s}
+.sec-logout:hover{background:rgba(255,107,107,.18)}
+.sec-logout:active{transform:scale(.985)}
+[data-theme="dark"] .sec-logout{color:#ffb4b4}
 .gate-note{margin-top:12px;font-size:10.5px;color:var(--text-faint);line-height:1.65;text-align:center}
 
 /* toast */
@@ -2196,6 +2201,7 @@ body:before{opacity:.13!important}
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1185a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">设置 →「账号与安全」底部新增「退出登录」，退出后回到登录页，卡密和订单都还在</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1184a</b><span class="cl-dot"></span><span class="cl-date">12-20</span></div><p class="cl-note">卡密验证后直接显示到期时间「12月20日 19:53:47」，不再每秒倒计时；剩余时长按分钟更新</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1158a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">彻底修面板重叠：打开我的/申诉/售后/设置/聊天时，客服会话一律自动收起</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1157a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">修面板重叠：开着客服再点申诉/售后/设置，客服面板会自动收起，不会再叠在一起</p></div>
@@ -2534,6 +2540,8 @@ body:before{opacity:.13!important}
       <div class="sheet-head"><b class="sp-title">账号与安全</b><button class="ghost-link" id="setBack" type="button">返回</button></div>
       <p class="set-hint">只记录登录过的设备、所在城市与时间；换设备登录需要先解绑卡密。</p>
       <div class="sd-list" id="sdList"><p class="sd-empty">正在读取登录设备…</p></div>
+      <button class="sec-logout" id="setSecLogout" type="button">退出登录</button>
+      <p class="set-hint" style="margin-top:8px">退出后本机回到登录页；卡密与订单不删，重新登录即可看到。</p>
     </div>
   </div>
 </div>
@@ -4512,6 +4520,18 @@ body:before{opacity:.13!important}
 
   $("#profClose").addEventListener("click", closeProfile);
   $("#profLogout").addEventListener("click", logout);
+  (function(){
+    var b = $("#setSecLogout");
+    if (!b) return;
+    b.addEventListener("click", function(){
+      try{
+        var g = document.getElementById("setGate"); if (g) g.hidden = true;
+        var sp = document.getElementById("setSecPane"); if (sp) sp.hidden = true;
+        var lp = document.getElementById("setList"); if (lp) lp.hidden = false;
+      }catch(e){}
+      logout();
+    });
+  })();
   $("#profile").addEventListener("click", function(e){
     if (e.target.getAttribute("data-close") === "1") closeProfile();
   });
