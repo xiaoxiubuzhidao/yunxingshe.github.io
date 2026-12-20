@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1158a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1184a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2196,6 +2196,7 @@ body:before{opacity:.13!important}
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1184a</b><span class="cl-dot"></span><span class="cl-date">12-20</span></div><p class="cl-note">卡密验证后直接显示到期时间「12月20日 19:53:47」，不再每秒倒计时；剩余时长按分钟更新</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1158a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">彻底修面板重叠：打开我的/申诉/售后/设置/聊天时，客服会话一律自动收起</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1157a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">修面板重叠：开着客服再点申诉/售后/设置，客服面板会自动收起，不会再叠在一起</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1156a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">有新版本不再弹窗：右下角出现「发现新版本」小按钮，点一下自动下载并重启；点「稍后提醒」按钮也留在那里（修复已是最新版也误显示按钮）</p></div>
@@ -2334,7 +2335,7 @@ body:before{opacity:.13!important}
         <div class="card-clock" id="cardClock">05:00:00</div>
         <div class="card-bar"><i id="cardBar" style="width:100%"></i></div>
         <div class="card-foot">
-          <span id="cardHint">剩余时间实时递减</span>
+          <span id="cardHint">验证成功后显示到期时间</span>
           <button class="card-unbind" id="cardUnbind" type="button">解绑卡密（扣 30 分钟）</button>
         </div>
       </div>
@@ -3222,6 +3223,13 @@ body:before{opacity:.13!important}
     if (d > 0) return d + " 天 " + pad2(h) + ":" + pad2(m) + ":" + pad2(sec);
     return pad2(h) + ":" + pad2(m) + ":" + pad2(sec);
   }
+  /* 到期时间：12月20日 18:30:45 */
+  function fmtExpire(ts){
+    var d = new Date(Number(ts) || 0);
+    if (!ts) return "—";
+    function p2(n){ return (n < 10 ? "0" : "") + n; }
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
+  }
   function fmtSpan(ms){
     var mins = Math.max(0, Math.round(ms / 60000));
     var h = Math.floor(mins / 60), r = mins % 60;
@@ -3343,10 +3351,11 @@ body:before{opacity:.13!important}
     }
     var left = cardRemainMs();
     if (left <= 0){ burnCard(); return; }
+    var expAt = activeCard.exp || (Date.now() + left);
     if (activeCard.frozen){
       var _promo = !!activeCard.promoPause;
       cardState.textContent = _promo ? "活动暂停" : "已冻结";
-      cardClock.textContent = fmtClock(left);
+      cardClock.textContent = fmtExpire(expAt);
       cardBar.style.width = Math.max(0, Math.min(1, left / activeCard.baseMs)) * 100 + "%";
       cardUnbind.textContent = _promo ? "解绑卡密（活动期间不扣时间）" : "解绑卡密（封禁中不扣时间）";
       cardHint.textContent = _promo ? "超六限时 · 免卡密期间计时暂停，14:00 自动继续" : "已封禁 · 计时已暂停，解封后继续";
@@ -3354,12 +3363,12 @@ body:before{opacity:.13!important}
       cardErr.classList.remove("show");
       return;
     }
-    cardState.textContent = left > 0 ? "计时中" : "已用完";
-    cardClock.textContent = fmtClock(left);
+    cardState.textContent = left > 0 ? "已生效" : "已用完";
+    cardClock.textContent = fmtExpire(expAt);
     cardBar.style.width = Math.max(0, Math.min(1, left / activeCard.baseMs)) * 100 + "%";
     var penalty = activeCard.secs === 18000 ? "2 小时" : (activeCard.secs === 5 ? "不扣时间" : "30 分钟");
     cardUnbind.textContent = "解绑卡密（" + (penalty === "不扣时间" ? "不扣时间" : "扣 " + penalty) + "）";
-    cardHint.textContent = "剩余 " + fmtSpan(left) + (left < 60000 ? " · " + Math.floor(left / 1000) + " 秒" : "");
+    cardHint.textContent = "到期自动失效 · 还剩 " + fmtSpan(left);
     cardErr.hidden = true; cardErr.classList.remove("show");
   }
   function bindCard(){
@@ -3426,7 +3435,7 @@ body:before{opacity:.13!important}
         if (persistPrefs) persistPrefs();
         cardStateWrite(raw, secs, claim.exp || 0);
         replay(cardLive, "pop", 620);
-        toast("这张卡是你已绑定的 · " + (secs ? "剩余 " + fmtSpan(leftMs) : "永久有效"));
+        toast("这张卡是你已绑定的 · " + (secs ? "到期 " + fmtExpire(claim.exp || (Date.now() + leftMs)) : "永久有效"));
         done();
         return;
       }
@@ -3458,10 +3467,11 @@ body:before{opacity:.13!important}
         cardSync(raw, secs / 3600, Math.floor(remainSec / 60), state.staffId || "");
         cardStateWrite(raw, secs, exp);
         cardErr.hidden = true; cardErr.classList.remove("show");
+        lastTickMin = -1;
         renderCard();
         if (persistPrefs) persistPrefs();
         replay(cardLive, "pop", 620);
-        toast("卡密已启用 · " + cardLabel(secs) + " · 立即开始计时，仅本账号可用");
+        toast("卡密已启用 · 到期 " + fmtExpire(exp) + " · 仅本账号可用");
         done();
       });
     }).catch(function(e){
@@ -3536,15 +3546,20 @@ body:before{opacity:.13!important}
     if (e.key === "Enter"){ e.preventDefault(); bindCard(); }
   });
   cardUnbind.addEventListener("click", unbindCard);
+  /* 不再每秒倒计时：每 5 秒看一次是否到期，剩余按分钟显示 */
+  var lastTickMin = -1;
   function tickCard(){
     if (!activeCard || !activeCard.secs || activeCard.frozen) return;
     var left = cardRemainMs();
     if (left <= 0){ burnCard(); return; }
-    cardClock.textContent = fmtClock(left);
+    var mins = Math.ceil(left / 60000);
+    if (mins === lastTickMin) return;
+    lastTickMin = mins;
+    cardHint.textContent = "到期自动失效 · 还剩 " + fmtSpan(left);
     cardBar.style.width = Math.max(0, Math.min(1, left / activeCard.baseMs)) * 100 + "%";
-    cardHint.textContent = "剩余 " + fmtSpan(left) + (left < 60000 ? " · " + Math.floor(left / 1000) + " 秒" : "");
   }
-  setInterval(tickCard, 1000);
+  setInterval(tickCard, 5000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) { lastTickMin = -1; tickCard(); } });
 
   /* ===== 超六限时 · 每周六 07:00–14:00 免卡密 =====
      预告：周五 22:00 起弹出活动条并提示一次，周六 00:00 不再重复弹
