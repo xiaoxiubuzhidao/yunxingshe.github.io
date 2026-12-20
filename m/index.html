@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1160a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1164a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -404,7 +404,7 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
 .card-live-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .card-tier{font-size:12px;font-weight:700;color:rgb(var(--scene-rgb))}
 .card-code{font-size:11px;color:var(--text-faint);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em}
-.card-clock{margin-top:6px;font-size:clamp(17px,5.4vw,26px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--text)}
+.card-clock{margin-top:6px;font-size:clamp(15px,4.4vw,22px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--text)}
 .card-bar{height:3px;border-radius:99px;background:rgba(255,255,255,.1);margin:9px 0 10px;overflow:hidden}
 .card-bar i{display:block;height:100%;border-radius:99px;background:rgb(var(--scene-rgb));transition:width .9s linear}
 .card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--text-faint)}
@@ -772,7 +772,7 @@ body.chat-open .chat-fab{display:none}
   .maps{gap:8px}
   .map{padding:11px 10px;min-height:56px}
   .map-name{font-size:13.5px}
-  .card-clock{font-size:20px}
+  .card-clock{font-size:16.5px}
   /* 底部悬浮按钮不要压住页脚文字 */
   .foot{padding-bottom:calc(64px + env(safe-area-inset-bottom));padding-right:74px;gap:8px}
   .foot span{line-height:1.7}
@@ -1783,6 +1783,28 @@ a.dl-entry:active{transform:translateY(0)}
 .ml-note{margin:12px 0 0;font-size:11px;color:var(--text-faint,#7a8092);line-height:1.8;text-align:center}
 .ml-note a{color:var(--cyan,#63f1ee);text-decoration:none}
 </style>
+<style id="m-perf-css">
+/* 移动端性能优化：关掉大面积持续动画、收窄模糊半径、降低重绘 */
+@media (max-width: 820px){
+  .veil.a,.veil.b,.veil.c{animation:none!important}
+  .env,.env-sweep,.mx-ring{animation:none!important}
+  .live-dot{animation:none!important}
+  .scene{background-attachment:scroll!important}
+  .scene,.model,.card-live,.chip,.acct{
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+  }
+  .nav,.submit-bar,.m-tab,.notice-card,.chat-dock,.gate-card{
+    -webkit-backdrop-filter:blur(10px) saturate(1.15)!important;backdrop-filter:blur(10px) saturate(1.15)!important
+  }
+  .scene,.model{will-change:auto!important}
+  .liquid{box-shadow:0 8px 22px -18px rgba(20,30,60,.5)!important}
+}
+html.perf-lite .veil.a,html.perf-lite .veil.b,html.perf-lite .veil.c,
+html.perf-lite .env,html.perf-lite .env-sweep{animation:none!important}
+html.perf-lite .liquid,html.perf-lite .notice-card,html.perf-lite .submit-bar,
+html.perf-lite .chat-dock,html.perf-lite .m-tab{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!important}
+</style>
 </head>
 <body>
 
@@ -1945,6 +1967,7 @@ a.dl-entry:active{transform:translateY(0)}
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1164a</b><span class="cl-dot"></span><span class="cl-date">12-20</span></div><p class="cl-note">手机端提速：场景图从 11MB 压到 300KB，关掉大面积动画和大模糊；卡密不再每秒倒计时，验证成功直接显示到期时间（几月几日 时:分:秒）</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1160a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">手机端更新独立：后台「手机端更新」单独推送，不影响电脑端；手机上会弹「发现新版本」小条，点一下刷新，点稍后留个小按钮</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1153a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">工号密码下方新增「更新公告」，每次更新都写清改了什么</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1152a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">后台「清空」改为「清理垃圾」：只删空记录，真实订单不会再被误删</p></div>
@@ -2080,7 +2103,7 @@ a.dl-entry:active{transform:translateY(0)}
         <div class="card-clock" id="cardClock">05:00:00</div>
         <div class="card-bar"><i id="cardBar" style="width:100%"></i></div>
         <div class="card-foot">
-          <span id="cardHint">剩余时间实时递减</span>
+          <span id="cardHint">验证成功后显示到期时间</span>
           <button class="card-unbind" id="cardUnbind" type="button">解绑卡密（扣 30 分钟）</button>
         </div>
       </div>
@@ -2224,7 +2247,7 @@ a.dl-entry:active{transform:translateY(0)}
 </div>
 
 <footer class="foot">
-    <span>小修科技 × 宣夜电竞 · 前台提交页 · <b id="footVer">v1160a</b></span>
+    <span>小修科技 × 宣夜电竞 · 前台提交页 · <b id="footVer">v1164a</b></span>
     <span>数据保存在浏览器 localStorage</span>
     <button class="net-check" id="netCheck" type="button">网络自检</button>
   </footer>
@@ -2951,6 +2974,13 @@ a.dl-entry:active{transform:translateY(0)}
     if (d > 0) return d + " 天 " + pad2(h) + ":" + pad2(m) + ":" + pad2(sec);
     return pad2(h) + ":" + pad2(m) + ":" + pad2(sec);
   }
+  /* 到期时间：12月20日 18:30:45 */
+  function fmtExpire(ts){
+    var d = new Date(Number(ts) || 0);
+    if (!ts) return "—";
+    function p2(n){ return (n < 10 ? "0" : "") + n; }
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
+  }
   function fmtSpan(ms){
     var mins = Math.max(0, Math.round(ms / 60000));
     var h = Math.floor(mins / 60), r = mins % 60;
@@ -3072,10 +3102,11 @@ a.dl-entry:active{transform:translateY(0)}
     }
     var left = cardRemainMs();
     if (left <= 0){ burnCard(); return; }
+    var expAt = activeCard.exp || (Date.now() + left);
     if (activeCard.frozen){
       var _promo = !!activeCard.promoPause;
       cardState.textContent = _promo ? "活动暂停" : "已冻结";
-      cardClock.textContent = fmtClock(left);
+      cardClock.textContent = fmtExpire(expAt);
       cardBar.style.width = Math.max(0, Math.min(1, left / activeCard.baseMs)) * 100 + "%";
       cardUnbind.textContent = _promo ? "解绑卡密（活动期间不扣时间）" : "解绑卡密（封禁中不扣时间）";
       cardHint.textContent = _promo ? "超六限时 · 免卡密期间计时暂停，14:00 自动继续" : "已封禁 · 计时已暂停，解封后继续";
@@ -3083,12 +3114,12 @@ a.dl-entry:active{transform:translateY(0)}
       cardErr.classList.remove("show");
       return;
     }
-    cardState.textContent = left > 0 ? "计时中" : "已用完";
-    cardClock.textContent = fmtClock(left);
+    cardState.textContent = left > 0 ? "已生效" : "已用完";
+    cardClock.textContent = fmtExpire(expAt);
     cardBar.style.width = Math.max(0, Math.min(1, left / activeCard.baseMs)) * 100 + "%";
     var penalty = activeCard.secs === 18000 ? "2 小时" : (activeCard.secs === 5 ? "不扣时间" : "30 分钟");
     cardUnbind.textContent = "解绑卡密（" + (penalty === "不扣时间" ? "不扣时间" : "扣 " + penalty) + "）";
-    cardHint.textContent = "剩余 " + fmtSpan(left) + (left < 60000 ? " · " + Math.floor(left / 1000) + " 秒" : "");
+    cardHint.textContent = "到期自动失效 · 还剩 " + fmtSpan(left);
     cardErr.hidden = true; cardErr.classList.remove("show");
   }
   function bindCard(){
@@ -3155,7 +3186,7 @@ a.dl-entry:active{transform:translateY(0)}
         if (persistPrefs) persistPrefs();
         cardStateWrite(raw, secs, claim.exp || 0);
         replay(cardLive, "pop", 620);
-        toast("这张卡是你已绑定的 · " + (secs ? "剩余 " + fmtSpan(leftMs) : "永久有效"));
+        toast("这张卡是你已绑定的 · " + (secs ? "到期 " + fmtExpire(claim.exp || (Date.now() + leftMs)) : "永久有效"));
         done();
         return;
       }
@@ -3187,10 +3218,11 @@ a.dl-entry:active{transform:translateY(0)}
         cardSync(raw, secs / 3600, Math.floor(remainSec / 60), state.staffId || "");
         cardStateWrite(raw, secs, exp);
         cardErr.hidden = true; cardErr.classList.remove("show");
+        lastTickMin = -1;
         renderCard();
         if (persistPrefs) persistPrefs();
         replay(cardLive, "pop", 620);
-        toast("卡密已启用 · " + cardLabel(secs) + " · 立即开始计时，仅本账号可用");
+        toast("卡密已启用 · 到期 " + fmtExpire(exp) + " · 仅本账号可用");
         done();
       });
     }).catch(function(e){
@@ -3265,15 +3297,20 @@ a.dl-entry:active{transform:translateY(0)}
     if (e.key === "Enter"){ e.preventDefault(); bindCard(); }
   });
   cardUnbind.addEventListener("click", unbindCard);
+  /* 不再每秒倒计时：每 5 秒看一次是否到期，剩余只按分钟显示，减少重排 */
+  var lastTickMin = -1;
   function tickCard(){
     if (!activeCard || !activeCard.secs || activeCard.frozen) return;
     var left = cardRemainMs();
     if (left <= 0){ burnCard(); return; }
-    cardClock.textContent = fmtClock(left);
+    var mins = Math.ceil(left / 60000);
+    if (mins === lastTickMin) return;
+    lastTickMin = mins;
+    cardHint.textContent = "到期自动失效 · 还剩 " + fmtSpan(left);
     cardBar.style.width = Math.max(0, Math.min(1, left / activeCard.baseMs)) * 100 + "%";
-    cardHint.textContent = "剩余 " + fmtSpan(left) + (left < 60000 ? " · " + Math.floor(left / 1000) + " 秒" : "");
   }
-  setInterval(tickCard, 1000);
+  setInterval(tickCard, 5000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) { lastTickMin = -1; tickCard(); } });
 
   /* ===== 超六限时 · 每周六 07:00–14:00 免卡密 =====
      预告：周五 22:00 起弹出活动条并提示一次，周六 00:00 不再重复弹
@@ -6415,9 +6452,9 @@ a.dl-entry:active{transform:translateY(0)}
   .m-tab button.on{color:#5a45cb;background:rgba(106,85,216,.12);font-weight:700}
   [data-theme="dark"] .m-tab button.on{color:#b7a9ff;background:rgba(140,120,255,.18)}
   /* 场景卡配图：与设计稿一致 */
-  .scene[data-key="shu"]{background-image:linear-gradient(180deg,rgba(12,18,26,.15),rgba(12,18,26,.62)),url("https://aka.doubaocdn.com/s/z3uKjtDD76")!important;background-size:cover!important;background-position:center!important;border-color:rgba(255,255,255,.28)}
-  .scene[data-key="long"]{background-image:linear-gradient(180deg,rgba(12,18,26,.15),rgba(12,18,26,.62)),url("https://aka.doubaocdn.com/s/DLgv25MJYx")!important;background-size:cover!important;background-position:center!important;border-color:rgba(255,255,255,.28)}
-  .scene[data-key="gu"]{background-image:linear-gradient(180deg,rgba(12,18,26,.15),rgba(12,18,26,.62)),url("https://aka.doubaocdn.com/s/7vaeCM3Gqa")!important;background-size:cover!important;background-position:center!important;border-color:rgba(255,255,255,.28)}
+  .scene[data-key="shu"]{background-image:linear-gradient(180deg,rgba(12,18,26,.15),rgba(12,18,26,.62)),url("https://aka.doubaocdn.com/s/n6XErGdU0i")!important;background-size:cover!important;background-position:center!important;border-color:rgba(255,255,255,.28)}
+  .scene[data-key="long"]{background-image:linear-gradient(180deg,rgba(12,18,26,.15),rgba(12,18,26,.62)),url("https://aka.doubaocdn.com/s/RrDKuipXuj")!important;background-size:cover!important;background-position:center!important;border-color:rgba(255,255,255,.28)}
+  .scene[data-key="gu"]{background-image:linear-gradient(180deg,rgba(12,18,26,.15),rgba(12,18,26,.62)),url("https://aka.doubaocdn.com/s/kRXTsqJWwx")!important;background-size:cover!important;background-position:center!important;border-color:rgba(255,255,255,.28)}
   .scene .scene-name{color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.45)}
   .scene .scene-idx{color:rgba(255,255,255,.85)!important}
   .scene.is-active{border-color:#2fbfb4!important;box-shadow:0 0 0 2px rgba(47,191,180,.85)!important}
