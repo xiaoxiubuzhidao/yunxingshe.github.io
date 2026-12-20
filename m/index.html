@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1164a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1165a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1375,7 +1375,8 @@ input[type="range"]:active::-moz-range-thumb{transform:scale(1.16)}
 
 /* ===== 移动端性能：砍掉高成本合成层，只留顶栏与音乐面板的模糊 ===== */
 @media (max-width:760px),(hover:none) and (pointer:coarse){
-  .veil{animation:none!important;filter:blur(32px);will-change:auto}
+  html:not(.fx-off) .veil{filter:blur(22px);will-change:transform}
+  html.fx-off .veil{animation:none!important;filter:blur(26px);will-change:auto}
   .scene-glow{filter:blur(44px)}
   .grain{display:none!important}
   .bg-veil::after{display:none}
@@ -1784,27 +1785,52 @@ a.dl-entry:active{transform:translateY(0)}
 .ml-note a{color:var(--cyan,#63f1ee);text-decoration:none}
 </style>
 <style id="m-perf-css">
-/* 移动端性能优化：关掉大面积持续动画、收窄模糊半径、降低重绘 */
+/* 移动端：动效默认开启，只把最吃性能的大图模糊收掉；关掉动效时用 html.fx-off 兜底 */
 @media (max-width: 820px){
-  .veil.a,.veil.b,.veil.c{animation:none!important}
-  .env,.env-sweep,.mx-ring{animation:none!important}
-  .live-dot{animation:none!important}
   .scene{background-attachment:scroll!important}
-  .scene,.model,.card-live,.chip,.acct{
-    -webkit-backdrop-filter:none!important;backdrop-filter:none!important
-  }
-  .nav,.submit-bar,.m-tab,.notice-card,.chat-dock,.gate-card{
+  .scene,.model{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important}
+  .nav,.submit-bar,.m-tab,.notice-card,.chat-dock,.gate-card,.card-live,.chip,.acct{
     -webkit-backdrop-filter:blur(10px) saturate(1.15)!important;backdrop-filter:blur(10px) saturate(1.15)!important
   }
-  .scene,.model{will-change:auto!important}
   .liquid{box-shadow:0 8px 22px -18px rgba(20,30,60,.5)!important}
 }
+html.fx-off .veil.a,html.fx-off .veil.b,html.fx-off .veil.c,
+html.fx-off .env,html.fx-off .env-sweep,html.fx-off .mx-ring,
+html.fx-off .live-dot,html.fx-off .live-dot::after,
 html.perf-lite .veil.a,html.perf-lite .veil.b,html.perf-lite .veil.c,
 html.perf-lite .env,html.perf-lite .env-sweep{animation:none!important}
 html.perf-lite .liquid,html.perf-lite .notice-card,html.perf-lite .submit-bar,
 html.perf-lite .chat-dock,html.perf-lite .m-tab{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!important}
+/* 我的 → 外观：界面动效开关 */
+.fx-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(24,120,110,.16);background:rgba(255,255,255,.72);font:inherit;color:inherit;cursor:pointer;text-align:left}
+.fx-row .fx-l{display:flex;flex-direction:column;gap:2px}
+.fx-row .fx-l b{font-size:15px;font-weight:700}
+.fx-row .fx-l i{font-style:normal;font-size:12px;color:#7c879a}
+.fx-row .fx-r{display:flex;align-items:center;gap:8px;flex:none}
+.fx-row .fx-r em{font-style:normal;font-size:13px;font-weight:700;color:#0fb894}
+.fx-row[aria-pressed="false"] .fx-r em{color:#8a94a6}
+.fx-sw{width:44px;height:26px;border-radius:999px;background:#cfd8e3;position:relative;transition:background .25s;flex:none}
+.fx-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .25s}
+.fx-row[aria-pressed="true"] .fx-sw{background:linear-gradient(135deg,#22d3a6,#0fb894)}
+.fx-row[aria-pressed="true"] .fx-sw::after{transform:translateX(18px)}
+/* 开启动画：首屏入场 + 点按回弹（关掉动效时全部静止） */
+@keyframes mFadeUp{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+@keyframes mPop{0%{transform:scale(.96)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
+@media (max-width: 820px){
+  html:not(.fx-off) .panel,html:not(.fx-off) .liquid{
+    animation:mFadeUp .5s cubic-bezier(.22,1,.36,1) both
+  }
+  html:not(.fx-off) .panel:nth-of-type(2),html:not(.fx-off) .liquid:nth-of-type(2){animation-delay:.05s}
+  html:not(.fx-off) .panel:nth-of-type(3),html:not(.fx-off) .liquid:nth-of-type(3){animation-delay:.1s}
+  html:not(.fx-off) .scene,html:not(.fx-off) .model{transition:transform .18s ease,box-shadow .18s ease}
+  html:not(.fx-off) .scene:active,html:not(.fx-off) .model:active{transform:scale(.985)}
+  html:not(.fx-off) .scene.sel,html:not(.fx-off) .model.sel{animation:mPop .32s ease}
+  html:not(.fx-off) .submit-btn:active,html:not(.fx-off) .gate-submit:active,html:not(.fx-off) .chip:active{transform:scale(.97)}
+}
+
 </style>
+<script>(function(){try{if(localStorage.getItem('xx-m-fx')==='off'){document.documentElement.classList.add('fx-off');}}catch(e){}})();</script>
 </head>
 <body>
 
@@ -1967,6 +1993,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1165a</b><span class="cl-dot"></span><span class="cl-date">12-20</span></div><p class="cl-note">重新开启界面动效：光斑漂移、场景呼吸、点按回弹都回来了；「我的 → 外观」新增动效开关，觉得费电可以关掉</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1164a</b><span class="cl-dot"></span><span class="cl-date">12-20</span></div><p class="cl-note">手机端提速：场景图从 11MB 压到 300KB，关掉大面积动画和大模糊；卡密不再每秒倒计时，验证成功直接显示到期时间（几月几日 时:分:秒）</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1160a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">手机端更新独立：后台「手机端更新」单独推送，不影响电脑端；手机上会弹「发现新版本」小条，点一下刷新，点稍后留个小按钮</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1153a</b><span class="cl-dot"></span><span class="cl-date">12-19</span></div><p class="cl-note">工号密码下方新增「更新公告」，每次更新都写清改了什么</p></div>
@@ -2227,6 +2254,13 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     <div class="my-acct"><span id="myAcct">未登录</span><code id="myDev">DEV-</code></div>
     <div class="my-sec-title">账号与安全<span>本机</span></div>
     <div class="my-list" id="mySec"><p class="my-empty">读取中…</p></div>
+    <div class="my-sec-title">外观<span>本机</span></div>
+    <div class="my-list" style="padding:10px">
+      <button class="fx-row" id="fxToggle" type="button" aria-pressed="true">
+        <span class="fx-l"><b>界面动效</b><i>光斑漂移 · 场景呼吸 · 按钮回弹</i></span>
+        <span class="fx-r"><em id="fxText">已开启</em><i class="fx-sw" aria-hidden="true"></i></span>
+      </button>
+    </div>
     <div class="my-sec-title">我的订单<span id="myOrdCount">0 条</span></div>
     <div class="my-list" id="myOrders"><p class="my-empty">还没有提交记录</p></div>
     <div class="my-sec-title">我的申诉<span id="myApCount">0 条</span></div>
@@ -6529,5 +6563,24 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 })();
 </script>
 
+
+<script>
+/* 界面动效开关：默认开启，关掉后整页静止（省电） */
+(function(){
+  var btn=document.getElementById('fxToggle'), txt=document.getElementById('fxText');
+  function sync(){
+    var off=document.documentElement.classList.contains('fx-off');
+    if (btn) btn.setAttribute('aria-pressed', off ? 'false' : 'true');
+    if (txt) txt.textContent = off ? '已关闭' : '已开启';
+  }
+  if (btn) btn.addEventListener('click', function(){
+    var off=document.documentElement.classList.toggle('fx-off');
+    try{ localStorage.setItem('xx-m-fx', off ? 'off' : 'on'); }catch(e){}
+    sync();
+    try{ toast(off ? '界面动效已关闭' : '界面动效已开启'); }catch(e){}
+  });
+  sync();
+})();
+</script>
 </body>
 </html>
