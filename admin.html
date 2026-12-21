@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1161a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1162a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1786,6 +1786,7 @@ label{color:#a9a6c9!important}
       || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0
       || id.indexOf("ONLINE-") === 0 || id === "UPDATE-LATEST" || id === "UPDATE-MOBILE" || id === "DIAG-MOBILE-UPDATE"
       || id.indexOf("ASM-") === 0 || id.indexOf("ASH-") === 0 || id.indexOf("ASDONE-") === 0 || id.indexOf("LOGIN-") === 0
+      || id.indexOf("MAILBC-") === 0
   }
   /* 云端空记录自动清理：每次刷新扫一遍，最多 20 条，30 秒节流一次 */
   var autoCleanAt = 0;
@@ -4189,7 +4190,7 @@ label{color:#a9a6c9!important}
     fetch(CLOUD.url + '/rest/v1/submissions?on_conflict=id', {
       method:'POST',
       headers:Object.assign({'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'}, H),
-      body:JSON.stringify([{id:id, at:now, data:{t:t, b:b, d:d, at:now}}])
+      body:JSON.stringify([{id:id, at:now, data:{t:t, b:b, d:d, at:now, scene:"邮箱通知"}}])
     }).then(function(r){
       if (!r.ok) throw new Error('http ' + r.status);
       hint.textContent = '已发送 · 用户 1 分钟内会收到';

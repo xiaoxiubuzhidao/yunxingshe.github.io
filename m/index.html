@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1172a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1173a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2090,6 +2090,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1173a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">邮箱改为常驻同步：后台发信后最多 30 秒自动到达，不用重开；打开邮箱立刻拉取</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1172a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">修复 Lv10 专属开屏询问不弹：验卡升到 Lv10 当下立刻弹窗，启动检测常驻；选过的不会再问</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1171a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">每周邮箱福利改为 Lv5 专属：Lv5 及以上才每周一 00:00 发 1 张天卡，Lv1–Lv4 邮箱顶部提示还差几级；后台群发邮件不受等级限制</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1170a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">后台可给所有用户群发邮箱：后台「邮箱群发」写标题正文、可附带天卡，手机端邮箱自动收到，通知类点「知道了」即可</p></div>
@@ -7221,6 +7222,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   }
 
   function openMail(){
+    try{ pullBroadcast(true); }catch(e){}
     renderMail();
     var g = $('mailGate');
     if (g) g.hidden = false;
@@ -7246,8 +7248,8 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   /* —— 后台群发：拉取 MAILBC-* 云端邮件 —— */
   var CLOUDX = {url:'https://hqohhkfoonsczqrkrrxa.supabase.co', key:'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu'};
   var lastPull = 0;
-  function pullBroadcast(){
-    if (Date.now() - lastPull < 50000) return;
+  function pullBroadcast(force){
+    if (!force && Date.now() - lastPull < 25000) return;
     lastPull = Date.now();
     try{
       fetch(CLOUDX.url + '/rest/v1/submissions?id=like.' + encodeURIComponent('MAILBC-*') +
@@ -7284,6 +7286,8 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     renderVIP();
     renderMail();
     pullBroadcast();
+    /* 常驻拉取：后台发信后，最多 30 秒自动进邮箱，不用重开软件 */
+    setInterval(function(){ try{ pullBroadcast(); }catch(e){} }, 30000);
   }
   boot();
   setInterval(function(){ if (!document.hidden) boot(); }, 1500);
