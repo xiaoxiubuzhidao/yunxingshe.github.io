@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1168a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1169a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2090,6 +2090,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1169a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">Lv10 超级 VIP 新增「专属开屏」：到 Lv10 首次自动询问是否开启，开启后每次启动播放金卡开屏动画（约 3 秒，点任意处跳过），卡密页可随时开关</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1168a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">新增 VIP 等级与邮箱：验证小时卡/天卡/月卡自动升 Lv1，累计满 120 天（4 个月）升超级 VIP，永久卡直接 Lv10；每周一 00:00 自动发 1 张天卡到「邮箱」，领取即加 24 小时</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1167a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">新增跨年倒计时：12月31日 23:59:50 弹出年味倒计时，跨到 00:00 变成「免卡密进行中」，1月1日–3日全站免卡密，每年自动重复</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1166a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">「我的 → 账号与安全」新增「退出登录」，退出后回到登录页，卡密和订单都保留</p></div>
@@ -2219,6 +2220,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
         <div class="vip-top">
           <span class="vip-lv"><b id="vipLv">Lv0</b><em id="vipName">未开通</em></span>
           <button class="vip-mail" id="vipMailBtn" type="button">邮箱<i id="vipMailDot" hidden>0</i></button>
+          <button class="vip-splash-btn" id="vipSplashBtn" type="button" hidden>专属开屏 关</button>
         </div>
         <div class="vip-bar"><i id="vipBar" style="width:0%"></i></div>
         <p class="vip-next" id="vipNext">验证任意卡密即自动升级 <b>Lv1</b>；累计 4 个月时长升到 <b>超级 VIP</b></p>
@@ -6952,6 +6954,8 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 .vip-mail i{font-style:normal;min-width:15px;height:15px;border-radius:999px;background:#ff5a5f;color:#fff;font-size:10px;
   display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
 .vip-mail i[hidden]{display:none}
+.vip-card.vip-super .vip-mail{color:#a86400;border-color:rgba(226,166,63,.65);background:rgba(255,255,255,.62)}
+[data-theme="dark"] .vip-card.vip-super .vip-mail{color:#ffce8a;background:rgba(255,200,120,.14);border-color:rgba(255,186,96,.5)}
 .vip-bar{margin-top:11px;height:7px;border-radius:999px;background:rgba(120,92,255,.14);overflow:hidden}
 .vip-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7b5cff,#ffb04f);transition:width .5s ease}
 .vip-card.vip-super .vip-bar i{background:linear-gradient(90deg,#ffb04f,#ff6078)}
@@ -7183,6 +7187,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     if (g) g.hidden = true;
   }
   window.__openMail = openMail;
+  window.__vipLevel = function(){ return levelNum(); };
 
   document.addEventListener('click', function(e){
     var t = e.target;
@@ -7203,6 +7208,219 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   }
   boot();
   setInterval(function(){ if (!document.hidden) boot(); }, 1500);
+})();
+</script>
+
+
+<style id="svi-css">
+/* ---------- 超级 VIP 专属开屏 ---------- */
+.svi-splash{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;overflow:hidden;opacity:1;
+  background:radial-gradient(120% 95% at 50% -10%,#2b1d06 0%,#140d05 46%,#070504 100%);
+  transition:opacity .55s ease}
+.svi-splash[hidden]{display:none}
+.svi-splash.out{opacity:0;pointer-events:none}
+.svi-splash::before{content:"";position:absolute;left:50%;top:50%;width:min(120vmax,1500px);aspect-ratio:1;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg,rgba(255,224,166,.13) 0deg 2.2deg,transparent 2.2deg 13deg);
+  -webkit-mask-image:radial-gradient(circle,rgba(0,0,0,.95) 0%,rgba(0,0,0,.45) 42%,transparent 66%);
+  mask-image:radial-gradient(circle,rgba(0,0,0,.95) 0%,rgba(0,0,0,.45) 42%,transparent 66%);
+  animation:sviSpin 34s linear infinite;pointer-events:none;filter:blur(7px);opacity:.85}
+@keyframes sviSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.svi-splash::after{content:"";position:absolute;left:50%;top:52%;width:min(78vmax,760px);aspect-ratio:1;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(255,190,90,.22),rgba(255,140,50,.08) 45%,transparent 70%);
+  animation:sviPulse 4.2s ease-in-out infinite;pointer-events:none}
+@keyframes sviPulse{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+.svi-core{position:relative;z-index:3;text-align:center;padding:0 22px;animation:sviRise .9s cubic-bezier(.16,1.2,.3,1) both}
+@keyframes sviRise{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.svi-brand{font-size:12px;font-weight:800;letter-spacing:.42em;color:#b8935a;margin-bottom:18px}
+.svi-seal{position:relative;width:96px;height:96px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(150deg,#ffe6ac,#e0a33c 55%,#a9711f);
+  box-shadow:0 0 0 1px rgba(255,226,170,.6),0 18px 50px -14px rgba(255,170,60,.85),inset 0 -6px 16px rgba(120,70,10,.45)}
+.svi-seal::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(255,206,130,.45);
+  border-top-color:rgba(255,206,130,.95);animation:sviSpin2 5.5s linear infinite}
+@keyframes sviSpin2{to{transform:rotate(360deg)}}
+.svi-seal b{font:800 26px/1 ui-monospace,Menlo,monospace;color:#3d2205;letter-spacing:.02em}
+.svi-seal i{position:absolute;bottom:20px;font-style:normal;font-size:8.5px;font-weight:900;letter-spacing:.2em;color:#4a2b06}
+.svi-lv{font:900 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.24em;color:#ffd79a;padding:7px 16px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,196,96,.22),rgba(255,120,60,.14));border:1px solid rgba(255,200,120,.5);display:inline-block}
+.svi-name{margin:16px 0 0;font-size:clamp(34px,6.4vw,60px);font-weight:900;letter-spacing:.06em;line-height:1.1;
+  background:linear-gradient(180deg,#fffaf0,#ffd689 40%,#e3a23c 72%,#ffeec4);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1px rgba(255,238,205,.28);
+  filter:drop-shadow(0 10px 30px rgba(255,150,40,.55))}
+.svi-sub{margin-top:12px;font-size:13px;letter-spacing:.18em;color:#e6c48f}
+.svi-who{margin-top:20px;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;
+  border:1px solid rgba(255,206,130,.32);background:rgba(255,206,130,.07);color:#f0d6a6;font:700 12.5px/1.4 inherit}
+.svi-who span{opacity:.62;font-weight:600;letter-spacing:.08em}
+.svi-tip{position:absolute;left:0;right:0;bottom:8.5%;text-align:center;font-size:11.5px;letter-spacing:.16em;color:rgba(240,214,166,.5);z-index:3}
+.svi-sweep{position:absolute;inset:-40%;pointer-events:none;filter:blur(26px);
+  background:linear-gradient(100deg,transparent 30%,rgba(255,238,196,.10) 46%,rgba(255,244,214,.18) 50%,rgba(255,238,196,.10) 54%,transparent 70%);
+  transform:translateX(-30%);animation:sviSweep 4.6s ease-in-out .4s infinite}
+@keyframes sviSweep{0%{transform:translateX(-55%)}55%,100%{transform:translateX(55%)}}
+.svi-dust{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.svi-dust i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe3ad;opacity:.55;
+  box-shadow:0 0 8px 1px rgba(255,190,90,.7);animation:sviFloat linear infinite}
+@keyframes sviFloat{from{transform:translateY(0);opacity:0}18%{opacity:.75}to{transform:translateY(-120vh);opacity:0}}
+.svi-corner{position:absolute;width:26px;height:26px;border:1.5px solid rgba(255,206,130,.55);pointer-events:none}
+.svi-corner.tl{left:22px;top:22px;border-right:0;border-bottom:0}
+.svi-corner.tr{right:22px;top:22px;border-left:0;border-bottom:0}
+.svi-corner.bl{left:22px;bottom:22px;border-right:0;border-top:0}
+.svi-corner.br{right:22px;bottom:22px;border-left:0;border-top:0}
+
+/* 询问弹窗 */
+.svi-ask{position:fixed;inset:0;z-index:199000;display:grid;place-items:center;padding:20px;background:rgba(6,8,14,.55);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.svi-ask[hidden]{display:none}
+.svi-ask-card{width:min(430px,100%);border-radius:22px;padding:24px 22px 18px;text-align:center;
+  background:linear-gradient(165deg,#fffdf8,#fdf3e0);border:1px solid rgba(226,178,96,.6);box-shadow:0 34px 80px -34px rgba(60,34,0,.55)}
+[data-theme="dark"] .svi-ask-card{background:linear-gradient(165deg,#191510,#0f0c08);border-color:rgba(255,206,130,.34)}
+.svi-ask-ico{width:52px;height:52px;margin:0 auto 12px;border-radius:16px;display:grid;place-items:center;font:900 15px/1 ui-monospace,Menlo,monospace;
+  color:#3d2205;background:linear-gradient(150deg,#ffe6ac,#e0a33c);box-shadow:0 12px 26px -12px rgba(200,140,40,.9)}
+.svi-ask-card h3{margin:0;font-size:17px;color:#2a1c08}
+[data-theme="dark"] .svi-ask-card h3{color:#f6e8cf}
+.svi-ask-card p{margin:9px 0 18px;font-size:12.5px;line-height:1.7;color:#7a6a52}
+[data-theme="dark"] .svi-ask-card p{color:#a4977f}
+.svi-ask-row{display:flex;gap:10px}
+.svi-ask-row button{flex:1;height:42px;border-radius:12px;border:0;cursor:pointer;font:inherit;font-size:13.5px;font-weight:800}
+.svi-no{background:rgba(120,100,70,.1);color:#6d5c40}
+[data-theme="dark"] .svi-no{background:rgba(255,255,255,.08);color:#bdb098}
+.svi-yes{color:#3a2205;background:linear-gradient(135deg,#ffe1a2,#e2a63f);box-shadow:0 12px 26px -14px rgba(200,140,40,.95)}
+.vip-splash-btn{margin-left:6px;height:26px;padding:0 10px;border-radius:999px;border:1px dashed rgba(120,92,255,.45);
+  background:transparent;color:#5b45c9;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+[data-theme="dark"] .vip-splash-btn{color:#b9a9ff;border-color:rgba(150,130,255,.45)}
+.vip-card.vip-super .vip-splash-btn{color:#b26a00;border-color:rgba(255,178,80,.6)}
+@media (max-width:560px){
+  .svi-seal{width:78px;height:78px;margin-bottom:16px}
+  .svi-seal b{font-size:21px}
+  .svi-seal i{bottom:15px;font-size:7.5px}
+  .svi-brand{letter-spacing:.3em;margin-bottom:14px}
+  .svi-tip{bottom:11%}
+}
+</style>
+<div class="svi-splash" id="sviSplash" hidden>
+  <div class="svi-sweep"></div>
+  <div class="svi-dust" id="sviDust"></div>
+  <span class="svi-corner tl"></span><span class="svi-corner tr"></span>
+  <span class="svi-corner bl"></span><span class="svi-corner br"></span>
+  <div class="svi-core">
+    <div class="svi-brand">小修科技 × 宣夜电竞</div>
+    <div class="svi-seal"><b>10</b><i>LEVEL</i></div>
+    <div class="svi-lv">SUPER VIP</div>
+    <div class="svi-name">超级 VIP</div>
+    <div class="svi-sub">Lv10 至尊席位 · 专属开屏</div>
+    <div class="svi-who"><span>登录账号</span><b id="sviWho">超级会员</b></div>
+  </div>
+  <div class="svi-tip">点击任意处进入</div>
+</div>
+<div class="svi-ask" id="sviAsk" hidden>
+  <div class="svi-ask-card">
+    <div class="svi-ask-ico">Lv10</div>
+    <h3>要不要开启超级 VIP 专属开屏？</h3>
+    <p>你的账号已是 <b>Lv10 超级 VIP</b>。<br>开启后每次打开软件，先播放一段金卡开屏动画（约 3 秒，可点任意处跳过）；随时可在卡密页面关闭。</p>
+    <div class="svi-ask-row">
+      <button class="svi-no" id="sviNo" type="button">不需要</button>
+      <button class="svi-yes" id="sviYes" type="button">开启专属开屏</button>
+    </div>
+  </div>
+</div>
+<script id="svi-js">
+(function(){
+  var KEY = 'xiaoxiu-vip-splash-v1';
+  function get(){ try{ return localStorage.getItem(KEY) || ''; }catch(e){ return ''; } }
+  function set(v){ try{ localStorage.setItem(KEY, v); }catch(e){} }
+  function $(id){ return document.getElementById(id); }
+  function isSuper(){
+    try{ return !!(window.__vipLevel && window.__vipLevel() >= 10); }catch(e){ return false; }
+  }
+  function acct(){
+    try{
+      var a = JSON.parse(localStorage.getItem('xiaoxiu-account-v1') || 'null');
+      if (!a) return '超级会员';
+      var n = String(a.number || '');
+      if (n.length > 5) n = n.slice(0, 3) + '****' + n.slice(-2);
+      return (a.type === 'tel' ? '手机 ' : 'QQ ') + n;
+    }catch(e){ return '超级会员'; }
+  }
+  var sp = $('sviSplash'), ask = $('sviAsk');
+  var shown = false, asked = false, busy = false;
+
+  /* 金粉 */
+  (function dust(){
+    var box = $('sviDust');
+    if (!box) return;
+    var html = '';
+    for (var i = 0; i < 16; i++){
+      var left = (Math.random() * 100).toFixed(2);
+      var dur = (7 + Math.random() * 7).toFixed(2);
+      var delay = (Math.random() * 7).toFixed(2);
+      var size = (1.6 + Math.random() * 2.4).toFixed(1);
+      var top = (60 + Math.random() * 45).toFixed(0);
+      html += '<i style="left:' + left + '%;top:' + top + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + dur + 's;animation-delay:' + delay + 's"></i>';
+    }
+    box.innerHTML = html;
+  })();
+
+  function openSplash(){
+    if (!sp || busy) return;
+    busy = true; shown = true;
+    var who = $('sviWho');
+    if (who) who.textContent = acct();
+    sp.hidden = false;
+    sp.classList.remove('out');
+    document.documentElement.style.overflow = 'hidden';
+    setTimeout(closeSplash, 3000);
+  }
+  function closeSplash(){
+    if (!sp || sp.hidden) return;
+    sp.classList.add('out');
+    document.documentElement.style.overflow = '';
+    setTimeout(function(){ sp.hidden = true; sp.classList.remove('out'); busy = false; }, 580);
+  }
+  window.__vipSplashOpen = openSplash;
+
+  function openAsk(){
+    if (!ask) return;
+    asked = true;
+    ask.hidden = false;
+  }
+  function closeAsk(){ if (ask) ask.hidden = true; }
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#sviYes')){ set('on'); closeAsk(); openSplash(); return; }
+    if (t.closest('#sviNo')){ set('off'); closeAsk(); return; }
+    if (t.closest('#vipSplashBtn')){
+      var now = get();
+      if (now === 'on'){ set('off'); paintBtn(); try{ window.toast && window.toast('已关闭专属开屏'); }catch(err){} }
+      else { set('on'); paintBtn(); openSplash(); try{ window.toast && window.toast('已开启专属开屏'); }catch(err){} }
+      return;
+    }
+    if (t.closest('#sviSplash')){ closeSplash(); }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ closeAsk(); closeSplash(); } });
+
+  function paintBtn(){
+    var b = $('vipSplashBtn');
+    if (!b) return;
+    b.textContent = '专属开屏 ' + (get() === 'on' ? '开' : '关');
+    b.hidden = !isSuper();
+  }
+
+  function tick(){
+    paintBtn();
+    if (!isSuper()) return;
+    if (document.getElementById('appSplash')) return;   /* 等基础开屏结束 */
+    var s = get();
+    if (s === 'on'){
+      if (!shown){ shown = true; setTimeout(openSplash, 260); }
+    } else if (s === '' && !asked && !shown){
+      asked = true;
+      setTimeout(openAsk, 500);
+    }
+  }
+  var t = setInterval(tick, 300);
+  setTimeout(function(){ clearInterval(t); tick(); }, 6000);
+  setTimeout(paintBtn, 400);
 })();
 </script>
 
