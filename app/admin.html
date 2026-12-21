@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1159a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1160a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -816,6 +816,7 @@ label{color:#a9a6c9!important}
 <aside class="app-rail" id="appRail" aria-label="后台导航">
   <button class="rail-item active" type="button" data-secbtn="overview"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-6M22 19H2"/></svg><span>概览</span></button>
   <button class="rail-item" type="button" data-secbtn="notice"><svg viewBox="0 0 24 24"><path d="M4 9.5v5a2 2 0 0 0 2 2h1.4L12 20V4L7.4 7.5H6a2 2 0 0 0-2 2Z"/><path d="M16 9c1.3 1 1.3 5 0 6"/></svg><span>公告</span></button>
+  <button class="rail-item" type="button" data-secbtn="mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5.4" width="18" height="13.2" rx="2.6"/><path d="m4.2 7.4 7.8 5.6 7.8-5.6"/></svg><span>邮箱群发</span></button>
   <button class="rail-item" type="button" data-secbtn="ban"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.4 17.6 17.6 6.4"/></svg><span>封禁</span></button>
   <button class="rail-item" type="button" data-secbtn="pub"><svg viewBox="0 0 24 24"><path d="M20.5 11.8c0 3.8-3.8 6.9-8.5 6.9-1 0-2-.1-2.9-.4L4.6 20l1.3-3.5C4.6 15 3.5 13.5 3.5 11.8 3.5 8 7.3 4.9 12 4.9s8.5 3.1 8.5 6.9Z"/></svg><span>公共聊天</span></button>
   <button class="rail-item" type="button" data-secbtn="card"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/></svg><span>卡密</span></button>
@@ -1154,6 +1155,35 @@ label{color:#a9a6c9!important}
     <div class="mob-head"><span>账号</span><span>设备号</span><span>首次登录</span><span>最近登录</span><span>次数</span><span style="text-align:right">操作</span></div>
     <div class="mob-list" id="mobList"><div class="cs-empty">正在读取云端…</div></div>
     <p class="mob-tip">设备号是手机第一次打开页面时自动生成的标识（M- 开头），清浏览器缓存会变。「看订单」会把记录页的搜索框填成这个账号并只显示手机端订单；「封禁」会跳到封禁页并自动填好账号，确认一下即可生效。</p>
+  </section>
+
+  <section data-sec="mail" class="board liquid" aria-labelledby="bcTitle">
+    <div class="notice-head">
+      <h2 id="bcTitle">邮箱群发</h2>
+      <div class="ap-head-tools">
+        <span class="notice-state" id="bcState">等待刷新</span>
+        <button class="ghost-btn" id="bcRefresh" type="button">刷新</button>
+      </div>
+    </div>
+    <p class="mob-desc">写一封邮件，发出去后所有用户打开电脑端或手机端，都会在「邮箱」里收到。可以顺带送一张卡：选「天卡 24 小时」就带一张，选「不附带」就是纯通知。用户前台约 1 分钟内自动同步，不用重开软件。</p>
+    <div class="bc-form">
+      <label class="bc-f"><span>标题</span><input id="bcTitleIn" type="text" maxlength="40" placeholder="例：元旦快乐 · 全站 3 天免卡密"></label>
+      <label class="bc-f"><span>正文</span><textarea id="bcBodyIn" rows="4" maxlength="400" placeholder="写给用户的话，会显示在邮件标题下面。可换行。"></textarea></label>
+      <label class="bc-f"><span>附带奖励</span>
+        <select id="bcDayIn">
+          <option value="0">不附带（纯通知）</option>
+          <option value="86400000">天卡 24 小时</option>
+          <option value="259200000">3 天卡 72 小时</option>
+        </select>
+      </label>
+      <div class="bc-actions">
+        <button class="bc-send" id="bcSend" type="button">发送给所有用户</button>
+        <span class="bc-hint" id="bcHint"></span>
+      </div>
+    </div>
+    <div class="bc-head"><span>标题</span><span>奖励</span><span>发送时间</span><span style="text-align:right">操作</span></div>
+    <div class="bc-list" id="bcList"><div class="cs-empty">正在读取云端…</div></div>
+    <p class="mob-tip">「删除」只让这条邮件不再推送给还没收到的用户；已经收到的用户邮箱里会保留，不会被清掉。</p>
   </section>
 
   <section data-sec="update" class="board liquid" aria-labelledby="updTitle">
@@ -4070,6 +4100,126 @@ label{color:#a9a6c9!important}
     setInterval(function(){ if (!document.hidden) check(false); }, 120000);
     if (N.onUpdateAvailable) N.onUpdateAvailable(function(info){ fabShow(info); });
   }
+})();
+</script>
+
+
+<style id="bc-css">
+.bc-form{display:grid;gap:12px;margin:14px 0 18px;padding:16px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+.bc-f{display:grid;gap:7px;font-size:12.5px;color:#a9b3c6}
+.bc-f input,.bc-f textarea,.bc-f select{width:100%;box-sizing:border-box;padding:10px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(9,12,22,.55);color:inherit;font:inherit;font-size:13.5px;outline:none;resize:vertical}
+.bc-f input:focus,.bc-f textarea:focus,.bc-f select:focus{border-color:#5b8def;box-shadow:0 0 0 3px rgba(91,141,239,.16)}
+.bc-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bc-send{padding:11px 22px;border:none;border-radius:12px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#5b8def,#7b5cff);box-shadow:0 10px 24px rgba(91,141,239,.28)}
+.bc-send:disabled{opacity:.55;cursor:default;box-shadow:none}
+.bc-hint{font-size:12.5px;color:#7ee0a8}
+.bc-head,.bc-row{display:grid;grid-template-columns:1.6fr .8fr 1fr .5fr;gap:12px;align-items:center;padding:11px 14px}
+.bc-head{font-size:12px;color:#8792a6;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:4px}
+.bc-list{display:grid;gap:8px}
+.bc-row{border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);font-size:13px}
+.bc-row b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc-row small{display:block;font-size:11.5px;color:#8792a6;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc-tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;background:rgba(126,224,168,.14);color:#7ee0a8;border:1px solid rgba(126,224,168,.3)}
+.bc-tag.no{background:rgba(255,255,255,.06);color:#93a0b6;border-color:rgba(255,255,255,.12)}
+.bc-del{justify-self:end;padding:6px 13px;border-radius:9px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.1);color:#ff8f8f;font:inherit;font-size:12px;cursor:pointer}
+</style>
+
+<script id="bc-js">
+(function(){
+  var CLOUD = {url:'https://hqohhkfoonsczqrkrrxa.supabase.co', key:'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu'};
+  var H = {apikey:CLOUD.key, Authorization:'Bearer ' + CLOUD.key};
+  var sec = document.querySelector('[data-sec="mail"]');
+  if (!sec) return;
+  var list = document.getElementById('bcList');
+  var state = document.getElementById('bcState');
+  var hint = document.getElementById('bcHint');
+  var btn = document.getElementById('bcSend');
+
+  function fmt(ms){
+    var d = new Date(Number(ms) || Date.now());
+    function p(n){ return n < 10 ? '0' + n : '' + n; }
+    return (d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function dayLabel(ms){
+    ms = Number(ms) || 0;
+    if (!ms) return '<span class="bc-tag no">纯通知</span>';
+    if (ms >= 259200000) return '<span class="bc-tag">3 天卡</span>';
+    return '<span class="bc-tag">天卡 24h</span>';
+  }
+
+  function load(){
+    state.textContent = '正在读取云端…';
+    fetch(CLOUD.url + '/rest/v1/submissions?id=like.' + encodeURIComponent('MAILBC-*') + '&select=id,at,data&order=at.desc&limit=30',
+      {headers:H, cache:'no-store'})
+    .then(function(r){ return r.json(); })
+    .then(function(rows){
+      rows = Array.isArray(rows) ? rows : [];
+      if (!rows.length){
+        list.innerHTML = '<div class="cs-empty">还没有群发过邮件，上面写好标题和正文就能发。</div>';
+        state.textContent = '已发送 0 封';
+        return;
+      }
+      state.textContent = '已发送 ' + rows.length + ' 封 · 云端已连接';
+      list.innerHTML = rows.map(function(r){
+        var d = r.data || {};
+        return '<div class="bc-row">'
+          + '<div><b>' + esc(d.t || '（无标题）') + '</b><small>' + esc((d.b || '').slice(0, 60)) + '</small></div>'
+          + '<div>' + dayLabel(d.d) + '</div>'
+          + '<div style="font-size:12.5px;color:#9aa5b8">' + fmt(d.at || r.at) + '</div>'
+          + '<button class="bc-del" type="button" data-id="' + esc(r.id) + '">删除</button>'
+          + '</div>';
+      }).join('');
+    })
+    .catch(function(){ state.textContent = '云端读取失败'; list.innerHTML = '<div class="cs-empty">云端连接失败，点右上「刷新」再试一次。</div>'; });
+  }
+
+  btn.addEventListener('click', function(){
+    var t = document.getElementById('bcTitleIn').value.trim();
+    var b = document.getElementById('bcBodyIn').value.trim();
+    var d = Number(document.getElementById('bcDayIn').value) || 0;
+    if (!t){ hint.style.color = '#ff8f8f'; hint.textContent = '标题不能为空'; return; }
+    hint.style.color = '#7ee0a8';
+    hint.textContent = '正在发送…';
+    btn.disabled = true;
+    var now = Date.now();
+    var id = 'MAILBC-' + now + '-' + Math.random().toString(36).slice(2, 6);
+    fetch(CLOUD.url + '/rest/v1/submissions?on_conflict=id', {
+      method:'POST',
+      headers:Object.assign({'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'}, H),
+      body:JSON.stringify([{id:id, at:now, data:{t:t, b:b, d:d, at:now}}])
+    }).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      hint.textContent = '已发送 · 用户 1 分钟内会收到';
+      document.getElementById('bcTitleIn').value = '';
+      document.getElementById('bcBodyIn').value = '';
+      load();
+    }).catch(function(){
+      hint.style.color = '#ff8f8f';
+      hint.textContent = '发送失败，检查网络后重试';
+    }).then(function(){ btn.disabled = false; });
+  });
+
+  list.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.bc-del') : null;
+    if (!b) return;
+    if (!confirm('确定删除这条群发？还没收到的人将不再收到。')) return;
+    fetch(CLOUD.url + '/rest/v1/submissions?id=eq.' + encodeURIComponent(b.getAttribute('data-id')), {method:'DELETE', headers:H})
+      .then(function(){ load(); }).catch(function(){});
+  });
+
+  document.getElementById('bcRefresh').addEventListener('click', load);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-secbtn="mail"]'), function(el){
+    el.addEventListener('click', function(){ setTimeout(load, 60); });
+  });
+  var started = false;
+  function boot(){
+    if (started) return;
+    if (!sec.classList.contains('sec-on')) return;
+    started = true; load();
+  }
+  new MutationObserver(boot).observe(sec, {attributes:true, attributeFilter:['class']});
+  setTimeout(boot, 600);
 })();
 </script>
 

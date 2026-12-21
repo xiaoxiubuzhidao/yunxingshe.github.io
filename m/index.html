@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1169a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1170a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2090,6 +2090,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1170a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">后台可给所有用户群发邮箱：后台「邮箱群发」写标题正文、可附带天卡，手机端邮箱自动收到，通知类点「知道了」即可</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1169a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">Lv10 超级 VIP 新增「专属开屏」：到 Lv10 首次自动询问是否开启，开启后每次启动播放金卡开屏动画（约 3 秒，点任意处跳过），卡密页可随时开关</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1168a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">新增 VIP 等级与邮箱：验证小时卡/天卡/月卡自动升 Lv1，累计满 120 天（4 个月）升超级 VIP，永久卡直接 Lv10；每周一 00:00 自动发 1 张天卡到「邮箱」，领取即加 24 小时</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1167a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">新增跨年倒计时：12月31日 23:59:50 弹出年味倒计时，跨到 00:00 变成「免卡密进行中」，1月1日–3日全站免卡密，每年自动重复</p></div>
@@ -6993,6 +6994,11 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 .mail-get[disabled]{background:rgba(120,92,255,.16);color:#8b87a8;cursor:default}
 [data-theme="dark"] .mail-get[disabled]{background:rgba(255,255,255,.08);color:#8b93a3}
 .mail-empty{padding:26px 10px;text-align:center;font-size:12.5px;color:#8b93a3;line-height:1.7}
+.mail-note{background:linear-gradient(135deg,rgba(99,199,255,.10),rgba(123,92,255,.10))}
+.mail-ico-note{background:linear-gradient(135deg,#63c7ff,#7b5cff);font-size:12px}
+.mail-body{display:block;margin-top:5px;font-size:12px;line-height:1.65;color:#4a5364;white-space:pre-wrap}
+[data-theme="dark"] .mail-body{color:#c3cbdc}
+.mail-read{background:linear-gradient(135deg,#63c7ff,#5b8def)}
 /* 手机端底部导航红点 */
 .m-tab button{position:relative}
 .m-tab button .rail-dot{position:absolute;top:5px;left:calc(50% + 6px);width:8px;height:8px;border-radius:50%;
@@ -7151,13 +7157,20 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
       return;
     }
     box.innerHTML = mail.items.map(function(it){
-      return '<div class="mail-item">'
-        + '<div class="mail-ico">天卡</div>'
-        + '<div class="mail-main"><b>' + it.title + '</b>'
-        + '<small>发放时间 ' + fmt(it.at) + ' · 领取后立即增加 24 小时</small></div>'
-        + '<button class="mail-get" type="button" data-id="' + it.id + '"' + (it.claimed ? ' disabled' : '') + '>'
-        + (it.claimed ? '已领取' : '领取') + '</button>'
-        + '</div>';
+      var ms = Number(it.ms) || 0;
+      var isDay = ms > 0;
+      var icon = isDay ? (ms >= 259200000 ? '3天' : '天卡') : '通知';
+      var desc = isDay
+        ? '发放时间 ' + fmt(it.at) + ' · 领取后立即增加 ' + Math.round(ms / 3600000) + ' 小时'
+        : '发送时间 ' + fmt(it.at);
+      var body = (!isDay && it.body) ? '<small class="mail-body">' + it.body + '</small>' : '';
+      var btn = isDay
+        ? '<button class="mail-get" type="button" data-id="' + it.id + '"' + (it.claimed ? ' disabled' : '') + '>' + (it.claimed ? '已领取' : '领取') + '</button>'
+        : '<button class="mail-get mail-read" type="button" data-id="' + it.id + '"' + (it.claimed ? ' disabled' : '') + '>' + (it.claimed ? '已读' : '知道了') + '</button>';
+      return '<div class="mail-item' + (isDay ? '' : ' mail-note') + '">'
+        + '<div class="mail-ico' + (isDay ? '' : ' mail-ico-note') + '">' + icon + '</div>'
+        + '<div class="mail-main"><b>' + it.title + '</b>' + body
+        + '<small>' + desc + '</small></div>' + btn + '</div>';
     }).join('');
     paintDot();
   }
@@ -7166,9 +7179,14 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     var it = null;
     mail.items.forEach(function(x){ if (x.id === id) it = x; });
     if (!it || it.claimed) return;
+    if (!(Number(it.ms) > 0)){
+      it.claimed = true; it.cat = Date.now();
+      wr(KEY_MAIL, mail); renderMail();
+      return;
+    }
     var r = false;
     try{ r = window.__vipAddTime ? window.__vipAddTime(it.ms) : false; }catch(e){ r = false; }
-    if (r === 'perm'){ hint('永久卡无需领取天卡'); return; }
+    if (r === 'perm'){ it.claimed = true; it.cat = Date.now(); wr(KEY_MAIL, mail); renderMail(); hint('永久卡 · 无需领取'); return; }
     if (!r){ hint('请先验证卡密，再领取天卡'); return; }
     it.claimed = true;
     it.cat = Date.now();
@@ -7200,11 +7218,47 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeMail(); });
 
+  /* —— 后台群发：拉取 MAILBC-* 云端邮件 —— */
+  var CLOUDX = {url:'https://hqohhkfoonsczqrkrrxa.supabase.co', key:'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu'};
+  var lastPull = 0;
+  function pullBroadcast(){
+    if (Date.now() - lastPull < 50000) return;
+    lastPull = Date.now();
+    try{
+      fetch(CLOUDX.url + '/rest/v1/submissions?id=like.' + encodeURIComponent('MAILBC-*') +
+            '&select=id,at,data&order=at.desc&limit=30',
+        {headers:{apikey:CLOUDX.key, Authorization:'Bearer ' + CLOUDX.key}, cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        if (!Array.isArray(rows) || !rows.length) return;
+        var added = false;
+        rows.forEach(function(row){
+          var d = row.data || {};
+          if (!d.t) return;
+          var id = 'bc-' + row.id;
+          for (var i = 0; i < mail.items.length; i++){ if (mail.items[i].id === id) return; }
+          mail.items.unshift({
+            id: id, title: String(d.t), body: String(d.b || ''),
+            kind: (Number(d.d) > 0 ? 'day' : 'text'), ms: Number(d.d) || 0,
+            at: Number(d.at) || Number(row.at) || Date.now(), claimed: false, bc: true
+          });
+          added = true;
+        });
+        if (added){
+          mail.items = mail.items.slice(0, 40);
+          wr(KEY_MAIL, mail);
+          renderMail();
+        }
+      }).catch(function(){});
+    }catch(e){}
+  }
+
   function boot(){
     syncFromCard();
     issueWeekly();
     renderVIP();
     renderMail();
+    pullBroadcast();
   }
   boot();
   setInterval(function(){ if (!document.hidden) boot(); }, 1500);
