@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1189a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1190a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2296,6 +2296,7 @@ body:before{opacity:.13!important}
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1190a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">每周邮箱福利改为 Lv5 专属：Lv5 及以上才每周一 00:00 发 1 张天卡，Lv1–Lv4 邮箱顶部显示还差几级；后台群发邮件不受等级限制</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1189a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">后台可给所有用户群发邮箱：后台新增「邮箱群发」，写标题正文可附带天卡/3 天卡，用户打开软件后邮箱里自动收到，通知类点「知道了」即可</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1188a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">Lv10 超级 VIP 新增「专属开屏」：到 Lv10 首次会自动询问是否开启，开启后每次启动播放金卡开屏动画（约 3 秒，点任意处跳过），卡密页可随时开关</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1187a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">新增 VIP 等级与邮箱：验证小时卡/天卡/月卡自动升 Lv1，累计满 120 天（4 个月）升超级 VIP，永久卡直接 Lv10 超级 VIP；每周一 00:00 自动发 1 张天卡到「邮箱」，领取即加 24 小时</p></div>
@@ -7340,6 +7341,12 @@ body:before{opacity:.13!important}
 .mail-body{display:block;margin-top:5px;font-size:12px;line-height:1.65;color:#4a5364;white-space:pre-wrap}
 [data-theme="dark"] .mail-body{color:#c3cbdc}
 .mail-read{background:linear-gradient(135deg,#63c7ff,#5b8def)}
+@media (max-width:520px){
+  .mail-head{flex-wrap:wrap;align-items:center}
+  .mail-head b{white-space:nowrap}
+  .mail-head small{flex:1 1 100%;order:3;font-size:11px;line-height:1.5;margin-top:2px}
+}
+
 @media (max-width:640px){
   .mail-gate{align-items:end;padding:0}
   .mail-card{width:100%;border-radius:22px 22px 0 0;max-height:86vh}
@@ -7350,7 +7357,7 @@ body:before{opacity:.13!important}
 <div class="mail-gate" id="mailGate" hidden role="dialog" aria-modal="true" aria-label="我的邮箱">
   <div class="mail-card">
     <div class="mail-head">
-      <b>我的邮箱</b><small>每周一 00:00 自动发 1 张天卡 · 记得领取</small>
+      <b>我的邮箱</b><small id="mailSub">每周一 00:00 自动发 1 张天卡 · 记得领取</small>
       <button class="mail-x" id="mailClose" type="button" aria-label="关闭">×</button>
     </div>
     <div class="mail-list" id="mailList"></div>
@@ -7425,8 +7432,9 @@ body:before{opacity:.13!important}
     issueWeekly();
   }
 
-  /* 每周一自动发天卡（永久卡不发） */
+  /* 每周一自动发天卡（Lv5 起才有，永久卡不发） */
   function issueWeekly(){
+    if (levelNum() < 5) return;
     if (vip.perm) return;
     if (!(vip.days > 0)) return;
     var wk = weekKey();
@@ -7483,10 +7491,19 @@ body:before{opacity:.13!important}
   function renderMail(){
     var box = $('mailList');
     if (!box) return;
+    var sub = $('mailSub');
+    if (sub){
+      var _l = levelNum();
+      sub.textContent = _l >= 5 ? 'Lv5 特权 · 每周一 00:00 发 1 张天卡 · 记得领取'
+        : (_l < 1 ? 'Lv5 起每周一 00:00 发 1 张天卡 · 先验证卡密累计等级'
+          : 'Lv5 起每周一 00:00 发 1 张天卡 · 你当前 Lv' + _l + '，还差 ' + (5 - _l) + ' 级');
+    }
     if (!mail.items.length){
       box.innerHTML = '<p class="mail-empty">' + (vip.perm
         ? '永久卡无需每周福利<br>有新消息会出现在这里'
-        : '还没有邮件<br>验证卡密后，每周一 00:00 会自动收到 1 张天卡') + '</p>';
+        : (levelNum() >= 5
+          ? '还没有邮件<br>每周一 00:00 会自动收到 1 张天卡'
+          : '还没有邮件<br>等级到 Lv5（累计 30 天）后，每周一 00:00 自动收到 1 张天卡')) + '</p>';
       paintDot();
       return;
     }
