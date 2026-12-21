@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1186a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1187a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2133,6 +2133,7 @@ body:before{opacity:.13!important}
   <button class="rail-item active" type="button" data-rail="submit"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><path d="M17.5 15.5 20 18l-2.5 2.5"/></svg><span>提交</span></button>
   <button class="rail-item" type="button" data-rail="mine"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.4"/><path d="M5 20c1.4-3.6 3.8-5.4 7-5.4s5.6 1.8 7 5.4"/></svg><span>我的</span></button>
   <button class="rail-item" type="button" data-rail="card"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/><path d="M7 14.5h4"/></svg><span>卡密</span></button>
+  <button class="rail-item" type="button" data-rail="mail"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m3.6 7 8.4 6 8.4-6"/></svg><span>邮箱</span><i class="rail-dot" id="mailDot" hidden aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="notice"><svg viewBox="0 0 24 24"><path d="M4 9.5v5a2 2 0 0 0 2 2h1.4L12 20V4L7.4 7.5H6a2 2 0 0 0-2 2Z"/><path d="M16 9c1.3 1 1.3 5 0 6"/></svg><span>公告</span></button>
   <button class="rail-item" type="button" data-rail="chat"><svg viewBox="0 0 24 24"><path d="M20.5 11.8c0 3.8-3.8 6.9-8.5 6.9-1 0-2-.1-2.9-.4L4.6 20l1.3-3.5C4.6 15 3.5 13.5 3.5 11.8 3.5 8 7.3 4.9 12 4.9s8.5 3.1 8.5 6.9Z"/></svg><span>聊天</span></button>
   <button class="rail-item" type="button" data-rail="cs"><svg viewBox="0 0 24 24"><path d="M4.5 13v-1.5a7.5 7.5 0 0 1 15 0V13"/><rect x="2.8" y="12.6" width="4.4" height="6.4" rx="2.2"/><rect x="16.8" y="12.6" width="4.4" height="6.4" rx="2.2"/><path d="M19 19v.6a2.4 2.4 0 0 1-2.4 2.4H13"/></svg><span>客服</span><i class="rail-dot" id="csDot" aria-hidden="true"></i></button>
@@ -2295,6 +2296,7 @@ body:before{opacity:.13!important}
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1187a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">新增 VIP 等级与邮箱：验证小时卡/天卡/月卡自动升 Lv1，累计满 120 天（4 个月）升超级 VIP，永久卡直接 Lv10 超级 VIP；每周一 00:00 自动发 1 张天卡到「邮箱」，领取即加 24 小时</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1186a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">新增跨年倒计时：12月31日 23:59:50 自动弹出年味倒计时，跨到 00:00 变成「免卡密进行中」，1月1日–3日全站免卡密，每年自动重复</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1185a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">设置 →「账号与安全」底部新增「退出登录」，退出后回到登录页，卡密和订单都还在</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1184a</b><span class="cl-dot"></span><span class="cl-date">12-20</span></div><p class="cl-note">卡密验证后直接显示到期时间「12月20日 19:53:47」，不再每秒倒计时；剩余时长按分钟更新</p></div>
@@ -2420,6 +2422,14 @@ body:before{opacity:.13!important}
         <span class="promo-badge">超六限时</span>
         <span class="promo-text" id="promoText">免卡密进行中</span>
         <span class="promo-time" id="promoTime"></span>
+      </div>
+            <div class="vip-card" id="vipCard">
+        <div class="vip-top">
+          <span class="vip-lv"><b id="vipLv">Lv0</b><em id="vipName">未开通</em></span>
+          <button class="vip-mail" id="vipMailBtn" type="button">邮箱<i id="vipMailDot" hidden>0</i></button>
+        </div>
+        <div class="vip-bar"><i id="vipBar" style="width:0%"></i></div>
+        <p class="vip-next" id="vipNext">验证任意卡密即自动升级 <b>Lv1</b>；累计 4 个月时长升到 <b>超级 VIP</b></p>
       </div>
       <div class="card-row">
         <input id="cardInput" type="text" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="卡密">
@@ -3427,6 +3437,24 @@ body:before{opacity:.13!important}
     cardErr.hidden = false; cardErr.classList.add("show");
     toast("卡密 " + code + " 时间到，已失效");
   }
+  /* —— VIP 模块对接：读当前卡密 / 给当前卡密加时长 —— */
+  window.__vipState = function(){
+    return { has: !!activeCard, code: activeCard ? activeCard.code : '', secs: activeCard ? activeCard.secs : null };
+  };
+  window.__vipAddTime = function(ms){
+    if (!activeCard) return false;
+    if (!activeCard.secs) return 'perm';
+    ms = Number(ms) || 0;
+    if (!(ms > 0)) return false;
+    if (activeCard.frozen){ activeCard.frozenMs = Math.max(0, Number(activeCard.frozenMs) || 0) + ms; }
+    else if (activeCard.exp){ activeCard.exp = Number(activeCard.exp) + ms; }
+    else { activeCard.baseMs = Number(activeCard.baseMs) + ms; }
+    writeJSON(KEY_CARD, activeCard);
+    if (ledger[activeCard.code] !== undefined) ledger[activeCard.code] = Number(ledger[activeCard.code]) + ms / 1000;
+    writeJSON(KEY_LEDGER, ledger);
+    try{ renderCard(); }catch(e){}
+    return true;
+  };
   function renderCard(){
     var devEl = $("#cardDev");
     if (devEl) devEl.textContent = MY_DEV;
@@ -6450,6 +6478,7 @@ body:before{opacity:.13!important}
       if (el){ el.hidden = false; if (window.__setOpen) window.__setOpen(); }
     },
     after: function(){ if (window.__asOpen) window.__asOpen(); },
+    mail: function(){ hideOverlays(); window.__openMail && window.__openMail(); },
     admin: function(){ alert('管理后台是独立的软件，请运行「小修科技管理后台」'); }
   };
   if (rail){
@@ -7237,6 +7266,277 @@ body:before{opacity:.13!important}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+</script>
+
+
+<style id="vip-css">
+/* ---------- VIP 等级 ---------- */
+.vip-card{position:relative;margin:14px 0 12px;padding:14px 16px 13px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(120,92,255,.12),rgba(255,176,84,.16));
+  border:1px solid rgba(120,92,255,.3)}
+[data-theme="dark"] .vip-card{background:linear-gradient(135deg,rgba(120,92,255,.2),rgba(255,176,84,.14));border-color:rgba(150,130,255,.4)}
+.vip-card.vip-super{background:linear-gradient(135deg,rgba(255,186,84,.22),rgba(255,96,120,.16));border-color:rgba(255,178,80,.55)}
+.vip-card::after{content:"";position:absolute;right:-30px;top:-40px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.32),transparent 70%);pointer-events:none}
+.vip-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vip-lv{display:inline-flex;align-items:baseline;gap:6px;font-weight:900;color:#5b45c9}
+[data-theme="dark"] .vip-lv{color:#b9a9ff}
+.vip-lv b{font-size:19px;letter-spacing:.02em}
+.vip-lv em{font-style:normal;font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(120,92,255,.16);color:#5b45c9}
+[data-theme="dark"] .vip-lv em{background:rgba(150,130,255,.22);color:#c9bcff}
+.vip-card.vip-super .vip-lv,.vip-card.vip-super .vip-lv b{color:#c97a05}
+.vip-card.vip-super .vip-lv em{background:rgba(255,178,80,.25);color:#b26a00}
+.vip-mail{margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:999px;
+  border:1px solid rgba(120,92,255,.36);background:rgba(255,255,255,.6);color:#4d3aa8;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+[data-theme="dark"] .vip-mail{background:rgba(255,255,255,.08);color:#cfc2ff;border-color:rgba(150,130,255,.4)}
+.vip-mail i{font-style:normal;min-width:15px;height:15px;border-radius:999px;background:#ff5a5f;color:#fff;font-size:10px;
+  display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+.vip-mail i[hidden]{display:none}
+.vip-bar{margin-top:11px;height:7px;border-radius:999px;background:rgba(120,92,255,.14);overflow:hidden}
+.vip-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7b5cff,#ffb04f);transition:width .5s ease}
+.vip-card.vip-super .vip-bar i{background:linear-gradient(90deg,#ffb04f,#ff6078)}
+.vip-next{margin:8px 0 0;font-size:12px;line-height:1.5;color:#5c6472}
+[data-theme="dark"] .vip-next{color:#a7b0c2}
+.vip-next b{color:#5b45c9}
+[data-theme="dark"] .vip-next b{color:#b9a9ff}
+.vip-card.vip-super .vip-next b{color:#b26a00}
+
+/* ---------- 邮箱 ---------- */
+.mail-gate{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;padding:18px;
+  background:rgba(6,9,18,.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.mail-gate[hidden]{display:none}
+.mail-card{width:min(540px,100%);max-height:80vh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;
+  background:#fff;border:1px solid rgba(120,92,255,.3);box-shadow:0 34px 80px -34px rgba(10,14,30,.65)}
+[data-theme="dark"] .mail-card{background:#151824;border-color:rgba(150,130,255,.36)}
+.mail-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid rgba(120,92,255,.16)}
+.mail-head b{font-size:16px;color:#1d2433}
+[data-theme="dark"] .mail-head b{color:#eef1f8}
+.mail-head small{font-size:11.5px;color:#79808f}
+.mail-x{margin-left:auto;width:30px;height:30px;border-radius:9px;border:0;background:rgba(120,92,255,.1);color:#5b45c9;
+  font-size:17px;line-height:1;cursor:pointer}
+[data-theme="dark"] .mail-x{background:rgba(255,255,255,.08);color:#cfc2ff}
+.mail-list{padding:12px 14px 16px;overflow:auto}
+.mail-item{display:flex;gap:12px;padding:13px 14px;border-radius:15px;margin-bottom:10px;align-items:center;
+  background:linear-gradient(135deg,rgba(120,92,255,.08),rgba(255,176,84,.1));border:1px solid rgba(120,92,255,.18)}
+.mail-ico{width:42px;height:42px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;font-size:13px;font-weight:900;
+  color:#fff;background:linear-gradient(135deg,#7b5cff,#ffb04f)}
+.mail-main{min-width:0;flex:1}
+.mail-main b{display:block;font-size:13.5px;color:#1d2433}
+[data-theme="dark"] .mail-main b{color:#eef1f8}
+.mail-main small{display:block;margin-top:3px;font-size:11.5px;color:#79808f;line-height:1.5}
+.mail-get{flex:0 0 auto;height:32px;padding:0 14px;border-radius:10px;border:0;cursor:pointer;font:inherit;font-size:12.5px;font-weight:800;
+  color:#fff;background:linear-gradient(135deg,#7b5cff,#6a4bd6)}
+.mail-get[disabled]{background:rgba(120,92,255,.16);color:#8b87a8;cursor:default}
+[data-theme="dark"] .mail-get[disabled]{background:rgba(255,255,255,.08);color:#8b93a3}
+.mail-empty{padding:26px 10px;text-align:center;font-size:12.5px;color:#8b93a3;line-height:1.7}
+@media (max-width:640px){
+  .mail-gate{align-items:end;padding:0}
+  .mail-card{width:100%;border-radius:22px 22px 0 0;max-height:86vh}
+  .vip-card{padding:12px 13px 11px;border-radius:14px}
+  .vip-lv b{font-size:17px}
+}
+</style>
+<div class="mail-gate" id="mailGate" hidden role="dialog" aria-modal="true" aria-label="我的邮箱">
+  <div class="mail-card">
+    <div class="mail-head">
+      <b>我的邮箱</b><small>每周一 00:00 自动发 1 张天卡 · 记得领取</small>
+      <button class="mail-x" id="mailClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="mail-list" id="mailList"></div>
+  </div>
+</div>
+<script id="vip-js">
+(function(){
+  var DAY = 86400000;
+  var TIERS = [
+    {lv:1, d:0,   n:'普通 VIP'},
+    {lv:2, d:3,   n:'常客'},
+    {lv:3, d:7,   n:'熟客'},
+    {lv:4, d:15,  n:'黄金 VIP'},
+    {lv:5, d:30,  n:'铂金 VIP'},
+    {lv:6, d:45,  n:'钻石 VIP'},
+    {lv:7, d:60,  n:'星耀 VIP'},
+    {lv:8, d:80,  n:'王者 VIP'},
+    {lv:9, d:100, n:'至尊 VIP'},
+    {lv:10,d:120, n:'超级 VIP'}
+  ];
+  var KEY_VIP = 'xiaoxiu-vip-v1', KEY_MAIL = 'xiaoxiu-mail-v1';
+  function rd(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return (v === null || v === undefined) ? d : v; }catch(e){ return d; } }
+  function wr(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function hint(t){ try{ if (typeof window.toast === 'function'){ window.toast(t); return; } }catch(e){} }
+  function $(id){ return document.getElementById(id); }
+
+  var vip = rd(KEY_VIP, null) || {};
+  vip.days = Number(vip.days) || 0;
+  vip.perm = !!vip.perm;
+  if (!Array.isArray(vip.rewarded)) vip.rewarded = [];
+  var mail = rd(KEY_MAIL, null) || {};
+  if (!Array.isArray(mail.items)) mail.items = [];
+  if (!mail.week) mail.week = '';
+
+  function weekKey(t){
+    var d = new Date(t || Date.now());
+    var off = (d.getDay() + 6) % 7;                       /* 周一 = 0 */
+    var mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - off);
+    var jan1 = new Date(mon.getFullYear(), 0, 1);
+    var wk = Math.floor((((mon - jan1) / DAY) + ((jan1.getDay() + 6) % 7)) / 7) + 1;
+    return mon.getFullYear() + '-W' + ('0' + wk).slice(-2);
+  }
+  function curTier(){
+    var c = null;
+    for (var i = 0; i < TIERS.length; i++){ if (vip.days >= TIERS[i].d) c = TIERS[i]; }
+    return c;
+  }
+  function nextTier(){
+    for (var i = 0; i < TIERS.length; i++){ if (TIERS[i].d > vip.days) return TIERS[i]; }
+    return null;
+  }
+  function levelNum(){
+    if (vip.perm) return 10;
+    if (!(vip.days > 0)) return 0;
+    var c = curTier();
+    return c ? c.lv : 0;
+  }
+
+  /* 卡密激活 → 累计时长 → 升级 */
+  function syncFromCard(){
+    var st = null;
+    try{ st = window.__vipState ? window.__vipState() : null; }catch(e){}
+    if (!st || !st.has || !st.code) return;
+    if (vip.rewarded.indexOf(st.code) >= 0) return;
+    if (st.secs === 0) vip.perm = true;
+    else if (st.secs > 0) vip.days += st.secs / 86400;
+    vip.rewarded.push(st.code);
+    if (vip.rewarded.length > 300) vip.rewarded = vip.rewarded.slice(-300);
+    vip.at = Date.now();
+    wr(KEY_VIP, vip);
+    renderVIP();
+    issueWeekly();
+  }
+
+  /* 每周一自动发天卡（永久卡不发） */
+  function issueWeekly(){
+    if (vip.perm) return;
+    if (!(vip.days > 0)) return;
+    var wk = weekKey();
+    if (mail.week === wk) return;
+    mail.week = wk;
+    mail.items.unshift({
+      id: 'wk-' + wk, title: '每周一福利 · 天卡 ×1', kind: 'day', ms: DAY,
+      wk: wk, at: Date.now(), claimed: false
+    });
+    if (mail.items.length > 30) mail.items = mail.items.slice(0, 30);
+    wr(KEY_MAIL, mail);
+    renderMail();
+  }
+
+  function fmt(t){
+    var d = new Date(t);
+    function p(n){ return ('0' + n).slice(-2); }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function renderVIP(){
+    var card = $('vipCard'), lv = $('vipLv'), nm = $('vipName'), bar = $('vipBar'), nx = $('vipNext');
+    if (!card) return;
+    var l = levelNum(), cur = curTier(), next = nextTier();
+    card.classList.toggle('vip-super', l >= 10);
+    if (lv) lv.textContent = 'Lv' + l;
+    if (nm) nm.textContent = vip.perm ? '超级 VIP · 永久' : (cur ? cur.n : '未开通');
+    var days = Math.round(vip.days * 10) / 10;
+    if (l >= 10){
+      if (bar) bar.style.width = '100%';
+      if (nx) nx.innerHTML = vip.perm
+        ? '永久卡已解锁 <b>超级 VIP</b> · 全部权益长期有效'
+        : '累计 <b>' + days + '</b> 天 · 已满级 <b>超级 VIP</b>，每周一继续送天卡';
+    } else if (l === 0){
+      if (bar) bar.style.width = '0%';
+      if (nx) nx.innerHTML = '验证任意卡密即自动升级 <b>Lv1</b>；累计 4 个月（120 天）升到 <b>超级 VIP</b>';
+    } else {
+      var base = cur ? cur.d : 0, top = next ? next.d : 120;
+      var pct = Math.max(3, Math.min(100, ((vip.days - base) / Math.max(1, top - base)) * 100));
+      if (bar) bar.style.width = pct.toFixed(0) + '%';
+      if (nx) nx.innerHTML = '累计 <b>' + days + '</b> 天 · 距 <b>Lv' + (next ? next.lv : 10) + ' ' + (next ? next.n : '超级 VIP') +
+        '</b> 还差 <b>' + (Math.max(0, top - days)).toFixed(1) + '</b> 天';
+    }
+    paintDot();
+  }
+
+  function unread(){ return mail.items.filter(function(x){ return !x.claimed; }).length; }
+  function paintDot(){
+    var n = unread(), dot = $('vipMailDot'), railDot = $('mailDot');
+    if (dot){ dot.hidden = !n; dot.textContent = n > 9 ? '9+' : String(n); }
+    if (railDot){ railDot.hidden = !n; }
+  }
+
+  function renderMail(){
+    var box = $('mailList');
+    if (!box) return;
+    if (!mail.items.length){
+      box.innerHTML = '<p class="mail-empty">' + (vip.perm
+        ? '永久卡无需每周福利<br>有新消息会出现在这里'
+        : '还没有邮件<br>验证卡密后，每周一 00:00 会自动收到 1 张天卡') + '</p>';
+      paintDot();
+      return;
+    }
+    box.innerHTML = mail.items.map(function(it){
+      return '<div class="mail-item">'
+        + '<div class="mail-ico">天卡</div>'
+        + '<div class="mail-main"><b>' + it.title + '</b>'
+        + '<small>发放时间 ' + fmt(it.at) + ' · 领取后立即增加 24 小时</small></div>'
+        + '<button class="mail-get" type="button" data-id="' + it.id + '"' + (it.claimed ? ' disabled' : '') + '>'
+        + (it.claimed ? '已领取' : '领取') + '</button>'
+        + '</div>';
+    }).join('');
+    paintDot();
+  }
+
+  function claim(id){
+    var it = null;
+    mail.items.forEach(function(x){ if (x.id === id) it = x; });
+    if (!it || it.claimed) return;
+    var r = false;
+    try{ r = window.__vipAddTime ? window.__vipAddTime(it.ms) : false; }catch(e){ r = false; }
+    if (r === 'perm'){ hint('永久卡无需领取天卡'); return; }
+    if (!r){ hint('请先验证卡密，再领取天卡'); return; }
+    it.claimed = true;
+    it.cat = Date.now();
+    wr(KEY_MAIL, mail);
+    renderMail();
+    hint('天卡已到账 · 有效期 +24 小时');
+  }
+
+  function openMail(){
+    renderMail();
+    var g = $('mailGate');
+    if (g) g.hidden = false;
+  }
+  function closeMail(){
+    var g = $('mailGate');
+    if (g) g.hidden = true;
+  }
+  window.__openMail = openMail;
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#vipMailBtn')){ openMail(); return; }
+    if (t.closest('#mailClose')){ closeMail(); return; }
+    var g = t.closest('.mail-get');
+    if (g){ claim(g.getAttribute('data-id')); return; }
+    if (t.id === 'mailGate'){ closeMail(); }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeMail(); });
+
+  function boot(){
+    syncFromCard();
+    issueWeekly();
+    renderVIP();
+    renderMail();
+  }
+  boot();
+  setInterval(function(){ if (!document.hidden) boot(); }, 1500);
 })();
 </script>
 
