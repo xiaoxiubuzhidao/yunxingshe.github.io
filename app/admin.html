@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1160a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1161a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3626,6 +3626,7 @@ label{color:#a9a6c9!important}
         if (Array.isArray(rows) && rows.length && rows[0].data){
           var d = rows[0].data;
           cloudState.textContent = '云端版本 ' + (d.ver || '-');
+          if (pushState && /^(未推送|)$/.test(pushState.textContent.trim())) pushState.textContent = '云端已生效 v' + (d.ver || '-');
           if (!verIn.value) verIn.value = bump(d.ver || cur());
           if (!noteIn.value && d.note) noteIn.value = d.note;
           render([{ver:d.ver, note:d.note, at:d.at}]);
@@ -3722,6 +3723,7 @@ label{color:#a9a6c9!important}
         if (Array.isArray(rows) && rows.length && rows[0].data){
           var d = rows[0].data;
           cloudState.textContent = '云端手机版本 ' + (d.ver || '-');
+          if (pushState && /^(未推送|)$/.test(pushState.textContent.trim())) pushState.textContent = '云端已生效 v' + (d.ver || '-');
           if (!verIn.value) verIn.value = d.ver || '';
           if (!noteIn.value && d.note) noteIn.value = d.note;
           render([{ver:d.ver, note:d.note, at:d.at}]);
