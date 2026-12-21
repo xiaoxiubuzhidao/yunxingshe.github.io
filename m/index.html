@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1166a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1167a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -177,6 +177,12 @@ header.topbar{z-index:70}
   background:linear-gradient(180deg,rgba(7,9,18,.96),rgba(7,9,18,.72) 52%,rgba(7,9,18,0))}
 [data-theme="light"] .nav-veil{background:linear-gradient(180deg,rgba(240,243,252,.97),rgba(240,243,252,.74) 52%,rgba(240,243,252,0))}
 @media (max-width:720px){.nav{top:8px;width:calc(100% - 20px);box-shadow:0 14px 30px -22px rgba(0,0,0,.9)}}
+@media (min-width:1100px){
+  .ny-card{width:min(640px,60vw);padding:34px 32px 26px;border-radius:30px}
+  .ny-title{font-size:34px}
+  .ny-num{font-size:clamp(150px,13vw,210px)}
+  .ny-free{font-size:14px}
+}
 @media (max-width:560px){
   .nav{top:6px;width:calc(100% - 16px);padding:8px 10px;border-radius:20px;
     flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:7px}
@@ -1836,7 +1842,93 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 
 </style>
 <script>(function(){try{if(localStorage.getItem('xx-m-fx')==='off'){document.documentElement.classList.add('fx-off');}}catch(e){}})();</script>
-</head>
+<style id="ny-css">
+/* ===== 跨年倒计时 · 年味红金 ===== */
+.ny-gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(120% 92% at 50% 0%,#8d1119 0%,#560a12 42%,#1b0306 100%)}
+.ny-gate[hidden]{display:none}
+.ny-gate::before{content:"";position:absolute;inset:-30%;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(255,220,150,.55) 0 1.1px,transparent 1.6px),radial-gradient(circle,rgba(255,190,90,.32) 0 1.6px,transparent 2.1px);
+  background-size:190px 190px,290px 290px;background-position:0 0,90px 130px;opacity:.55;animation:nyDrift 28s linear infinite}
+@keyframes nyDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-190px,-190px,0)}}
+.ny-gate::after{content:"";position:absolute;left:50%;bottom:-30%;width:120vmax;height:70vmax;transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 100%,rgba(255,140,60,.38),rgba(255,90,40,.12) 45%,transparent 70%);pointer-events:none}
+.ny-fu{position:absolute;right:4.5%;bottom:4%;top:auto;font-size:min(17vw,150px);font-weight:900;color:transparent;
+  -webkit-text-stroke:1.6px rgba(255,205,130,.16);transform:rotate(-10deg);pointer-events:none;user-select:none;letter-spacing:0}
+.ny-lan{position:absolute;top:-6px;width:min(15vw,84px);transform-origin:top center;animation:nySwing 4.8s ease-in-out infinite;
+  filter:drop-shadow(0 12px 22px rgba(255,110,60,.4));pointer-events:none}
+.ny-lan.l{left:6%}
+.ny-lan.r{right:6%;animation-delay:-2.4s}
+@keyframes nySwing{0%,100%{transform:rotate(-3.6deg)}50%{transform:rotate(3.6deg)}}
+.ny-card{position:relative;z-index:3;width:min(560px,89vw);padding:28px 26px 22px;border-radius:26px;text-align:center;
+  background:linear-gradient(166deg,rgba(104,12,22,.88),rgba(40,4,10,.93));
+  border:1px solid rgba(255,206,130,.5);
+  box-shadow:inset 0 0 0 1px rgba(255,186,96,.16),0 34px 80px -34px #000,0 0 70px -12px rgba(255,120,60,.42);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ny-card::before{content:"";position:absolute;inset:9px;border-radius:19px;border:1px solid rgba(255,212,142,.18);pointer-events:none}
+.ny-badge{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 13px;border-radius:999px;
+  font-size:11.5px;font-weight:900;letter-spacing:.18em;color:#2c0b05;background:linear-gradient(135deg,#ffeab4,#f7c563 58%,#dfa140)}
+.ny-title{margin:13px 0 0;font-size:clamp(21px,3.2vw,29px);font-weight:900;letter-spacing:.07em;color:#ffe9bd;
+  text-shadow:0 2px 0 rgba(110,26,10,.65),0 0 28px rgba(255,168,80,.5)}
+.ny-num{font-family:ui-monospace,Menlo,monospace;font-weight:900;font-size:clamp(92px,18vw,156px);line-height:1.04;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em;
+  background:linear-gradient(180deg,#fff8e6,#ffd67f 46%,#eda13a);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 26px rgba(255,130,40,.65)) drop-shadow(0 0 22px rgba(255,190,90,.45));
+  -webkit-text-stroke:1.5px rgba(255,238,200,.22);animation:nyBeat 1s ease-in-out infinite}
+@keyframes nyBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.ny-num.tick{animation:nyTick .2s cubic-bezier(.2,.9,.3,1) both}
+@keyframes nyTick{from{opacity:.86;transform:scale(1.12)}70%{opacity:1;transform:scale(.99)}to{opacity:1;transform:scale(1)}}
+.ny-sub{margin-top:4px;font-size:13px;font-weight:700;color:#ffd9a8;letter-spacing:.05em}
+.ny-rows{display:flex;justify-content:center;gap:9px;margin-top:12px}
+.ny-row{min-width:66px;padding:9px 6px;border-radius:14px;background:rgba(255,190,110,.1);border:1px solid rgba(255,190,110,.26)}
+.ny-row b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:24px;font-weight:900;color:#ffe6b4;font-variant-numeric:tabular-nums}
+.ny-row i{font-style:normal;font-size:10px;color:#e2b183;letter-spacing:.12em}
+.ny-rows[hidden]{display:none}
+.ny-halo{position:absolute;left:50%;top:46%;width:74%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle,rgba(255,168,70,.3),rgba(255,110,50,.12) 42%,transparent 68%);animation:nyHalo 2.4s ease-in-out infinite}
+@keyframes nyHalo{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+.ny-fw{position:absolute;width:46vmin;height:46vmin;pointer-events:none;opacity:0;
+  background:repeating-conic-gradient(from 0deg,rgba(255,224,160,.85) 0deg 1.2deg,transparent 1.2deg 6deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 32%,#000 42%,transparent 72%);mask-image:radial-gradient(circle,transparent 32%,#000 42%,transparent 72%)}
+.ny-fw.a{left:4%;top:10%}
+.ny-fw.b{right:3%;bottom:8%;animation-delay:.12s}
+.ny-gate.flash .ny-fw{animation:nyFw .9s ease-out forwards}
+@keyframes nyFw{from{opacity:.95;transform:scale(.25) rotate(0)}to{opacity:0;transform:scale(1.25) rotate(26deg)}}
+.ny-free{margin-top:15px;padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:700;color:#ffe3ad;
+  background:linear-gradient(90deg,rgba(255,120,60,.16),rgba(255,196,96,.16));border:1px dashed rgba(255,198,120,.44)}
+.ny-ok{margin-top:15px;width:100%;height:44px;border-radius:13px;border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:900;color:#3a0d06;
+  background:linear-gradient(135deg,#ffeab4,#f2bd5b);box-shadow:0 10px 24px -14px rgba(255,170,70,.9)}
+.ny-ok[hidden]{display:none}
+.ny-ok:active{transform:scale(.985)}
+.ny-gate.flash{animation:none}
+.ny-gate.flash>.ny-burst{opacity:1;animation:nyBurst .8s ease-out forwards}
+.ny-burst{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 46%,rgba(255,244,214,.95),rgba(255,168,86,.3) 34%,transparent 66%);mix-blend-mode:screen}
+@keyframes nyBurst{from{opacity:.95;transform:scale(.55)}to{opacity:0;transform:scale(1.7)}}
+
+/* 年味细节 */
+.ny-card::after{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent,rgba(255,214,150,.75),transparent) top/64% 1px no-repeat,
+    repeating-linear-gradient(90deg,rgba(255,205,130,.5) 0 6px,transparent 6px 12px) top/100% 3px no-repeat;
+  opacity:.55}
+.ny-corner{position:absolute;width:22px;height:22px;border:2px solid rgba(255,206,130,.7);pointer-events:none}
+.ny-corner.tl{left:14px;top:14px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.ny-corner.tr{right:14px;top:14px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.ny-corner.bl{left:14px;bottom:14px;border-right:0;border-top:0;border-radius:0 0 0 8px}
+.ny-corner.br{right:14px;bottom:14px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.ny-gate .ny-warm{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 40% at 18% 82%,rgba(255,140,60,.28),transparent 70%),radial-gradient(50% 34% at 82% 18%,rgba(255,90,60,.22),transparent 72%)}
+
+@media (max-width:560px){
+  .ny-card{padding:22px 18px 18px;border-radius:22px}
+  .ny-fu{display:none}
+  .ny-num{font-size:clamp(96px,26vw,132px)}
+  .ny-free{font-size:12px;line-height:1.5}
+  .ny-row{min-width:58px;padding:8px 4px}
+  .ny-row b{font-size:20px}
+}
+</style></head>
 <body>
 
 <div id="mLogin" hidden>
@@ -1998,6 +2090,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1167a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">新增跨年倒计时：12月31日 23:59:50 弹出年味倒计时，跨到 00:00 变成「免卡密进行中」，1月1日–3日全站免卡密，每年自动重复</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1166a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">「我的 → 账号与安全」新增「退出登录」，退出后回到登录页，卡密和订单都保留</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1165a</b><span class="cl-dot"></span><span class="cl-date">12-20</span></div><p class="cl-note">重新开启界面动效：光斑漂移、场景呼吸、点按回弹都回来了；「我的 → 外观」新增动效开关，觉得费电可以关掉</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1164a</b><span class="cl-dot"></span><span class="cl-date">12-20</span></div><p class="cl-note">手机端提速：场景图从 11MB 压到 300KB，关掉大面积动画和大模糊；卡密不再每秒倒计时，验证成功直接显示到期时间（几月几日 时:分:秒）</p></div>
@@ -3389,7 +3482,10 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     renderCard();
     return true;
   }
+  window.__promoFreeze = function(){ return promoFreeze(); };
+  window.__promoResume = function(silent){ return promoResume(silent); };
   function promoResume(silent){
+    if (window.__nyFree && window.__nyFree()) return false;   /* 元旦免卡密期间不恢复计时 */
     if (!activeCard || !activeCard.promoPause) return false;
     var left = Math.max(0, Number(activeCard.frozenMs) || 0);
     activeCard.promoPause = false;
@@ -6606,6 +6702,196 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     var n = document.getElementById('mlNum'); if (n) setTimeout(function(){ try{ n.value=''; n.focus(); }catch(e){} }, 200);
     var e2 = document.getElementById('mlErr'); if (e2) e2.textContent = '已退出登录，重新登录后继续使用';
   });
+})();
+</script>
+<div class="ny-gate" id="nyGate" hidden>
+  <div class="ny-fu">福</div>
+  <svg class="ny-lan l" viewBox="0 0 60 140" aria-hidden="true">
+    <rect x="28" y="0" width="4" height="26" fill="#f3c76a"/>
+    <rect x="12" y="24" width="36" height="8" rx="3" fill="#f7cd72"/>
+    <ellipse cx="30" cy="62" rx="27" ry="30" fill="#d9202a"/>
+    <ellipse cx="30" cy="62" rx="27" ry="30" fill="none" stroke="#ffd88a" stroke-width="2" opacity=".75"/>
+    <path d="M3 62h54M30 32v60" stroke="#ffd88a" stroke-width="1.4" opacity=".55"/>
+    <rect x="12" y="90" width="36" height="8" rx="3" fill="#f7cd72"/>
+    <path d="M22 100l8 14 8-14" fill="none" stroke="#f3c76a" stroke-width="2.4"/>
+  </svg>
+  <svg class="ny-lan r" viewBox="0 0 60 140" aria-hidden="true">
+    <rect x="28" y="0" width="4" height="26" fill="#f3c76a"/>
+    <rect x="12" y="24" width="36" height="8" rx="3" fill="#f7cd72"/>
+    <ellipse cx="30" cy="62" rx="27" ry="30" fill="#d9202a"/>
+    <ellipse cx="30" cy="62" rx="27" ry="30" fill="none" stroke="#ffd88a" stroke-width="2" opacity=".75"/>
+    <path d="M3 62h54M30 32v60" stroke="#ffd88a" stroke-width="1.4" opacity=".55"/>
+    <rect x="12" y="90" width="36" height="8" rx="3" fill="#f7cd72"/>
+    <path d="M22 100l8 14 8-14" fill="none" stroke="#f3c76a" stroke-width="2.4"/>
+  </svg>
+  <div class="ny-warm"></div>
+  <div class="ny-burst"></div>
+  <div class="ny-fw a"></div>
+  <div class="ny-fw b"></div>
+  <div class="ny-card" role="dialog" aria-modal="true" aria-labelledby="nyTitle">
+    <i class="ny-corner tl"></i><i class="ny-corner tr"></i><i class="ny-corner bl"></i><i class="ny-corner br"></i>
+    <div class="ny-badge" id="nyBadge">2027 · 跨年</div>
+    <h2 class="ny-title" id="nyTitle">新年倒计时</h2>
+    <div class="ny-halo" id="nyHalo" aria-hidden="true"></div>
+    <div class="ny-num" id="nyNum">10</div>
+    <div class="ny-sub" id="nySub">距离 00:00 还有 10 秒</div>
+    <div class="ny-rows" id="nyRows" hidden>
+      <div class="ny-row"><b id="nyD">0</b><i>天</i></div>
+      <div class="ny-row"><b id="nyH">00</b><i>时</i></div>
+      <div class="ny-row"><b id="nyM">00</b><i>分</i></div>
+      <div class="ny-row"><b id="nyS">00</b><i>秒</i></div>
+    </div>
+    <div class="ny-free" id="nyFree">1月1日 00:00 起 · 全站免卡密 3 天（每年一次）</div>
+    <button class="ny-ok" id="nyOk" type="button" hidden>我知道了 · 进入</button>
+  </div>
+</div>
+<script id="ny-js">
+/* ===== 跨年倒计时 + 每年元旦免卡密 3 天 =====
+   12-31 23:59:50 自动弹出 10 秒倒计时；跨到 1/1 00:00 变成「免卡密进行中」
+   免卡密窗口 1/1 00:00 – 1/4 00:00，每年一次，期间卡密不计时
+   预览：地址后加 ?ny=1（倒计时）或 ?ny=2（免卡密） ===== */
+(function(){
+  "use strict";
+  var gate = document.getElementById('nyGate');
+  if (!gate) return;
+  var numEl = document.getElementById('nyNum'), subEl = document.getElementById('nySub'),
+      rowsEl = document.getElementById('nyRows'), freeEl = document.getElementById('nyFree'),
+      okEl = document.getElementById('nyOk'), badgeEl = document.getElementById('nyBadge'),
+      titleEl = document.getElementById('nyTitle'),
+      dEl = document.getElementById('nyD'), hEl = document.getElementById('nyH'),
+      mEl = document.getElementById('nyM'), sEl = document.getElementById('nyS');
+  var DAY = 86400000, SHOW_BEFORE = 10000;
+  var mode = '', bootAt = Date.now(), fakeTarget = null, fakeShut = null, flashing = false, NY_OFFSET = 0;
+  function nowMs(){ return Date.now() + NY_OFFSET; }
+
+  function jan1(y){ return new Date(y, 0, 1, 0, 0, 0, 0).getTime(); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  function freeWindow(){
+    var now = Date.now(), y = new Date().getFullYear();
+    for (var k = y - 1; k <= y + 1; k++){
+      var s = jan1(k);
+      if (now >= s && now < s + 3 * DAY) return { start: s, shut: s + 3 * DAY, year: k + 1 };
+    }
+    return null;
+  }
+  window.__nyFree = function(){ try{ return !!freeWindow(); }catch(e){ return false; } };
+
+  var FORCE = (function(){
+    try{
+      var q = new URLSearchParams(location.search), v = q.get('ny');
+      if (v) return v;
+      return localStorage.getItem('xx-ny-force') || '';
+    }catch(e){ return ''; }
+  })();
+  if (FORCE === '1') fakeTarget = bootAt + 8000;
+  if (FORCE === '2'){
+    NY_OFFSET = jan1(new Date().getFullYear() + 1) - bootAt;   /* 预览：假装此刻正是 1 月 1 日 00:00 */
+    fakeShut = jan1(new Date().getFullYear() + 1) + 3 * DAY;
+  }
+
+  function openGate(){
+    if (!gate.hidden) return;
+    gate.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function closeGate(){
+    gate.hidden = true;
+    document.documentElement.style.overflow = '';
+  }
+  okEl.addEventListener('click', function(){
+    closeGate();
+    if (mode === 'free'){
+      try{
+        var fw = freeWindow();
+        if (fw) localStorage.setItem('xx-ny-seen-' + fw.year, '1');
+      }catch(e){}
+    }
+  });
+
+  function paintCount(msLeft){
+    var win = new Date(jan1(new Date().getFullYear() + 1));
+    var sec = Math.max(0, Math.ceil(msLeft / 1000));
+    var txt = String(sec);
+    if (numEl.textContent !== txt){
+      numEl.textContent = txt;
+      numEl.classList.remove('tick'); void numEl.offsetWidth; numEl.classList.add('tick');
+    }
+    badgeEl.textContent = win.getFullYear() + ' · 跨年';
+    titleEl.textContent = '新年倒计时';
+    subEl.textContent = '距离 ' + win.getFullYear() + ' 年还有 ' + sec + ' 秒';
+    freeEl.textContent = win.getFullYear() + '.1.1 00:00 – 1.4 00:00 · 全站免卡密 3 天';
+    numEl.hidden = false; rowsEl.hidden = true; okEl.hidden = true;
+    openGate();
+  }
+  function paintFree(shut, startYear){
+    startYear = startYear || new Date(shut).getFullYear();
+    var left = Math.max(0, shut - nowMs());
+    dEl.textContent = Math.floor(left / DAY);
+    hEl.textContent = pad(Math.floor(left % DAY / 3600e3));
+    mEl.textContent = pad(Math.floor(left % 3600e3 / 60000));
+    sEl.textContent = pad(Math.floor(left % 60000 / 1000));
+    badgeEl.textContent = startYear + ' · 元旦活动';
+    titleEl.textContent = '新年快乐 · 免卡密进行中';
+    subEl.textContent = '全站无需卡密 · 卡密计时已暂停';
+    var shutD = new Date(shut);
+    freeEl.textContent = '活动截止 ' + (shutD.getMonth() + 1) + '月' + shutD.getDate() + '日 00:00 · 免卡密 3 天，每年一次';
+    numEl.hidden = true; rowsEl.hidden = false; okEl.hidden = false;
+    openGate();
+  }
+
+  function tick(){
+    if (FORCE === '2'){
+      mode = 'free';
+      paintFree(fakeShut, new Date(fakeShut).getFullYear() - 1 + 1);
+      return;
+    }
+    if (mode === 'free'){
+      var fw = fakeShut ? { shut: fakeShut } : freeWindow();
+      if (!fw){
+        try{ if (window.__promoResume) window.__promoResume(true); }catch(e){}
+        mode = ''; closeGate(); return;
+      }
+      paintFree(fw.shut, fw.start ? new Date(fw.start).getFullYear() : null);
+      return;
+    }
+    var target = fakeTarget || jan1(new Date().getFullYear() + 1);
+    var left = target - Date.now();
+    if (left > SHOW_BEFORE) return;
+    if (left > 0){ mode = 'count'; paintCount(left); return; }
+
+    if (!flashing){
+      flashing = true;
+      gate.classList.add('flash');
+      try{ if (window.__promoFreeze) window.__promoFreeze(); }catch(e){}
+      setTimeout(function(){ gate.classList.remove('flash'); }, 900);
+    }
+    var fw2 = fakeShut ? { shut: fakeShut } : freeWindow();
+    if (!fw2 && FORCE === '1'){
+      fakeShut = jan1(new Date().getFullYear() + 1) + 3 * DAY;   /* 预览：跨年后接上 3 天窗口 */
+      fw2 = { shut: fakeShut };
+    }
+    if (fw2){ mode = 'free'; paintFree(fw2.shut, fw2.start ? new Date(fw2.start).getFullYear() : new Date(fw2.shut).getFullYear()); }
+  }
+
+  function syncCard(){
+    try{
+      if (window.__nyFree && window.__nyFree() && window.__promoFreeze) window.__promoFreeze();
+    }catch(e){}
+  }
+
+  function start(){
+    var fw = freeWindow();
+    if (fw && FORCE !== '2'){
+      var seen = false;
+      try{ seen = localStorage.getItem('xx-ny-seen-' + fw.year) === '1'; }catch(e){}
+      if (seen){ mode = ''; } else { mode = 'free'; }
+    }
+    tick(); syncCard();
+    setInterval(function(){ tick(); syncCard(); }, 250);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
 </script>
 </body>
