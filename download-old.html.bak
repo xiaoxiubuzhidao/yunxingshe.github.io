@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080e">
+<title>下载中心 · 小修科技 × 宣夜电竞</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0e17'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%239d8cfa' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2373e6ff'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --bg:#07080e; --panel:rgba(255,255,255,.055); --line:rgba(255,255,255,.10);
+  --text:#eef0f6; --dim:#a7abb8; --faint:#767c8d; --pc:#63f1ee; --apk:#8ee6a8; --web:#a294f8;
+}
+[data-theme="light"]{--bg:#f2f4fa;--panel:rgba(255,255,255,.9);--line:rgba(20,26,50,.10);--text:#141826;--dim:#525a6e;--faint:#7b8396;--pc:#0aa6b8;--apk:#2f9c62;--web:#6a56e0}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(60% 45% at 6% 0%,rgba(90,80,220,.30),transparent 62%),
+    radial-gradient(55% 42% at 100% 4%,rgba(30,150,190,.22),transparent 60%);background-attachment:fixed}
+[data-theme="light"] body{background-image:radial-gradient(60% 45% at 6% 0%,rgba(150,160,240,.35),transparent 62%),radial-gradient(55% 42% at 100% 4%,rgba(120,210,225,.30),transparent 60%)}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);
+  background:rgba(10,12,20,.55);backdrop-filter:blur(18px);position:sticky;top:0;z-index:5}
+[data-theme="light"] header{background:rgba(255,255,255,.75)}
+.logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:14px;
+  background:linear-gradient(140deg,#7d6cf0,#3fc9d6);color:#fff}
+.brand{font-size:15px;font-weight:700}
+.brand small{display:block;font-size:10px;color:var(--faint);font-weight:500}
+.sp{flex:1}
+.ghost{background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:10px;height:30px;padding:0 12px;font-size:12px;cursor:pointer}
+main{max-width:1040px;margin:0 auto;padding:26px 16px 60px}
+h1{font-size:22px;margin:0 0 6px}
+.sub{color:var(--dim);font-size:13px;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(16px);position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 60% at 100% 0%,rgba(var(--c),.16),transparent 70%);pointer-events:none}
+.card.pc{--c:99,241,238}
+.card.apk{--c:142,230,168}
+.card.web{--c:162,148,248}
+.ct{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(var(--c),.16);border:1px solid rgba(var(--c),.35)}
+.ic svg{width:22px;height:22px;stroke:rgb(var(--c));fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ct h2{font-size:16px;margin:0}
+.ct p{margin:2px 0 0;font-size:11px;color:var(--faint)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
+.pill{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.pill.hi{color:rgb(var(--c));border-color:rgba(var(--c),.45);background:rgba(var(--c),.10)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:14px;
+  font-size:15px;font-weight:700;text-decoration:none;color:#08100f;letter-spacing:.3px;
+  background:linear-gradient(135deg,rgba(var(--c),.95),rgba(var(--c),.62));box-shadow:0 12px 28px -16px rgba(var(--c),.9)}
+.btn:active{transform:scale(.99)}
+.tip{font-size:11px;color:var(--faint);line-height:1.9;margin-top:10px}
+.qr{display:flex;gap:12px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.qr img{width:96px;height:96px;border-radius:10px;background:#fff;padding:5px}
+.qr .qt{font-size:12px;color:var(--dim);line-height:1.8}
+.qr .qt b{color:var(--text);display:block;font-size:13px;margin-bottom:2px}
+.foot{margin-top:26px;font-size:12px;color:var(--faint);line-height:2}
+.foot table{width:100%;border-collapse:collapse;margin-top:8px}
+.foot td{padding:7px 8px;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)}
+.foot td:first-child{color:var(--text);white-space:nowrap}
+a.link{color:rgb(var(--c,162,148,248));text-decoration:none}
+@media(max-width:640px){
+  h1{font-size:19px}
+  main{padding:18px 12px 40px}
+  .card{padding:15px;border-radius:18px}
+  .btn{height:52px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">修</div>
+  <div class="brand">小修科技 · 宣夜电竞<small>下载中心 · 电脑版 / 安卓版 分开下载</small></div>
+  <div class="sp"></div>
+  <button class="ghost" id="themeBtn" type="button">浅色</button>
+</header>
+
+<main>
+  <h1>选你的设备，对号下载</h1>
+  <p class="sub">电脑端和手机端是两条独立通道，版本各自更新，装错不会互相影响。</p>
+
+  <div class="grid">
+    <!-- 电脑端 -->
+    <div class="card pc">
+      <div class="ct">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+        <div>
+          <h2>电脑版 · Windows</h2>
+          <p>免安装 zip · 解压双击就用 · 支持热更新</p>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="pill hi">v1158a</span>
+        <span class="pill">约 112 MB</span>
+        <span class="pill">Win 10 / 11 x64</span>
+      </div>
+      <a class="btn" href="https://aka.doubaocdn.com/s/F9EVY7SUXb" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M5 19h14"/></svg>
+        下载电脑版
+      </a>
+      <div class="tip">解压后双击「小修科技.exe」；以后有新版本，软件右下角会自己弹更新按钮，不用再重下。</div>
+      <div class="qr">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACjklEQVR4nO2aTW6kMBBGXw1IvQQpB+ijwA3mSNEcaW6Aj9IHiATLloy+WdgmdKJJJhJhQKpaIAxv8Uklu/5s4isWfnwJB+edd9555513/m+8ZasBZjNrZ4PJ0iNZv6Me5zfmO0nSCMnJ3QjQRIBKkqRH/rv1OL8xP+UdqqGRNEz1iikbe089zn8XP5kBlWC6vC+ejq/f+Y9469OpPBuhnUvU/X96nN+GbyQNgAYqWQ8pCKdvUtxbj/Ob8sHMzFqw51sNJCdXsp45pc/76nF+Iz4lTq9xVqGtIFxjfqN5jMFH0+/8v/DWT3V6QHM36WZmfXO3/JfZ9+85eVJ1qxE0NDGXvp2k9IBKGpq81HA0/c5/Ytm/ig9djebBvxrB/XtKfuXfsk0j64bVwzf370n5YBdB6VpZDrhV+qZfLVi/px7nN+JL47EZMZoRMT2J0L5ANwAwm6CS7aPH+W354t+pjjAZ0ESsu11EaEcUfr7URjMX7mj6nf/E1vmVSmqVjuaSWmloPP6emrd+KvE31Udj9qpZWykjO+pxfit+6V/djXAVMLVAyq/qSPf7CZguHn/PyedaaLVrWYbAVFrNF7z+PSOf929oQSAMqkg3zrUArNNcG81LaVEfTb/zn9jb/auxUs60FutKEub792z8kj9noxtfG86xdKJH/Hw+J5/O5zIdqqKYwLpbHVOTg+kpEq7R699T88v9yWQh3Y+9qFyi3FuP8xvz5f6k2fVuq0lSMCvLXfU4/z28hqlORVJOtxR5HTwcX7/zH/P2LIlw1bprtSyPr9/5N5az5hR/yyw/N6HzW5oOe310Rv5hlk+l1am8qo+8f3VW/t39ybyoliESaHk7nn7nnXfeeeedPyP/BzGbuNIBizlNAAAAAElFTkSuQmCC" alt="电脑版下载二维码">
+        <div class="qt"><b>电脑扫码下载</b>用电脑浏览器扫码，直接存到电脑上</div>
+      </div>
+    </div>
+
+    <!-- 安卓端 -->
+    <div class="card apk">
+      <div class="ct">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 18.6h2"/></svg></div>
+        <div>
+          <h2>手机版 · 安卓 APK</h2>
+          <p>装到桌面 · 打开即用 · 内容自动最新</p>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="pill hi">v1.0.0</span>
+        <span class="pill">约 25 KB</span>
+        <span class="pill">Android 6.0+</span>
+      </div>
+      <a class="btn" href="https://aka.doubaocdn.com/s/mNLiWNjnzf" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M5 19h14"/></svg>
+        下载安卓版 APK
+      </a>
+      <div class="tip">手机点下载会提示「允许安装未知来源应用」，允许后装好即可；功能更新走线上页面，不用换安装包。</div>
+      <div class="qr">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALoAAAC6AQAAAAAxdWpcAAABoUlEQVR4nM2XsY0jMQxFn5YDONQAW4BLkTsztqTrQAKuEXfACQ1Q+BdIe9F6Q2sUigEfvih+MokfT/v4+R7eEugppZT6Dset7y3tLaWU9vckfxXYyA6NI5H/QIlPBP1zLdUHtLRjjh53aEBP6X3Jfw30qzYax/3i70/+MmBOv+qi2veTUBU50OxxiyOZY9J6qiOldOs7z+tXv9bnTkppW0y1mQA6QOGxWyBY3a+IXM0xJyjmSFVeyHUtlaSgkGtQ5lVWrKYKIFcoo+wHoWm1Vl7IgiJJquR6Cq1yNVWTTFWOJDlarVVQzMtQKbJM1VTXV7uXmKVeAqCcg4qgyIupSjJNxVa/IAHmjLcboq2m+jAvW1Zk/fdl8/au5K8CRNZo6bPDZ5nq8j8oSZrDe4B5IZ+AymdvH2UfE3U1lSQpco0sILKGB51hx+G4Q4tcNxoU89VTXx7298VxA8bkEOv/YCVX+Rhg5vOtrqvvHWcvAZdH2igc9758S/0+l2jPrfwNtjhFFx1T8TTBUzgOMdlq5AqQ56x1hh0HBx/bzfTrpVT/AClUHcCbCr8qAAAAAElFTkSuQmCC" alt="安卓版下载二维码">
+        <div class="qt"><b>手机扫码直接装</b>微信/浏览器扫码 → 下载 → 安装</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 网页版 -->
+  <div class="card web" style="margin-top:16px">
+    <div class="ct">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg></div>
+      <div>
+        <h2>不想装？直接网页用</h2>
+        <p>电脑浏览器 / 手机浏览器都能开，功能一样，数据同步</p>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <a class="btn" style="background:linear-gradient(135deg,#b0a5ff,#8f7cf5);color:#0b0a16" href="./index.html">打开网页版（电脑）</a>
+      <a class="btn" style="background:linear-gradient(135deg,#b0a5ff,#8f7cf5);color:#0b0a16" href="./m/">打开网页版（手机）</a>
+    </div>
+    <div class="qr">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANIAAADSAQAAAAAX4qPvAAAB90lEQVR4nNWYwW3kMAxFH0cG5kh3MKXInQUpKR1IpUwHnGMACn8PcjaXTXZPGa0ONmBeHqT/6S+a+Gr1y5cl+PHaMDMzHrbBMLOdjW5mtv88y7c1l9RwJWzeFP19R1I+g+XbWredYTb2DnXYCzDMnsPy5drOt79dk3I/mvrmT2L5F07q2N/G7c08nsbyl1pVAD0fLwp0PxQUaTnOh5kdAP46dsbtdeyY2bYWJ5IkpatI6fr9RWorcV7G3s2sBO928DiKGnRbzu8XIF3QN4A+7NigBGOtPo+ilkBBQoma3qQ2n0txJnWqMalFUlCiJuBrcUoNbxMsoahBhbogZ7oUdQqgRC1qihU58QZImj1/CrWspk9XUvEGtUglSABW85EkvEk6jf+hz1zx3IW3oukmlaAEi3FegHK3hGHHNaruR8K4tWss1uelpKa3dOFSkN6A1Xyk0zs1XdPmSc319Dm3EVeJOr8UNUmLcV6gl+i627i9Kmq6EsxsNX3muZkUKb0ldd49V9NnutLbedZUze60nj7PPD/ZgA/yxTjPechMnptLwUYHFtTnDMZ5/t9PfS62n6Sf+TNBcabQ9fLnR83bVdq88XjZqEl/Isuf1uc8hMeOVT120a+xa6254qlPBVDTP+9Hq+XPj17UStR53QCKtFift/9knvwLxAd9yXT8nQYAAAAASUVORK5CYII=" alt="手机网页版二维码">
+      <div class="qt"><b>手机扫码开网页版</b>不装 App 也能提交，界面是竖屏版</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b style="color:var(--text);font-size:13px">版本与通道对照</b>
+    <table>
+      <tr><td>电脑前台（软件）</td><td>v1158a · 独立通道，靠热更新升级</td></tr>
+      <tr><td>手机版（APK / 网页）</td><td>v1.1.0 · 浅色同款界面，页面在线更新，APK 基本不用换</td></tr>
+      <tr><td>后台管理（Windows）</td><td>v1158a · <a class="link" href="https://aka.doubaocdn.com/s/klWSof4kVU" target="_blank" rel="noopener">下载后台</a>（新增「手机端」管理页，仅管理员用）</td></tr>
+    </table>
+    <div style="margin-top:14px">电脑版与安卓版是分开的安装包，互不覆盖；两边提交的订单都进同一个后台，后台里带绿色「手机」标的就是手机端来的。</div>
+  </div>
+</main>
+
+<script>
+(function(){
+  var K="xx-dl-theme";
+  function apply(t){
+    document.documentElement.dataset.theme=t;
+    document.getElementById("themeBtn").textContent = t==="dark" ? "浅色" : "深色";
+    try{localStorage.setItem(K,t)}catch(e){}
+  }
+  var saved="dark"; try{saved=localStorage.getItem(K)||"dark"}catch(e){}
+  apply(saved);
+  document.getElementById("themeBtn").onclick=function(){
+    apply(document.documentElement.dataset.theme==="dark"?"light":"dark");
+  };
+})();
+</script>
+</body>
+</html>
