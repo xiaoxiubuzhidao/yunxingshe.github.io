@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1163a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1164a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1165,7 +1165,7 @@ label{color:#a9a6c9!important}
         <button class="ghost-btn" id="bcRefresh" type="button">刷新</button>
       </div>
     </div>
-    <p class="mob-desc">写一封邮件，发出去后所有用户打开电脑端或手机端，都会在「邮箱」里收到。附带奖励可选 1~5 小时卡、1 天卡、1 个月卡，或直接升级为永久卡；也可以在「指定用户」填一个手机号/QQ 号，只发给那一个人。发错了就点这一行的「撤销」，填上那个账号，奖励和邮件会从对方邮箱里收回。用户前台约 30 秒内自动同步，不用重开软件。</p>
+    <p class="mob-desc">写一封邮件，发出去后所有用户打开电脑端或手机端，都会在「邮箱」里收到。附带奖励可选 1~5 小时卡、1 天卡、1 个月卡，或直接升级为永久卡；也可以点「选择账号」从全部用户里挑一个（支持搜索），只发给这一个人。发错了就点这一行的「撤销」，在下拉里选那个账号，奖励和邮件会从对方邮箱里收回。用户前台约 30 秒内自动同步，不用重开软件。</p>
     <div class="bc-form">
       <label class="bc-f"><span>标题</span><input id="bcTitleIn" type="text" maxlength="40" placeholder="例：元旦快乐 · 全站 3 天免卡密"></label>
       <label class="bc-f"><span>正文</span><textarea id="bcBodyIn" rows="4" maxlength="400" placeholder="写给用户的话，会显示在邮件标题下面。可换行。"></textarea></label>
@@ -1182,14 +1182,28 @@ label{color:#a9a6c9!important}
           <option value="perm">升级为永久卡</option>
         </select>
       </label>
-      <label class="bc-f"><span>指定用户（手机号 / QQ 号，留空=全站；填了只发给这个人）</span>
-        <input id="bcToIn" type="text" maxlength="24" placeholder="例：13800001234 或 1002345678">
-      </label>
+      <div class="bc-f"><span>指定用户（点「选择账号」从全部用户里挑，选中就只发给这一个人；不选=全站）</span>
+        <div class="bc-pick">
+          <input id="bcToIn" type="text" maxlength="24" autocomplete="off" placeholder="未选择 · 发送时默认全站">
+          <button class="bc-pick-btn" id="bcPickBtn" type="button">选择账号 ▾</button>
+        </div>
+        <div class="bc-pick-panel" id="bcPickPanel" hidden>
+          <input id="bcUserSearch" type="text" autocomplete="off" placeholder="搜索手机号 / QQ 号 / 后四位">
+          <div class="bc-pick-list" id="bcPickList"></div>
+        </div>
+        <small class="bc-users-n" id="bcUsersN">正在读取用户账号…</small>
+      </div>
       <div class="bc-actions">
         <button class="bc-send" id="bcSend" type="button">发送给所有用户</button>
         <button class="bc-send bc-send-one" id="bcSendOne" type="button">发送给指定用户</button>
         <span class="bc-hint" id="bcHint"></span>
       </div>
+    </div>
+    <div class="bc-rev-bar" id="bcRevBar" hidden>
+      <span class="bc-rev-lbl">撤销「<b id="bcRevTitle">-</b>」这条奖励，从账号</span>
+      <select id="bcRevSel"></select>
+      <button class="bc-rev-go" id="bcRevGo" type="button">确认撤销</button>
+      <button class="bc-rev-cancel" id="bcRevCancel" type="button">取消</button>
     </div>
     <div class="bc-head"><span>标题</span><span>奖励 / 范围</span><span>发送时间</span><span style="text-align:right">操作</span></div>
     <div class="bc-list" id="bcList"><div class="cs-empty">正在读取云端…</div></div>
@@ -4142,6 +4156,27 @@ label{color:#a9a6c9!important}
 .bc-tag.one{background:rgba(126,180,255,.14);color:#9cc4ff;border-color:rgba(126,180,255,.35);font-size:11px}
 .bc-tag.all{background:rgba(255,255,255,.06);color:#93a0b6;border-color:rgba(255,255,255,.14);font-size:11px}
 .bc-send-one{background:linear-gradient(135deg,#31b57a,#1f8f5f);box-shadow:0 10px 24px rgba(45,170,115,.26)}
+.bc-users-n{font-size:11.5px;color:#8792a6}
+.bc-pick{display:flex;gap:10px}
+.bc-pick input{flex:1}
+.bc-pick-btn{flex:0 0 auto;padding:0 16px;border-radius:11px;border:1px solid rgba(126,180,255,.4);background:rgba(126,180,255,.12);color:#9cc4ff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bc-pick-panel{margin-top:8px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(9,12,22,.72);padding:10px}
+.bc-pick-panel[hidden]{display:none}
+.bc-pick-panel input{width:100%;box-sizing:border-box;margin-bottom:8px}
+.bc-pick-list{max-height:250px;overflow:auto;display:grid;gap:6px}
+.bc-pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;font-size:12.5px}
+.bc-pick-row:hover{background:rgba(91,141,239,.16);border-color:rgba(91,141,239,.45)}
+.bc-pick-row.on{background:rgba(91,141,239,.22);border-color:rgba(91,141,239,.6)}
+.bc-pick-row b{font-weight:700}
+.bc-pick-row em{font-style:normal;color:#8c98ad;font-size:11.5px}
+.bc-pick-row .bc-pick-tag{padding:2px 8px;border-radius:999px;font-size:11px;background:rgba(126,224,168,.14);color:#7ee0a8;border:1px solid rgba(126,224,168,.3)}
+.bc-rev-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:11px 14px;border-radius:12px;
+  background:rgba(255,186,80,.09);border:1px solid rgba(255,196,110,.32);font-size:12.5px;color:#ffd9a6}
+.bc-rev-bar[hidden]{display:none}
+.bc-rev-bar select{min-width:230px;padding:8px 11px;border-radius:9px;border:1px solid rgba(255,196,110,.4);background:rgba(9,12,22,.6);color:inherit;font:inherit;font-size:12.5px;outline:none}
+.bc-rev-go{padding:8px 16px;border:0;border-radius:9px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;color:#3a2205;background:linear-gradient(135deg,#ffe1a2,#e2a63f)}
+.bc-rev-cancel{padding:8px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#a9b3c6;font:inherit;font-size:12.5px;cursor:pointer}
 </style>
 
 <script id="bc-js">
@@ -4193,7 +4228,7 @@ label{color:#a9a6c9!important}
           + '<div class="bc-cell">' + dayLabel(d.d, d.perm) + scopeLabel(d.to) + '</div>'
           + '<div style="font-size:12.5px;color:#9aa5b8">' + fmt(d.at || r.at) + '</div>'
           + '<div class="bc-ops">'
-          + '<button class="bc-rev" type="button" data-id="' + esc(r.id) + '" data-to="' + esc(d.to || '') + '">撤销</button>'
+          + '<button class="bc-rev" type="button" data-id="' + esc(r.id) + '" data-to="' + esc(d.to || '') + '" data-title="' + esc(d.t || '') + '">撤销</button>'
           + '<button class="bc-del" type="button" data-id="' + esc(r.id) + '">删除</button>'
           + '</div>'
           + '</div>';
@@ -4203,6 +4238,81 @@ label{color:#a9a6c9!important}
   }
 
   var btnOne = document.getElementById('bcSendOne');
+  var USERS = [];
+  function maskNum(n){
+    n = String(n || '');
+    if (n.length <= 6) return n || '未登录';
+    return n.slice(0, 3) + '****' + n.slice(-2);
+  }
+  function accType(u){
+    if (u.type) return u.type === 'qq' ? 'qq' : 'tel';
+    return (u.num.length === 11 && u.num.charAt(0) === '1') ? 'tel' : 'qq';
+  }
+  function accLabel(u){
+    return (accType(u) === 'qq' ? 'QQ ' : '手机 ') + maskNum(u.num);
+  }
+  function renderPick(){
+    var box = document.getElementById('bcPickList');
+    if (!box) return;
+    var kw = String((document.getElementById('bcUserSearch') || {}).value || '').replace(/\s/g, '');
+    var cur = String((document.getElementById('bcToIn') || {}).value || '');
+    var now = USERS.filter(function(u){
+      if (!kw) return true;
+      return u.num.indexOf(kw) >= 0;
+    }).slice(0, 300);
+    var rows = ['<div class="bc-pick-row' + (cur ? '' : ' on') + '" data-num=""><b>不指定 · 全站所有用户</b><em>点这里回到全站发送</em></div>'];
+    rows = rows.concat(now.map(function(u){
+      return '<div class="bc-pick-row' + (cur === u.num ? ' on' : '') + '" data-num="' + u.num + '">'
+        + '<b>' + esc(accLabel(u)) + '</b>'
+        + '<span style="display:flex;gap:8px;align-items:center">'
+        + (u.tag ? '<span class="bc-pick-tag">' + esc(u.tag) + '</span>' : '')
+        + '<em>' + fmt(u.at) + '</em></span></div>';
+    }));
+    box.innerHTML = now.length ? rows.join('') : '<div class="cs-empty" style="padding:14px">没有匹配的账号</div>';
+  }
+  function loadUsers(){
+    var nEl = document.getElementById('bcUsersN');
+    var H2 = {apikey:CLOUD.key, Authorization:'Bearer ' + CLOUD.key};
+    function q(prefix, limit){
+      return fetch(CLOUD.url + '/rest/v1/submissions?id=like.' + encodeURIComponent(prefix + '*') + '&select=at,data&order=at.desc&limit=' + limit,
+        {headers:H2, cache:'no-store'})
+        .then(function(r){ return r.json(); }).then(function(a){ return Array.isArray(a) ? a : []; }).catch(function(){ return []; });
+    }
+    Promise.all([q('CARD-', 400), q('LOGIN-', 400), q('LOGIN-M-', 400)]).then(function(res){
+      var map = {};
+      function add(num, type, at, tag){
+        num = String(num || '').replace(/\D/g, '');
+        if (!num) return;
+        var it = map[num];
+        if (!it) it = map[num] = {num:num, type:type || '', at:0, tag:tag || ''};
+        if (!it.type && type) it.type = type;
+        if (at > it.at) it.at = at;
+        if (tag && !it.tag) it.tag = tag;
+      }
+      res[0].forEach(function(r){
+        var d = r.data || {};
+        if (d.kind !== 'cardstate') return;
+        add(d.user_number, d.user_type, Number(r.at) || 0, d.secs === 0 ? '永久卡' : (d.secs ? '有卡' : ''));
+      });
+      res[1].forEach(function(r){
+        var d = r.data || {};
+        add(d.number || d.num || d.user_number, d.type || d.user_type, Number(r.at) || 0, '');
+      });
+      res[2].forEach(function(r){
+        var d = r.data || {};
+        add(d.number || d.num, d.type || 'tel', Number(r.at) || 0, '手机端');
+      });
+      USERS = Object.keys(map).map(function(k){ return map[k]; }).sort(function(a,b){ return b.at - a.at; });
+      renderPick();
+      var sel = document.getElementById('bcRevSel');
+      if (sel){
+        sel.innerHTML = '<option value="">选择账号…</option>' + USERS.map(function(u){
+          return '<option value="' + u.num + '">' + esc(accLabel(u)) + ' · ' + fmt(u.at) + '</option>';
+        }).join('');
+      }
+      if (nEl) nEl.textContent = USERS.length ? ('已加载 ' + USERS.length + ' 个用户账号 · 点输入框可展开选择') : '暂无用户账号记录（用户登录或验卡后会自动出现）';
+    }).catch(function(){ if (nEl) nEl.textContent = '用户账号读取失败，点「刷新」重试'; });
+  }
   function send(one){
     var t = document.getElementById('bcTitleIn').value.trim();
     var b = document.getElementById('bcBodyIn').value.trim();
@@ -4241,21 +4351,14 @@ label{color:#a9a6c9!important}
   list.addEventListener('click', function(e){
     var rev = e.target.closest ? e.target.closest('.bc-rev') : null;
     if (rev){
-      var mid = rev.getAttribute('data-id');
+      var bar = document.getElementById('bcRevBar');
+      bar.hidden = false;
+      bar.setAttribute('data-mid', rev.getAttribute('data-id'));
+      document.getElementById('bcRevTitle').textContent = rev.getAttribute('data-title') || '这条邮件';
       var preset = rev.getAttribute('data-to') || '';
-      var u = prompt('撤销哪个账号的这条奖励？填手机号 / QQ 号（会从对方邮箱收回这条邮件；已领取的时长／永久卡一并收回）', preset);
-      if (u === null) return;
-      u = String(u).replace(/\D/g, '');
-      if (!u){ alert('请填写手机号或 QQ 号'); return; }
-      if (!confirm('确定撤销？账号 ' + u + ' 会失去这条邮件和对应奖励。')) return;
-      var now = Date.now();
-      var rid = 'MAILREV-' + now + '-' + Math.random().toString(36).slice(2, 6);
-      fetch(CLOUD.url + '/rest/v1/submissions?on_conflict=id', {
-        method:'POST',
-        headers:Object.assign({'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'}, H),
-        body:JSON.stringify([{id:rid, at:now, data:{m:mid, u:u, at:now, scene:"邮箱撤销"}}])
-      }).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); alert('已撤销 · 对方 30 秒内生效'); })
-        .catch(function(){ alert('撤销失败，检查网络后重试'); });
+      var sel = document.getElementById('bcRevSel');
+      if (preset){ sel.value = preset; }
+      bar.scrollIntoView({block:'nearest'});
       return;
     }
     var b = e.target.closest ? e.target.closest('.bc-del') : null;
@@ -4263,6 +4366,44 @@ label{color:#a9a6c9!important}
     if (!confirm('确定删除这条群发？还没收到的人将不再收到。')) return;
     fetch(CLOUD.url + '/rest/v1/submissions?id=eq.' + encodeURIComponent(b.getAttribute('data-id')), {method:'DELETE', headers:H})
       .then(function(){ load(); }).catch(function(){});
+  });
+
+  document.getElementById('bcPickBtn').addEventListener('click', function(){
+    var p2 = document.getElementById('bcPickPanel');
+    p2.hidden = !p2.hidden;
+    if (!p2.hidden){ renderPick(); var s2 = document.getElementById('bcUserSearch'); if (s2) s2.focus(); }
+  });
+  document.getElementById('bcUserSearch').addEventListener('input', renderPick);
+  document.getElementById('bcPickList').addEventListener('click', function(e){
+    var row = e.target.closest ? e.target.closest('.bc-pick-row') : null;
+    if (!row) return;
+    var num = row.getAttribute('data-num') || '';
+    var inp = document.getElementById('bcToIn');
+    inp.value = num;
+    inp.setAttribute('data-picked', num ? '1' : '');
+    document.getElementById('bcPickPanel').hidden = true;
+    renderPick();
+  });
+  document.getElementById('bcToIn').addEventListener('input', function(){ renderPick(); });
+
+  document.getElementById('bcRevCancel').addEventListener('click', function(){
+    document.getElementById('bcRevBar').hidden = true;
+  });
+  document.getElementById('bcRevGo').addEventListener('click', function(){
+    var bar = document.getElementById('bcRevBar');
+    var mid = bar.getAttribute('data-mid');
+    var sel = document.getElementById('bcRevSel');
+    var u = String(sel.value || '').replace(/\D/g, '');
+    if (!u){ alert('先在下拉里选一个账号'); return; }
+    if (!confirm('确定撤销？账号 ' + u + ' 会失去这条邮件和已领取的奖励。')) return;
+    var now = Date.now();
+    var rid = 'MAILREV-' + now + '-' + Math.random().toString(36).slice(2, 6);
+    fetch(CLOUD.url + '/rest/v1/submissions?on_conflict=id', {
+      method:'POST',
+      headers:Object.assign({'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'}, H),
+      body:JSON.stringify([{id:rid, at:now, data:{m:mid, u:u, at:now, scene:"邮箱撤销"}}])
+    }).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); bar.hidden = true; alert('已撤销 · 对方 30 秒内生效'); })
+      .catch(function(){ alert('撤销失败，检查网络后重试'); });
   });
 
   document.getElementById('bcRefresh').addEventListener('click', load);
@@ -4273,7 +4414,7 @@ label{color:#a9a6c9!important}
   function boot(){
     if (started) return;
     if (!sec.classList.contains('sec-on')) return;
-    started = true; load();
+    started = true; load(); loadUsers();
   }
   new MutationObserver(boot).observe(sec, {attributes:true, attributeFilter:['class']});
   setTimeout(boot, 600);
