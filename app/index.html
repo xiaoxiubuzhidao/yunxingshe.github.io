@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1194a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1195a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8037,5 +8037,33 @@ body:before{opacity:.13!important}
 })();
 </script>
 
+
+<script id="reset-js">
+/* 云端一键清空用户：后台写 RESET-<ts>，客户端下次打开自动清掉本机用户数据（保留主题/设备号） */
+(function(){
+  var KEY = 'xiaoxiu-reset-v1';
+  var CLOUD = {url:'https://hqohhkfoonsczqrkrrxa.supabase.co', key:'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu'};
+  var H = {apikey:CLOUD.key, Authorization:'Bearer ' + CLOUD.key};
+  var KEYS = ['xiaoxiu-vip-v1','xiaoxiu-mail-v1','xiaoxiu-card-v1','xiaoxiu-cardledger-v1','xiaoxiu-cardburn-v1',
+              'xiaoxiu-vip-lastlv-v1','xiaoxiu-vip-splash-v1','xiaoxiu-account-v1','xx-m-logged-v2','xiaoxiu-as-xfer-v1'];
+  function wipe(ts){
+    KEYS.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    try{ localStorage.setItem(KEY, String(ts)); }catch(e){}
+    try{ location.reload(); }catch(e){}
+  }
+  function check(){
+    fetch(CLOUD.url + '/rest/v1/submissions?id=like.' + encodeURIComponent('RESET-*') + '&select=at&order=at.desc&limit=1',
+      {headers:H, cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(a){
+        if (!Array.isArray(a) || !a.length) return;
+        var ts = Number(a[0].at) || 0, last = Number(localStorage.getItem(KEY) || 0) || 0;
+        if (ts > last) wipe(ts);
+      }).catch(function(){});
+  }
+  setTimeout(check, 2600);
+  setInterval(check, 120000);
+})();
+</script>
 </body>
 </html>
