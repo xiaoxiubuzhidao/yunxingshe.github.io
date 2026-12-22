@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1162a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1163a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1165,23 +1165,33 @@ label{color:#a9a6c9!important}
         <button class="ghost-btn" id="bcRefresh" type="button">刷新</button>
       </div>
     </div>
-    <p class="mob-desc">写一封邮件，发出去后所有用户打开电脑端或手机端，都会在「邮箱」里收到。可以顺带送一张卡：选「天卡 24 小时」就带一张，选「不附带」就是纯通知。用户前台约 1 分钟内自动同步，不用重开软件。</p>
+    <p class="mob-desc">写一封邮件，发出去后所有用户打开电脑端或手机端，都会在「邮箱」里收到。附带奖励可选 1~5 小时卡、1 天卡、1 个月卡，或直接升级为永久卡；也可以在「指定用户」填一个手机号/QQ 号，只发给那一个人。发错了就点这一行的「撤销」，填上那个账号，奖励和邮件会从对方邮箱里收回。用户前台约 30 秒内自动同步，不用重开软件。</p>
     <div class="bc-form">
       <label class="bc-f"><span>标题</span><input id="bcTitleIn" type="text" maxlength="40" placeholder="例：元旦快乐 · 全站 3 天免卡密"></label>
       <label class="bc-f"><span>正文</span><textarea id="bcBodyIn" rows="4" maxlength="400" placeholder="写给用户的话，会显示在邮件标题下面。可换行。"></textarea></label>
       <label class="bc-f"><span>附带奖励</span>
         <select id="bcDayIn">
           <option value="0">不附带（纯通知）</option>
-          <option value="86400000">天卡 24 小时</option>
-          <option value="259200000">3 天卡 72 小时</option>
+          <option value="3600000">1 小时卡</option>
+          <option value="7200000">2 小时卡</option>
+          <option value="10800000">3 小时卡</option>
+          <option value="14400000">4 小时卡</option>
+          <option value="18000000">5 小时卡</option>
+          <option value="86400000">1 天卡（24 小时）</option>
+          <option value="2592000000">1 个月卡（30 天）</option>
+          <option value="perm">升级为永久卡</option>
         </select>
+      </label>
+      <label class="bc-f"><span>指定用户（手机号 / QQ 号，留空=全站；填了只发给这个人）</span>
+        <input id="bcToIn" type="text" maxlength="24" placeholder="例：13800001234 或 1002345678">
       </label>
       <div class="bc-actions">
         <button class="bc-send" id="bcSend" type="button">发送给所有用户</button>
+        <button class="bc-send bc-send-one" id="bcSendOne" type="button">发送给指定用户</button>
         <span class="bc-hint" id="bcHint"></span>
       </div>
     </div>
-    <div class="bc-head"><span>标题</span><span>奖励</span><span>发送时间</span><span style="text-align:right">操作</span></div>
+    <div class="bc-head"><span>标题</span><span>奖励 / 范围</span><span>发送时间</span><span style="text-align:right">操作</span></div>
     <div class="bc-list" id="bcList"><div class="cs-empty">正在读取云端…</div></div>
     <p class="mob-tip">「删除」只让这条邮件不再推送给还没收到的用户；已经收到的用户邮箱里会保留，不会被清掉。</p>
   </section>
@@ -4125,6 +4135,13 @@ label{color:#a9a6c9!important}
 .bc-tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;background:rgba(126,224,168,.14);color:#7ee0a8;border:1px solid rgba(126,224,168,.3)}
 .bc-tag.no{background:rgba(255,255,255,.06);color:#93a0b6;border-color:rgba(255,255,255,.12)}
 .bc-del{justify-self:end;padding:6px 13px;border-radius:9px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.1);color:#ff8f8f;font:inherit;font-size:12px;cursor:pointer}
+.bc-ops{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.bc-rev{padding:6px 12px;border-radius:9px;border:1px solid rgba(255,196,110,.4);background:rgba(255,186,80,.12);color:#ffcf85;font:inherit;font-size:12px;cursor:pointer}
+.bc-cell{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bc-tag.perm{background:rgba(255,196,96,.18);color:#ffd08a;border-color:rgba(255,196,96,.45)}
+.bc-tag.one{background:rgba(126,180,255,.14);color:#9cc4ff;border-color:rgba(126,180,255,.35);font-size:11px}
+.bc-tag.all{background:rgba(255,255,255,.06);color:#93a0b6;border-color:rgba(255,255,255,.14);font-size:11px}
+.bc-send-one{background:linear-gradient(135deg,#31b57a,#1f8f5f);box-shadow:0 10px 24px rgba(45,170,115,.26)}
 </style>
 
 <script id="bc-js">
@@ -4144,11 +4161,16 @@ label{color:#a9a6c9!important}
     return (d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function dayLabel(ms){
+  function dayLabel(ms, perm){
+    if (perm) return '<span class="bc-tag perm">永久卡</span>';
     ms = Number(ms) || 0;
     if (!ms) return '<span class="bc-tag no">纯通知</span>';
-    if (ms >= 259200000) return '<span class="bc-tag">3 天卡</span>';
-    return '<span class="bc-tag">天卡 24h</span>';
+    if (ms >= 2592000000) return '<span class="bc-tag">1 个月卡</span>';
+    if (ms >= 86400000) return '<span class="bc-tag">1 天卡</span>';
+    return '<span class="bc-tag">' + Math.round(ms / 3600000) + ' 小时卡</span>';
+  }
+  function scopeLabel(to){
+    return to ? '<span class="bc-tag one">指定 ' + esc(to) + '</span>' : '<span class="bc-tag all">全站</span>';
   }
 
   function load(){
@@ -4168,42 +4190,74 @@ label{color:#a9a6c9!important}
         var d = r.data || {};
         return '<div class="bc-row">'
           + '<div><b>' + esc(d.t || '（无标题）') + '</b><small>' + esc((d.b || '').slice(0, 60)) + '</small></div>'
-          + '<div>' + dayLabel(d.d) + '</div>'
+          + '<div class="bc-cell">' + dayLabel(d.d, d.perm) + scopeLabel(d.to) + '</div>'
           + '<div style="font-size:12.5px;color:#9aa5b8">' + fmt(d.at || r.at) + '</div>'
+          + '<div class="bc-ops">'
+          + '<button class="bc-rev" type="button" data-id="' + esc(r.id) + '" data-to="' + esc(d.to || '') + '">撤销</button>'
           + '<button class="bc-del" type="button" data-id="' + esc(r.id) + '">删除</button>'
+          + '</div>'
           + '</div>';
       }).join('');
     })
     .catch(function(){ state.textContent = '云端读取失败'; list.innerHTML = '<div class="cs-empty">云端连接失败，点右上「刷新」再试一次。</div>'; });
   }
 
-  btn.addEventListener('click', function(){
+  var btnOne = document.getElementById('bcSendOne');
+  function send(one){
     var t = document.getElementById('bcTitleIn').value.trim();
     var b = document.getElementById('bcBodyIn').value.trim();
-    var d = Number(document.getElementById('bcDayIn').value) || 0;
+    var raw = document.getElementById('bcDayIn').value;
+    var perm = raw === 'perm';
+    var d = perm ? 0 : (Number(raw) || 0);
+    var to = String(document.getElementById('bcToIn').value || '').replace(/\D/g, '');
     if (!t){ hint.style.color = '#ff8f8f'; hint.textContent = '标题不能为空'; return; }
+    if (one && !to){ hint.style.color = '#ff8f8f'; hint.textContent = '先在「指定用户」里填手机号 / QQ 号'; return; }
     hint.style.color = '#7ee0a8';
-    hint.textContent = '正在发送…';
-    btn.disabled = true;
+    hint.textContent = one ? '正在发给指定用户…' : '正在发送…';
+    btn.disabled = true; if (btnOne) btnOne.disabled = true;
     var now = Date.now();
     var id = 'MAILBC-' + now + '-' + Math.random().toString(36).slice(2, 6);
+    var data = {t:t, b:b, d:d, perm:!!perm, at:now, scene:"邮箱通知"};
+    if (one){ data.to = to; }
     fetch(CLOUD.url + '/rest/v1/submissions?on_conflict=id', {
       method:'POST',
       headers:Object.assign({'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'}, H),
-      body:JSON.stringify([{id:id, at:now, data:{t:t, b:b, d:d, at:now, scene:"邮箱通知"}}])
+      body:JSON.stringify([{id:id, at:now, data:data}])
     }).then(function(r){
       if (!r.ok) throw new Error('http ' + r.status);
-      hint.textContent = '已发送 · 用户 1 分钟内会收到';
+      hint.textContent = one ? ('已发给 ' + to + ' · 对方 30 秒内收到') : '已发送 · 用户 30 秒内会收到';
       document.getElementById('bcTitleIn').value = '';
       document.getElementById('bcBodyIn').value = '';
+      if (one) document.getElementById('bcToIn').value = '';
       load();
     }).catch(function(){
       hint.style.color = '#ff8f8f';
       hint.textContent = '发送失败，检查网络后重试';
-    }).then(function(){ btn.disabled = false; });
-  });
+    }).then(function(){ btn.disabled = false; if (btnOne) btnOne.disabled = false; });
+  }
+  btn.addEventListener('click', function(){ send(false); });
+  if (btnOne) btnOne.addEventListener('click', function(){ send(true); });
 
   list.addEventListener('click', function(e){
+    var rev = e.target.closest ? e.target.closest('.bc-rev') : null;
+    if (rev){
+      var mid = rev.getAttribute('data-id');
+      var preset = rev.getAttribute('data-to') || '';
+      var u = prompt('撤销哪个账号的这条奖励？填手机号 / QQ 号（会从对方邮箱收回这条邮件；已领取的时长／永久卡一并收回）', preset);
+      if (u === null) return;
+      u = String(u).replace(/\D/g, '');
+      if (!u){ alert('请填写手机号或 QQ 号'); return; }
+      if (!confirm('确定撤销？账号 ' + u + ' 会失去这条邮件和对应奖励。')) return;
+      var now = Date.now();
+      var rid = 'MAILREV-' + now + '-' + Math.random().toString(36).slice(2, 6);
+      fetch(CLOUD.url + '/rest/v1/submissions?on_conflict=id', {
+        method:'POST',
+        headers:Object.assign({'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'}, H),
+        body:JSON.stringify([{id:rid, at:now, data:{m:mid, u:u, at:now, scene:"邮箱撤销"}}])
+      }).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); alert('已撤销 · 对方 30 秒内生效'); })
+        .catch(function(){ alert('撤销失败，检查网络后重试'); });
+      return;
+    }
     var b = e.target.closest ? e.target.closest('.bc-del') : null;
     if (!b) return;
     if (!confirm('确定删除这条群发？还没收到的人将不再收到。')) return;

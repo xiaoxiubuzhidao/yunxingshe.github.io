@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1193a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1194a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3459,6 +3459,44 @@ body:before{opacity:.13!important}
     if (ledger[activeCard.code] !== undefined) ledger[activeCard.code] = Number(ledger[activeCard.code]) + ms / 1000;
     writeJSON(KEY_LEDGER, ledger);
     try{ renderCard(); }catch(e){}
+    return true;
+  };
+  window.__vipGrantPerm = function(){
+    if (!activeCard) return false;
+    if (!activeCard.secs) return 'perm';
+    activeCard.secs = 0; activeCard.baseMs = 0; activeCard.exp = 0;
+    activeCard.frozen = false; activeCard.frozenMs = 0;
+    writeJSON(KEY_CARD, activeCard);
+    try{ renderCard(); }catch(e){}
+    try{ persistPrefs && persistPrefs(); }catch(e){}
+    return true;
+  };
+  window.__vipRevokeTime = function(ms){
+    ms = Number(ms) || 0;
+    if (!activeCard || !(ms > 0)) return false;
+    if (!activeCard.secs) return 'perm';
+    if (activeCard.frozen){
+      activeCard.frozenMs = Math.max(0, (Number(activeCard.frozenMs) || 0) - ms);
+    } else if (activeCard.exp){
+      activeCard.exp = Math.max(0, Number(activeCard.exp) - ms);
+    } else {
+      activeCard.baseMs = Math.max(0, Number(activeCard.baseMs) - ms);
+    }
+    if (ledger[activeCard.code] !== undefined){
+      ledger[activeCard.code] = Math.max(0, Number(ledger[activeCard.code]) - ms / 1000);
+      writeJSON(KEY_LEDGER, ledger);
+    }
+    writeJSON(KEY_CARD, activeCard);
+    try{ renderCard(); }catch(e){}
+    return true;
+  };
+  window.__vipRevokePerm = function(){
+    if (!activeCard) return false;
+    if (activeCard.secs) return false;
+    activeCard = null;
+    writeJSON(KEY_CARD, null);
+    try{ renderCard(); }catch(e){}
+    try{ toast && toast('管理员撤销了发放的永久卡'); }catch(e){}
     return true;
   };
   function renderCard(){
@@ -7328,7 +7366,7 @@ body:before{opacity:.13!important}
 .mail-list{padding:12px 14px 16px;overflow:auto}
 .mail-item{display:flex;gap:12px;padding:13px 14px;border-radius:15px;margin-bottom:10px;align-items:center;
   background:linear-gradient(135deg,rgba(120,92,255,.08),rgba(255,176,84,.1));border:1px solid rgba(120,92,255,.18)}
-.mail-ico{width:42px;height:42px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;font-size:13px;font-weight:900;
+.mail-ico{width:42px;height:42px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;font-size:12px;font-weight:900;letter-spacing:-.02em;
   color:#fff;background:linear-gradient(135deg,#7b5cff,#ffb04f)}
 .mail-main{min-width:0;flex:1}
 .mail-main b{display:block;font-size:13.5px;color:#1d2433}
@@ -7394,6 +7432,7 @@ body:before{opacity:.13!important}
   var mail = rd(KEY_MAIL, null) || {};
   if (!Array.isArray(mail.items)) mail.items = [];
   if (!mail.week) mail.week = '';
+  if (!Array.isArray(mail.dropped)) mail.dropped = [];   /* 被管理员撤销掉的群发邮件 id */
 
   function weekKey(t){
     var d = new Date(t || Date.now());
@@ -7515,6 +7554,35 @@ body:before{opacity:.13!important}
     if (railDot){ railDot.hidden = !n; }
   }
 
+  function msWord(ms){
+    ms = Number(ms) || 0;
+    if (!(ms > 0)) return '';
+    if (ms >= 2592000000) return Math.round(ms / 2592000000) + ' 个月';
+    if (ms >= 86400000) return Math.round(ms / 86400000) + ' 天';
+    return Math.round(ms / 3600000) + ' 小时';
+  }
+  function msTag(ms, perm){
+    if (perm) return '永久';
+    ms = Number(ms) || 0;
+    if (!(ms > 0)) return '通知';
+    if (ms >= 2592000000) return '30天';
+    if (ms >= 86400000) return '1天';
+    return Math.round(ms / 3600000) + 'h';
+  }
+  function acctDigits(){
+    try{
+      var a = JSON.parse(localStorage.getItem('xiaoxiu-account-v1') || 'null');
+      return a ? String(a.number || '').replace(/\D/g, '') : '';
+    }catch(e){ return ''; }
+  }
+  function acctMatch(u){
+    var want = String(u || '').replace(/\D/g, '');
+    var me = acctDigits();
+    if (!want) return true;
+    if (!me) return false;
+    return me === want || (want.length >= 4 && me.slice(-4) === want.slice(-4));
+  }
+
   function renderMail(){
     var box = $('mailList');
     if (!box) return;
@@ -7536,11 +7604,14 @@ body:before{opacity:.13!important}
     }
     box.innerHTML = mail.items.map(function(it){
       var ms = Number(it.ms) || 0;
-      var isDay = ms > 0;
-      var icon = isDay ? (ms >= 259200000 ? '3天' : '天卡') : '通知';
-      var desc = isDay
-        ? '发放时间 ' + fmt(it.at) + ' · 领取后立即增加 ' + Math.round(ms / 3600000) + ' 小时'
-        : '发送时间 ' + fmt(it.at);
+      var perm = !!it.perm;
+      var isDay = perm || ms > 0;
+      var icon = msTag(ms, perm);
+      var desc = perm
+        ? '发放时间 ' + fmt(it.at) + ' · 领取后升级为永久卡'
+        : (isDay
+          ? '发放时间 ' + fmt(it.at) + ' · 领取后立即增加 ' + msWord(ms)
+          : '发送时间 ' + fmt(it.at));
       var body = (!isDay && it.body) ? '<small class="mail-body">' + it.body + '</small>' : '';
       var btn = isDay
         ? '<button class="mail-get" type="button" data-id="' + it.id + '"' + (it.claimed ? ' disabled' : '') + '>' + (it.claimed ? '已领取' : '领取') + '</button>'
@@ -7557,9 +7628,17 @@ body:before{opacity:.13!important}
     var it = null;
     mail.items.forEach(function(x){ if (x.id === id) it = x; });
     if (!it || it.claimed) return;
-    if (!(Number(it.ms) > 0)){
+    if (!it.perm && !(Number(it.ms) > 0)){
       it.claimed = true; it.cat = Date.now();
       wr(KEY_MAIL, mail); renderMail();
+      return;
+    }
+    if (it.perm){
+      var rp = false;
+      try{ rp = window.__vipGrantPerm ? window.__vipGrantPerm() : false; }catch(e){ rp = false; }
+      if (!rp){ hint('请先验证卡密，再领取永久卡'); return; }
+      it.claimed = true; it.cat = Date.now(); wr(KEY_MAIL, mail); renderMail();
+      hint('永久卡已到账 · 该卡永久有效');
       return;
     }
     var r = false;
@@ -7604,26 +7683,52 @@ body:before{opacity:.13!important}
     if (!force && Date.now() - lastPull < 25000) return;
     lastPull = Date.now();
     try{
-      fetch(CLOUDX.url + '/rest/v1/submissions?id=like.' + encodeURIComponent('MAILBC-*') +
-            '&select=id,at,data&order=at.desc&limit=30',
-        {headers:{apikey:CLOUDX.key, Authorization:'Bearer ' + CLOUDX.key}, cache:'no-store'})
-      .then(function(r){ return r.json(); })
-      .then(function(rows){
-        if (!Array.isArray(rows) || !rows.length) return;
+      var HH = {apikey:CLOUDX.key, Authorization:'Bearer ' + CLOUDX.key};
+      function pull(prefix, n){
+        return fetch(CLOUDX.url + '/rest/v1/submissions?id=like.' + encodeURIComponent(prefix + '*') +
+              '&select=id,at,data&order=at.desc&limit=' + n, {headers:HH, cache:'no-store'})
+          .then(function(r){ return r.json(); })
+          .then(function(a){ return Array.isArray(a) ? a : []; })
+          .catch(function(){ return []; });
+      }
+      Promise.all([pull('MAILBC-', 30), pull('MAILREV-', 30)]).then(function(res){
+        var rows = res[0], revs = res[1], changed = false;
+        /* 管理员撤销：从邮箱收回这条邮件，已领取的奖励一并收回 */
+        revs.forEach(function(rv){
+          var d = rv.data || {};
+          if (!d.m || !acctMatch(d.u)) return;
+          if (mail.dropped.indexOf(d.m) >= 0) return;
+          mail.dropped.push(d.m);
+          changed = true;
+          var id = 'bc-' + d.m;
+          for (var i = mail.items.length - 1; i >= 0; i--){
+            var it = mail.items[i];
+            if (it.id !== id) continue;
+            if (it.claimed){
+              try{
+                if (it.perm){ window.__vipRevokePerm && window.__vipRevokePerm(); }
+                else { window.__vipRevokeTime && window.__vipRevokeTime(Number(it.ms) || 0); }
+              }catch(e){}
+            }
+            mail.items.splice(i, 1);
+          }
+        });
         var added = false;
         rows.forEach(function(row){
           var d = row.data || {};
           if (!d.t) return;
+          if (d.to && !acctMatch(d.to)) return;          /* 指定用户：不是我，不放进我邮箱 */
+          if (mail.dropped.indexOf(row.id) >= 0) return; /* 已撤销 */
           var id = 'bc-' + row.id;
           for (var i = 0; i < mail.items.length; i++){ if (mail.items[i].id === id) return; }
           mail.items.unshift({
             id: id, title: String(d.t), body: String(d.b || ''),
-            kind: (Number(d.d) > 0 ? 'day' : 'text'), ms: Number(d.d) || 0,
+            kind: ((Number(d.d) > 0 || d.perm) ? 'day' : 'text'), ms: Number(d.d) || 0, perm: !!d.perm,
             at: Number(d.at) || Number(row.at) || Date.now(), claimed: false, bc: true
           });
           added = true;
         });
-        if (added){
+        if (added || changed){
           mail.items = mail.items.slice(0, 40);
           wr(KEY_MAIL, mail);
           renderMail();
