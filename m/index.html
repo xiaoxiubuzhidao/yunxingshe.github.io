@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1173a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1174a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7084,6 +7084,23 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     var c = curTier();
     return c ? c.lv : 0;
   }
+  window.__vipTierName = function(lv){
+    for (var i = 0; i < TIERS.length; i++){ if (TIERS[i].lv === Number(lv)) return TIERS[i].n; }
+    return Number(lv) >= 10 ? '超级 VIP' : 'VIP';
+  };
+  var KEY_LASTLV = 'xiaoxiu-vip-lastlv-v1';
+  /* 等级上升 → 记一次「升级开屏」待播放 */
+  function checkLevelUp(){
+    try{
+      var lv = levelNum();
+      if (!lv) return;
+      var prev = Number(rd(KEY_LASTLV, 0)) || 0;
+      if (lv > prev){
+        if (prev > 0) window.__vipUp = {from: prev, to: lv};
+        wr(KEY_LASTLV, lv);
+      }
+    }catch(e){}
+  }
 
   /* 卡密激活 → 累计时长 → 升级 */
   function syncFromCard(){
@@ -7104,6 +7121,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 
   window.__vipSync = function(){
     try{ syncFromCard(); }catch(e){}
+    try{ checkLevelUp(); }catch(e){}
     try{ window.__vipCheckAsk && window.__vipCheckAsk(); }catch(e){}
   };
 
@@ -7285,6 +7303,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     issueWeekly();
     renderVIP();
     renderMail();
+    checkLevelUp();
     pullBroadcast();
     /* 常驻拉取：后台发信后，最多 30 秒自动进邮箱，不用重开软件 */
     setInterval(function(){ try{ pullBroadcast(); }catch(e){} }, 30000);
@@ -7371,6 +7390,40 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   background:transparent;color:#5b45c9;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
 [data-theme="dark"] .vip-splash-btn{color:#b9a9ff;border-color:rgba(150,130,255,.45)}
 .vip-card.vip-super .vip-splash-btn{color:#b26a00;border-color:rgba(255,178,80,.6)}
+/* ---------- 升级开屏：Lv5 → Lv6 ---------- */
+.svi-core .svi-lvtag{display:inline-block;margin-bottom:6px;font:900 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.34em;
+  color:#ffd08a;padding:7px 16px;border-radius:999px;background:rgba(255,196,96,.12);border:1px solid rgba(255,200,120,.42)}
+.svi-up{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,32px);margin:12px 0 0}
+.svi-from{font:900 clamp(26px,4.6vw,44px)/1 ui-monospace,Menlo,monospace;letter-spacing:.02em;color:rgba(255,222,168,.72);
+  -webkit-text-stroke:1px rgba(255,222,168,.62);filter:drop-shadow(0 4px 14px rgba(255,170,60,.3))}
+.svi-from{opacity:1}
+.svi-arrow{opacity:1}
+.svi-to{opacity:1}
+.svi-splash.play .svi-from{animation:sviFromIn .7s .05s backwards cubic-bezier(.2,1.3,.35,1)}
+@keyframes sviFromIn{from{opacity:0;transform:translateX(18px) scale(.9)}to{opacity:1;transform:translateX(0) scale(1)}}
+.svi-arrow{position:relative;display:grid;place-items:center;width:clamp(38px,6.4vw,72px);height:clamp(34px,5.6vw,64px)}
+.svi-splash.play .svi-arrow{animation:sviArrowIn .55s .26s backwards cubic-bezier(.2,1.4,.3,1)}
+@keyframes sviArrowIn{from{opacity:0;transform:translateX(-12px) scaleX(.4)}to{opacity:1;transform:translateX(0) scaleX(1)}}
+.svi-arrow svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,180,70,.9))}
+.svi-arrow path{fill:url(#sviArrowGrad)}
+.svi-arrow::after{content:"";position:absolute;inset:-26%;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,196,96,.34),transparent 70%);animation:sviPulse 2.6s ease-in-out infinite}
+.svi-to{position:relative;display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.svi-splash.play .svi-to{animation:sviToIn .9s .46s backwards cubic-bezier(.16,1.4,.3,1)}
+@keyframes sviToIn{0%{opacity:0;transform:scale(.55)}62%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+.svi-to span{font:900 clamp(11px,1.5vw,15px)/1 ui-monospace,Menlo,monospace;color:#ffd79a;letter-spacing:.2em;
+  margin-left:3px;margin-bottom:9px;opacity:.95}
+.svi-to b{font:900 clamp(88px,14.5vw,156px)/.84 ui-monospace,Menlo,monospace;letter-spacing:-.03em;
+  background:linear-gradient(178deg,#fffdf4 0%,#ffe7b0 26%,#ffc768 52%,#e0922a 78%,#ffe9b8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:2px rgba(255,232,186,.42);
+  filter:drop-shadow(0 10px 26px rgba(255,164,50,.85)) drop-shadow(0 0 60px rgba(255,180,70,.45))}
+.svi-to::before{content:"";position:absolute;left:50%;top:52%;width:190%;aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(circle,rgba(255,206,120,.4),rgba(255,150,50,.12) 45%,transparent 68%);
+  animation:sviBurst 3.4s ease-out .9s infinite;pointer-events:none;z-index:-1}
+@keyframes sviBurst{0%{opacity:.9;transform:translate(-50%,-50%) scale(.55)}70%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
+.svi-core .svi-name{margin-top:clamp(26px,4.4vw,40px)}
+
 @media (max-width:560px){
   .svi-seal{width:78px;height:78px;margin-bottom:16px}
   .svi-seal b{font-size:21px}
@@ -7386,10 +7439,18 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   <span class="svi-corner bl"></span><span class="svi-corner br"></span>
   <div class="svi-core">
     <div class="svi-brand">小修科技 × 宣夜电竞</div>
-    <div class="svi-seal"><b>10</b><i>LEVEL</i></div>
-    <div class="svi-lv">SUPER VIP</div>
-    <div class="svi-name">超级 VIP</div>
-    <div class="svi-sub">Lv10 至尊席位 · 专属开屏</div>
+    <div class="svi-lvtag" id="sviTag">LEVEL UP · 等级提升</div>
+    <div class="svi-up">
+      <div class="svi-from" id="sviFrom">Lv5</div>
+      <div class="svi-arrow" aria-hidden="true">
+        <svg viewBox="0 0 64 56"><defs><linearGradient id="sviArrowGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff4d8"/><stop offset=".5" stop-color="#ffcf85"/><stop offset="1" stop-color="#d98f2a"/>
+        </linearGradient></defs><path d="M4 10c0-3.2 3.6-5.1 6.2-3.2L56 24.2c2.6 1.9 2.6 5.7 0 7.6L10.2 49.2C7.6 51.1 4 49.2 4 46V10Z"/></svg>
+      </div>
+      <div class="svi-to"><span>Lv</span><b id="sviTo">6</b></div>
+    </div>
+    <div class="svi-name" id="sviName">铂金 VIP</div>
+    <div class="svi-sub" id="sviSub">尊享等级已提升 · 每周一 00:00 一张天卡</div>
     <div class="svi-who"><span>登录账号</span><b id="sviWho">超级会员</b></div>
   </div>
   <div class="svi-tip">点击任意处进入</div>
@@ -7398,7 +7459,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   <div class="svi-ask-card">
     <div class="svi-ask-ico">Lv10</div>
     <h3>要不要开启超级 VIP 专属开屏？</h3>
-    <p>你的账号已是 <b>Lv10 超级 VIP</b>。<br>开启后每次打开软件，先播放一段金卡开屏动画（约 3 秒，可点任意处跳过）；随时可在卡密页面关闭。</p>
+    <p>你的账号已是 <b>Lv10 超级 VIP</b>。<br>开启后每次打开软件，先播放一段「升级开屏」动画：小号 Lv9 → 箭头 → 大号 Lv10，约 3.6 秒，点任意处可跳过；随时可在卡密页面关闭。</p>
     <div class="svi-ask-row">
       <button class="svi-no" id="sviNo" type="button">不需要</button>
       <button class="svi-yes" id="sviYes" type="button">开启专属开屏</button>
@@ -7442,15 +7503,31 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     box.innerHTML = html;
   })();
 
-  function openSplash(){
+  function tierName(lv){
+    try{ if (window.__vipTierName) return window.__vipTierName(lv); }catch(e){}
+    return 'VIP';
+  }
+  function openSplash(from, to){
     if (!sp || busy) return;
     busy = true; shown = true;
+    var lv = Number(to) || (window.__vipLevel ? window.__vipLevel() : 0) || 1;
+    var prev = Number(from);
+    if (!prev || prev >= lv) prev = lv > 1 ? lv - 1 : lv;
     var who = $('sviWho');
     if (who) who.textContent = acct();
+    var f = $('sviFrom'), t = $('sviTo'), nm = $('sviName'), sub = $('sviSub'), tag = $('sviTag');
+    if (f) f.textContent = lv >= 2 ? ('Lv' + prev) : 'NEW';
+    if (t) t.textContent = lv;
+    if (nm) nm.textContent = tierName(lv);
+    if (sub) sub.textContent = lv >= 10 ? '至尊席位 · 超级 VIP 专属开屏'
+      : (lv >= 5 ? '尊享等级已提升 · 每周一 00:00 一张天卡' : '等级已提升 · 距 Lv5 周福利还差 ' + (5 - lv) + ' 级');
+    if (tag) tag.textContent = lv >= 10 ? 'LEVEL UP · 超级 VIP' : 'LEVEL UP · 等级提升';
+    /* 重播动画 */
+    sp.classList.remove('play'); void sp.offsetWidth; sp.classList.add('play');
     sp.hidden = false;
     sp.classList.remove('out');
     document.documentElement.style.overflow = 'hidden';
-    setTimeout(closeSplash, 3000);
+    setTimeout(closeSplash, 3600);
   }
   function closeSplash(){
     if (!sp || sp.hidden) return;
@@ -7470,12 +7547,12 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   document.addEventListener('click', function(e){
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('#sviYes')){ set('on'); closeAsk(); openSplash(); return; }
+    if (t.closest('#sviYes')){ set('on'); closeAsk(); openSplash(9, 10); return; }
     if (t.closest('#sviNo')){ set('off'); closeAsk(); return; }
     if (t.closest('#vipSplashBtn')){
       var now = get();
       if (now === 'on'){ set('off'); paintBtn(); try{ window.toast && window.toast('已关闭专属开屏'); }catch(err){} }
-      else { set('on'); paintBtn(); openSplash(); try{ window.toast && window.toast('已开启专属开屏'); }catch(err){} }
+      else { set('on'); paintBtn(); openSplash(window.__vipLevel ? window.__vipLevel() - 1 : 9, window.__vipLevel ? window.__vipLevel() : 10); try{ window.toast && window.toast('已开启专属开屏'); }catch(err){} }
       return;
     }
     if (t.closest('#sviSplash')){ closeSplash(); }
@@ -7491,11 +7568,19 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 
   function tick(){
     paintBtn();
-    if (!isSuper()) return;
     if (document.getElementById('appSplash')) return;   /* 等基础开屏结束 */
+    /* 1) 升级开屏：任何时候升级都会播一次（不区分等级） */
+    var up = window.__vipUp || null;
+    if (up && !busy && sp && sp.hidden){
+      window.__vipUp = null;
+      shown = true;
+      setTimeout(function(){ openSplash(up.from, up.to); }, 200);
+      return;
+    }
+    if (!isSuper()) return;
     var s = get();
     if (s === 'on'){
-      if (!shown){ shown = true; setTimeout(openSplash, 260); }
+      if (!shown){ shown = true; setTimeout(function(){ openSplash(9, 10); }, 260); }
     } else if (s === '' && !asked && !shown && !(ask && !ask.hidden)){
       asked = true;
       setTimeout(openAsk, 260);
