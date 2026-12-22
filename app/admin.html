@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1164a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1165a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4310,7 +4310,7 @@ label{color:#a9a6c9!important}
           return '<option value="' + u.num + '">' + esc(accLabel(u)) + ' · ' + fmt(u.at) + '</option>';
         }).join('');
       }
-      if (nEl) nEl.textContent = USERS.length ? ('已加载 ' + USERS.length + ' 个用户账号 · 点输入框可展开选择') : '暂无用户账号记录（用户登录或验卡后会自动出现）';
+      if (nEl) nEl.textContent = USERS.length ? ('已加载 ' + USERS.length + ' 个用户账号 · 点「选择账号」展开') : '暂无用户账号记录（用户登录或验卡后会自动出现）';
     }).catch(function(){ if (nEl) nEl.textContent = '用户账号读取失败，点「刷新」重试'; });
   }
   function send(one){
