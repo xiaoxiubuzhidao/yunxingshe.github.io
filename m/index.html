@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1176a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1177a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7730,6 +7730,100 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   setTimeout(check, 2600);
   setInterval(check, 120000);
 })();
+</script>
+<script id="major-js">
+(function(){
+  /* 手机端强制大更新网关：后台勾选「强制大更新」后，旧版只能下载新 APK */
+  var LOCAL = (document.documentElement.getAttribute('data-ver') || '').trim();
+  var FALLBACK = 'https://xiaoxiubuzhidao.github.io/yunxingshe.github.io/';
+  var gate = null, curData = null, watch = null;
+
+  var CSS = ''
+  + '#majorGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,13,24,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:0}'
+  + '#majorGate *{box-sizing:border-box;font-family:inherit}'
+  + '#majorGate .mgc{width:100%;max-height:94vh;overflow:auto;border-radius:26px 26px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));color:#1b2030;'
+  + 'background:linear-gradient(180deg,#fff,#f6f7fc);box-shadow:0 -30px 70px -20px rgba(10,14,30,.6);animation:mgUp .32s cubic-bezier(.2,.9,.2,1) both}'
+  + '@keyframes mgUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}'
+  + '#majorGate .mgtag{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:#c33a3a;background:rgba(214,64,64,.1);border:1px solid rgba(214,64,64,.24);padding:6px 11px;border-radius:999px}'
+  + '#majorGate .mgtag i{width:6px;height:6px;border-radius:50%;background:#d64040}'
+  + '#majorGate h2{margin:14px 0 0;font-size:21px;line-height:1.34;font-weight:850;letter-spacing:-.2px}'
+  + '#majorGate .mgp{margin:11px 0 0;font-size:13.4px;line-height:1.74;color:#5b6478}'
+  + '#majorGate .mgv{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:13px 15px;border-radius:15px;background:rgba(123,92,255,.07);border:1px solid rgba(123,92,255,.16)}'
+  + '#majorGate .mgv .old{font-size:12.5px;color:#8b93a8;text-decoration:line-through}'
+  + '#majorGate .mgv .arw{color:#7b5cff;font-weight:800}'
+  + '#majorGate .mgv .new{font-size:17px;font-weight:850;color:#5b3df0}'
+  + '#majorGate .mgv .lb{margin-left:auto;font-size:11px;color:#7b5cff;background:rgba(123,92,255,.12);padding:4px 8px;border-radius:999px}'
+  + '#majorGate ul{margin:14px 0 0;padding:0;list-style:none;font-size:12.6px;line-height:1.9;color:#5b6478}'
+  + '#majorGate ul li{margin:0;padding-left:14px;position:relative;list-style:none}'
+  + '#majorGate ul li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:#a6aec4}'
+  + '#majorGate ul li::marker{content:none}'
+  + '#majorGate .mgacts{display:flex;flex-direction:column;gap:10px;margin-top:20px}'
+  + '#majorGate .mgbtn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;font-size:15.5px;font-weight:750;cursor:pointer;border:1px solid transparent}'
+  + '#majorGate .mgbtn.dl{background:linear-gradient(135deg,#7b5cff,#5b8def);color:#fff;box-shadow:0 14px 30px -12px rgba(91,141,239,.9)}'
+  + '#majorGate .mgbtn.qt{background:#fff;border-color:rgba(24,32,52,.14);color:#4a536a}'
+  + '#majorGate .mgtip{margin:12px 0 0;font-size:11.5px;line-height:1.7;color:#8b93a8;word-break:break-all}'
+  + '#majorGate .mgnote{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:rgba(24,32,52,.04);font-size:12.2px;line-height:1.72;color:#5b6478;white-space:pre-wrap}';
+
+  function ensureStyle(){
+    if (document.getElementById('mg-style')) return;
+    var st = document.createElement('style'); st.id = 'mg-style'; st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+  function openUrl(u){
+    u = u || FALLBACK;
+    try { var w = window.open(u, '_blank'); if (w) return; } catch(e){}
+    try { location.href = u; } catch(e){}
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  function show(d){
+    if (gate) return;
+    ensureStyle();
+    curData = d;
+    gate = document.createElement('div');
+    gate.id = 'majorGate';
+    gate.setAttribute('role', 'alertdialog');
+    gate.innerHTML = '<div class="mgc">'
+      + '<span class="mgtag"><i></i>安全更新 · 旧版本已停止服务</span>'
+      + '<h2>请安装 v' + esc(d.ver) + ' 新版本</h2>'
+      + '<p class="mgp">这版是大更新，旧版本已无法登录、验卡和下单。装好新版打开即用，账号和卡密都在云端，不会丢。</p>'
+      + '<div class="mgv"><span class="old">v' + esc(LOCAL || '旧版') + '</span><span class="arw">→</span><span class="new">v' + esc(d.ver) + '</span><span class="lb">必须更新</span></div>'
+      + (d.note ? '<div class="mgnote">' + esc(d.note) + '</div>' : '')
+      + '<ul><li>旧版本功能已关闭，只能装新版继续用</li><li>关闭页面或重开 App，仍会弹出这个下载提示</li></ul>'
+      + '<div class="mgacts">'
+      + '<button class="mgbtn dl" type="button" id="mgDl">下载新版安装包</button>'
+      + '<button class="mgbtn qt" type="button" id="mgQuit">稍后再装（无法使用）</button>'
+      + '</div>'
+      + '<p class="mgtip">下载地址：' + esc(d.url || FALLBACK) + '</p>'
+      + '</div>';
+    document.body.appendChild(gate);
+    document.documentElement.style.overflow = 'hidden';
+    gate.querySelector('#mgDl').addEventListener('click', function(){ openUrl(d.url); });
+    gate.querySelector('#mgQuit').addEventListener('click', function(){ try{ history.length > 1 ? history.back() : location.reload(); }catch(e){} });
+    if (!watch) watch = setInterval(function(){
+      if (curData && !document.getElementById('majorGate')) { gate = null; show(curData); }
+    }, 700);
+  }
+
+  function check(){
+    var KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
+    try {
+      fetch('https://hqohhkfoonsczqrkrrxa.supabase.co/rest/v1/submissions?id=eq.DIAG-MOBILE-UPDATE&select=data',
+        { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, cache: 'no-store' })
+        .then(function(r){ return r.json(); })
+        .then(function(a){
+          var d = Array.isArray(a) && a.length ? (a[0].data || {}) : null;
+          if (!d || !d.ver || !d.major) return;
+          if (String(d.ver) === LOCAL) return;
+          show({ ver: d.ver, note: d.note, url: d.url });
+        }).catch(function(){});
+    } catch(e){}
+  }
+
+  setTimeout(check, 1200);
+  setInterval(check, 30000);
+})();
+
 </script>
 </body>
 </html>
