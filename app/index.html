@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1196a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1197a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -6579,10 +6579,21 @@ body:before{opacity:.13!important}
   }
 
   function updOpen(info){
+    /* 每次按 id 重新取节点：启动过程中 DOM 有可能被重建，闭包里存的引用会失效 */
+    updBox = document.getElementById('xxUpd') || updBox;
+    updVer = document.getElementById('xxUpdVer') || updVer;
+    updNote = document.getElementById('xxUpdNote') || updNote;
+    updGo = document.getElementById('xxUpdGo') || updGo;
+    updLater = document.getElementById('xxUpdLater') || updLater;
+    updProg = document.getElementById('xxUpdProg') || updProg;
+    updState = document.getElementById('xxUpdState') || updState;
     if (!updBox || updBusy) return;
     updRemote = info.remote;
-    updVer.textContent = 'v' + info.current + ' → v' + info.remote;
-    if (info.note){ updNote.hidden = false; updNote.textContent = info.note; } else { updNote.hidden = true; }
+    if (updLater) updLater.hidden = !!(info && info.major);
+    var tEl = document.getElementById('xxUpdTitle');
+    if (tEl) tEl.textContent = (info && info.major) ? '必须更新到新版本' : '发现前台新版本';
+    if (updVer) updVer.textContent = 'v' + (info.current || '') + ' → v' + info.remote;
+    if (info.note){ updNote.hidden = false; updNote.textContent = info.note; } else if (updNote) { updNote.hidden = true; }
     updBox.classList.add('on');
     updBox.setAttribute('aria-hidden','false');
   }
@@ -6643,12 +6654,26 @@ body:before{opacity:.13!important}
     N.checkUpdate().then(function(info){
       if (!info) return;
       if (info.hasNew){
+        /* 大更新交给整屏强制拦截弹窗，这里不重复提示 */
+        if (info.major) { updFabHide(); return; }
         updFabShow(info);
-        if (manual) updOpen(info);
+        var sn = '';
+        try{ sn = sessionStorage.getItem('xx-upd-snooze') || ''; }catch(e){}
+        /* 自动检测到新版本也直接弹居中窗口，不再只在右下角挂小按钮 */
+        if (manual || sn !== String(info.remote)) updOpen(info);
       }
     }).catch(function(){});
   };
-  if (N && N.checkUpdate && updBox){
+  function updBoot(){
+    /* 这段脚本可能在 DOM 就绪前执行，节点要在这里重新取一次 */
+    updBox = document.getElementById('xxUpd') || updBox;
+    updVer = document.getElementById('xxUpdVer') || updVer;
+    updNote = document.getElementById('xxUpdNote') || updNote;
+    updGo = document.getElementById('xxUpdGo') || updGo;
+    updLater = document.getElementById('xxUpdLater') || updLater;
+    updProg = document.getElementById('xxUpdProg') || updProg;
+    updState = document.getElementById('xxUpdState') || updState;
+    if (!N || !N.checkUpdate || !updBox) return;
     setTimeout(function(){ window.__xxCheckUpdate(false); }, 2500);
     setInterval(function(){ window.__xxCheckUpdate(false); }, 90000);
     if (N.onUpdateAvailable) {
@@ -6683,6 +6708,8 @@ body:before{opacity:.13!important}
       }
     });
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updBoot);
+  else updBoot();
 
 })();
 </script>
