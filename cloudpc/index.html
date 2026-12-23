@@ -130,6 +130,10 @@ body.dark #wallpaper::after{opacity:.12}
 @keyframes powerRing{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.07);opacity:.2}}
 #powerBtn:hover{transform:scale(1.07);box-shadow:0 18px 52px rgba(59,130,246,.45)}
 #powerBtn:active{transform:scale(.92)}
+#powerBtn:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.45)}
+#powerBtn:disabled::before{animation:none;opacity:.2}
+#powerBtn:disabled:hover{transform:none;box-shadow:0 14px 40px rgba(59,130,246,.18), inset 0 2px 0 rgba(255,255,255,.9)}
+.power-lock{font-size:12.5px;color:var(--text-sub);margin:-4px 0 14px}
 .power-info{font-size:12.5px;color:var(--text-sub);line-height:1.9;margin-bottom:14px}
 .power-info b{color:var(--text);font-variant-numeric:tabular-nums}
 .power-info .tier{color:var(--accent);font-weight:600}
@@ -509,38 +513,31 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{
   </div>
 </div>
 
-<!-- ===== 卡密闸门 ===== -->
-<div class="gate" id="gateCard">
-  <div class="gate-card glass">
-    <div class="gate-logo">🔑</div>
-    <h1>验证卡密</h1>
-    <div class="sub">一卡一人 · 绑定本机 · 到期自动失效</div>
-    <div class="gate-acct" id="cardAcct"></div>
-    <input class="gate-input" id="cardInput" placeholder="XXXX-XXXX-XXXX" maxlength="24" autocomplete="off" spellcheck="false" aria-label="卡密">
-    <button class="gate-btn" id="cardBindBtn">验证并绑定</button>
-    <div class="gate-err" id="cardErr"></div>
-    <a class="gate-link" href="https://new.jry0.com/shop/7FSR986O" target="_blank" rel="noopener">没有卡密？前往购买 →</a>
-    <div class="gate-mini">
-      <button id="cardLogout">退出登录</button>
-    </div>
-    <div class="gate-note">本机编号 <span id="cardDev"></span></div>
-  </div>
-</div>
-
-<!-- ===== 开机闸门 ===== -->
+<!-- ===== 主界面 · 开机大厅（登录即进入；未验卡电源键锁定，验卡后可开机） ===== -->
 <div class="gate" id="gatePower">
   <div class="gate-card glass">
     <div class="gate-logo">☁️</div>
-    <h1>准备就绪</h1>
-    <div class="sub">卡密已验证，点击开机进入云桌面</div>
+    <h1>小修云电脑</h1>
+    <div class="sub" id="lobbySub">验证卡密后，即可开机进入云桌面</div>
+    <div class="gate-acct" id="cardAcct"></div>
     <button id="powerBtn" aria-label="开机">⏻</button>
+    <div class="power-lock" id="lobbyLock">🔒 请先验证卡密，才能开机</div>
     <div class="power-info" id="powerInfo"></div>
-    <button class="gate-btn" id="powerGo">开 机</button>
     <div class="gate-err" id="powerErr"></div>
+    <!-- 未验卡：卡密验证区 -->
+    <div id="lobbyCardBox">
+      <input class="gate-input" id="cardInput" placeholder="XXXX-XXXX-XXXX" maxlength="24" autocomplete="off" spellcheck="false" aria-label="卡密">
+      <button class="gate-btn" id="cardBindBtn">验证并绑定</button>
+      <div class="gate-err" id="cardErr"></div>
+      <a class="gate-link" href="https://new.jry0.com/shop/7FSR986O" target="_blank" rel="noopener">没有卡密？前往购买 →</a>
+    </div>
+    <!-- 已验卡：开机按钮 -->
+    <button class="gate-btn" id="powerGo">开 机</button>
     <div class="gate-mini">
       <button id="powerUnbind">解绑卡密</button>
       <button id="powerLogout">退出登录</button>
     </div>
+    <div class="gate-note">本机编号 <span id="cardDev"></span><br><span id="lobbySrv"></span> · 一卡一人 · 绑定本机 · 到期自动失效</div>
   </div>
 </div>
 
@@ -718,17 +715,30 @@ function setStage(stage){
   document.body.className = document.body.className.replace(/stage-\w+/g, '').trim();
   document.body.classList.add('stage-' + stage);
   $('#gateLogin').classList.toggle('show', stage === 'login');
-  $('#gateCard').classList.toggle('show', stage === 'card');
-  $('#gatePower').classList.toggle('show', stage === 'power');
-  if(stage === 'card'){
-    $('#cardAcct').innerHTML = '当前账号：<b>' + (S.account.type === 'qq' ? 'QQ ' : '手机 ') + maskNumber(S.account.number) + '</b>';
-    $('#cardDev').textContent = MY_DEV;
-    $('#cardInput').value = '';
-    $('#cardErr').classList.remove('show');
-    setTimeout(() => $('#cardInput').focus(), 300);
-  }
-  if(stage === 'power') renderPowerInfo();
+  $('#gatePower').classList.toggle('show', stage === 'card' || stage === 'power');
+  if(stage === 'card' || stage === 'power') renderLobby();
   if(stage !== 'desktop'){ S.powered = false; closeAllWindows(); }
+}
+/* 主界面（开机大厅）：未验卡显示卡密验证区并锁定电源键，已验卡显示卡密信息并解锁开机 */
+function renderLobby(){
+  const has = !!(S.card && S.card.code);
+  $('#cardAcct').innerHTML = '当前账号：<b>' + (S.account ? (S.account.type === 'qq' ? 'QQ ' : '手机 ') + maskNumber(S.account.number) : '未登录') + '</b>';
+  $('#cardDev').textContent = MY_DEV;
+  $('#lobbySrv').textContent = '线路 ' + (srv.sel || '自动分配中');
+  $('#lobbySub').textContent = has ? '卡密已验证，点击开机进入云桌面' : '验证卡密后，即可开机进入云桌面';
+  $('#lobbyLock').style.display = has ? 'none' : '';
+  $('#lobbyCardBox').style.display = has ? 'none' : '';
+  $('#powerInfo').style.display = has ? '' : 'none';
+  $('#powerGo').style.display = has ? '' : 'none';
+  $('#powerUnbind').style.display = has ? '' : 'none';
+  $('#powerBtn').disabled = !has;
+  $('#powerGo').disabled = !has;
+  $('#powerErr').classList.remove('show');
+  if(has){ renderPowerInfo(); }
+  else {
+    $('#cardInput').value = ''; $('#cardErr').classList.remove('show');
+    setTimeout(() => { if((S.stage === 'card' || S.stage === 'power') && !S.card) $('#cardInput').focus(); }, 300);
+  }
 }
 function closeAllWindows(){
   Object.keys(S.windows).forEach(id => { S.windows[id].el.remove(); delete S.windows[id]; });
@@ -768,8 +778,8 @@ function doLogin(){
   }).finally(() => { $('#loginBtn').disabled = false; $('#loginBtn').textContent = '登录并进入'; });
 }
 function afterLogin(){
+  setStage('power');
   if(S.card && S.card.code){ cardRestore(); }
-  else setStage('card');
 }
 $('#loginBtn').onclick = doLogin;
 $('#loginInput').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
@@ -779,7 +789,6 @@ function doLogout(){
   hideWall(); setStage('login');
   toast('已退出登录');
 }
-$('#cardLogout').onclick = doLogout;
 $('#powerLogout').onclick = doLogout;
 
 /* ================= 卡密 ================= */
@@ -801,7 +810,7 @@ function cardTierLabel(){
   if(!S.card) return '';
   const s = Number(S.card.secs) || 0;
   if(!s) return '永久卡 · 不限时长';
-  if(s < 60) return '测试卡 · ' + s + ' 秒';
+  if(s <= 60) return '测试卡 · ' + s + ' 秒';
   if(s >= 2592000) return '月卡 · 30 天';
   if(s >= 86400) return '天卡 · ' + Math.round(s / 86400) + ' 天';
   return (s / 3600) + ' 小时卡';
@@ -1436,6 +1445,7 @@ function renderConn(){
   } else {
     c.innerHTML = dot('warn') + (srv.sel ? '已选 <b>' + srv.sel + '</b> · 开机后连接' : '点击选择服务器');
   }
+  const ls = $('#lobbySrv'); if(ls) ls.textContent = '线路 ' + (srv.sel || '自动分配中');
 }
 function srvPoll(){
   srvFetch().then(() => {
@@ -1644,8 +1654,8 @@ if(S.account){
       setStage('login');
       return;
     }
+    setStage('power');
     if(S.card && S.card.code) cardRestore();
-    else setStage('card');
   });
 } else setStage('login');
 renderConn();
