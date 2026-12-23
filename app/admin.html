@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1167a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1168a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -802,6 +802,42 @@ label{color:#a9a6c9!important}
   .mob-upd-sep span{font-size:11.5px;color:var(--muted,#93a0b8)}
   #mUpdPush{background:linear-gradient(135deg,#12b8a0,#4fd0a8)!important;border:0!important;color:#fff!important;font-weight:800!important;box-shadow:0 12px 26px -14px rgba(18,184,160,.9)}
 </style>
+
+<style id="srvadmin-css">
+.sv-wrap{display:flex;flex-direction:column;gap:14px}
+.sv-stats{display:flex;gap:10px;flex-wrap:wrap}
+.sv-stat{flex:1 1 140px;padding:12px 14px;border-radius:14px;border:1px solid rgba(140,160,210,.22);background:rgba(255,255,255,.045)}
+.sv-stat b{display:block;font-size:20px;font-weight:800;color:#eaf0ff}
+.sv-stat span{font-size:11.5px;color:var(--muted,#93a0b8)}
+.sv-stat.ok b{color:#4fd0a8}.sv-stat.maint b{color:#f5b544}.sv-stat.full b{color:#ff7a5c}.sv-stat.closed b{color:#98a3bb}
+.sv-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sv-bar input{flex:1 1 200px;min-width:0;height:38px;border-radius:11px;border:1px solid rgba(140,160,210,.28);background:rgba(255,255,255,.05);color:#eaf0ff;padding:0 12px;font-size:13px}
+.sv-chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px}
+.sv-chip{flex:0 0 auto;border:1px solid rgba(140,160,210,.28);background:rgba(255,255,255,.04);color:#cfd8ea;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sv-chip.on{background:linear-gradient(135deg,#4c6dff,#8a6bff);color:#fff;border-color:transparent}
+.sv-chip i{font-style:normal;opacity:.75;margin-left:4px;font-size:11px}
+.sv-list{display:flex;flex-direction:column;gap:12px;max-height:60vh;overflow:auto;padding-right:4px}
+.sv-group{flex:0 0 auto;border:1px solid rgba(140,160,210,.2);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.03)}
+.sv-gh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:rgba(255,255,255,.05)}
+.sv-gh b{font-size:13.5px;color:#eaf0ff}
+.sv-gh small{font-size:11.5px;color:var(--muted,#93a0b8)}
+.sv-gh button{border:1px solid rgba(140,160,210,.3);background:rgba(255,255,255,.05);color:#cfd8ea;border-radius:9px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer}
+.sv-row{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid rgba(140,160,210,.12)}
+.sv-row b{width:86px;flex:0 0 auto;font-size:12.5px;color:#dce4f5;font-variant-numeric:tabular-nums}
+.sv-badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;min-width:46px;text-align:center}
+.sv-badge.ok{background:rgba(79,208,168,.16);color:#4fd0a8}
+.sv-badge.maint{background:rgba(245,181,68,.16);color:#f5b544}
+.sv-badge.full{background:rgba(255,122,92,.18);color:#ff7a5c}
+.sv-badge.closed{background:rgba(152,163,187,.2);color:#a9b4c9}
+.sv-acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.sv-acts button{border:1px solid rgba(140,160,210,.3);background:rgba(255,255,255,.05);color:#cfd8ea;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;transition:.15s}
+.sv-acts button:hover{background:rgba(255,255,255,.12)}
+.sv-acts button.on{background:linear-gradient(135deg,#4c6dff,#8a6bff);color:#fff;border-color:transparent}
+.sv-acts button.m.on{background:linear-gradient(135deg,#e0a12c,#f5c451);color:#22180a}
+.sv-acts button.f.on{background:linear-gradient(135deg,#e05430,#ff8a63);color:#fff}
+.sv-acts button.c.on{background:linear-gradient(135deg,#5b6478,#8a93a8);color:#fff}
+.sv-tip{font-size:11.5px;color:var(--muted,#93a0b8)}
+</style>
 </head>
 <body>
 
@@ -827,6 +863,7 @@ label{color:#a9a6c9!important}
   <button class="rail-item" type="button" data-secbtn="update"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10.4 12 14.4l4-4"/><path d="M4.6 17.4A3 3 0 0 0 7.4 20h9.2a3 3 0 0 0 2.8-2.6"/></svg><span>更新</span></button>
   <button class="rail-item" type="button" data-secbtn="records"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>记录</span></button>
   <button class="rail-item" type="button" data-secbtn="mobile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.6" width="10" height="18.8" rx="2.4"/><path d="M10.6 5.4h2.8"/><path d="M11 18.4h2"/></svg><span>手机端</span></button>
+  <button class="rail-item" type="button" data-secbtn="srv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.2" y="3.6" width="17.6" height="6.4" rx="2"/><rect x="3.2" y="13.6" width="17.6" height="6.4" rx="2"/><path d="M7 6.8h.01M7 16.8h.01"/></svg><span>服务器</span></button>
 </aside>
 
 
@@ -1136,6 +1173,27 @@ label{color:#a9a6c9!important}
     <span>数据来源：云端 submissions 表 + 本机缓存（xiaoxiu-tasks-v1），多设备自动同步</span>
     <span>跨设备迁移可用「导出 / 导入」</span>
   </footer>
+
+  <section data-sec="srv" class="board liquid" aria-labelledby="srvAT">
+    <div class="board-head">
+      <div>
+        <span class="board-kicker">服务器</span>
+        <h2 id="srvAT">服务器管理</h2>
+        <p class="board-sub">34 个省 · 每省 10 台，共 340 台。点「正常 / 维护 / 爆满 / 关闭」即时切换，前台 1 分钟内同步；维护、爆满、关闭的线路前台无法提交。</p>
+      </div>
+      <div class="sv-bar">
+        <button class="btn ghost" id="svReload" type="button">刷新</button>
+        <button class="btn" id="svAllOk" type="button">全部恢复正常</button>
+      </div>
+    </div>
+    <div class="sv-wrap">
+      <div class="sv-stats" id="svStats"></div>
+      <div class="sv-chips" id="svChips"></div>
+      <div class="sv-list" id="svList"></div>
+      <p class="sv-tip">前台逻辑：必须先选服务器才能提交；选到维护 / 爆满 / 关闭的线路会被拦下并提示更换。</p>
+    </div>
+  </section>
+
   <section data-sec="mobile" class="board liquid" aria-labelledby="mobTitle">
     <div class="notice-head">
       <h2 id="mobTitle">手机端管理</h2>
@@ -4457,5 +4515,149 @@ label{color:#a9a6c9!important}
 })();
 </script>
 
+
+<script id="srvadmin-js">
+(function(){
+  var PROVS = ["北京","天津","河北","山西","内蒙古","辽宁","吉林","黑龙江","上海","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","广西","海南","重庆","四川","贵州","云南","西藏","陕西","甘肃","青海","宁夏","新疆","台湾","香港","澳门"];
+  var ST = { ok:"正常", maint:"维护", full:"爆满", closed:"关闭" };
+  var API = "https://hqohhkfoonsczqrkrrxa.supabase.co/rest/v1/submissions";
+  var KEY = "sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu";
+  var all = {}, cur = "", busy = false, timer = null;
+
+  function defList(){
+    var o = {};
+    PROVS.forEach(function(p){ o[p] = []; for (var i = 1; i <= 10; i++) o[p].push({ id: p + "-" + (i < 10 ? "0" + i : i), st: "ok" }); });
+    return o;
+  }
+  function norm(raw){
+    var o = defList();
+    if (raw && typeof raw === "object"){
+      Object.keys(raw).forEach(function(p){
+        if (!o[p] || !Array.isArray(raw[p])) return;
+        raw[p].forEach(function(it, i){
+          if (!it) return;
+          var st = ST[it.st] ? it.st : "ok";
+          var id = it.id || o[p][i] && o[p][i].id;
+          if (!id) return;
+          var idx = o[p].findIndex(function(x){ return x.id === id; });
+          if (idx >= 0) o[p][idx].st = st;
+        });
+      });
+    }
+    return o;
+  }
+  function count(){
+    var c = { ok:0, maint:0, full:0, closed:0 };
+    PROVS.forEach(function(p){ (all[p] || []).forEach(function(x){ c[x.st] = (c[x.st] || 0) + 1; }); });
+    return c;
+  }
+  function read(){
+    return fetch(API + "?id=eq.SERVERS-1&select=data", { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(a){
+        var d = Array.isArray(a) && a.length ? (a[0].data || {}) : null;
+        all = norm(d && d.list);
+        paint();
+      })
+      .catch(function(){ all = norm(null); paint(); });
+  }
+  function save(){
+    if (busy) return;
+    busy = true;
+    var body = [{ id:"SERVERS-1", at:Date.now(), data:{ list: all, at: Date.now() } }];
+    fetch(API + "?on_conflict=id", {
+      method:"POST",
+      headers:{ apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type":"application/json", Prefer:"resolution=merge-duplicates" },
+      body: JSON.stringify(body)
+    }).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); })
+      .catch(function(e){ alert("保存失败：" + e.message); })
+      .then(function(){ busy = false; });
+  }
+  function setSt(p, id, st){
+    var arr = all[p] || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) arr[i].st = st;
+    paint(); save();
+  }
+
+  function paint(){
+    var box = document.getElementById("svStats");
+    if (box){
+      var c = count();
+      box.innerHTML = ['ok','maint','full','closed'].map(function(k){
+        return '<div class="sv-stat ' + k + '"><b>' + (c[k] || 0) + '</b><span>' + ST[k] + '线路</span></div>';
+      }).join('') + '<div class="sv-stat"><b>' + (PROVS.length * 10) + '</b><span>服务器总数</span></div>';
+    }
+    var chips = document.getElementById("svChips");
+    if (chips){
+      chips.innerHTML = "";
+      var mk = function(label, val, extra){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "sv-chip" + (cur === val ? " on" : "");
+        b.innerHTML = label + (extra || "");
+        b.addEventListener("click", function(){ cur = val; paint(); });
+        chips.appendChild(b);
+      };
+      mk("全部省份", "");
+      PROVS.forEach(function(p){
+        var ok = (all[p] || []).filter(function(x){ return x.st === "ok"; }).length;
+        mk(p, p, "<i>" + ok + "/10</i>");
+      });
+    }
+    var list = document.getElementById("svList");
+    if (!list) return;
+    list.innerHTML = "";
+    (cur ? [cur] : PROVS).forEach(function(p){
+      var g = document.createElement("div"); g.className = "sv-group";
+      var ok = (all[p] || []).filter(function(x){ return x.st === "ok"; }).length;
+      var head = document.createElement("div"); head.className = "sv-gh";
+      head.innerHTML = '<div><b>' + p + '</b> <small>' + ok + '/10 正常</small></div>';
+      var allOk = document.createElement("button");
+      allOk.type = "button"; allOk.textContent = "本省全部恢复";
+      allOk.addEventListener("click", function(){
+        (all[p] || []).forEach(function(x){ x.st = "ok"; });
+        paint(); save();
+      });
+      head.appendChild(allOk);
+      g.appendChild(head);
+      (all[p] || []).forEach(function(it){
+        var row = document.createElement("div"); row.className = "sv-row";
+        row.innerHTML = '<b>' + it.id + '</b><span class="sv-badge ' + it.st + '">' + ST[it.st] + '</span>';
+        var acts = document.createElement("div"); acts.className = "sv-acts";
+        [["ok","正常",""],["maint","维护","m"],["full","爆满","f"],["closed","关闭","c"]].forEach(function(t){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = t[2] + (it.st === t[0] ? " on" : "");
+          b.textContent = t[1];
+          b.addEventListener("click", function(){ setSt(p, it.id, t[0]); });
+          acts.appendChild(b);
+        });
+        row.appendChild(acts);
+        g.appendChild(row);
+      });
+      list.appendChild(g);
+    });
+  }
+
+  function boot(){
+    var railBtn = document.querySelector('[data-secbtn="srv"]');
+    if (!railBtn) return;
+    read();
+    var rl = document.getElementById("svReload");
+    if (rl) rl.addEventListener("click", read);
+    var ao = document.getElementById("svAllOk");
+    if (ao) ao.addEventListener("click", function(){
+      if (!confirm("把 340 台服务器全部恢复为「正常」？")) return;
+      PROVS.forEach(function(p){ (all[p] || []).forEach(function(x){ x.st = "ok"; }); });
+      paint(); save();
+    });
+    /* 每分钟拉一次，跟别的后台操作保持同步 */
+    if (timer) clearInterval(timer);
+    timer = setInterval(function(){ if (!busy && document.visibilityState !== 'hidden') read(); }, 60000);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
 </body>
 </html>
