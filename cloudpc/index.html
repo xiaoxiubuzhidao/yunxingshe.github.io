@@ -746,7 +746,7 @@ function doLogin(){
   if(loginType === 'qq' && !/^[1-9]\d{4,10}$/.test(v)){ loginFail('请输入有效的 QQ 号（5–11 位数字）'); return; }
   if(loginType === 'phone' && !/^1\d{10}$/.test(v)){ loginFail('请输入有效的 11 位手机号'); return; }
   $('#loginBtn').disabled = true; $('#loginBtn').textContent = '正在登录…';
-  const rid = 'CUSER-' + loginType + '-' + v;
+  const rid = 'SERVERS-CPC-USER-' + loginType + '-' + v;
   sbGet(rid).then(row => {
     const old = (row && row.data) || {};
     if(old.banned){
@@ -814,7 +814,7 @@ function bindCard(){
   if(!S.account){ cardFail('请先登录'); setStage('login'); return; }
   $('#cardBindBtn').disabled = true; $('#cardBindBtn').textContent = '正在云端校验…';
   const done = () => { $('#cardBindBtn').disabled = false; $('#cardBindBtn').textContent = '验证并绑定'; };
-  sbGet('CCARD-' + code).then(row => {
+  sbGet('SERVERS-CPC-CARD-' + code).then(row => {
     if(!row || !row.data || row.data.kind !== 'ccard'){ cardFail('卡密无效，请检查后重试'); done(); return; }
     const d = row.data;
     if(d.void){ cardFail('该卡密已被管理员作废'); done(); return; }
@@ -828,7 +828,7 @@ function bindCard(){
     if(secs > 0 && d.owner === me && d.exp && d.exp <= Date.now()){ cardFail('该卡密已到期作废'); done(); return; }
     const exp = secs > 0 ? Date.now() + leftSec * 1000 : 0;
     const nd = Object.assign({}, d, { owner: me, dev: MY_DEV, exp: exp, leftSec: secs > 0 ? leftSec : 0, status: 'used', boundAt: Date.now(), frozen: false, frozenMs: 0 });
-    sbUpsert('CCARD-' + code, nd).then(ok => {
+    sbUpsert('SERVERS-CPC-CARD-' + code, nd).then(ok => {
       if(!ok){ cardFail('网络异常，卡密未能登记，请稍后重试'); done(); return; }
       S.card = { code: code, secs: secs, exp: exp, frozen: false, frozenMs: 0, owner: me };
       writeJSON('xxc-card', S.card);
@@ -844,7 +844,7 @@ $('#cardInput').addEventListener('keydown', e => { if(e.key === 'Enter') bindCar
 
 /* 启动时恢复已绑卡：以云端为准 */
 function cardRestore(){
-  sbGet('CCARD-' + S.card.code).then(row => {
+  sbGet('SERVERS-CPC-CARD-' + S.card.code).then(row => {
     if(!row || !row.data){ S.card = null; writeJSON('xxc-card', null); setStage('card'); toast('卡密已被管理员删除，请重新验证'); return; }
     const d = row.data;
     const me = accountKey();
@@ -868,11 +868,11 @@ function unbindCard(){
   const leftSec = Math.floor(cardRemainMs() / 1000);
   const penalty = !c.secs ? 0 : (c.secs === 18000 ? 7200 : (c.secs < 60 ? 0 : 1800));
   const after = c.secs ? Math.max(0, leftSec - penalty) : 0;
-  sbGet('CCARD-' + c.code).then(row => {
+  sbGet('SERVERS-CPC-CARD-' + c.code).then(row => {
     const d = (row && row.data) || {};
     const frozenNow = !!d.banned;
     const realAfter = frozenNow ? Math.max(0, Math.floor((Number(d.frozenMs) || leftSec * 1000) / 1000)) : after;
-    sbUpsert('CCARD-' + c.code, Object.assign({}, d, { dev: '', exp: 0, leftSec: realAfter, frozen: false, frozenMs: 0, unboundAt: Date.now() }));
+    sbUpsert('SERVERS-CPC-CARD-' + c.code, Object.assign({}, d, { dev: '', exp: 0, leftSec: realAfter, frozen: false, frozenMs: 0, unboundAt: Date.now() }));
   });
   S.card = null; writeJSON('xxc-card', null); S.cardBanned = false;
   setStage('card');
@@ -883,9 +883,9 @@ $('#powerUnbind').onclick = unbindCard;
 function burnCard(notify){
   if(!S.card) return;
   const code = S.card.code;
-  sbGet('CCARD-' + code).then(row => {
+  sbGet('SERVERS-CPC-CARD-' + code).then(row => {
     const d = (row && row.data) || {};
-    sbUpsert('CCARD-' + code, Object.assign({}, d, { leftSec: 0, exp: 0, status: 'used', burnedAt: Date.now() }));
+    sbUpsert('SERVERS-CPC-CARD-' + code, Object.assign({}, d, { leftSec: 0, exp: 0, status: 'used', burnedAt: Date.now() }));
   });
   S.card = null; writeJSON('xxc-card', null);
   setStage('card');
@@ -895,7 +895,7 @@ function burnCard(notify){
 /* 卡密云轮询：封禁冻结 / 解封恢复 / 作废 / 解绑 / 到期 */
 function cardPoll(){
   if(!S.card || !S.card.code) return;
-  sbGet('CCARD-' + S.card.code).then(row => {
+  sbGet('SERVERS-CPC-CARD-' + S.card.code).then(row => {
     if(!S.card) return;
     if(!row || !row.data){ S.card = null; writeJSON('xxc-card', null); setStage('card'); toast('卡密已被管理员删除'); return; }
     const d = row.data;
@@ -908,7 +908,7 @@ function cardPoll(){
       S.cardBanned = true;
       S.card.frozen = true; S.card.frozenMs = isFinite(left) ? left : 0; S.card.exp = 0;
       writeJSON('xxc-card', S.card);
-      sbUpsert('CCARD-' + S.card.code, Object.assign({}, d, { frozen: true, frozenMs: S.card.frozenMs, exp: 0 }));
+      sbUpsert('SERVERS-CPC-CARD-' + S.card.code, Object.assign({}, d, { frozen: true, frozenMs: S.card.frozenMs, exp: 0 }));
       showWall('卡密已被封禁', '卡密 ' + S.card.code + ' 已被管理员封禁，剩余时间已冻结。解封后自动恢复计时，或解绑更换卡密（封禁中解绑不扣时间）。', '解绑换卡', () => { hideWall(); unbindCard(); });
       renderTime();
       return;
@@ -920,7 +920,7 @@ function cardPoll(){
       S.card.frozen = false; S.card.frozenMs = 0;
       S.card.exp = S.card.secs ? Date.now() + left : 0;
       writeJSON('xxc-card', S.card);
-      sbUpsert('CCARD-' + S.card.code, Object.assign({}, d, { banned: false, frozen: false, frozenMs: 0, exp: S.card.exp }));
+      sbUpsert('SERVERS-CPC-CARD-' + S.card.code, Object.assign({}, d, { banned: false, frozen: false, frozenMs: 0, exp: S.card.exp }));
       hideWall();
       toast('卡密已解封 · 继续计时，剩余 ' + fmtClock(left));
       renderTime();
@@ -950,7 +950,7 @@ function powerOn(){
   $('#powerErr').classList.remove('show');
   $('#powerGo').disabled = true;
   // 开机前强制刷新线路与卡密状态
-  Promise.all([srvFetch(), sbGet('CCARD-' + S.card.code)]).then(res => {
+  Promise.all([srvFetch(), sbGet('SERVERS-CPC-CARD-' + S.card.code)]).then(res => {
     const row = res[1];
     if(row && row.data && (row.data.banned || row.data.void)){
       $('#powerGo').disabled = false;
@@ -1525,14 +1525,14 @@ $('#conn').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === 
 
 /* ================= 公告 / 站点开关 / 账号封禁 ================= */
 function configPoll(){
-  sbGet('CLOUDPC-CONFIG').then(row => {
+  sbGet('SERVERS-CPC-CONFIG').then(row => {
     const d = (row && row.data) || {};
     S.config = d;
     if(d.open === false){
       showWall('暂停服务', d.closedMsg || '站点正在维护，请稍后再来。');
     } else if($('#wallTitle').textContent === '暂停服务') hideWall();
   });
-  sbGet('CLOUDPC-NOTICE').then(row => {
+  sbGet('SERVERS-CPC-NOTICE').then(row => {
     const d = (row && row.data) || {};
     S.notice = d;
     if(d.active && d.title){
@@ -1545,7 +1545,7 @@ function configPoll(){
     } else $('#noticeCard').classList.remove('show');
   });
   if(S.account){
-    sbGet('CUSER-' + S.account.type + '-' + S.account.number).then(row => {
+    sbGet('SERVERS-CPC-USER-' + S.account.type + '-' + S.account.number).then(row => {
       const d = (row && row.data) || {};
       if(d.banned && !S.accountBanned){
         S.accountBanned = true;
@@ -1563,7 +1563,7 @@ $('#noticeX').onclick = () => { S.noticeDismissed = Number((S.notice && S.notice
 /* ================= 在线心跳 / 手机更新 ================= */
 function heartbeat(){
   if(!S.account) return;
-  const rid = 'CUSER-' + S.account.type + '-' + S.account.number;
+  const rid = 'SERVERS-CPC-USER-' + S.account.type + '-' + S.account.number;
   sbGet(rid).then(row => {
     const d = (row && row.data) || {};
     if(d.banned) return;
@@ -1572,7 +1572,7 @@ function heartbeat(){
 }
 function mobileUpdateCheck(){
   if(!/XiaoXiuCloudApp/.test(navigator.userAgent)) return;
-  sbGet('CLOUDPC-UPDATE-MOBILE').then(row => {
+  sbGet('SERVERS-CPC-MOBILE').then(row => {
     const d = (row && row.data) || {};
     if(d.ver && d.ver !== APP_VER && d.url){
       toast('发现新版本 ' + d.ver + '：' + (d.note || '') + '，正在下载更新…');
@@ -1637,7 +1637,7 @@ configPoll();
 mobileUpdateCheck();
 if(S.account){
   $('#avatar').textContent = S.account.number.slice(-2);
-  sbGet('CUSER-' + S.account.type + '-' + S.account.number).then(row => {
+  sbGet('SERVERS-CPC-USER-' + S.account.type + '-' + S.account.number).then(row => {
     if(row && row.data && row.data.banned){
       S.accountBanned = true;
       showWall('账号已被封禁', '你的账号已被管理员封禁，如有疑问请联系客服申诉。', '退出登录', doLogout);
