@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>小修云电脑 · 管理后台</title>
+<style>
+:root{
+  --bg1:#dbeafe;--bg2:#ede9fe;--bg3:#e0f2fe;
+  --glass:rgba(255,255,255,.6);--glass-strong:rgba(255,255,255,.78);
+  --glass-border:rgba(255,255,255,.9);
+  --shadow:0 12px 40px rgba(30,64,175,.14), inset 0 1px 0 rgba(255,255,255,.9);
+  --text:#1e3a5f;--sub:#5b7391;--faint:#8ba3bd;
+  --accent:#3b82f6;--grad:linear-gradient(135deg,#60a5fa,#3b82f6 55%,#2563eb);
+  --ok:#10b981;--warn:#f59e0b;--danger:#ef4444;
+  --track:rgba(30,64,175,.1);--hover:rgba(255,255,255,.7);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:var(--text);
+  background:linear-gradient(160deg,var(--bg1),var(--bg2) 50%,var(--bg3));overflow:hidden;
+}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;filter:blur(40px);
+  background:radial-gradient(42% 55% at 22% 30%,rgba(96,165,250,.35),transparent 70%),
+  radial-gradient(38% 48% at 75% 22%,rgba(167,139,250,.3),transparent 70%),
+  radial-gradient(45% 55% at 60% 78%,rgba(34,211,238,.25),transparent 70%);}
+button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer}
+input,select,textarea{font-family:inherit;color:var(--text)}
+.glass{background:var(--glass);backdrop-filter:blur(26px) saturate(1.5);border:1px solid var(--glass-border);box-shadow:var(--shadow)}
+/* 登录 */
+#gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center}
+#gate .card{width:360px;border-radius:26px;padding:32px 28px;text-align:center}
+#gate .logo{width:60px;height:60px;border-radius:18px;background:var(--grad);margin:0 auto 14px;display:grid;place-items:center;font-size:28px;color:#fff;box-shadow:0 10px 26px rgba(59,130,246,.45)}
+#gate h1{font-size:19px;margin-bottom:4px}
+#gate .sub{font-size:12px;color:var(--sub);margin-bottom:20px}
+#gate input{width:100%;border:1.5px solid var(--glass-border);background:var(--hover);border-radius:13px;padding:12px 15px;font-size:14px;text-align:center;margin-bottom:12px}
+#gate .err{font-size:12px;color:var(--danger);min-height:18px;margin-bottom:6px}
+.btn{padding:10px 20px;border-radius:999px;background:var(--grad);color:#fff;font-size:13px;font-weight:600;box-shadow:0 6px 16px rgba(59,130,246,.35);transition:transform .25s var(--spring)}
+.btn:active{transform:scale(.94)}
+.btn.full{width:100%;padding:12px 0;font-size:14px}
+.btn.ghost{background:var(--hover);border:1px solid var(--glass-border);color:var(--sub);box-shadow:none}
+.btn.red{background:linear-gradient(135deg,#f87171,#ef4444);box-shadow:0 6px 16px rgba(239,68,68,.3)}
+.btn.green{background:linear-gradient(135deg,#34d399,#10b981);box-shadow:0 6px 16px rgba(16,185,129,.3)}
+.btn.sm{padding:5px 12px;font-size:11.5px}
+/* 布局 */
+#app{display:none;height:100%;padding:16px;gap:14px}
+#app.show{display:flex}
+#side{width:190px;flex:none;border-radius:22px;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+#side .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;padding:4px 10px 16px}
+#side .brand .logo{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:14px}
+.nav{padding:10px 14px;border-radius:13px;font-size:13.5px;text-align:left;transition:.2s;display:flex;align-items:center;gap:9px}
+.nav:hover{background:var(--hover)}
+.nav.on{background:var(--grad);color:#fff;font-weight:600;box-shadow:0 6px 16px rgba(59,130,246,.3)}
+#side .foot{margin-top:auto;font-size:11px;color:var(--faint);padding:10px;line-height:1.7}
+#main{flex:1;border-radius:22px;padding:22px;overflow:auto;min-width:0}
+#main::-webkit-scrollbar{width:7px}
+#main::-webkit-scrollbar-thumb{background:var(--track);border-radius:4px}
+.page{display:none}
+.page.on{display:block}
+.page h2{font-size:17px;margin-bottom:4px}
+.page .desc{font-size:12px;color:var(--sub);margin-bottom:18px}
+/* 概览 */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{border-radius:18px;padding:16px;background:var(--hover);border:1px solid var(--glass-border)}
+.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums;margin-bottom:2px}
+.stat span{font-size:12px;color:var(--sub)}
+.stat.blue b{color:var(--accent)}.stat.green b{color:var(--ok)}.stat.red b{color:var(--danger)}.stat.amber b{color:var(--warn)}
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;padding:9px 10px;color:var(--sub);font-weight:600;border-bottom:1.5px solid var(--track);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--track);vertical-align:middle}
+tr:hover td{background:var(--hover)}
+.tag{font-size:10.5px;padding:3px 10px;border-radius:999px;font-weight:600;white-space:nowrap}
+.tag.ok{background:rgba(16,185,129,.15);color:#059669}
+.tag.new{background:rgba(59,130,246,.14);color:#2563eb}
+.tag.used{background:rgba(245,158,11,.16);color:#d97706}
+.tag.dead{background:var(--track);color:var(--faint)}
+.tag.ban{background:rgba(239,68,68,.14);color:#dc2626}
+.ops{display:flex;gap:6px;flex-wrap:wrap}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+/* 表单 */
+.form-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.form-row label{font-size:12.5px;color:var(--sub)}
+.inp{border:1.5px solid var(--glass-border);background:var(--hover);border-radius:11px;padding:9px 13px;font-size:13px}
+.inp:focus{outline:2px solid var(--accent);outline-offset:1px}
+select.inp{appearance:auto}
+textarea.inp{width:100%;min-height:90px;resize:vertical;line-height:1.6}
+.panel{border-radius:18px;padding:16px;background:var(--hover);border:1px solid var(--glass-border);margin-bottom:16px}
+.panel h3{font-size:13.5px;margin-bottom:12px}
+/* 服务器编辑 */
+.srv-provs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.srv-prov{padding:6px 13px;border-radius:999px;font-size:12px;background:var(--hover);border:1px solid var(--glass-border);transition:.2s}
+.srv-prov.on{background:var(--grad);color:#fff;font-weight:600}
+.srv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+.srv-cell{border-radius:13px;padding:10px 12px;background:var(--glass-strong);border:1.5px solid var(--glass-border);text-align:left;transition:transform .2s var(--spring)}
+.srv-cell:hover{transform:translateY(-2px)}
+.srv-cell b{display:block;font-size:12.5px;margin-bottom:5px}
+.srv-cell.dirty{border-color:var(--warn);border-style:dashed}
+.switch{width:46px;height:26px;border-radius:999px;background:var(--track);position:relative;transition:.3s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:.3s var(--spring)}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:23px}
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:200;padding:10px 22px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.3s var(--spring);max-width:80vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{font-size:12.5px;color:var(--faint);padding:24px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="card glass">
+    <div class="logo">🛠️</div>
+    <h1>小修云电脑 · 管理后台 <span id="admVer" style="font-size:11px;font-weight:500;opacity:.55"></span></h1>
+    <div class="sub">卡密 / 用户 / 服务器 / 公告 / 站点 / 手机更新</div>
+    <input type="password" id="passInput" placeholder="管理员密码" aria-label="管理员密码">
+    <div class="err" id="passErr"></div>
+    <button class="btn full" id="passBtn">进入后台</button>
+    <div style="font-size:11px;color:var(--faint);margin-top:14px">初始密码 xiaoxiu2026 · 进入后可在「站点」页修改</div>
+  </div>
+</div>
+
+<div id="app">
+  <nav id="side" class="glass">
+    <div class="brand"><div class="logo">☁️</div>云电脑后台</div>
+    <button class="nav on" data-p="dash">📊 概览</button>
+    <button class="nav" data-p="cards">🔑 卡密管理</button>
+    <button class="nav" data-p="users">👥 用户管理</button>
+    <button class="nav" data-p="servers">📡 服务器</button>
+    <button class="nav" data-p="notice">📢 公告</button>
+    <button class="nav" data-p="site">⚙️ 站点</button>
+    <button class="nav" data-p="mobile">📱 手机更新</button>
+    <div class="foot">小修科技 × 宣夜电竞<br>管理后台 v1.0.0<br>数据实时同步云端</div>
+  </nav>
+  <main id="main" class="glass">
+    <!-- 概览 -->
+    <section class="page on" id="p-dash">
+      <h2>概览</h2>
+      <div class="desc">云端实时数据 · 每 15 秒自动刷新 <button class="btn sm ghost" id="dashRefresh">↻ 刷新</button></div>
+      <div class="stats" id="dashStats"></div>
+      <div class="panel"><h3>最近动态</h3><div id="dashLog" style="font-size:12.5px;line-height:2;color:var(--sub)">加载中…</div></div>
+    </section>
+    <!-- 卡密 -->
+    <section class="page" id="p-cards">
+      <h2>卡密管理</h2>
+      <div class="desc">独立云电脑卡池 · 一卡一人绑定本机 · 生成后立即生效</div>
+      <div class="panel">
+        <h3>生成卡密</h3>
+        <div class="form-row">
+          <label>档位</label>
+          <select class="inp" id="genTier">
+            <option value="60">测试卡 · 60秒</option>
+            <option value="3600" selected>1小时卡</option>
+            <option value="7200">2小时卡</option>
+            <option value="10800">3小时卡</option>
+            <option value="14400">4小时卡</option>
+            <option value="18000">5小时卡</option>
+            <option value="86400">天卡 · 24小时</option>
+            <option value="2592000">月卡 · 30天</option>
+            <option value="0">永久卡</option>
+            <option value="custom">自定义秒数</option>
+          </select>
+          <input class="inp" id="genCustom" type="number" min="1" placeholder="自定义秒数" style="width:120px;display:none">
+          <label>数量</label>
+          <input class="inp" id="genCount" type="number" min="1" max="50" value="1" style="width:70px">
+          <label>备注</label>
+          <input class="inp" id="genNote" placeholder="选填" style="width:140px">
+          <button class="btn" id="genBtn">生成</button>
+        </div>
+        <div id="genResult" class="mono" style="font-size:12px;line-height:1.9;color:var(--sub)"></div>
+      </div>
+      <div class="form-row">
+        <input class="inp" id="cardSearch" placeholder="搜索卡密 / 账号 / 设备号" style="flex:1;min-width:200px">
+        <select class="inp" id="cardFilter">
+          <option value="">全部状态</option><option value="new">未使用</option><option value="used">已绑定</option>
+          <option value="dead">已用尽</option><option value="ban">已封禁</option><option value="void">已作废</option>
+        </select>
+        <button class="btn sm ghost" id="cardsRefresh">↻ 刷新</button>
+      </div>
+      <div style="overflow:auto"><table>
+        <thead><tr><th>卡密</th><th>档位</th><th>状态</th><th>归属账号</th><th>绑定设备</th><th>剩余</th><th>操作</th></tr></thead>
+        <tbody id="cardsBody"></tbody>
+      </table></div>
+    </section>
+    <!-- 用户 -->
+    <section class="page" id="p-users">
+      <h2>用户管理</h2>
+      <div class="desc">登录即登记 · 在线 = 最近 2 分钟有心跳 · 封禁即时生效</div>
+      <div class="form-row">
+        <input class="inp" id="userSearch" placeholder="搜索账号 / 设备号" style="flex:1;min-width:200px">
+        <button class="btn sm ghost" id="usersRefresh">↻ 刷新</button>
+      </div>
+      <div style="overflow:auto"><table>
+        <thead><tr><th>账号</th><th>类型</th><th>状态</th><th>在线</th><th>最近活跃</th><th>设备</th><th>线路</th><th>操作</th></tr></thead>
+        <tbody id="usersBody"></tbody>
+      </table></div>
+    </section>
+    <!-- 服务器 -->
+    <section class="page" id="p-servers">
+      <h2>服务器状态</h2>
+      <div class="desc">与前台共用 SITE-SRV1 · 点击服务器循环切换：正常 → 维护 → 爆满 → 关闭 · 改完点保存</div>
+      <div class="form-row">
+        <button class="btn sm ghost" id="srvAllOk">本省全部正常</button>
+        <button class="btn sm ghost" id="srvAllMaint">本省全部维护</button>
+        <button class="btn" id="srvSave">💾 保存到云端</button>
+        <button class="btn sm ghost" id="srvReload">↻ 重新读取</button>
+        <span id="srvDirty" style="font-size:12px;color:var(--warn)"></span>
+      </div>
+      <div class="srv-provs" id="srvProvs"></div>
+      <div class="srv-grid" id="srvGrid"></div>
+    </section>
+    <!-- 公告 -->
+    <section class="page" id="p-notice">
+      <h2>公告发布</h2>
+      <div class="desc">发布后前台左下角弹出公告浮窗 · 10 秒内送达</div>
+      <div class="panel">
+        <div class="form-row"><label>标题</label><input class="inp" id="ntTitle" maxlength="40" style="flex:1" placeholder="例如：今晚线路维护通知"></div>
+        <div class="form-row" style="align-items:flex-start"><label style="padding-top:9px">内容</label><textarea class="inp" id="ntBody" maxlength="600" placeholder="公告正文…"></textarea></div>
+        <div class="form-row">
+          <button class="btn" id="ntPublish">📢 发布公告</button>
+          <button class="btn ghost" id="ntStop">停止展示</button>
+          <span id="ntState" style="font-size:12px;color:var(--sub)"></span>
+        </div>
+      </div>
+    </section>
+    <!-- 站点 -->
+    <section class="page" id="p-site">
+      <h2>站点设置</h2>
+      <div class="desc">站点开关即时生效 · 关闭后前台显示暂停服务拦截墙</div>
+      <div class="panel">
+        <div class="form-row"><label style="min-width:90px">站点开放</label><button class="switch" id="siteOpen" role="switch"></button><span id="siteOpenTxt" style="font-size:12.5px;color:var(--sub)"></span></div>
+        <div class="form-row" style="align-items:flex-start"><label style="padding-top:9px;min-width:90px">关闭提示语</label><textarea class="inp" id="siteMsg" maxlength="200" placeholder="站点正在维护，请稍后再来。"></textarea></div>
+        <div class="form-row"><button class="btn" id="siteSave">保存站点设置</button></div>
+      </div>
+      <div class="panel">
+        <h3>修改管理员密码</h3>
+        <div class="form-row">
+          <input class="inp" type="password" id="npOld" placeholder="当前密码" style="width:150px">
+          <input class="inp" type="password" id="npNew" placeholder="新密码（≥6位）" style="width:150px">
+          <button class="btn ghost" id="npBtn">修改密码</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--faint)">密码保存在本机，仅保护本后台入口</div>
+      </div>
+    </section>
+    <!-- 手机更新 -->
+    <section class="page" id="p-mobile">
+      <h2>手机端更新</h2>
+      <div class="desc">独立更新通道 · APK 启动时检测 · 不与电脑端一起推送</div>
+      <div class="panel">
+        <div class="form-row"><label>版本号</label><input class="inp" id="mbVer" placeholder="例如 1.0.1" style="width:130px"></div>
+        <div class="form-row"><label>APK 下载地址</label><input class="inp" id="mbUrl" placeholder="https://…/小修云电脑.apk" style="flex:1;min-width:260px"></div>
+        <div class="form-row"><label>更新说明</label><input class="inp" id="mbNote" placeholder="本次更新内容" style="flex:1;min-width:260px"></div>
+        <div class="form-row"><button class="btn" id="mbPush">📱 推送更新</button><span id="mbState" style="font-size:12px;color:var(--sub)"></span></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="glass"></div>
+
+<script>
+var ADMIN_VER='1.0.3';
+(function(){var el=document.getElementById('admVer');if(el)el.textContent='v'+ADMIN_VER;})();
+/* ================= 云端 ================= */
+const SB='https://hqohhkfoonsczqrkrrxa.supabase.co';
+const KEY='sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
+function sbFetch(path,opt){return fetch(SB+path+(path.indexOf('?')>=0?'&':'?')+'apikey='+encodeURIComponent(KEY),Object.assign({cache:'no-store'},opt||{}));}
+function sbGet(id){return sbFetch('/rest/v1/submissions?id=eq.'+encodeURIComponent(id)+'&select=id,at,data').then(r=>r.ok?r.json():[]).then(a=>(a&&a[0])||null).catch(()=>null);}
+function sbLike(prefix,limit){return sbFetch('/rest/v1/submissions?id=like.'+encodeURIComponent(prefix+'*')+'&select=id,at,data&order=at.desc&limit='+(limit||1000)).then(r=>r.ok?r.json():[]).catch(()=>[]);}
+function sbUpsert(id,data){
+  return sbFetch('/rest/v1/submissions',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY,'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:id,at:Date.now(),data:data})}).then(r=>r.ok).catch(()=>false);
+}
+function sbDelete(id){return sbFetch('/rest/v1/submissions?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}}).then(r=>r.ok).catch(()=>false);}
+/* 保存后回读核对 */
+function saveVerify(id,data,msg){
+  return sbUpsert(id,data).then(ok=>{
+    if(!ok){toast('❌ 保存失败：云端写入未成功，请重试');return false;}
+    return sbGet(id).then(row=>{
+      const d=(row&&row.data)||{};
+      const good=Object.keys(data).every(k=>JSON.stringify(d[k])===JSON.stringify(data[k]));
+      toast(good?('✅ '+msg+' · 已回读核对'):('⚠️ '+msg+' · 但回读不一致，请刷新确认'));
+      return good;
+    });
+  });
+}
+const $=s=>document.querySelector(s);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3000);}
+function p2(n){return (n<10?'0':'')+n;}
+function fmtTime(ts){if(!ts)return '—';const d=new Date(Number(ts));return (d.getMonth()+1)+'-'+d.getDate()+' '+p2(d.getHours())+':'+p2(d.getMinutes());}
+function fmtLeft(ms){const t=Math.floor(Math.max(0,ms)/1000);const d=Math.floor(t/86400);const s=p2(Math.floor(t%86400/3600))+':'+p2(Math.floor(t%3600)/60)+':'+p2(t%60);return d>0?d+'天 '+s:s;}
+function tierName(secs){secs=Number(secs)||0;if(!secs)return '永久卡';if(secs<60)return '测试'+secs+'秒';if(secs>=2592000)return '月卡';if(secs>=86400)return '天卡';return (secs/3600)+'小时卡';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ================= 登录 ================= */
+const PASS_KEY='xxc-admin-pass';
+function curPass(){return localStorage.getItem(PASS_KEY)||'xiaoxiu2026';}
+function enter(){
+  if($('#passInput').value!==curPass()){$('#passErr').textContent='密码不正确';return;}
+  $('#gate').style.display='none';$('#app').classList.add('show');
+  loadDash();loadCards();loadUsers();loadSrv();loadNotice();loadSite();loadMobile();
+}
+$('#passBtn').onclick=enter;
+$('#passInput').addEventListener('keydown',e=>{if(e.key==='Enter')enter();});
+$('#npBtn').onclick=()=>{
+  if($('#npOld').value!==curPass()){toast('当前密码不正确');return;}
+  if($('#npNew').value.length<6){toast('新密码至少 6 位');return;}
+  localStorage.setItem(PASS_KEY,$('#npNew').value);
+  $('#npOld').value='';$('#npNew').value='';toast('✅ 管理员密码已修改');
+};
+
+/* ================= 导航 ================= */
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  $('#p-'+b.dataset.p).classList.add('on');
+  if(b.dataset.p==='dash')loadDash();
+  if(b.dataset.p==='cards')loadCards();
+  if(b.dataset.p==='users')loadUsers();
+});
+
+/* ================= 数据缓存 ================= */
+let CARDS=[],USERS=[];
+function cardStatus(d){
+  if(d.void)return 'void';
+  if(d.banned)return 'ban';
+  if(Number(d.secs)>0&&Number(d.leftSec)<=0&&d.owner)return 'dead';
+  if(d.owner)return 'used';
+  return 'new';
+}
+const ST_TXT={new:['未使用','new'],used:['已绑定','used'],dead:['已用尽','dead'],ban:['已封禁','ban'],void:['已作废','void']};
+function cardLeft(d){
+  if(!Number(d.secs))return d.owner?'永久':'—';
+  if(d.banned||d.frozen)return '冻结 '+fmtLeft(Number(d.frozenMs)||0);
+  if(d.dev&&d.exp)return fmtLeft(Number(d.exp)-Date.now());
+  return fmtLeft((Number(d.leftSec)||0)*1000)+'(未开机)';
+}
+
+/* ================= 概览 ================= */
+function loadDash(){
+  Promise.all([sbLike('SERVERS-CPC-CARD-',2000),sbLike('SERVERS-CPC-USER-',2000),sbGet('SITE-SRV1')]).then(res=>{
+    CARDS=res[0].filter(r=>r.data&&r.data.kind==='ccard');
+    USERS=res[1].filter(r=>r.data&&r.data.kind==='cuser');
+    const srvD=(res[2]&&res[2].data)||{};
+    let total=0,ok=0;
+    Object.values(srvD.list||{}).forEach(arr=>arr.forEach(s=>{total++;if(s.st==='ok')ok++;}));
+    const now=Date.now();
+    const online=USERS.filter(r=>now-Number(r.data.lastSeen||0)<120000).length;
+    const used=CARDS.filter(r=>cardStatus(r.data)==='used').length;
+    const fresh=CARDS.filter(r=>cardStatus(r.data)==='new').length;
+    const banned=CARDS.filter(r=>cardStatus(r.data)==='ban').length;
+    const bannedU=USERS.filter(r=>r.data.banned).length;
+    $('#dashStats').innerHTML=
+      '<div class="stat blue"><b>'+CARDS.length+'</b><span>卡密总数</span></div>'+
+      '<div class="stat green"><b>'+fresh+'</b><span>未使用</span></div>'+
+      '<div class="stat amber"><b>'+used+'</b><span>使用中</span></div>'+
+      '<div class="stat red"><b>'+banned+'</b><span>封禁卡密</span></div>'+
+      '<div class="stat blue"><b>'+USERS.length+'</b><span>注册用户</span></div>'+
+      '<div class="stat green"><b>'+online+'</b><span>当前在线</span></div>'+
+      '<div class="stat red"><b>'+bannedU+'</b><span>封禁账号</span></div>'+
+      '<div class="stat green"><b>'+ok+'/'+total+'</b><span>可用线路</span></div>';
+    const acts=[];
+    CARDS.slice(0,60).forEach(r=>{const d=r.data;if(d.boundAt)acts.push([d.boundAt,'🔑 '+d.code+' 被 '+ (d.owner||'') +' 绑定']);if(d.unboundAt)acts.push([d.unboundAt,'↩ '+d.code+' 解绑']);});
+    USERS.forEach(r=>{const d=r.data;if(d.createdAt)acts.push([d.createdAt,'👤 新用户 '+d.type+':'+d.number]);});
+    acts.sort((a,b)=>b[0]-a[0]);
+    $('#dashLog').innerHTML=acts.slice(0,12).map(a=>fmtTime(a[0])+' · '+esc(a[1])).join('<br>')||'暂无动态';
+  });
+}
+$('#dashRefresh').onclick=loadDash;
+
+/* ================= 卡密 ================= */
+function loadCards(){
+  sbLike('SERVERS-CPC-CARD-',2000).then(rows=>{CARDS=rows.filter(r=>r.data&&r.data.kind==='ccard');paintCards();});
+}
+function paintCards(){
+  const q=$('#cardSearch').value.trim().toUpperCase(),f=$('#cardFilter').value;
+  const list=CARDS.filter(r=>{
+    const d=r.data;
+    if(f&&cardStatus(d)!==f)return false;
+    if(q&&!(d.code.includes(q)||String(d.owner||'').toUpperCase().includes(q)||String(d.dev||'').toUpperCase().includes(q)))return false;
+    return true;
+  });
+  if(!list.length){$('#cardsBody').innerHTML='<tr><td colspan="7"><div class="empty">暂无卡密，先在上方生成</div></td></tr>';return;}
+  $('#cardsBody').innerHTML=list.map(r=>{
+    const d=r.data,st=cardStatus(d),tt=ST_TXT[st];
+    return '<tr><td class="mono">'+esc(d.code)+'</td><td>'+tierName(d.secs)+'</td>'+
+      '<td><span class="tag '+tt[1]+'">'+tt[0]+'</span></td>'+
+      '<td class="mono">'+esc(d.owner||'—')+'</td><td class="mono" style="font-size:11px">'+esc(d.dev||'—')+'</td>'+
+      '<td class="mono">'+cardLeft(d)+'</td>'+
+      '<td><div class="ops">'+
+      (d.banned?'<button class="btn sm green" data-op="unban" data-c="'+esc(d.code)+'">解封</button>':'<button class="btn sm red" data-op="ban" data-c="'+esc(d.code)+'">封禁</button>')+
+      (d.void?'<button class="btn sm green" data-op="revive" data-c="'+esc(d.code)+'">恢复</button>':'<button class="btn sm ghost" data-op="void" data-c="'+esc(d.code)+'">作废</button>')+
+      (d.dev?'<button class="btn sm ghost" data-op="unbind" data-c="'+esc(d.code)+'">解绑</button>':'')+
+      '<button class="btn sm ghost" data-op="reset" data-c="'+esc(d.code)+'">重置</button>'+
+      '<button class="btn sm red" data-op="del" data-c="'+esc(d.code)+'">删除</button>'+
+      '</div></td></tr>';
+  }).join('');
+  $('#cardsBody').querySelectorAll('button[data-op]').forEach(b=>b.onclick=()=>cardOp(b.dataset.op,b.dataset.c));
+}
+function cardOp(op,code){
+  const row=CARDS.find(r=>r.data.code===code);if(!row)return;
+  const d=Object.assign({},row.data);
+  const id='SERVERS-CPC-CARD-'+code;
+  if(op==='ban'){d.banned=true;d.frozenMs=Math.max(0,Number(d.exp)-Date.now())||Number(d.frozenMs)||0;d.frozen=true;d.exp=0;saveVerify(id,d,'卡密已封禁（剩余时间冻结）').then(loadCards);}
+  else if(op==='unban'){d.banned=false;d.frozen=false;const left=Number(d.frozenMs)||0;d.frozenMs=0;if(Number(d.secs)&&d.dev)d.exp=Date.now()+left;saveVerify(id,d,'卡密已解封').then(loadCards);}
+  else if(op==='void'){d.void=true;saveVerify(id,d,'卡密已作废').then(loadCards);}
+  else if(op==='revive'){d.void=false;saveVerify(id,d,'卡密已恢复').then(loadCards);}
+  else if(op==='unbind'){if(d.dev&&Number(d.exp))d.leftSec=Math.max(0,Math.floor((Number(d.exp)-Date.now())/1000));d.dev='';d.exp=0;d.frozen=false;saveVerify(id,d,'已解绑（保留归属，剩余按实际结算）').then(loadCards);}
+  else if(op==='reset'){d.owner='';d.dev='';d.exp=0;d.leftSec=Number(d.secs)||0;d.status='new';d.banned=false;d.void=false;d.frozen=false;d.frozenMs=0;saveVerify(id,d,'卡密已重置为全新').then(loadCards);}
+  else if(op==='del'){if(!confirm('确定删除卡密 '+code+'？不可恢复'))return;sbDelete(id).then(ok=>{toast(ok?'已删除':'删除失败');loadCards();});}
+}
+$('#cardSearch').addEventListener('input',paintCards);
+$('#cardFilter').onchange=paintCards;
+$('#cardsRefresh').onclick=loadCards;
+$('#genTier').onchange=()=>{$('#genCustom').style.display=$('#genTier').value==='custom'?'':'none';};
+function randCode(){
+  const cs='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const seg=()=>Array.from({length:4},()=>cs[Math.floor(Math.random()*cs.length)]).join('');
+  return seg()+'-'+seg()+'-'+seg();
+}
+$('#genBtn').onclick=()=>{
+  let secs=$('#genTier').value==='custom'?Number($('#genCustom').value):Number($('#genTier').value);
+  if($('#genTier').value==='custom'&&!(secs>0)){toast('请输入自定义秒数');return;}
+  const n=Math.min(50,Math.max(1,Number($('#genCount').value)||1));
+  const note=$('#genNote').value.trim();
+  $('#genBtn').disabled=true;
+  const codes=[],tasks=[];
+  for(let i=0;i<n;i++){
+    const c=randCode();codes.push(c);
+    tasks.push(sbUpsert('SERVERS-CPC-CARD-'+c,{kind:'ccard',code:c,secs:secs,tier:tierName(secs),status:'new',owner:'',dev:'',exp:0,leftSec:secs,banned:false,void:false,createdAt:Date.now(),note:note}));
+  }
+  Promise.all(tasks).then(res=>{
+    $('#genBtn').disabled=false;
+    const okN=res.filter(Boolean).length;
+    $('#genResult').innerHTML='✅ 生成 '+okN+'/'+n+' 张（'+tierName(secs)+'）：<br>'+codes.join('<br>');
+    toast('已生成 '+okN+' 张卡密，立即生效');
+    loadCards();
+  });
+};
+
+/* ================= 用户 ================= */
+function loadUsers(){
+  sbLike('SERVERS-CPC-USER-',2000).then(rows=>{USERS=rows.filter(r=>r.data&&r.data.kind==='cuser');paintUsers();});
+}
+function paintUsers(){
+  const q=$('#userSearch').value.trim().toLowerCase();
+  const now=Date.now();
+  const list=USERS.filter(r=>!q||String(r.data.number).includes(q)||String(r.data.dev||'').toLowerCase().includes(q));
+  if(!list.length){$('#usersBody').innerHTML='<tr><td colspan="8"><div class="empty">暂无注册用户</div></td></tr>';return;}
+  $('#usersBody').innerHTML=list.map(r=>{
+    const d=r.data,online=now-Number(d.lastSeen||0)<120000;
+    return '<tr><td class="mono">'+esc(d.number)+'</td><td>'+(d.type==='qq'?'QQ':'手机')+'</td>'+
+      '<td>'+(d.banned?'<span class="tag ban">已封禁</span>':'<span class="tag ok">正常</span>')+'</td>'+
+      '<td>'+(online?'<span class="tag ok">在线</span>':'<span class="tag dead">离线</span>')+'</td>'+
+      '<td>'+fmtTime(d.lastSeen)+'</td><td class="mono" style="font-size:11px">'+esc(d.dev||'—')+'</td><td>'+esc(d.srv||'—')+'</td>'+
+      '<td><div class="ops">'+(d.banned
+        ?'<button class="btn sm green" data-u="'+esc(r.id)+'" data-op="unban">解封</button>'
+        :'<button class="btn sm red" data-u="'+esc(r.id)+'" data-op="ban">封禁</button>')+
+      '<button class="btn sm red" data-u="'+esc(r.id)+'" data-op="del">删除</button></div></td></tr>';
+  }).join('');
+  $('#usersBody').querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{
+    const row=USERS.find(r=>r.id===b.dataset.u);if(!row)return;
+    const d=Object.assign({},row.data);
+    if(b.dataset.op==='ban'){d.banned=true;saveVerify(row.id,d,'账号已封禁，前台 10 秒内拦截').then(loadUsers);}
+    else if(b.dataset.op==='unban'){d.banned=false;saveVerify(row.id,d,'账号已解封').then(loadUsers);}
+    else{if(!confirm('删除用户 '+d.number+'？'))return;sbDelete(row.id).then(ok=>{toast(ok?'已删除':'删除失败');loadUsers();});}
+  });
+}
+$('#userSearch').addEventListener('input',paintUsers);
+$('#usersRefresh').onclick=loadUsers;
+
+/* ================= 服务器 ================= */
+const SRV_ST={ok:['正常','ok'],maint:['维护','used'],full:['爆满','ban'],closed:['关闭','dead']};
+const SRV_CYCLE=['ok','maint','full','closed'];
+let SRV={list:{},prov:'河北',dirty:false};
+function loadSrv(){
+  sbGet('SITE-SRV1').then(row=>{
+    const d=(row&&row.data)||{};
+    SRV.list=JSON.parse(JSON.stringify(d.list||{}));SRV.dirty=false;
+    paintSrv();
+  });
+}
+function paintSrv(){
+  const provs=Object.keys(SRV.list);
+  if(!provs.includes(SRV.prov))SRV.prov=provs[0]||'';
+  $('#srvProvs').innerHTML=provs.map(p=>{
+    const okN=(SRV.list[p]||[]).filter(x=>x.st==='ok').length;
+    return '<button class="srv-prov'+(p===SRV.prov?' on':'')+'" data-p="'+esc(p)+'">'+esc(p)+' '+okN+'/'+(SRV.list[p]||[]).length+'</button>';
+  }).join('');
+  $('#srvProvs').querySelectorAll('button').forEach(b=>b.onclick=()=>{SRV.prov=b.dataset.p;paintSrv();});
+  $('#srvGrid').innerHTML=(SRV.list[SRV.prov]||[]).map((s,i)=>{
+    const st=SRV_ST[s.st]||SRV_ST.closed;
+    return '<button class="srv-cell'+(s._dirty?' dirty':'')+'" data-i="'+i+'"><b>'+esc(s.id)+'</b><span class="tag '+st[1]+'">'+st[0]+'</span></button>';
+  }).join('');
+  $('#srvGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const s=SRV.list[SRV.prov][+b.dataset.i];
+    s.st=SRV_CYCLE[(SRV_CYCLE.indexOf(s.st)+1)%4];s._dirty=true;SRV.dirty=true;
+    $('#srvDirty').textContent='有未保存的修改';
+    paintSrv();
+  });
+  $('#srvDirty').textContent=SRV.dirty?'有未保存的修改':'';
+}
+$('#srvAllOk').onclick=()=>{(SRV.list[SRV.prov]||[]).forEach(s=>{s.st='ok';s._dirty=true;});SRV.dirty=true;paintSrv();};
+$('#srvAllMaint').onclick=()=>{(SRV.list[SRV.prov]||[]).forEach(s=>{s.st='maint';s._dirty=true;});SRV.dirty=true;paintSrv();};
+$('#srvReload').onclick=()=>{if(SRV.dirty&&!confirm('有未保存修改，确定重新读取？'))return;loadSrv();toast('已重新读取云端');};
+$('#srvSave').onclick=()=>{
+  const clean={};
+  Object.keys(SRV.list).forEach(p=>{clean[p]=SRV.list[p].map(s=>({id:s.id,st:s.st}));});
+  saveVerify('SITE-SRV1',{at:Date.now(),list:clean},'服务器状态已保存，前台 10 秒内生效').then(()=>{SRV.dirty=false;loadSrv();});
+};
+
+/* ================= 公告 / 站点 / 手机 ================= */
+function loadNotice(){
+  sbGet('SERVERS-CPC-NOTICE').then(row=>{
+    const d=(row&&row.data)||{};
+    $('#ntTitle').value=d.title||'';$('#ntBody').value=d.body||'';
+    $('#ntState').textContent=d.active?'当前展示中 · '+fmtTime(d.at):'当前未展示';
+  });
+}
+$('#ntPublish').onclick=()=>{
+  const title=$('#ntTitle').value.trim();
+  if(!title){toast('请填写公告标题');return;}
+  saveVerify('SERVERS-CPC-NOTICE',{kind:'cnotice',active:true,title:title,body:$('#ntBody').value.trim(),at:Date.now()},'公告已发布').then(loadNotice);
+};
+$('#ntStop').onclick=()=>{
+  sbGet('SERVERS-CPC-NOTICE').then(row=>{
+    const d=Object.assign({},(row&&row.data)||{},{active:false});
+    saveVerify('SERVERS-CPC-NOTICE',d,'公告已停止展示').then(loadNotice);
+  });
+};
+function loadSite(){
+  sbGet('SERVERS-CPC-CONFIG').then(row=>{
+    const d=(row&&row.data)||{};
+    $('#siteOpen').classList.toggle('on',d.open!==false);
+    $('#siteOpenTxt').textContent=d.open!==false?'开放中':'已关闭（前台显示拦截墙）';
+    $('#siteMsg').value=d.closedMsg||'';
+  });
+}
+$('#siteOpen').onclick=()=>$('#siteOpen').classList.toggle('on');
+$('#siteSave').onclick=()=>{
+  saveVerify('SERVERS-CPC-CONFIG',{kind:'cconfig',open:$('#siteOpen').classList.contains('on'),bootText:'小修科技',closedMsg:$('#siteMsg').value.trim(),at:Date.now()},'站点设置已保存').then(loadSite);
+};
+function loadMobile(){
+  sbGet('SERVERS-CPC-MOBILE').then(row=>{
+    const d=(row&&row.data)||{};
+    $('#mbVer').value=d.ver||'';$('#mbUrl').value=d.url||'';$('#mbNote').value=d.note||'';
+    $('#mbState').textContent=d.ver?('当前通道版本 '+d.ver+' · '+fmtTime(d.at)):'';
+  });
+}
+$('#mbPush').onclick=()=>{
+  const ver=$('#mbVer').value.trim(),url=$('#mbUrl').value.trim();
+  if(!ver||!url){toast('版本号和下载地址都要填');return;}
+  saveVerify('SERVERS-CPC-MOBILE',{kind:'cmobile',ver:ver,url:url,note:$('#mbNote').value.trim(),at:Date.now()},'手机更新已推送（独立通道）').then(loadMobile);
+};
+
+/* 15 秒自动刷新概览/用户在线（不打断正在编辑的服务器页） */
+setInterval(()=>{
+  if($('#p-dash').classList.contains('on'))loadDash();
+  if($('#p-users').classList.contains('on'))loadUsers();
+  if($('#p-cards').classList.contains('on'))loadCards();
+},15000);
+</script>
+</body>
+</html>
