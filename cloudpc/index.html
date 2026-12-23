@@ -332,8 +332,10 @@ body.dark .dicon span{text-shadow:0 1px 6px rgba(0,0,0,.6)}
   display:none;animation:winIn .5s var(--spring);
 }
 #noticeCard.show{display:block}
-#noticeCard h5{font-size:13.5px;display:flex;align-items:center;gap:7px;margin-bottom:6px}
-#noticeCard h5 .x{margin-left:auto;font-size:15px;color:var(--text-faint);cursor:pointer;padding:2px 6px}
+#noticeCard h5{font-size:13.5px;display:flex;align-items:flex-start;gap:7px;margin-bottom:6px}
+#noticeCard h5 #noticeTitle{flex:1;min-width:0;word-break:break-word;line-height:1.5}
+#noticeCard h5 .x{flex:none;margin-left:auto;font-size:16px;color:var(--text-faint);cursor:pointer;padding:3px 9px;border-radius:9px;line-height:1;transition:.2s}
+#noticeCard h5 .x:hover{background:var(--hover);color:var(--text)}
 #noticeCard p{font-size:12.5px;color:var(--text-sub);line-height:1.7;max-height:130px;overflow:auto}
 #noticeCard .at{font-size:10.5px;color:var(--text-faint);margin-top:8px}
 
@@ -516,7 +518,9 @@ body.dark .srv-badge.full{color:#f87171}
 .desk-el{display:none !important}
 body.stage-desktop .desk-el{display:flex !important}
 body.stage-desktop #desktopIcons{display:flex !important}
-body.stage-desktop #timeCard,body.stage-desktop #noticeCard.show{display:block !important}
+body.stage-desktop #timeCard{display:block !important}
+body.stage-desktop #noticeCard{display:none !important}
+body.stage-desktop #noticeCard.show{display:block !important}
 
 /* ===== 无障碍 & 动效偏好 ===== */
 @media (prefers-reduced-motion:reduce){
@@ -635,7 +639,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{
 
 <!-- ===== 公告浮窗 ===== -->
 <aside id="noticeCard" class="glass desk-el">
-  <h5>📢 <span id="noticeTitle"></span><span class="x" id="noticeX" role="button" aria-label="关闭公告">✕</span></h5>
+  <h5>📢 <span id="noticeTitle"></span><span class="x" id="noticeX" role="button" tabindex="0" aria-label="关闭公告">✕</span></h5>
   <p id="noticeBody"></p>
   <div class="at" id="noticeAt"></div>
 </aside>
@@ -678,7 +682,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{
 const SB = 'https://hqohhkfoonsczqrkrrxa.supabase.co';
 const KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
 const API = SB + '/rest/v1/submissions';
-const APP_VER = '1.1.0';
+const APP_VER = '1.1.1';
 function sbFetch(path, opt){
   return fetch(SB + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'apikey=' + encodeURIComponent(KEY),
     Object.assign({ cache: 'no-store' }, opt || {}));
@@ -748,7 +752,7 @@ const S = {
   latency: 12, fps: 60, cpu: 32, gpu: 58, mem: 46,
   netHistory: Array.from({ length: 40 }, () => 18 + Math.random() * 12),
   windows: {}, zTop: 100,
-  config: { open: true }, notice: null, noticeDismissed: 0,
+  config: { open: true }, notice: null, noticeDismissed: Number(localStorage.getItem('xxc-notice-dismissed') || 0),
   cardBanned: false, accountBanned: false,
 };
 function accountKey(){ return S.account ? S.account.type + ':' + S.account.number : ''; }
@@ -1733,7 +1737,14 @@ function configPoll(){
     });
   }
 }
-$('#noticeX').onclick = () => { S.noticeDismissed = Number((S.notice && S.notice.at) || 0); $('#noticeCard').classList.remove('show'); };
+function dismissNotice(){
+  const at = Number((S.notice && S.notice.at) || 0);
+  S.noticeDismissed = at;
+  try{ localStorage.setItem('xxc-notice-dismissed', String(at)); }catch(e){}
+  $('#noticeCard').classList.remove('show');
+}
+$('#noticeX').onclick = dismissNotice;
+$('#noticeX').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); dismissNotice(); } });
 
 /* ================= 在线心跳 / 手机更新 ================= */
 function heartbeat(){
