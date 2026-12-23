@@ -810,7 +810,7 @@ function bindCard(){
   const code = normCode($('#cardInput').value);
   $('#cardErr').classList.remove('show');
   if(!code){ cardFail('请输入卡密'); return; }
-  if(!/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)){ cardFail('卡密格式不正确（XXXX-XXXX-XXXX）'); return; }
+  if(!/^[A-Z0-9]{3,4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)){ cardFail('卡密格式不正确（如 XS1H-XXXX-XXXX 或 XSP-XXXX-XXXX）'); return; }
   if(!S.account){ cardFail('请先登录'); setStage('login'); return; }
   $('#cardBindBtn').disabled = true; $('#cardBindBtn').textContent = '正在云端校验…';
   const done = () => { $('#cardBindBtn').disabled = false; $('#cardBindBtn').textContent = '验证并绑定'; };
@@ -861,12 +861,12 @@ function cardRestore(){
   }).catch(() => { setStage('power'); }); // 离线时用本地缓存先进入
 }
 
-/* 解绑：按规则扣时（3小时卡扣2小时，普通卡扣30分钟，测试卡/永久卡不扣） */
+/* 解绑：按规则扣时（5小时卡扣2小时，普通卡扣30分钟，测试卡/永久卡不扣） */
 function unbindCard(){
   if(!S.card) return;
   const c = S.card;
   const leftSec = Math.floor(cardRemainMs() / 1000);
-  const penalty = !c.secs ? 0 : (c.secs === 10800 ? 7200 : (c.secs < 60 ? 0 : 1800));
+  const penalty = !c.secs ? 0 : (c.secs === 18000 ? 7200 : (c.secs < 60 ? 0 : 1800));
   const after = c.secs ? Math.max(0, leftSec - penalty) : 0;
   sbGet('CCARD-' + c.code).then(row => {
     const d = (row && row.data) || {};
