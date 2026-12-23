@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1197a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1198a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8190,26 +8190,57 @@ body:before{opacity:.13!important}
     return true;
   }
 
-  function check(){
-    try {
-      if (window.NATIVE && NATIVE.checkUpdate){
-        Promise.resolve(NATIVE.checkUpdate()).then(function(r){
-          if (!r) return;
-          if (evaluate({ ver: r.remote, note: r.note, major: r.major, url: r.url })) show({ ver: r.remote, note: r.note, url: r.url });
-        }).catch(function(){});
-        return;
-      }
-    } catch(e){}
+  var REL = 'https://github.com/xiaoxiubuzhidao/yunxingshe.github.io/releases/download/';
+  /* 下载地址容错：后台误填网页链接/留空时，按版本号拼出标准安装包地址 */
+  function pkgUrl(d){
+    var u = String(d && d.url || '');
+    if (/^https?:\/\//i.test(u) && /\.zip(\?|$)/i.test(u)) return u;
+    return REL + 'v' + d.ver + '/xiaoxiu-pc-' + d.ver + '-win64.zip';
+  }
+  function cmpVer(a, b){
+    var pa = String(a).split(/[^0-9a-zA-Z]+/), pb = String(b).split(/[^0-9a-zA-Z]+/);
+    for (var i = 0; i < Math.max(pa.length, pb.length); i++){
+      var x = pa[i] || '', y = pb[i] || '';
+      if (x === y) continue;
+      var nx = parseInt(x, 10), ny = parseInt(y, 10);
+      if (!isNaN(nx) && !isNaN(ny)) return nx > ny ? 1 : -1;
+      return x > y ? 1 : -1;
+    }
+    return 0;
+  }
+  /* 云端读一次：即使主进程是老版本（不返回 major）也能拦住 */
+  function cloudOnce(){
     try {
       var KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
-      fetch('https://hqohhkfoonsczqrkrrxa.supabase.co/rest/v1/submissions?id=eq.UPDATE-LATEST&select=data',
+      return fetch('https://hqohhkfoonsczqrkrrxa.supabase.co/rest/v1/submissions?id=eq.UPDATE-LATEST&select=data',
         { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, cache: 'no-store' })
         .then(function(r){ return r.json(); })
         .then(function(a){
           var d = Array.isArray(a) && a.length ? (a[0].data || {}) : null;
-          if (evaluate(d)) show({ ver: d.ver, note: d.note, url: d.url });
-        }).catch(function(){});
+          return d ? { ver: d.ver, note: d.note, major: d.major === true, url: d.url || '' } : null;
+        }).catch(function(){ return null; });
+    } catch(e){ return Promise.resolve(null); }
+  }
+  function nativeOnce(){
+    try {
+      if (window.NATIVE && NATIVE.checkUpdate){
+        return Promise.resolve(NATIVE.checkUpdate()).then(function(r){
+          return r ? { ver: r.remote, note: r.note, major: r.major === true, url: r.url || '' } : null;
+        }).catch(function(){ return null; });
+      }
     } catch(e){}
+    return Promise.resolve(null);
+  }
+  function check(){
+    Promise.all([nativeOnce(), cloudOnce()]).then(function(list){
+      var best = null;
+      for (var i = 0; i < list.length; i++){
+        var d = list[i];
+        if (!d || !evaluate(d)) continue;
+        if (!best || cmpVer(d.ver, best.ver) > 0) best = d;
+      }
+      if (best) show({ ver: best.ver, note: best.note, url: pkgUrl(best) });
+    }).catch(function(){});
   }
 
   setTimeout(check, 1200);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1166a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1167a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3701,6 +3701,10 @@ label{color:#a9a6c9!important}
     var url = (urlIn && urlIn.value || '').trim();
     var major = !!(majorIn && majorIn.checked);
     if (major && !/^https?:\/\//i.test(url)){ alert('勾了强制大更新，就必须填安装包下载地址（http/https 开头）'); return; }
+    if (major && !/\.zip(\?|$)/i.test(url)){
+      alert('这个地址不是安装包（.zip）：\n' + url + '\n\n这里是「电脑端」下载地址，要填 GitHub Release 里的 xiaoxiu-pc-<版本>-win64.zip 链接。\n手机端网页地址请填到下面的「手机端更新」里。');
+      return;
+    }
     if (major && !confirm('确认开启强制大更新？旧版客户端会被拦截，只能下载 v' + ver + ' 才能继续使用。')) return;
     pushState.textContent = '正在推送…';
     fetch(CLOUD.url + "/rest/v1/submissions", {
