@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1168a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1169a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1179,7 +1179,7 @@ label{color:#a9a6c9!important}
       <div>
         <span class="board-kicker">服务器</span>
         <h2 id="srvAT">服务器管理</h2>
-        <p class="board-sub">34 个省 · 每省 10 台，共 340 台。点「正常 / 维护 / 爆满 / 关闭」即时切换，前台 1 分钟内同步；维护、爆满、关闭的线路前台无法提交。</p>
+        <p class="board-sub">34 个省 · 每省 10 台，共 340 台。点「正常 / 维护 / 爆满 / 关闭」即时切换，前台 10 秒内同步；维护、爆满、关闭的线路前台无法提交。</p>
       </div>
       <div class="sv-bar">
         <button class="btn ghost" id="svReload" type="button">刷新</button>
@@ -1188,6 +1188,11 @@ label{color:#a9a6c9!important}
     </div>
     <div class="sv-wrap">
       <div class="sv-stats" id="svStats"></div>
+      <div class="sv-bar">
+        <input id="svFind" type="text" placeholder="搜索服务器或省份，例如 河北-03、广东" autocomplete="off" spellcheck="false">
+        <button class="btn ghost" id="svClear" type="button">清空</button>
+        <button class="btn ghost" id="svBad" type="button">只看异常</button>
+      </div>
       <div class="sv-chips" id="svChips"></div>
       <div class="sv-list" id="svList"></div>
       <p class="sv-tip">前台逻辑：必须先选服务器才能提交；选到维护 / 爆满 / 关闭的线路会被拦下并提示更换。</p>
@@ -1884,7 +1889,7 @@ label{color:#a9a6c9!important}
       || id.indexOf("CHATLIST") === 0 || id.indexOf("FORM-TEST") === 0 || id.indexOf("JSON-TEST") === 0
       || id.indexOf("ONLINE-") === 0 || id === "UPDATE-LATEST" || id === "UPDATE-MOBILE" || id === "DIAG-MOBILE-UPDATE"
       || id.indexOf("ASM-") === 0 || id.indexOf("ASH-") === 0 || id.indexOf("ASDONE-") === 0 || id.indexOf("LOGIN-") === 0
-      || id.indexOf("MAILBC-") === 0
+      || id.indexOf("MAILBC-") === 0 || id === "SITE-SRV1" || id.indexOf("SERVERS-") === 0
   }
   /* 云端空记录自动清理：每次刷新扫一遍，最多 20 条，30 秒节流一次 */
   var autoCleanAt = 0;
@@ -4522,7 +4527,7 @@ label{color:#a9a6c9!important}
   var ST = { ok:"正常", maint:"维护", full:"爆满", closed:"关闭" };
   var API = "https://hqohhkfoonsczqrkrrxa.supabase.co/rest/v1/submissions";
   var KEY = "sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu";
-  var all = {}, cur = "", busy = false, timer = null;
+  var all = {}, cur = "", busy = false, timer = null, q = "", onlyBad = false;
 
   function defList(){
     var o = {};
@@ -4552,7 +4557,7 @@ label{color:#a9a6c9!important}
     return c;
   }
   function read(){
-    return fetch(API + "?id=eq.SERVERS-1&select=data", { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
+    return fetch(API + "?id=eq.SITE-SRV1&select=data", { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
       .then(function(r){ return r.json(); })
       .then(function(a){
         var d = Array.isArray(a) && a.length ? (a[0].data || {}) : null;
@@ -4564,14 +4569,33 @@ label{color:#a9a6c9!important}
   function save(){
     if (busy) return;
     busy = true;
-    var body = [{ id:"SERVERS-1", at:Date.now(), data:{ list: all, at: Date.now() } }];
+    var body = [{ id:"SITE-SRV1", at:Date.now(), data:{ list: all, at: Date.now() } }];
     fetch(API + "?on_conflict=id", {
       method:"POST",
       headers:{ apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type":"application/json", Prefer:"resolution=merge-duplicates" },
       body: JSON.stringify(body)
-    }).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); })
-      .catch(function(e){ alert("保存失败：" + e.message); })
-      .then(function(){ busy = false; });
+    }).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return true; })
+      .catch(function(e){ alert("保存失败：" + e.message); return false; })
+      .then(function(ok){
+        busy = false;
+        if (!ok) return;
+        return fetch(API + "?id=eq.SITE-SRV1&select=data", { headers:{ apikey:KEY, Authorization:"Bearer "+KEY }, cache:"no-store" })
+          .then(function(r){ return r.json(); })
+          .then(function(rows){
+            var d = Array.isArray(rows) && rows.length ? (rows[0].data || {}) : null;
+            var bad = [];
+            if (!d || !d.list){ bad.push("云端没有这条记录"); }
+            else {
+              PROVS.forEach(function(p){
+                (all[p] || []).forEach(function(x){
+                  var got = (d.list[p] || []).filter(function(y){ return y && y.id === x.id; })[0];
+                  if (!got || got.st !== x.st) bad.push(p + " " + x.id);
+                });
+              });
+            }
+            if (bad.length) alert("有 " + bad.length + " 台没同步到云端，例如：" + bad.slice(0,3).join("、") + "\n请点「刷新」再改一次。");
+          });
+      });
   }
   function setSt(p, id, st){
     var arr = all[p] || [];
@@ -4579,6 +4603,13 @@ label{color:#a9a6c9!important}
     paint(); save();
   }
 
+  function match(qq, p, it){
+    if (!qq) return true;
+    var t = qq.toLowerCase();
+    if (p.toLowerCase().indexOf(t) >= 0) return true;
+    if (it && it.id.toLowerCase().indexOf(t) >= 0) return true;
+    return false;
+  }
   function paint(){
     var box = document.getElementById("svStats");
     if (box){
@@ -4598,8 +4629,8 @@ label{color:#a9a6c9!important}
         b.addEventListener("click", function(){ cur = val; paint(); });
         chips.appendChild(b);
       };
-      mk("全部省份", "");
-      PROVS.forEach(function(p){
+      mk(q ? "全部结果" : "全部省份", "");
+      PROVS.filter(function(p){ return match(q, p, null); }).forEach(function(p){
         var ok = (all[p] || []).filter(function(x){ return x.st === "ok"; }).length;
         mk(p, p, "<i>" + ok + "/10</i>");
       });
@@ -4607,7 +4638,17 @@ label{color:#a9a6c9!important}
     var list = document.getElementById("svList");
     if (!list) return;
     list.innerHTML = "";
-    (cur ? [cur] : PROVS).forEach(function(p){
+    var provs = (cur ? [cur] : PROVS).filter(function(p){
+      if (onlyBad && !(all[p] || []).some(function(x){ return x.st !== "ok"; })) return false;
+      if (!q) return true;
+      if (p.toLowerCase().indexOf(q.toLowerCase()) >= 0) return true;
+      return (all[p] || []).some(function(x){ return match(q, p, x); });
+    });
+    if (!provs.length){
+      list.innerHTML = '<div class="sv-tip" style="padding:18px 4px">没找到「' + q + '」，换个关键词试试</div>';
+      return;
+    }
+    provs.forEach(function(p){
       var g = document.createElement("div"); g.className = "sv-group";
       var ok = (all[p] || []).filter(function(x){ return x.st === "ok"; }).length;
       var head = document.createElement("div"); head.className = "sv-gh";
@@ -4620,7 +4661,13 @@ label{color:#a9a6c9!important}
       });
       head.appendChild(allOk);
       g.appendChild(head);
-      (all[p] || []).forEach(function(it){
+      var rows = (all[p] || []).filter(function(it){
+        if (onlyBad && it.st === "ok") return false;
+        if (!q) return true;
+        if (p.toLowerCase().indexOf(q.toLowerCase()) >= 0) return true;
+        return match(q, p, it);
+      });
+      rows.forEach(function(it){
         var row = document.createElement("div"); row.className = "sv-row";
         row.innerHTML = '<b>' + it.id + '</b><span class="sv-badge ' + it.st + '">' + ST[it.st] + '</span>';
         var acts = document.createElement("div"); acts.className = "sv-acts";
@@ -4643,6 +4690,16 @@ label{color:#a9a6c9!important}
     var railBtn = document.querySelector('[data-secbtn="srv"]');
     if (!railBtn) return;
     read();
+    var fi = document.getElementById("svFind");
+    if (fi) fi.addEventListener("input", function(){ q = (fi.value || "").trim(); cur = ""; paint(); });
+    var cl = document.getElementById("svClear");
+    if (cl) cl.addEventListener("click", function(){ q = ""; cur = ""; if (fi) fi.value = ""; paint(); });
+    var ob = document.getElementById("svBad");
+    if (ob) ob.addEventListener("click", function(){
+      onlyBad = !onlyBad; ob.classList.toggle("on", onlyBad);
+      ob.textContent = onlyBad ? "只看异常 · 开" : "只看异常";
+      paint();
+    });
     var rl = document.getElementById("svReload");
     if (rl) rl.addEventListener("click", read);
     var ao = document.getElementById("svAllOk");

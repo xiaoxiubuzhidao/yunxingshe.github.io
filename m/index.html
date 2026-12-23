@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1178a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1179a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2071,6 +2071,33 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
           <span class="model-stab ok">稳定</span><span class="model-tag human">人工</span>
         </button>
       </div>
+
+      <div id="srvBox">
+        <div class="srv-head">
+          <div><b>选择服务器</b><span class="srv-geo" id="srvGeo">正在定位所在地区…</span></div>
+          <button class="srv-pick" id="srvPick" type="button">更换</button>
+        </div>
+        <div class="srv-cur" id="srvCur">
+          <span class="srv-dot closed" id="srvDot"></span>
+          <b class="srv-nm" id="srvName">未选择服务器</b>
+          <span class="srv-tag closed" id="srvTag">未选择</span>
+          <span class="srv-tag rec" id="srvRecTag" hidden>推荐</span>
+          <span class="srv-hint" id="srvHint">必须选择服务器后才能提交</span>
+        </div>
+        <div class="srv-inline-h"><span>本省线路</span><em id="srvInlineProv">—</em><span id="srvInlineSum"></span><button class="srv-mini" id="srvInlinePick" type="button">其它省份</button></div>
+        <div class="srv-cells" id="srvCells"></div>
+        <div class="srv-sheet" id="srvSheet" hidden>
+          <div class="srv-card">
+            <div class="srv-card-h">
+              <div><b>选择服务器</b><small>每省 10 台；维护 / 爆满 / 关闭不能提交</small></div>
+              <button class="srv-close" id="srvSheetX" type="button">×</button>
+            </div>
+            <div class="srv-find"><input id="srvFind" type="text" placeholder="搜索省份，例如 河北、广东" autocomplete="off"></div>
+            <div class="srv-prov" id="srvProv"></div>
+            <div class="srv-grid" id="srvGrid"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="panel panel-creds liquid" aria-labelledby="p4Title">
@@ -3959,6 +3986,13 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
       amountEl.focus();
       return;
     }
+    if (window.__srvRefresh && !btn.dataset.srvsynced){
+      btn.dataset.srvsynced = "1";
+      window.__srvRefresh().then(function(){ btn.dataset.srvsynced = ""; btn.click(); });
+      return;
+    }
+    var srvR = (window.__srvCheck ? window.__srvCheck() : {ok:true});
+    if (!srvR.ok){ toast(srvR.msg); if (srvR.focus){ try{ srvR.focus(); }catch(e){} } return; }
     btn.dataset.busy = "1";
     setTimeout(function(){ btn.dataset.busy = "0"; }, 320);
 
@@ -3971,6 +4005,8 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
       dur: state.dur,
       durText: state.durText || "",
       model: state.model,
+      server: srvR.id || "",
+      serverName: srvR.name || "",
       staffId: state.staffId,
       staffPass: state.staffPass,
       amount: state.amount,
@@ -7729,6 +7765,282 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   }
   setTimeout(check, 2600);
   setInterval(check, 120000);
+})();
+</script>
+
+<style id="srv-css">
+#srvBox{margin-top:14px;padding-top:13px;border-top:1px dashed rgba(120,135,170,.26)}
+.srv-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.srv-head b{font-size:14px}
+.srv-geo{display:block;font-size:11.5px;color:#7b86a3;font-weight:600;margin-top:3px}
+.srv-geo em{font-style:normal;color:#2f5bd7;font-weight:800}
+.srv-pick{border:1px solid rgba(120,135,170,.32);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:#3d4a6b;cursor:pointer;flex:0 0 auto}
+.srv-cur{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(120,135,170,.2);background:linear-gradient(180deg,#f8faff,#eef2ff);flex-wrap:wrap}
+.srv-cur.warn{background:linear-gradient(180deg,#fff7f2,#ffefe6);border-color:rgba(224,86,63,.35)}
+.srv-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:#2bc48a;box-shadow:0 0 0 3px rgba(43,196,138,.14)}
+.srv-dot.maint{background:#f0a63a;box-shadow:0 0 0 3px rgba(240,166,58,.16)}
+.srv-dot.full{background:#e0563f;box-shadow:0 0 0 3px rgba(224,86,63,.16)}
+.srv-dot.closed{background:#9aa4bd;box-shadow:0 0 0 3px rgba(154,164,189,.16)}
+.srv-nm{font-size:13.5px;font-weight:800;color:#22314f}
+.srv-tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(43,196,138,.14);color:#12855c}
+.srv-tag.maint{background:rgba(240,166,58,.18);color:#9a6512}
+.srv-tag.full{background:rgba(224,86,63,.16);color:#a8321f}
+.srv-tag.closed{background:rgba(154,164,189,.22);color:#5d6883}
+.srv-tag.rec{background:linear-gradient(135deg,#2f5bd7,#6f7bff);color:#fff}
+.srv-hint{font-size:11.5px;color:#7b86a3;width:100%}
+.srv-cur.warn .srv-hint{color:#a8321f;font-weight:700}
+.srv-inline-h{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#7b86a3;font-weight:700;margin:10px 0 7px}
+.srv-inline-h em{font-style:normal;color:#22314f;font-weight:800}
+.srv-inline-h .srv-mini{margin-left:auto;border:1px solid rgba(120,135,170,.3);background:#fff;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;color:#3d4a6b}
+.srv-cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.srv-cell{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border-radius:12px;border:1px solid rgba(120,135,170,.24);background:#fbfcff;text-align:left;min-width:0}
+.srv-cell b{font-size:12.5px;color:#22314f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.srv-cell small{font-size:10.5px;font-weight:700;color:#7b86a3}
+.srv-cell.on{border-color:#2f5bd7;background:linear-gradient(180deg,#f2f6ff,#e8efff);box-shadow:0 0 0 1px rgba(47,91,215,.35) inset}
+.srv-cell.bad{background:#f4f5f9;opacity:.72}
+.srv-cell .srv-dot{position:absolute;right:8px;top:10px;width:7px;height:7px;box-shadow:none}
+.srv-sheet{position:fixed;inset:0;z-index:1300;display:flex;align-items:flex-end;background:rgba(16,20,32,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.srv-sheet[hidden]{display:none}
+.srv-card{width:100%;max-height:82vh;display:flex;flex-direction:column;border-radius:22px 22px 0 0;background:#fff;overflow:hidden}
+.srv-card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 10px}
+.srv-card-h b{font-size:15px}
+.srv-card-h small{display:block;font-size:11.5px;color:#7b86a3;font-weight:600;margin-top:2px}
+.srv-close{width:30px;height:30px;border-radius:50%;border:1px solid rgba(120,135,170,.3);background:#fff;font-size:15px;color:#5d6883}
+.srv-find{padding:0 16px 10px}
+.srv-find input{width:100%;height:38px;border-radius:12px;border:1px solid rgba(120,135,170,.3);padding:0 12px;font-size:13px}
+.srv-prov{display:flex;gap:7px;overflow-x:auto;padding:0 16px 10px}
+.srv-pchip{flex:0 0 auto;border:1px solid rgba(120,135,170,.3);background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;color:#47536f;white-space:nowrap}
+.srv-pchip.on{background:linear-gradient(135deg,#2f5bd7,#6f7bff);color:#fff;border-color:transparent}
+.srv-pchip i{font-style:normal;font-size:10.5px;opacity:.75;margin-left:3px}
+.srv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 16px 18px;overflow:auto;max-height:48vh}
+.srv-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border-radius:12px;border:1px solid rgba(120,135,170,.26);background:#fbfcff;text-align:left}
+.srv-item.on{border-color:#2f5bd7;box-shadow:0 0 0 2px rgba(47,91,215,.16) inset}
+.srv-item.bad{opacity:.62;background:#f5f6fa}
+.srv-item b{font-size:12.5px;color:#22314f}
+.srv-item small{font-size:10.5px;color:#7b86a3;font-weight:700}
+.srv-item .srv-dot{position:absolute;right:9px;top:10px;width:7px;height:7px;box-shadow:none}
+</style>
+
+
+<script id="srv-js">
+(function(){
+  var PROVS = ["北京","天津","河北","山西","内蒙古","辽宁","吉林","黑龙江","上海","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","广西","海南","重庆","四川","贵州","云南","西藏","陕西","甘肃","青海","宁夏","新疆","台湾","香港","澳门"];
+  var ST = { ok:{t:"正常", c:""}, maint:{t:"维护", c:"maint"}, full:{t:"爆满", c:"full"}, closed:{t:"关闭", c:"closed"} };
+  var API = "https://hqohhkfoonsczqrkrrxa.supabase.co/rest/v1/submissions";
+  var KEY = "sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu";
+  var KEY_SRV = "xiaoxiu-server-m-v1";
+  var S = { all:{}, geo:"", geoNote:"", sel:"", prov:"" };
+  var el = function(id){ return document.getElementById(id); };
+
+  function defList(){
+    var o = {};
+    PROVS.forEach(function(p){ o[p] = []; for (var i = 1; i <= 10; i++) o[p].push({ id: p + "-" + (i < 10 ? "0" + i : i), st: "ok" }); });
+    return o;
+  }
+  function norm(raw){
+    var o = defList();
+    if (raw && typeof raw === "object"){
+      Object.keys(raw).forEach(function(p){
+        if (!o[p] || !Array.isArray(raw[p])) return;
+        raw[p].forEach(function(it, i){
+          if (!it) return;
+          var id = it.id || (o[p][i] && o[p][i].id);
+          if (!id) return;
+          var st = ST[it.st] ? it.st : "ok";
+          var idx = o[p].findIndex(function(x){ return x.id === id; });
+          if (idx >= 0) o[p][idx].st = st;
+        });
+      });
+    }
+    return o;
+  }
+  function findSrv(id){
+    if (!id) return null;
+    var p = String(id).split("-")[0];
+    var arr = S.all[p] || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+  function okList(p){ return (S.all[p] || []).filter(function(x){ return x.st === "ok"; }); }
+  function recSrv(){
+    var p = S.geo && S.all[S.geo] ? S.geo : "河北";
+    var ok = okList(p);
+    if (ok.length) return ok[0].id;
+    for (var i = 0; i < PROVS.length; i++){ var l = okList(PROVS[i]); if (l.length) return l[0].id; }
+    return "";
+  }
+  function provOf(id){ return String(id || "").split("-")[0]; }
+
+  function paintCur(){
+    var box = el("srvCur"), dot = el("srvDot"), nm = el("srvName"), tag = el("srvTag"),
+        rec = el("srvRecTag"), hint = el("srvHint");
+    if (!box) return;
+    var s = findSrv(S.sel);
+    if (!s){
+      box.classList.remove("warn");
+      dot.className = "srv-dot closed"; nm.textContent = "未选择服务器";
+      tag.className = "srv-tag closed"; tag.textContent = "未选择";
+      rec.hidden = true; hint.textContent = "必须选择服务器后才能提交";
+      paintInline(); return;
+    }
+    var st = ST[s.st] || ST.ok, bad = s.st !== "ok";
+    box.classList.toggle("warn", bad);
+    dot.className = "srv-dot " + st.c;
+    nm.textContent = s.id + " 线路";
+    tag.className = "srv-tag " + st.c; tag.textContent = st.t;
+    rec.hidden = s.id !== recSrv();
+    hint.textContent = bad
+      ? (s.st === "maint" ? "该线路维护中，无法提交，请更换服务器" : s.st === "full" ? "该线路已爆满，无法提交，请更换服务器" : "该线路已关闭，请更换服务器")
+      : "已选择，可以提交";
+    paintInline();
+  }
+  function paintGeo(){
+    var g = el("srvGeo"); if (!g) return;
+    g.innerHTML = (S.geo ? "定位地区：<em>" + S.geo + "</em>" : "未定位到地区") + (S.geoNote ? " · " + S.geoNote : "");
+  }
+  function inlineProv(){
+    var p = provOf(S.sel);
+    if (p && S.all[p]) return p;
+    if (S.geo && S.all[S.geo]) return S.geo;
+    return "河北";
+  }
+  function paintInline(){
+    var box = el("srvCells"); if (!box) return;
+    var p = inlineProv();
+    var api = el("srvInlineProv"); if (api) api.textContent = p;
+    var arr = S.all[p] || [];
+    var okN = arr.filter(function(x){ return x.st === "ok"; }).length;
+    var sum = el("srvInlineSum"); if (sum) sum.textContent = "可用 " + okN + "/" + arr.length;
+    box.innerHTML = "";
+    arr.forEach(function(it){
+      var st = ST[it.st] || ST.ok;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "srv-cell" + (it.id === S.sel ? " on" : "") + (it.st === "ok" ? "" : " bad");
+      b.innerHTML = '<span class="srv-dot ' + st.c + '"></span><b>' + it.id + '</b><small>' + st.t + '</small>';
+      b.addEventListener("click", function(){
+        if (it.st !== "ok"){ if (window.toast) toast(it.id + " " + st.t + "，换一台吧"); return; }
+        S.sel = it.id; saveSel(); paintCur();
+        if (window.toast) toast("已选择 " + it.id);
+      });
+      box.appendChild(b);
+    });
+  }
+  function paintProv(){
+    var box = el("srvProv"); if (!box) return;
+    var q = ((el("srvFind") || {}).value || "").trim();
+    box.innerHTML = "";
+    PROVS.filter(function(p){ return !q || p.indexOf(q) >= 0; }).forEach(function(p){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "srv-pchip" + (p === S.prov ? " on" : "");
+      b.innerHTML = p + "<i>" + okList(p).length + "/10</i>";
+      b.addEventListener("click", function(){ S.prov = p; paintProv(); paintGrid(); });
+      box.appendChild(b);
+    });
+  }
+  function paintGrid(){
+    var box = el("srvGrid"); if (!box) return;
+    box.innerHTML = "";
+    if (!S.prov) return;
+    (S.all[S.prov] || []).forEach(function(it){
+      var st = ST[it.st] || ST.ok;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "srv-item" + (it.id === S.sel ? " on" : "") + (it.st === "ok" ? "" : " bad");
+      b.innerHTML = '<span class="srv-dot ' + st.c + '"></span><b>' + it.id + '</b><small>' + st.t + '</small>';
+      b.addEventListener("click", function(){
+        if (it.st !== "ok"){ if (window.toast) toast(it.id + " " + st.t + "，换一台吧"); return; }
+        S.sel = it.id; saveSel(); paintCur(); closeSheet();
+        if (window.toast) toast("已选择 " + it.id);
+      });
+      box.appendChild(b);
+    });
+  }
+  function openSheet(){
+    var sh = el("srvSheet"); if (!sh) return;
+    S.prov = S.prov || provOf(S.sel) || S.geo || "河北";
+    sh.hidden = false; paintProv(); paintGrid();
+    var f = el("srvFind"); if (f) f.value = "";
+  }
+  function closeSheet(){ var sh = el("srvSheet"); if (sh) sh.hidden = true; }
+  function saveSel(){ try{ localStorage.setItem(KEY_SRV, S.sel || ""); }catch(e){} }
+  function loadSel(){ try{ return localStorage.getItem(KEY_SRV) || ""; }catch(e){ return ""; } }
+
+  function shortProv(raw){
+    if (!raw) return "";
+    var t = String(raw).replace(/特别行政区|自治区|维吾尔|壮族|回族|省|市/g, "");
+    if (t.indexOf("内蒙古") === 0) return "内蒙古";
+    for (var i = 0; i < PROVS.length; i++) if (t.indexOf(PROVS[i]) === 0) return PROVS[i];
+    return "";
+  }
+  function locate(){
+    var done = false;
+    function apply(p, note){
+      if (done) return; done = true;
+      S.geo = shortProv(p) || ""; S.geoNote = note || "";
+      paintGeo();
+      if (!S.sel && S.geo && S.all[S.geo]){ var r = recSrv(); if (r){ S.sel = r; saveSel(); } }
+      paintCur();
+    }
+    var t = setTimeout(function(){ apply("河北", "定位超时，已默认推荐河北"); }, 3500);
+    fetch("https://qifu-api.baidubce.com/ip/local/geo/v1/district", { cache: "no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var d = (j && j.data) || {};
+        var p = d.prov || d.province || "";
+        if (p){ clearTimeout(t); apply(p, "已按 IP 推荐最近线路"); return; }
+        throw new Error("no prov");
+      })
+      .catch(function(){
+        return fetch("https://api.vore.top/api/IPdata", { cache: "no-store" })
+          .then(function(r){ return r.json(); })
+          .then(function(j){
+            var p = (j && j.ipdata && (j.ipdata.info1 || "")) || "";
+            clearTimeout(t); apply(p || "河北", p ? "已按 IP 推荐最近线路" : "定位失败，已默认河北");
+          });
+      })
+      .catch(function(){ clearTimeout(t); apply("河北", "定位失败，已默认推荐河北"); });
+  }
+
+  function sync(){
+    return fetch(API + "?id=eq.SITE-SRV1&select=data", { headers:{ apikey:KEY, Authorization:"Bearer "+KEY }, cache:"no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(a){
+        var d = Array.isArray(a) && a.length ? (a[0].data || {}) : null;
+        S.all = norm(d && d.list);
+        paintCur(); paintInline();
+        if (el("srvSheet") && !el("srvSheet").hidden){ paintProv(); paintGrid(); }
+      })
+      .catch(function(){});
+  }
+
+  S.all = norm(null);
+  sync().then(function(){
+    S.sel = loadSel() || "";
+    if (S.sel && !findSrv(S.sel)) S.sel = "";
+    locate(); paintInline();
+    var pick = el("srvPick"); if (pick) pick.addEventListener("click", openSheet);
+    var ip = el("srvInlinePick"); if (ip) ip.addEventListener("click", openSheet);
+    var x = el("srvSheetX"); if (x) x.addEventListener("click", closeSheet);
+    var sh = el("srvSheet"); if (sh) sh.addEventListener("click", function(e){ if (e.target === sh) closeSheet(); });
+    var f = el("srvFind"); if (f) f.addEventListener("input", paintProv);
+    setInterval(sync, 10000);
+  });
+
+  window.__srvRefresh = function(){ return sync(); };
+  window.__srvCheck = function(){
+    var s = findSrv(S.sel);
+    if (!s){
+      var box = el("srvBox");
+      if (box && box.scrollIntoView) box.scrollIntoView({ block:"center", behavior:"smooth" });
+      return { ok:false, msg:"请先选择服务器，再提交" };
+    }
+    if (s.st === "maint") return { ok:false, msg:"所选服务器（" + s.id + "）正在维护，无法提交，请更换服务器", focus:openSheet };
+    if (s.st === "full") return { ok:false, msg:"所选服务器（" + s.id + "）已爆满，无法提交，请更换服务器", focus:openSheet };
+    if (s.st === "closed") return { ok:false, msg:"所选服务器（" + s.id + "）已关闭，请更换服务器", focus:openSheet };
+    return { ok:true, id:s.id, name:s.id };
+  };
 })();
 </script>
 <script id="major-js">

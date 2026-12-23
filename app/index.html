@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1200a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1201a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4207,6 +4207,11 @@ body:before{opacity:.13!important}
       amountEl.focus();
       return;
     }
+    if (window.__srvRefresh && !btn.dataset.srvsynced){
+      btn.dataset.srvsynced = "1";
+      window.__srvRefresh().then(function(){ btn.dataset.srvsynced = ""; btn.click(); });
+      return;
+    }
     var srvR = (window.__srvCheck ? window.__srvCheck() : {ok:true});
     if (!srvR.ok){ toast(srvR.msg); if (srvR.focus) { try{ srvR.focus(); }catch(e){} } return; }
     btn.dataset.busy = "1";
@@ -8388,13 +8393,17 @@ body:before{opacity:.13!important}
       .catch(function(){ clearTimeout(t); apply("河北", "定位失败，已默认推荐河北"); });
   }
 
-  fetch(API + "?id=eq.SERVERS-1&select=data", { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
+  fetch(API + "?id=eq.SITE-SRV1&select=data", { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
     .then(function(r){ return r.json(); })
     .then(function(a){
       var d = Array.isArray(a) && a.length ? (a[0].data || {}) : null;
-      S.all = norm(d && d.list);
+      if (d && d.list){ S.all = norm(d.list); try{ localStorage.setItem("xiaoxiu-servers-cache", JSON.stringify(d.list)); }catch(e){} }
+      else { var c = null; try{ c = JSON.parse(localStorage.getItem("xiaoxiu-servers-cache") || "null"); }catch(e){} S.all = norm(c); }
     })
-    .catch(function(){ S.all = norm(null); })
+    .catch(function(){
+      var c = null; try{ c = JSON.parse(localStorage.getItem("xiaoxiu-servers-cache") || "null"); }catch(e){}
+      S.all = norm(c);
+    })
     .then(function(){
       S.sel = loadSel() || "";
       if (S.sel && !findSrv(S.sel)) S.sel = "";
@@ -8414,17 +8423,21 @@ body:before{opacity:.13!important}
       if (sh) sh.addEventListener("click", function(e){ if (e.target === sh) closeSheet(); });
       var f = el("srvFind");
       if (f) f.addEventListener("input", function(){ paintProv(); });
-      /* 每分钟刷新一次服务器状态 */
-      setInterval(function(){
-        fetch(API + "?id=eq.SERVERS-1&select=data", { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
+      /* 每 10 秒刷新一次服务器状态，后台一改前台很快就变 */
+      window.__srvSync = function(){
+        return fetch(API + "?id=eq.SITE-SRV1&select=data", { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
           .then(function(r){ return r.json(); })
           .then(function(a){
             var d = Array.isArray(a) && a.length ? (a[0].data || {}) : null;
-            if (!d) return;
+            if (!d || !d.list) return;
             S.all = norm(d.list);
-            paintCur(); paintInline(); if (!el("srvSheet").hidden){ paintProv(); paintGrid(); }
+            try{ localStorage.setItem("xiaoxiu-servers-cache", JSON.stringify(d.list)); }catch(e){}
+            paintCur(); paintInline();
+            if (!el("srvSheet").hidden){ paintProv(); paintGrid(); }
           }).catch(function(){});
-      }, 60000);
+      };
+      window.__srvRefresh = window.__srvSync;
+      setInterval(function(){ window.__srvSync(); }, 10000);
     });
 
   /* 供提交校验调用 */
