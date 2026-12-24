@@ -8165,23 +8165,24 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 })();
 
 </script>
+
 <!-- ===== 小修科技 · 手机端直播间 ===== -->
-<div class="m-live" id="mLive" hidden>
+<div class="m-live" id="mvlBox" hidden>
   <div class="ml-head">
     <span class="ml-live">● LIVE</span>
-    <b id="mlNick">直播间</b>
-    <button class="ml-x" id="mlClose" type="button" aria-label="关闭">×</button>
+    <b id="mvlNick">直播间</b>
+    <button class="ml-x" id="mvlClose" type="button" aria-label="关闭">×</button>
   </div>
   <div class="ml-stage">
-    <video id="mlVideo" playsinline autoplay muted></video>
-    <div class="ml-pill" id="mlPill"></div>
-    <div class="ml-empty" id="mlEmpty">主播还没开播<br>开播后这里会自动出现画面</div>
+    <video id="mvlVideo" playsinline autoplay muted></video>
+    <div class="ml-pill" id="mvlPill"></div>
+    <div class="ml-empty" id="mvlEmpty">主播还没开播<br>开播后这里会自动出现画面</div>
   </div>
-  <div class="ml-info"><b id="mlTitle">还没有人开播</b><span id="mlSub">自家平台直播 · 点对点直连，不经过第三方</span></div>
-  <div class="ml-chat" id="mlChat"><p>进直播间可以发弹幕，主播这边 12 人以内最稳。</p></div>
+  <div class="ml-info"><b id="mvlTitle">还没有人开播</b><span id="mvlSub">自家平台直播 · 点对点直连，不经过第三方</span></div>
+  <div class="ml-chat" id="mvlChat"><p>进直播间可以发弹幕，主播这边 12 人以内最稳。</p></div>
   <div class="ml-foot">
-    <button id="mlJoin" type="button">进入直播间</button>
-    <button id="mlOut" class="ghost" type="button" hidden>退出</button>
+    <button id="mvlJoin" type="button">进入直播间</button>
+    <button id="mvlOut" class="ghost" type="button" hidden>退出</button>
   </div>
   <div class="ml-tip">画面来自主播屏幕 · 不上传服务器</div>
 </div>
@@ -8516,11 +8517,11 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 /* ===== 小修科技 · 手机端直播间逻辑 ===== */
 (function () {
   'use strict';
-  var box = document.getElementById('mLive');
+  var box = document.getElementById('mvlBox');
   if (!box) return;
   var $ = function (id) { return document.getElementById(id); };
-  var video = $('mlVideo'), empty = $('mlEmpty'), pill = $('mlPill'), nick = $('mlNick'), title = $('mlTitle'), sub = $('mlSub');
-  var btnJoin = $('mlJoin'), btnOut = $('mlOut'), chatBox = $('mlChat');
+  var video = $('mvlVideo'), empty = $('mvlEmpty'), pill = $('mvlPill'), nick = $('mvlNick'), title = $('mvlTitle'), sub = $('mvlSub');
+  var btnJoin = $('mvlJoin'), btnOut = $('mvlOut'), chatBox = $('mvlChat');
   var st = { on: false, room: null, timer: 0 };
 
   function toast(msg) {
@@ -8583,8 +8584,8 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 
   btnJoin.addEventListener('click', function () { if (!st.on) join(); });
   btnOut.addEventListener('click', function () { window.XXLive.viewer.leave(); });
-  $('mlClose').addEventListener('click', close);
-  setInterval(function () { if (!box.hidden && !st.on) probe(); }, 8000);
+  $('mvlClose').addEventListener('click', close);
+  setInterval(function () { if (!box.hidden) probe(); }, 7000);
 
   window.XXLiveMobile = { open: open, close: close };
   var b = document.getElementById('liveBtnM');
