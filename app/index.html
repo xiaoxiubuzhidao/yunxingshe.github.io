@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1212a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1213a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2359,7 +2359,7 @@ body:before{opacity:.13!important}
 
 /* 舞台条 */
 .lv-stagebar{
-  position:absolute;left:10px;right:10px;bottom:8px;display:flex;align-items:center;gap:6px;z-index:5;
+  position:absolute;left:10px;right:10px;bottom:8px;display:flex;align-items:center;gap:6px;z-index:9;
 }
 .lv-qwrap{position:relative;display:flex}
 .lv-qmenu{
@@ -2620,7 +2620,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 .lv-dm.c1{color:#ff9dc0}.lv-dm.c2{color:#ffdc6b}.lv-dm.c3{color:#8be0ff}.lv-dm.c4{color:#9ef0b4}.lv-dm.c5{color:#ffb07a}
 @keyframes lvDmFly{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--d,1200px)))}}
 
-.lv-dmsay{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;
+.lv-dmsay{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:8px;
   width:min(560px,72%);padding:7px 8px 7px 10px;border-radius:999px;background:rgba(18,18,20,.62);backdrop-filter:blur(14px);
   border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .lv-dmsay[hidden]{display:none}
@@ -9375,6 +9375,9 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 </div>
 </div>
 </div>
+</div>
+</div>
+</div>
 
 <script id="xxLiveJs">
 /* 小修科技 · 自建直播（WebRTC 点对点 · 无媒体服务器 · 多主播）
@@ -9393,6 +9396,32 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   var DM = 'SITE-LIVE-D-';   /* 弹幕共享行：{seq, list:[{i,u,n,t,c,a,at}]} 保留最近 80 条 */
   var MAXV = 12;
   var VIDEO_BITRATE = 1500000;
+  /* 观众自选画质：键必须与界面 QA 表一致 */
+  var QMAP = {
+    '蓝光 1080P': { br: 4500000, sc: 1, fr: 30 },
+    '超清 720P': { br: 2500000, sc: 1.5, fr: 30 },
+    '流畅 480P': { br: 1000000, sc: 2.25, fr: 24 },
+    '省流 360P': { br: 500000, sc: 3, fr: 15 }
+  };
+  function applyPeerQ(vid, key) {
+    var p = host.pc[vid], q = QMAP[key];
+    if (!p || !p.pc || !q) return;
+    try {
+      p.pc.getSenders().forEach(function (sn) {
+        if (!sn.track || sn.track.kind !== 'video') return;
+        try {
+          var prm = sn.getParameters();
+          prm.encodings = (prm.encodings && prm.encodings.length) ? prm.encodings : [{}];
+          prm.encodings[0].maxBitrate = q.br;
+          prm.encodings[0].scaleResolutionDownBy = q.sc;
+          if (q.fr) prm.encodings[0].maxFramerate = q.fr;
+          var r = sn.setParameters(prm);
+          if (r && r.catch) r.catch(function () {});
+        } catch (e) {}
+      });
+      p.q = key;
+    } catch (e) {}
+  }
   var ICE = { iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.chat.bilibili.com:3478', 'stun:stun.l.google.com:19302'] }] };
 
   function H(extra) {
@@ -9528,7 +9557,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   async function hostPoll() {
     if (!host.on) return;
     var pre = SS + host.uid + '-', probe;
-    try { probe = await jget(SB + T + '?select=id,oa:data->>oa,at:data->>at&id=like.' + encodeURIComponent(pre) + '*'); }
+    try { probe = await jget(SB + T + '?select=id,oa:data->>oa,at:data->>at,q:data->>q&id=like.' + encodeURIComponent(pre) + '*'); }
     catch (e) { return; }
     var alive = {};
     for (var i = 0; i < probe.length; i++) {
@@ -9540,6 +9569,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       if (!at || Date.now() - at > 45000) { alive[vid] = 1; del(id).catch(function () {}); continue; }
       alive[vid] = 1;
       var p = host.pc[vid];
+      if (p && probe[i].q && probe[i].q !== p.q) applyPeerQ(vid, probe[i].q);   /* 观众自选画质 */
       if (!oa) continue;
       if (p && p.oa === oa) continue;
       if (!p && Object.keys(host.pc).length >= MAXV) { patch(id, { err: 'full', at: Date.now() }).catch(function () {}); continue; }
@@ -9880,6 +9910,15 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     link.local = null;
     linkEmit('state', { st: 'idle' });
   }
+  /* 观众端切画质：写到自己会话行的 q 字段，主播端轮询到后单独给这条连接降码率/降分辨率 */
+  function viewerSetQuality(name) {
+    if (!view.on || !view.vid || !view.roomUid) return Promise.resolve(false);
+    if (!QMAP[name]) return Promise.resolve(false);
+    view.q = name;
+    return pmerge(SS + view.roomUid + '-' + view.vid, { role: 'v', nick: view.nick, uid: view.uid, q: name })
+      .then(function () { return true; }).catch(function () { return false; });
+  }
+
   function linkUnwatch() { linkDrop(true); }
 
   /* 后台控制行：管理员介入 / 封禁 单独存一行，主播心跳只读不写，避免互相覆盖 */
@@ -10012,7 +10051,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       on: function (k, fn) { host.cbs[k] = fn; return this; }
     },
     viewer: {
-      join: joinLive, leave: leaveLive,
+      join: joinLive, leave: leaveLive, setQuality: viewerSetQuality,
       isOn: function () { return view.on; },
       pcObj: function () { return view.pc; },
       on: function (k, fn) { view.cbs[k] = fn; return this; }
@@ -10300,7 +10339,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     if (hosting || watching) idle.hidden = true;
     if (srcChip) srcChip.textContent = '画面源 · ' + st.srcName;
     if (qChip) qChip.textContent = st.quality + ' ▾';
-  if (qChip) qChip.hidden = !!watching || st.view === 'watch';
+  if (qChip) qChip.hidden = false;              /* 观众也能改画质 */
   if (btnWebFull) btnWebFull.hidden = false;
   if (dmSay) dmSay.hidden = !(watching && !hosting);
   if (dmSwitch) dmSwitch.hidden = false;
@@ -10387,6 +10426,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       setView('watch');
       refresh();
       dmStart(st.roomUid);
+      try { if (window.XXLive.viewer.setQuality) window.XXLive.viewer.setQuality(st.quality); } catch (e) {}
       pushEv('', '', '进入直播间：' + ((r.room && r.room.title) || '直播中'));
       watchGuard = setTimeout(function () {
         if (st.watching && (!video.videoWidth || video.readyState < 2)) {
@@ -10511,6 +10551,14 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       x.classList.toggle('on', x.getAttribute('data-q') === name);
     });
     refresh();
+    if (st.watching) {
+      try { if (window.XXLive.viewer.setQuality) window.XXLive.viewer.setQuality(name); } catch (e) {}
+      if (!silent) {
+        var qq = QA[name] || {};
+        toast('画质已切到「' + name + '」· ' + Math.round((qq.br || 0) / 10000) / 100 + ' Mbps / ' + (qq.fr || 30) + ' 帧，1~2 秒内生效');
+      }
+      return;
+    }
     applyQuality(true);
     if (!silent) toast(st.hosting ? '画质已切到「' + name + '」' : '画质已设为「' + name + '」，开播后生效');
   }
