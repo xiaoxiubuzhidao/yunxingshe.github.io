@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1205a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1206a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2214,6 +2214,33 @@ body:before{opacity:.13!important}
 .lv-ban b{font-weight:800}
 .lv-ban em{font-style:normal;color:#b8474b;font-weight:700}
 .lv-ban button{margin-left:auto;border:1px solid rgba(214,54,54,.4);background:#fff;color:#a82525;border-radius:9px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
+
+/* 正在直播 · 主播画廊 */
+.lv-hall{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;padding:16px 18px 14px;
+  background:linear-gradient(180deg,#0f1828,#0a1020 70%)}
+.lv-hall[hidden]{display:none}
+.lv-hall-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:#dbe6ff;flex:0 0 auto}
+.lv-hall-hd b{font-size:14.5px;letter-spacing:.4px}
+.lv-hall-hd small{font-size:11.5px;color:#8fa0c0;font-weight:700}
+.lv-hall-hd button{margin-left:auto;border:1px solid rgba(140,170,230,.32);background:rgba(120,160,255,.13);color:#cfe0ff;
+  border-radius:9px;padding:5px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.lv-hall-hd button:hover{background:rgba(120,160,255,.22)}
+.lv-hall-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));
+  gap:10px;align-content:start;padding-right:2px}
+.lv-rc{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid rgba(130,160,220,.22);
+  background:rgba(255,255,255,.045);border-radius:14px;padding:12px 13px;color:#e6eeff;cursor:pointer;font-family:inherit;
+  transition:transform .15s,border-color .15s,background .15s}
+.lv-rc:hover{transform:translateY(-2px);border-color:rgba(120,210,255,.55);background:rgba(120,170,255,.13)}
+.lv-rc .t{font-size:13.5px;font-weight:800;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lv-rc .m{display:flex;align-items:center;gap:6px;font-size:11px;color:#9fb0d0;flex-wrap:wrap}
+.lv-rc .on{background:linear-gradient(135deg,#e0563f,#f2754e);color:#fff;border-radius:999px;padding:2px 8px;font-weight:800;font-size:10px;letter-spacing:.4px}
+.lv-rc .cat{background:rgba(120,160,255,.18);color:#c8dbff;border-radius:999px;padding:2px 8px;font-weight:700}
+.lv-rc .who{font-weight:800;color:#cfe0ff}
+.lv-rc .go{font-size:11.5px;font-weight:800;color:#7fd7ff}
+.lv-hall-empty{grid-column:1/-1;text-align:center;color:#8fa0c0;font-size:12px;line-height:1.95;padding:36px 12px}
+
+/* 看直播模式：隐藏开播侧栏，播放区占满 */
+.lv-card.is-view .lv-side{display:none}
 
 </style>
 </head>
@@ -8578,6 +8605,10 @@ body:before{opacity:.13!important}
       <div class="lv-stage">
         <video id="lvVideo" autoplay playsinline muted></video>
         <div class="lv-badges" id="lvBadges"></div>
+        <div class="lv-hall" id="lvHall" hidden>
+          <div class="lv-hall-hd"><b>正在直播</b><small id="lvHallCnt">正在加载…</small><button type="button" id="lvHallRe">刷新</button></div>
+          <div class="lv-hall-grid" id="lvHallGrid"><p class="lv-hall-empty">正在读取主播列表…</p></div>
+        </div>
         <div class="lv-idle" id="lvIdle">
           <div class="lvi">◉</div>
           <b id="lvIdleT">还没有开播</b>
@@ -8605,6 +8636,7 @@ body:before{opacity:.13!important}
       <span class="lv-sp"></span>
       <button class="lv-btn lv-main" id="lvStart" type="button">开始直播</button>
       <button class="lv-btn lv-stop" id="lvStop" type="button" hidden>结束直播</button>
+      <button class="lv-btn" id="lvLeave" type="button" hidden>退出观看</button>
     </div>
     <div class="lv-srcmask" id="lvSrcMask"><div class="lv-srcbox"><h4>选择要分享的画面</h4><div class="lv-srcgrid" id="lvSrcGrid"></div></div></div>
   </div>
@@ -9012,6 +9044,8 @@ body:before{opacity:.13!important}
   var nEl = $('lvN'), upEl = $('lvUp'), timeEl = $('lvTime'), listEl = $('lvList'), hintEl = $('lvHint'), srcEl = $('lvSrc');
   var titleIn = $('lvTitleIn'), catsEl = $('lvCats'), fab = $('liveFab'), fabT = $('liveFabT');
   var admBar = $('lvAdm'), admBy = $('lvAdmBy');
+  var hall = $('lvHall'), hallGrid = $('lvHallGrid'), hallCnt = $('lvHallCnt'), hallRe = $('lvHallRe'), btnLeave = $('lvLeave');
+  var hallT = 0, hallBusy = false, joining = false, watchGuard = 0;
   var banBar = $('lvBan'), banWhy = $('lvBanWhy');
   var st = { tab: 'host', hosting: false, watching: false, t0: 0, mic: true, bytes0: 0, t0stat: 0, rate: 0, srcName: '整个屏幕', srcId: '' };
 
@@ -9053,18 +9087,33 @@ body:before{opacity:.13!important}
     var p = function (v) { return v < 10 ? '0' + v : '' + v; };
     return (h ? p(h) + ':' : '') + p(m) + ':' + p(ss);
   }
-  function open() { gate.hidden = false; refresh(); }
-  function close() { gate.hidden = true; }
+  function open() {
+    gate.hidden = false;
+    if (st.tab === 'view' && !st.watching) { hall.hidden = false; loadRooms(); startHallTimer(); }
+    refresh();
+  }
+  function close() {
+    gate.hidden = true;
+    stopHallTimer();
+  }
 
   function refresh() {
     var hosting = st.hosting, watching = st.watching;
-    btnStart.hidden = hosting || watching;
+    btnStart.hidden = hosting || watching || st.tab === 'view';
     btnStop.hidden = !hosting;
+    if (btnLeave) btnLeave.hidden = !watching;
+    var card = gate.querySelector('.lv-card');
+    if (card) card.classList.toggle('is-view', st.tab === 'view');
+    if (hintEl) {
+      hintEl.textContent = (st.tab === 'view')
+        ? (watching ? '正在观看 · 点「退出观看」回列表换一个主播' : '列表每 8 秒自动刷新 · 点卡片直接进入 · 单房间最多 12 人')
+        : '开播后关掉这个面板也不会断，窗口最小化仍在播';
+    }
     btnMic.hidden = !hosting;
     btnMic.classList.toggle('act', hosting && !st.mic);
     btnMic.textContent = st.mic ? '🎙 麦克风 开' : '🎙 麦克风 关';
     idle.hidden = hosting || watching;
-    pill.textContent = hosting ? '直播中' : (watching ? '观看中' : '未开播');
+    pill.textContent = hosting ? '直播中' : (watching ? '观看中' : (st.tab === 'view' ? '看直播' : '未开播'));
     pill.className = 'lv-pill' + (hosting ? ' on' : (watching ? ' ok' : ''));
     dot.className = 'lv-live-dot' + (hosting ? ' on' : '');
     fab.hidden = !hosting;
@@ -9072,6 +9121,8 @@ body:before{opacity:.13!important}
       video.srcObject = null;
       badges.innerHTML = '';
     }
+    if (st.tab === 'view' && !hosting && !watching) { hall.hidden = false; }
+    else if (hall) { hall.hidden = true; }
     if (st.tab === 'host' && !hosting) {
       $('lvIdleT').textContent = '还没有开播';
       $('lvIdleS').textContent = '点「开始直播」，选择要分享的屏幕或窗口；观众在手机端或电脑端点一下就能进你的直播间';
@@ -9124,25 +9175,90 @@ body:before{opacity:.13!important}
   }
 
   /* ---------- 观众 ---------- */
-  async function joinView() {
+  async function joinView(roomUid) {
     if (st.hosting) { toast('你正在直播，用手机端看效果'); return; }
+    if (joining) return;
+    joining = true;
     var m = me();
     try {
-      var r = await window.XXLive.viewer.join({ uid: m.uid, nick: m.nick });
-      if (!r.ok) {
-        if (r.err === 'off') toast('主播还没开播');
+      if (st.watching) { try { await window.XXLive.viewer.leave(); } catch (e) {} st.watching = false; }
+      var r = await window.XXLive.viewer.join({ uid: m.uid, nick: m.nick, roomUid: roomUid || '' });
+      if (!r || !r.ok) {
+        if (r && r.err === 'off') toast('这位主播已经下播了');
+        else if (r && r.err === 'ban') toast('该直播间已被管理员封禁');
+        else if (r && r.err === 'net') toast('网络不太稳，稍后再试');
         else toast('进入失败，请稍后再试');
-        return;
+        joining = false; refresh(); loadRooms(); return;
       }
       st.watching = true;
       video.muted = false;
+      stopHallTimer();
       refresh();
-    } catch (e) { toast('进入失败：' + e.message); }
+      watchGuard = setTimeout(function () {
+        if (st.watching && (!video.videoWidth || video.readyState < 2)) {
+          toast('没等到画面，主播可能刚下播了');
+          leaveView();
+        }
+      }, 9000);
+      toast('已进入 ' + ((r.room && r.room.nick) || '直播间'));
+    } catch (e) { toast('进入失败：' + (e && e.message ? e.message : e)); }
+    joining = false;
   }
   async function leaveView() {
+    if (watchGuard) { clearTimeout(watchGuard); watchGuard = 0; }
     if (!st.watching) return;
-    await window.XXLive.viewer.leave();
-    st.watching = false; video.srcObject = null; refresh();
+    st.watching = false;              /* 先置位，避免 viewer 'state' 回调把页签踢回「我开播」 */
+    try { await window.XXLive.viewer.leave(); } catch (e) {}
+    video.srcObject = null;
+    admBar.hidden = true;
+    refresh();
+    if (st.tab === 'view') loadRooms(), startHallTimer();
+  }
+
+  /* ---------- 正在直播 · 主播画廊 ---------- */
+  function esc(x) {
+    return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function startHallTimer() {
+    if (hallT) return;
+    hallT = setInterval(function () { loadRooms(); }, 8000);
+  }
+  function stopHallTimer() { if (hallT) { clearInterval(hallT); hallT = 0; } }
+
+  async function loadRooms() {
+    if (hallBusy) return;
+    hallBusy = true;
+    var list = [];
+    try { list = await window.XXLive.listAll(); } catch (e) { list = []; }
+    var now0 = Date.now();
+    list = (list || []).filter(function (r) {
+      if (!r || !r.on) return false;
+      if (now0 - Number(r.at || 0) > 20000) return false;
+      if (r.ban && Number(r.ban.on) === 1) return false;
+      return true;
+    });
+    if (!list.length) {
+      hallCnt.textContent = '暂无主播开播';
+      hallGrid.innerHTML = '<p class="lv-hall-empty">现在还没有人在直播。<br>点上面「我开播」，自己开一个也是可以的。</p>';
+      hallBusy = false;
+      return;
+    }
+    hallCnt.textContent = list.length + ' 位主播正在直播';
+    var now = Date.now(), h = '';
+    list.forEach(function (r) {
+      var uid = esc(r.uid), nick = esc(r.nick || '主播'), title = esc(r.title || '直播中'), cat = esc(r.cat || '');
+      var n = Number(r.n || 0), dur = r.startedAt ? fmt(now - Number(r.startedAt)) : '';
+      h += '<button class="lv-rc" type="button" data-uid="' + uid + '">'
+        + '<div class="t">' + title + '</div>'
+        + '<div class="m"><span class="on">● LIVE</span>' + (cat ? '<span class="cat">' + cat + '</span>' : '') + '</div>'
+        + '<div class="m"><span class="who">' + nick + '</span>· ' + n + ' 人看' + (dur ? ' · ' + dur : '') + '</div>'
+        + '<div class="go">进入直播间 ›</div>'
+        + '</button>';
+    });
+    hallGrid.innerHTML = h;
+    hallBusy = false;
   }
 
   /* ---------- 事件 ---------- */
@@ -9168,14 +9284,45 @@ body:before{opacity:.13!important}
     st.watching = false; video.srcObject = null; refresh();
   });
   window.XXLive.viewer.on('stream', function (ms) {
-    video.muted = false; video.srcObject = ms;
-    badges.innerHTML = '<span class="lv-bd">● LIVE 直连</span>';
-    var p = video.play(); if (p && p.catch) p.catch(function () {});
+    if (watchGuard) { clearTimeout(watchGuard); watchGuard = 0; }
+    video.muted = true;               /* 先静音保证能自动出画面 */
+    video.srcObject = ms;
+    badges.innerHTML = '<span class="lv-bd">● LIVE 直连</span><span class="lv-bd" id="lvBdSnd">🔇 点画面开声音</span>';
+    var p = video.play();
+    var snd = function (on) {
+      var b = document.getElementById('lvBdSnd');
+      if (b) b.textContent = on ? '🔊 有声' : '🔇 点画面开声音';
+    };
+    if (p && p.then) {
+      p.then(function () {
+        setTimeout(function () {
+          try { video.muted = false; } catch (e) {}
+          snd(!video.muted);
+        }, 300);
+      }).catch(function () { snd(false); });
+    }
+  });
+  /* 点画面切换声音 */
+  video.addEventListener('click', function () {
+    if (!st.watching) return;
+    video.muted = !video.muted;
+    if (!video.muted) { var pp = video.play(); if (pp && pp.catch) pp.catch(function () {}); }
+    var s2 = document.getElementById('lvBdSnd');
+    if (s2) s2.textContent = video.muted ? '🔇 点画面开声音' : '🔊 有声';
+    toast(video.muted ? '已静音' : '已打开声音');
   });
   window.XXLive.viewer.on('state', function (s) {
     if (!s.on && st.watching) { st.watching = false; st.tab = 'host'; video.srcObject = null; syncTab(); refresh(); }
   });
   window.XXLive.viewer.on('error', function (m) { toast(m); });
+
+  hallRe.addEventListener('click', function () { loadRooms(); toast('列表已刷新'); });
+  hallGrid.addEventListener('click', function (e) {
+    var c = e.target.closest('.lv-rc');
+    if (!c) return;
+    joinView(c.getAttribute('data-uid'));
+  });
+  btnLeave.addEventListener('click', function () { leaveView(); });
 
   btnStart.addEventListener('click', startHost);
   btnStart2.addEventListener('click', startHost);
@@ -9216,13 +9363,14 @@ body:before{opacity:.13!important}
     if (t === 'view') {
       if (st.hosting) { toast('你正在直播，用手机端看效果'); return; }
       st.tab = 'view'; syncTab();
-      $('lvIdleT').textContent = '进入别人的直播间';
-      $('lvIdleS').textContent = '点了就能看，不用装任何播放器';
+      idle.hidden = true;
       btnStart2.hidden = true;
-      idle.hidden = false;
-      joinView();
+      hall.hidden = false;
+      refresh();
+      loadRooms(); startHallTimer();
     } else {
       if (st.watching) leaveView();
+      stopHallTimer(); hall.hidden = true;
       st.tab = 'host'; syncTab(); refresh();
     }
   });
