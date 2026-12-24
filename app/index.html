@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1203a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1204a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -6729,9 +6729,9 @@ body:before{opacity:.13!important}
     updState = document.getElementById('xxUpdState') || updState;
     if (!updBox || updBusy) return;
     updRemote = info.remote;
-    if (updLater) updLater.hidden = !!(info && info.major);
+    if (updLater) updLater.hidden = false;
     var tEl = document.getElementById('xxUpdTitle');
-    if (tEl) tEl.textContent = (info && info.major) ? '必须更新到新版本' : '发现前台新版本';
+    if (tEl) tEl.textContent = '发现前台新版本';
     if (updVer) updVer.textContent = 'v' + (info.current || '') + ' → v' + info.remote;
     if (info.note){ updNote.hidden = false; updNote.textContent = info.note; } else if (updNote) { updNote.hidden = true; }
     updBox.classList.add('on');
@@ -6794,8 +6794,6 @@ body:before{opacity:.13!important}
     N.checkUpdate().then(function(info){
       if (!info) return;
       if (info.hasNew){
-        /* 大更新交给整屏强制拦截弹窗，这里不重复提示 */
-        if (info.major) { updFabHide(); return; }
         updFabShow(info);
         var sn = '';
         try{ sn = sessionStorage.getItem('xx-upd-snooze') || ''; }catch(e){}
@@ -8558,163 +8556,7 @@ body:before{opacity:.13!important}
   window.__srvInfo = function(){ var s = findSrv(S.sel); return s ? { id:s.id, st:s.st } : null; };
 })();
 </script>
-<script id="major-js">
-(function(){
-  /* 强制大更新网关：后台勾选「强制大更新」后，旧版客户端只能下载新版或退出 */
-  var LOCAL = (document.documentElement.getAttribute('data-ver') || '').trim();
-  var FALLBACK = 'https://xiaoxiubuzhidao.github.io/yunxingshe.github.io/';
-  var gate = null, curData = null, watch = null;
-
-  var CSS = ''
-  + '#majorGate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(10,13,24,.58);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}'
-  + '#majorGate *{box-sizing:border-box;font-family:inherit}'
-  + '#majorGate .mgc{width:min(560px,94vw);max-height:92vh;overflow:auto;border-radius:24px;padding:30px 30px 24px;color:#1b2030;'
-  + 'background:linear-gradient(180deg,#fff,#f6f7fc);border:1px solid rgba(255,255,255,.8);box-shadow:0 44px 100px -34px rgba(10,14,30,.6);position:relative;'
-  + 'animation:mgUp .34s cubic-bezier(.2,.9,.2,1) both}'
-  + '@keyframes mgUp{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}'
-  + '#majorGate .mgtag{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.04em;color:#c33a3a;'
-  + 'background:rgba(214,64,64,.1);border:1px solid rgba(214,64,64,.24);padding:6px 12px;border-radius:999px}'
-  + '#majorGate .mgtag i{width:6px;height:6px;border-radius:50%;background:#d64040;box-shadow:0 0 8px #d64040}'
-  + '#majorGate h2{margin:16px 0 0;font-size:24px;line-height:1.3;letter-spacing:-.3px;font-weight:850}'
-  + '#majorGate .mgp{margin:12px 0 0;font-size:13.8px;line-height:1.72;color:#5b6478}'
-  + '#majorGate .mgv{display:flex;align-items:center;gap:12px;margin:20px 0 0;padding:14px 16px;border-radius:16px;background:rgba(123,92,255,.07);border:1px solid rgba(123,92,255,.16)}'
-  + '#majorGate .mgv .old{font-size:13px;color:#8b93a8;text-decoration:line-through}'
-  + '#majorGate .mgv .arw{color:#7b5cff;font-weight:800}'
-  + '#majorGate .mgv .new{font-size:19px;font-weight:850;color:#5b3df0}'
-  + '#majorGate .mgv .lb{margin-left:auto;font-size:11.5px;color:#7b5cff;background:rgba(123,92,255,.12);padding:4px 9px;border-radius:999px}'
-  + '#majorGate ul{margin:16px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.9;color:#5b6478}'
-  + '#majorGate ul li{margin:0;padding-left:15px;position:relative;list-style:none}'
-  + '#majorGate ul li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:#a6aec4}'
-  + '#majorGate ul li::marker{content:none}'
-  + '#majorGate .mgacts{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}'
-  + '#majorGate .mgbtn{flex:1 1 200px;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;border-radius:14px;'
-  + 'font-size:15px;font-weight:750;cursor:pointer;border:1px solid transparent;transition:transform .16s,box-shadow .2s,background .2s}'
-  + '#majorGate .mgbtn:active{transform:translateY(1px)}'
-  + '#majorGate .mgbtn.dl{background:linear-gradient(135deg,#7b5cff,#5b8def);color:#fff;box-shadow:0 16px 34px -14px rgba(91,141,239,.9)}'
-  + '#majorGate .mgbtn.dl:hover{transform:translateY(-2px);box-shadow:0 22px 44px -14px rgba(91,141,239,1)}'
-  + '#majorGate .mgbtn.qt{background:#fff;border-color:rgba(24,32,52,.14);color:#4a536a}'
-  + '#majorGate .mgbtn.qt:hover{background:#f2f4fa}'
-  + '#majorGate .mgtip{margin:14px 0 0;font-size:12px;line-height:1.7;color:#8b93a8}'
-  + '#majorGate .mgnote{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(24,32,52,.04);font-size:12.6px;line-height:1.72;color:#5b6478;white-space:pre-wrap}';
-
-  function ensureStyle(){
-    if (document.getElementById('mg-style')) return;
-    var st = document.createElement('style'); st.id = 'mg-style'; st.textContent = CSS;
-    document.head.appendChild(st);
-  }
-  function openUrl(u){
-    u = u || FALLBACK;
-    try { if (window.NATIVE && NATIVE.openExternal) { NATIVE.openExternal(u); return; } } catch(e){}
-    try { var w = window.open(u, '_blank'); if (w) return; } catch(e){}
-    try { location.href = u; } catch(e){}
-  }
-  function quitApp(){
-    try { if (window.NATIVE && NATIVE.close) { NATIVE.close(); return; } } catch(e){}
-    try { window.close(); } catch(e){}
-    setTimeout(function(){ try{ location.replace('about:blank'); }catch(e){} }, 120);
-  }
-  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-
-  function show(d){
-    if (gate) return;
-    ensureStyle();
-    curData = d;
-    gate = document.createElement('div');
-    gate.id = 'majorGate';
-    gate.setAttribute('role', 'alertdialog');
-    gate.setAttribute('aria-modal', 'true');
-    gate.innerHTML = '<div class="mgc">'
-      + '<span class="mgtag"><i></i>安全更新 · 旧版本已停止服务</span>'
-      + '<h2>请更新到 v' + esc(d.ver) + ' 后继续使用</h2>'
-      + '<p class="mgp">这一版是大更新，旧版本已经无法登录、验卡和下单。下载新版本解压安装后即可照常用，账号、卡密、等级、邮箱都存在云端，不会丢。</p>'
-      + '<div class="mgv"><span class="old">v' + esc(LOCAL || '旧版') + '</span><span class="arw">→</span><span class="new">v' + esc(d.ver) + '</span><span class="lb">必须更新</span></div>'
-      + (d.note ? '<div class="mgnote">' + esc(d.note) + '</div>' : '')
-      + '<ul><li>旧版本所有功能已关闭，只能下载新版继续使用</li><li>关闭软件或重启，再次打开仍会弹出这个下载窗口</li><li>下载后解压覆盖原目录，快捷方式不用重建</li></ul>'
-      + '<div class="mgacts">'
-      + '<button class="mgbtn dl" type="button" id="mgDl">立即下载新版本</button>'
-      + '<button class="mgbtn qt" type="button" id="mgQuit">退出软件</button>'
-      + '</div>'
-      + '<p class="mgtip">下载地址：' + esc(d.url || FALLBACK) + '</p>'
-      + '</div>';
-    document.body.appendChild(gate);
-    document.documentElement.style.overflow = 'hidden';
-    gate.querySelector('#mgDl').addEventListener('click', function(){ openUrl(d.url); });
-    gate.querySelector('#mgQuit').addEventListener('click', quitApp);
-    /* 不允许被关掉：每 700ms 检查一次，被移除就重建 */
-    if (!watch) watch = setInterval(function(){
-      if (curData && !document.getElementById('majorGate')) { gate = null; show(curData); }
-    }, 700);
-    document.addEventListener('keydown', function(e){
-      if (e.key === 'Escape' && curData) { e.preventDefault(); e.stopPropagation(); }
-    }, true);
-  }
-
-  function evaluate(d){
-    if (!d || !d.ver) return false;
-    if (!d.major) return false;
-    /* 只有云端版本比本机新才拦截；本机更新（本地版本更高）时放行，避免刚更新完又被拦 */
-    return cmpVer(d.ver, LOCAL) > 0;
-  }
-
-  var REL = 'https://github.com/xiaoxiubuzhidao/yunxingshe.github.io/releases/download/';
-  /* 下载地址容错：后台误填网页链接/留空时，按版本号拼出标准安装包地址 */
-  function pkgUrl(d){
-    var u = String(d && d.url || '');
-    if (/^https?:\/\//i.test(u) && /\.zip(\?|$)/i.test(u)) return u;
-    return REL + 'v' + d.ver + '/xiaoxiu-pc-' + d.ver + '-win64.zip';
-  }
-  function cmpVer(a, b){
-    var pa = String(a).split(/[^0-9a-zA-Z]+/), pb = String(b).split(/[^0-9a-zA-Z]+/);
-    for (var i = 0; i < Math.max(pa.length, pb.length); i++){
-      var x = pa[i] || '', y = pb[i] || '';
-      if (x === y) continue;
-      var nx = parseInt(x, 10), ny = parseInt(y, 10);
-      if (!isNaN(nx) && !isNaN(ny)) return nx > ny ? 1 : -1;
-      return x > y ? 1 : -1;
-    }
-    return 0;
-  }
-  /* 云端读一次：即使主进程是老版本（不返回 major）也能拦住 */
-  function cloudOnce(){
-    try {
-      var KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
-      return fetch('https://hqohhkfoonsczqrkrrxa.supabase.co/rest/v1/submissions?id=eq.UPDATE-LATEST&select=data',
-        { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, cache: 'no-store' })
-        .then(function(r){ return r.json(); })
-        .then(function(a){
-          var d = Array.isArray(a) && a.length ? (a[0].data || {}) : null;
-          return d ? { ver: d.ver, note: d.note, major: d.major === true, url: d.url || '' } : null;
-        }).catch(function(){ return null; });
-    } catch(e){ return Promise.resolve(null); }
-  }
-  function nativeOnce(){
-    try {
-      if (window.NATIVE && NATIVE.checkUpdate){
-        return Promise.resolve(NATIVE.checkUpdate()).then(function(r){
-          return r ? { ver: r.remote, note: r.note, major: r.major === true, url: r.url || '' } : null;
-        }).catch(function(){ return null; });
-      }
-    } catch(e){}
-    return Promise.resolve(null);
-  }
-  function check(){
-    Promise.all([nativeOnce(), cloudOnce()]).then(function(list){
-      var best = null;
-      for (var i = 0; i < list.length; i++){
-        var d = list[i];
-        if (!d || !evaluate(d)) continue;
-        if (!best || cmpVer(d.ver, best.ver) > 0) best = d;
-      }
-      if (best) show({ ver: best.ver, note: best.note, url: pkgUrl(best) });
-    }).catch(function(){});
-  }
-
-  setTimeout(check, 1200);
-  setInterval(check, 30000);
-  try { if (window.NATIVE && NATIVE.onUpdateAvailable) NATIVE.onUpdateAvailable(function(){ setTimeout(check, 600); }); } catch(e){}
-})();
-
-</script>
+<!-- 强制大更新网关已移除（2026-12-24）：不再锁屏逼下载，统一走热更新提示 -->
 <!-- ===== 小修科技 · 直播面板 ===== -->
 <div class="gate lvg" id="liveGate" hidden>
   <div class="gate-veil" data-close="1"></div>

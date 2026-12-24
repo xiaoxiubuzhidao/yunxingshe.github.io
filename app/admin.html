@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1170a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1171a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1387,10 +1387,9 @@ label{color:#a9a6c9!important}
       <label for="updUrl">安装包下载地址（勾选强制大更新时必填）</label>
       <input id="updUrl" type="text" maxlength="400" placeholder="https://github.com/.../xiaoxiu-pc-1196a-win64.zip">
     </div>
-    <label for="updMajor" style="display:flex;gap:11px;align-items:flex-start;margin:4px 0 16px;padding:13px 15px;border-radius:14px;background:rgba(214,64,64,.07);border:1px solid rgba(214,64,64,.22);cursor:pointer">
-      <input id="updMajor" type="checkbox" style="margin-top:3px;width:16px;height:16px;flex:0 0 auto;accent-color:#d64040">
-      <span style="font-size:12.8px;line-height:1.72;color:#e7ecf7"><b style="color:#ff8a8a">强制大更新（旧版禁用）</b><br>勾选后，旧版客户端会被整屏拦住，只显示「立即下载新版本」和「退出软件」；关掉软件重开还会再弹，直到装上这个版本号。</span>
-    </label>
+    <div style="display:flex;gap:11px;align-items:flex-start;margin:4px 0 16px;padding:13px 15px;border-radius:14px;background:rgba(96,150,255,.07);border:1px solid rgba(96,150,255,.22)">
+      <span style="font-size:12.8px;line-height:1.72;color:#e7ecf7"><b style="color:#9dc0ff">已取消强制更新</b><br>推送后客户端只会弹一次「发现新版本」提示，点更新就自动热更这几秒，不锁屏、不用重新下载整个安装包；点「稍后」也能继续用。安装包地址可以不填。</span>
+    </div>
     <div class="notice-actions">
       <button class="ghost-btn" id="updPush" type="button">推送前台更新</button>
       <button class="ghost-btn" id="updBump" type="button">版本号 +1</button>
@@ -3844,13 +3843,7 @@ label{color:#a9a6c9!important}
     if (!/^[0-9a-z]{3,12}$/i.test(ver)){ alert('版本号格式不对，例如 1139a'); return; }
     var note = (noteIn.value || '').trim();
     var url = (urlIn && urlIn.value || '').trim();
-    var major = !!(majorIn && majorIn.checked);
-    if (major && !/^https?:\/\//i.test(url)){ alert('勾了强制大更新，就必须填安装包下载地址（http/https 开头）'); return; }
-    if (major && !/\.zip(\?|$)/i.test(url)){
-      alert('这个地址不是安装包（.zip）：\n' + url + '\n\n这里是「电脑端」下载地址，要填 GitHub Release 里的 xiaoxiu-pc-<版本>-win64.zip 链接。\n手机端网页地址请填到下面的「手机端更新」里。');
-      return;
-    }
-    if (major && !confirm('确认开启强制大更新？旧版客户端会被拦截，只能下载 v' + ver + ' 才能继续使用。')) return;
+    var major = false;/* 强制更新已取消：永远不再锁屏拦人 */
     pushState.textContent = '正在推送…';
     fetch(CLOUD.url + "/rest/v1/submissions", {
       method:"POST",
@@ -3858,7 +3851,7 @@ label{color:#a9a6c9!important}
       body: JSON.stringify({id:"UPDATE-LATEST", at:Date.now(), data:{ver:ver, note:note, major:major, url:url, at:Date.now()}})
     }).then(function(r){
       if (!r.ok && r.status !== 409) throw new Error('HTTP ' + r.status);
-      pushState.textContent = (major ? '已推送强制大更新 v' : '已推送 v') + ver + ' · ' + new Date().toLocaleTimeString('zh-CN');
+      pushState.textContent = '已推送 v' + ver + ' · ' + new Date().toLocaleTimeString('zh-CN');
       load();
     }).catch(function(e){ pushState.textContent = '推送失败：' + e.message; });
   }
