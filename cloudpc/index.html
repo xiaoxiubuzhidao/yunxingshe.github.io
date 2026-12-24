@@ -706,7 +706,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{
 const SB = 'https://hqohhkfoonsczqrkrrxa.supabase.co';
 const KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
 const API = SB + '/rest/v1/submissions';
-const APP_VER = '1.2.0';
+const APP_VER = '1.2.1';
 function sbFetch(path, opt){
   return fetch(SB + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'apikey=' + encodeURIComponent(KEY),
     Object.assign({ cache: 'no-store' }, opt || {}));
@@ -1063,11 +1063,10 @@ function startBoot(){
   $('#boot').classList.add('show');
   const bar = $('#bootBar'), st = $('#bootStatus');
   const steps = [
-    [15, '正在连接线路 ' + srv.sel + '…', 500],
-    [42, '验证卡密授权…', 1100],
-    [68, '加载云端镜像…', 1800],
-    [88, '启动云桌面…', 2500],
-    [100, '欢迎使用小修云电脑', 3100],
+    [18, '正在连接线路 ' + srv.sel + '…', 450],
+    [52, '验证卡密授权…', 1000],
+    [86, '启动云桌面…', 1800],
+    [100, '欢迎使用小修云电脑', 2400],
   ];
   steps.forEach(s => setTimeout(() => { bar.style.width = s[0] + '%'; st.textContent = s[1]; }, s[2]));
   setTimeout(() => {
@@ -1081,7 +1080,7 @@ function startBoot(){
     openApp('perf');
     heartbeat();
     toast('开机成功 · 已连接 ' + srv.sel);
-  }, 3600);
+  }, 2800);
 }
 $('#powerBtn').onclick = powerOn;
 $('#powerGo').onclick = powerOn;
