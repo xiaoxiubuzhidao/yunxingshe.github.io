@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1169a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1170a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -838,6 +838,54 @@ label{color:#a9a6c9!important}
 .sv-acts button.c.on{background:linear-gradient(135deg,#5b6478,#8a93a8);color:#fff}
 .sv-tip{font-size:11.5px;color:var(--muted,#93a0b8)}
 </style>
+<style id="adLiveCss">
+/* ===== 小修科技 · 后台直播管理 ===== */
+.adl-wrap{display:flex;gap:14px;align-items:flex-start}
+.adl-list{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+.adl-row{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+.adl-row.on{background:linear-gradient(90deg,rgba(224,86,63,.14),rgba(255,255,255,.04));border-color:rgba(224,86,63,.34)}
+.adl-row.banned{background:linear-gradient(90deg,rgba(160,60,60,.16),rgba(255,255,255,.03));border-color:rgba(200,80,80,.4)}
+.adl-dot{width:9px;height:9px;border-radius:50%;background:#5a6070;flex:0 0 auto}
+.adl-row.on .adl-dot{background:#ff5a3c;box-shadow:0 0 0 4px rgba(255,90,60,.16)}
+.adl-main{flex:1;min-width:0}
+.adl-main b{display:block;font-size:13px;font-weight:800;color:#eef0f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adl-main span{display:block;font-size:11px;color:#9aa0b0;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adl-tag{font-size:10px;font-weight:800;border-radius:999px;padding:3px 8px;background:rgba(255,255,255,.10);color:#c9cede;flex:0 0 auto}
+.adl-tag.live{background:rgba(255,90,60,.18);color:#ff9b86}
+.adl-tag.ban{background:rgba(220,70,70,.2);color:#ff9f9f}
+.adl-tag.adm{background:rgba(240,180,60,.18);color:#ffd48a}
+.adl-btns{display:flex;gap:7px;flex:0 0 auto}
+.adl-btn{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#dfe3ee;border-radius:10px;
+  padding:7px 11px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.adl-btn:hover{border-color:rgba(120,150,255,.6);color:#fff}
+.adl-btn.pri{background:linear-gradient(135deg,#3d63e0,#6f7bff);border-color:transparent;color:#fff}
+.adl-btn.dan{background:rgba(220,70,70,.18);border-color:rgba(220,70,70,.42);color:#ffa8a8}
+.adl-btn:disabled{opacity:.45;cursor:default}
+.adl-stage{flex:0 0 460px;max-width:46%;display:flex;flex-direction:column;gap:9px}
+.adl-vbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#05070d;border:1px solid rgba(255,255,255,.12)}
+.adl-vbox video{width:100%;height:100%;display:block;object-fit:contain;background:#05070d}
+.adl-vempty{position:absolute;inset:0;display:grid;place-items:center;color:#7d859a;font-size:12px;text-align:center;line-height:1.8;padding:14px}
+.adl-vtag{position:absolute;left:9px;top:9px;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:rgba(9,16,30,.7);color:#ffd48a;border:1px solid rgba(255,255,255,.18)}
+.adl-empty{font-size:12px;color:#8c92a6;padding:14px;text-align:center;border:1px dashed rgba(255,255,255,.16);border-radius:14px}
+.adl-note{font-size:11px;color:#8c92a6;line-height:1.7}
+.adl-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.adl-head h3{margin:0;font-size:14px;font-weight:800}
+.adl-count{font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;background:rgba(255,90,60,.18);color:#ff9b86}
+@media(max-width:1100px){.adl-wrap{flex-direction:column}.adl-stage{flex:1 1 auto;max-width:100%;width:100%}}
+
+.adl-modal{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:rgba(3,6,14,.66);backdrop-filter:blur(6px)}
+.adl-modal[hidden]{display:none}
+.adl-dialog{width:min(400px,92vw);padding:18px 18px 14px;border-radius:16px;background:#151b28;border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.9);font-family:inherit}
+.adl-dialog h4{margin:0 0 6px;font-size:14.5px;font-weight:800;color:#fff}
+.adl-dialog p{margin:0 0 11px;font-size:11.5px;color:#98a0b4;line-height:1.6}
+.adl-dialog input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.05);color:#eef0f6;font-size:12.5px;font-family:inherit;outline:none}
+.adl-dialog input:focus{border-color:rgba(120,150,255,.7)}
+.adl-dlgbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:13px}
+
+</style>
 </head>
 <body>
 
@@ -863,6 +911,7 @@ label{color:#a9a6c9!important}
   <button class="rail-item" type="button" data-secbtn="update"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10.4 12 14.4l4-4"/><path d="M4.6 17.4A3 3 0 0 0 7.4 20h9.2a3 3 0 0 0 2.8-2.6"/></svg><span>更新</span></button>
   <button class="rail-item" type="button" data-secbtn="records"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>记录</span></button>
   <button class="rail-item" type="button" data-secbtn="mobile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.6" width="10" height="18.8" rx="2.4"/><path d="M10.6 5.4h2.8"/><path d="M11 18.4h2"/></svg><span>手机端</span></button>
+  <button class="rail-item" type="button" data-secbtn="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10"/></svg><span>直播</span><i class="rail-badge" id="liveBadge" hidden>0</i></button>
   <button class="rail-item" type="button" data-secbtn="srv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.2" y="3.6" width="17.6" height="6.4" rx="2"/><rect x="3.2" y="13.6" width="17.6" height="6.4" rx="2"/><path d="M7 6.8h.01M7 16.8h.01"/></svg><span>服务器</span></button>
 </aside>
 
@@ -1173,6 +1222,39 @@ label{color:#a9a6c9!important}
     <span>数据来源：云端 submissions 表 + 本机缓存（xiaoxiu-tasks-v1），多设备自动同步</span>
     <span>跨设备迁移可用「导出 / 导入」</span>
   </footer>
+
+  <section data-sec="live" class="board liquid" aria-labelledby="liveTitle">
+    <div class="adl-head">
+      <h3 id="liveTitle">直播管理</h3>
+      <span class="adl-count" id="adlCount">0 人在直播</span>
+      <span style="flex:1"></span>
+      <button class="adl-btn" id="adlRefresh" type="button">刷新</button>
+    </div>
+    <div class="adl-wrap">
+      <div class="adl-list" id="adlList"><p class="adl-empty">还没有人开播</p></div>
+      <div class="adl-stage">
+        <div class="adl-vbox">
+          <video id="adlVideo" playsinline autoplay muted></video>
+          <div class="adl-vempty" id="adlVEmpty">点左边「进直播间」<br>就能看到主播画面</div>
+          <div class="adl-vtag" id="adlVTag" hidden></div>
+        </div>
+        <button class="adl-btn dan" id="adlLeave" type="button" hidden>退出观看</button>
+        <p class="adl-note">你进直播间时，主播端会弹出「管理员已介入直播间」；封禁后主播会被立刻断开，且解封前不能再次开播。</p>
+      </div>
+    </div>
+    <div class="adl-modal" id="adlBanModal" hidden>
+      <div class="adl-dialog">
+        <h4>封禁直播间</h4>
+        <p id="adlBanWho">—</p>
+        <input id="adlBanReason" type="text" value="直播内容违规" placeholder="封禁原因（会显示给主播）" autocomplete="off">
+        <div class="adl-dlgbtns">
+          <button class="adl-btn" type="button" id="adlBanCancel">取消</button>
+          <button class="adl-btn dan" type="button" id="adlBanOk">确认封禁</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
 
   <section data-sec="srv" class="board liquid" aria-labelledby="srvAT">
     <div class="board-head">
@@ -4715,6 +4797,519 @@ label{color:#a9a6c9!important}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
+</script>
+<script id="adLiveJs">
+/* 小修科技 · 自建直播（WebRTC 点对点 · 无媒体服务器 · 多主播）
+ * 信令复用 Supabase submissions 表（SITE- 前缀在白名单内，不会被旧后台清理）：
+ *   SITE-LIVE-R-<uid>         主播房间 { on, uid, nick, title, cat, at, n, max, adm, ban }
+ *   SITE-LIVE-S-<uid>-<vid>   某个观众的会话 { role, uid, nick, adm, oa, off, ans, err, at }
+ */
+(function (root) {
+  'use strict';
+  var SB = 'https://hqohhkfoonsczqrkrrxa.supabase.co';
+  var KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
+  var T = '/rest/v1/submissions';
+  var RS = 'SITE-LIVE-R-';
+  var SS = 'SITE-LIVE-S-';
+  var MAXV = 12;
+  var VIDEO_BITRATE = 1500000;
+  var ICE = { iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.chat.bilibili.com:3478', 'stun:stun.l.google.com:19302'] }] };
+
+  function H(extra) {
+    var h = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+    for (var k in extra || {}) h[k] = extra[k];
+    return h;
+  }
+  function jget(url) {
+    return fetch(url, { headers: H(), cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function jwrite(url, body, method) {
+    return fetch(url, { method: method || 'POST', headers: H({ Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return true; });
+  }
+  function rowUrl(id) { return SB + T + '?id=eq.' + encodeURIComponent(id); }
+  function put(id, data) { return jwrite(SB + T + '?on_conflict=id', [{ id: id, at: Date.now(), data: data }], 'POST'); }
+  function patch(id, data) { return jwrite(rowUrl(id), { at: Date.now(), data: data }, 'PATCH'); }
+  function del(id) { return fetch(rowUrl(id), { method: 'DELETE', headers: H() }).then(function (r) { return r.ok; }); }
+  function read(id) {
+    return jget(SB + T + '?select=data&id=eq.' + encodeURIComponent(id)).then(function (a) { return a && a[0] ? a[0].data : null; });
+  }
+  function waitIce(pc, ms) {
+    return new Promise(function (res) {
+      if (pc.iceGatheringState === 'complete') return res();
+      var done = false, t = setTimeout(fin, ms || 4000);
+      function fin() { if (done) return; done = true; clearTimeout(t); pc.removeEventListener('icegatheringstatechange', ch); res(); }
+      function ch() { if (pc.iceGatheringState === 'complete') fin(); }
+      pc.addEventListener('icegatheringstatechange', ch);
+    });
+  }
+  function rid() { return Math.random().toString(36).slice(2, 8); }
+
+  /* ============================ 主播端 ============================ */
+  var host = {
+    on: false, stream: null, mic: null, pc: {}, tick: 0, beat: 0,
+    title: '', cat: '', uid: '', nick: '', startAt: 0, cbs: {},
+    adm: null, ban: null, rid: '', _n: -1
+  };
+  function hostEmit(k, v) { if (typeof host.cbs[k] === 'function') { try { host.cbs[k](v); } catch (e) {} } }
+
+  function roomPayload(extra) {
+    var d = {
+      on: host.on ? 1 : 0, uid: host.uid, nick: host.nick, title: host.title, cat: host.cat,
+      at: Date.now(), n: Object.keys(host.pc).length, max: MAXV, mode: 'p2p'
+    };
+    if (host.startAt) d.startedAt = host.startAt;
+    if (host.adm) d.adm = host.adm;
+    if (host.ban) d.ban = host.ban;
+    for (var k in extra || {}) d[k] = extra[k];
+    return d;
+  }
+  function pubRoom(extra) { return patch(host.rid, roomPayload(extra)).catch(function () {}); }
+  /* 心跳/人数刷新用：先读再合并，避免把后台写入的 adm/ban 覆盖掉 */
+  async function mergePub(extra) {
+    var old = null;
+    try { old = await read(host.rid); } catch (e) { old = null; }
+    var d = roomPayload(extra);
+    if (old) { for (var k in old) { if (k !== 'at' && !(k in d)) d[k] = old[k]; } }
+    return patch(host.rid, d).catch(function () {});
+  }
+
+  async function getScreen(opt) {
+    if (opt && opt.testStream) return opt.testStream;
+    try { return await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1280, height: 720 }, audio: true }); }
+    catch (e) { return await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1280, height: 720 } }); }
+  }
+
+  async function startHost(opt) {
+    opt = opt || {};
+    if (host.on) return { ok: true };
+    var uid = String(opt.uid || 'guest');
+    var pre = null;
+    try { pre = await read(RS + uid); } catch (e) { pre = null; }
+    if (pre && pre.ban && pre.ban.on !== 0) return { ok: false, err: 'ban', ban: pre.ban };
+
+    var screen = await getScreen(opt);
+    var mic = null;
+    if (opt.mic !== false) {
+      try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { mic = null; }
+    }
+    var tracks = [];
+    screen.getVideoTracks().forEach(function (t) { tracks.push(t); });
+    if (mic) mic.getAudioTracks().forEach(function (t) { tracks.push(t); });
+    else screen.getAudioTracks().forEach(function (t) { tracks.push(t); });
+
+    host.stream = new MediaStream(tracks); host.mic = mic;
+    host.uid = uid; host.nick = opt.nick || '主播';
+    host.title = opt.title || '直播中'; host.cat = opt.cat || '自动摸金';
+    host.startAt = Date.now(); host.on = true; host.pc = {};
+    host.adm = null; host.ban = null; host.rid = RS + uid; host._n = -1;
+
+    screen.getVideoTracks()[0].addEventListener('ended', function () { stopHost(true); });
+    try { await put(host.rid, roomPayload({ on: 1, endedAt: 0 })); }
+    catch (e) { hostEmit('error', '上播失败：' + e.message); }
+
+    host.tick = setInterval(hostPoll, 1500);
+    host.beat = setInterval(hostBeat, 5000);
+    hostEmit('state', { on: true, startAt: host.startAt, nick: host.nick });
+    return { ok: true, stream: host.stream };
+  }
+
+  async function hostBeat() {
+    if (!host.on) return;
+    var d = null;
+    try { d = await read(host.rid); } catch (e) { return; }
+    if (!d) { mergePub({ on: 1 }); return; }
+    if (d.ban && d.ban.on !== 0) {
+      host.ban = d.ban;
+      await stopHost(false, true);
+      hostEmit('ban', d.ban);
+      return;
+    }
+    var admNew = d.adm && (!host.adm || d.adm.at !== host.adm.at);
+    host.adm = d.adm || null;
+    await mergePub({ on: 1 });
+    if (admNew) hostEmit('admin', d.adm);
+  }
+
+  async function hostPoll() {
+    if (!host.on) return;
+    var pre = SS + host.uid + '-', probe;
+    try { probe = await jget(SB + T + '?select=id,oa:data->>oa,at:data->>at&id=like.' + encodeURIComponent(pre) + '*'); }
+    catch (e) { return; }
+    var alive = {};
+    for (var i = 0; i < probe.length; i++) {
+      var id = probe[i].id;
+      if (!id || id.indexOf(pre) !== 0) continue;
+      var vid = id.slice(pre.length);
+      if (!vid) continue;
+      var oa = probe[i].oa, at = Number(probe[i].at || 0);
+      if (!at || Date.now() - at > 45000) { alive[vid] = 1; del(id).catch(function () {}); continue; }
+      alive[vid] = 1;
+      var p = host.pc[vid];
+      if (!oa) continue;
+      if (p && p.oa === oa) continue;
+      if (!p && Object.keys(host.pc).length >= MAXV) { patch(id, { err: 'full', at: Date.now() }).catch(function () {}); continue; }
+      acceptViewer(id, vid, oa);
+    }
+    for (var k in host.pc) { if (!alive[k]) closePeer(k); }
+    hostEmit('viewers', Object.keys(host.pc).map(function (k) { return { vid: k, nick: host.pc[k].nick, adm: host.pc[k].adm }; }));
+    var n = Object.keys(host.pc).length;
+    if (n !== host._n) { host._n = n; mergePub({ on: 1 }); }
+  }
+
+  async function acceptViewer(id, vid, oa) {
+    var d;
+    try {
+      var r = await jget(SB + T + '?select=data&id=eq.' + encodeURIComponent(id));
+      d = r && r[0] ? r[0].data : null;
+    } catch (e) { return; }
+    if (!d || !d.off) return;
+    var pc = new RTCPeerConnection(ICE);
+    host.pc[vid] = { pc: pc, oa: oa, nick: d.nick || ('观众' + vid.slice(0, 3)), adm: !!d.adm };
+    host.stream.getTracks().forEach(function (t) {
+      var s = pc.addTrack(t, host.stream);
+      if (t.kind === 'video') {
+        try {
+          var p = s.getParameters();
+          p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
+          p.encodings[0].maxBitrate = VIDEO_BITRATE;
+          p.encodings[0].maxFramerate = 30;
+          s.setParameters(p);
+        } catch (e) {}
+      }
+    });
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') closePeer(vid);
+    };
+    try {
+      await pc.setRemoteDescription(d.off);
+      var ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await waitIce(pc, 4000);
+      await patch(id, { role: 'v', nick: host.pc[vid] ? host.pc[vid].nick : '', adm: !!d.adm, oa: oa, ans: pc.localDescription, st: 'ok', at: Date.now() });
+    } catch (e) {
+      patch(id, { role: 'v', err: 'fail', oa: oa, at: Date.now() }).catch(function () {});
+      closePeer(vid);
+    }
+  }
+
+  function closePeer(vid) {
+    var p = host.pc[vid];
+    if (!p) return;
+    try { p.pc.close(); } catch (e) {}
+    delete host.pc[vid];
+  }
+
+  async function stopHost(byCapture, banned) {
+    if (!host.on && !host.rid) return;
+    var wasOn = host.on;
+    host.on = false;
+    clearInterval(host.tick); clearInterval(host.beat);
+    Object.keys(host.pc).forEach(closePeer);
+    try { host.stream && host.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { host.mic && host.mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    host.stream = null; host.mic = null;
+    if (host.rid) { try { await put(host.rid, roomPayload({ on: 0, endedAt: Date.now() })); } catch (e) {} }
+    if (wasOn) hostEmit('state', { on: false, byCapture: !!byCapture, banned: !!banned });
+  }
+
+  function hostMute(kind, mute) {
+    if (!host.stream) return;
+    host.stream.getTracks().forEach(function (t) { if (t.kind === kind) t.enabled = !mute; });
+  }
+
+  /* ============================ 观众端 ============================ */
+  var view = { on: false, vid: '', pc: null, off: null, ans: null, tick: 0, beat: 0, cbs: {}, room: null, uid: '', nick: '', roomUid: '' };
+
+  async function joinLive(opt) {
+    opt = opt || {};
+    if (view.on) return { ok: true };
+    var roomUid = String(opt.roomUid || ''), room = null;
+    if (!roomUid) {
+      var list = await listRooms();
+      if (!list.length) return { ok: false, err: 'off' };
+      room = list[0]; roomUid = String(room.uid);
+    } else {
+      try { room = await read(RS + roomUid); } catch (e) { return { ok: false, err: 'net' }; }
+    }
+    if (!fresh(room)) return { ok: false, err: 'off', room: room };
+    if (room.ban && room.ban.on !== 0) return { ok: false, err: 'ban', room: room };
+
+    var vid = rid();
+    var pc = new RTCPeerConnection(ICE);
+    view.pc = pc; view.vid = vid; view.uid = opt.uid || ''; view.nick = opt.nick || '观众';
+    view.room = room; view.roomUid = roomUid; view.ans = null;
+    pc.addTransceiver('video', { direction: 'recvonly' });
+    pc.addTransceiver('audio', { direction: 'recvonly' });
+    pc.ontrack = function (ev) {
+      var ms = ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]);
+      if (typeof view.cbs.stream === 'function') view.cbs.stream(ms);
+    };
+    pc.onconnectionstatechange = function () {
+      if (typeof view.cbs.conn === 'function') view.cbs.conn(pc.connectionState);
+      if (pc.connectionState === 'failed' && typeof view.cbs.error === 'function') view.cbs.error('连接失败，可能双方网络都需要中继');
+    };
+    try {
+      var offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await waitIce(pc, 4500);
+      view.off = pc.localDescription;
+      await put(SS + roomUid + '-' + vid, { role: 'v', uid: view.uid, nick: view.nick, adm: !!opt.adm, oa: Date.now(), off: pc.localDescription, at: Date.now() });
+    } catch (e) { return { ok: false, err: 'signal' }; }
+    view.on = true;
+    view.tick = setInterval(viewPoll, 1300);
+    view.beat = setInterval(function () {
+      if (!view.on) return;
+      patch(SS + view.roomUid + '-' + view.vid, { role: 'v', uid: view.uid, nick: view.nick, adm: !!opt.adm, oa: view.oaAt || 0, off: view.off, ans: view.ans, at: Date.now() }).catch(function () {});
+    }, 15000);
+    if (typeof view.cbs.state === 'function') view.cbs.state({ on: true, room: room });
+    return { ok: true, room: room };
+  }
+
+  async function viewPoll() {
+    if (!view.on) return;
+    var row, room;
+    try {
+      row = await read(SS + view.roomUid + '-' + view.vid);
+      room = await read(RS + view.roomUid);
+    } catch (e) { return; }
+    if (!room || !room.on) { leaveLive(); if (typeof view.cbs.end === 'function') view.cbs.end(); return; }
+    if (room.ban && room.ban.on !== 0) { leaveLive(); if (typeof view.cbs.ban === 'function') view.cbs.ban(room.ban); return; }
+    if (!row) { if (typeof view.cbs.error === 'function') view.cbs.error('会话已过期，请重新进入'); leaveLive(); return; }
+    if (row.err === 'full') { if (typeof view.cbs.error === 'function') view.cbs.error('直播间人数已满（' + MAXV + ' 人），稍后再试'); leaveLive(); return; }
+    if (row.ans && !view.ans) {
+      view.ans = row.ans;
+      try {
+        await view.pc.setRemoteDescription(row.ans);
+        if (typeof view.cbs.state === 'function') view.cbs.state({ on: true, connected: true, room: room });
+        clearInterval(view.tick); view.tick = 0;
+      } catch (e) { if (typeof view.cbs.error === 'function') view.cbs.error('协商失败：' + e.message); }
+    }
+  }
+
+  async function leaveLive() {
+    if (!view.on) return;
+    view.on = false;
+    clearInterval(view.tick); clearInterval(view.beat); view.tick = 0;
+    try { view.pc && view.pc.close(); } catch (e) {}
+    view.pc = null;
+    if (view.vid) del(SS + view.roomUid + '-' + view.vid).catch(function () {});
+    view.vid = '';
+    if (typeof view.cbs.state === 'function') view.cbs.state({ on: false });
+  }
+
+  function fresh(d) { return !!(d && d.on && Date.now() - Number(d.at || 0) < 20000); }
+  async function roomInfo(uid) { try { return await read(RS + String(uid || '')); } catch (e) { return null; } }
+  async function listRooms() {
+    try {
+      var a = await jget(SB + T + '?select=id,data&id=like.' + encodeURIComponent(RS) + '*');
+      return a.map(function (x) { return x.data; }).filter(fresh);
+    } catch (e) { return []; }
+  }
+  async function listAllRooms() {
+    try {
+      var a = await jget(SB + T + '?select=id,data&id=like.' + encodeURIComponent(RS) + '*');
+      return a.map(function (x) { return x.data; }).filter(Boolean);
+    } catch (e) { return []; }
+  }
+  function adminIn(roomUid, by) {
+    return read(RS + String(roomUid)).then(function (d) {
+      if (!d) throw new Error('房间不存在');
+      d.adm = { by: by || '管理员', at: Date.now() };
+      return patch(RS + String(roomUid), d);
+    });
+  }
+  function adminOut(roomUid) {
+    return read(RS + String(roomUid)).then(function (d) {
+      if (!d) return;
+      delete d.adm;
+      return patch(RS + String(roomUid), d);
+    });
+  }
+  function banRoom(roomUid, on, reason, by) {
+    return read(RS + String(roomUid)).then(function (d) {
+      if (!d) throw new Error('房间不存在');
+      if (on) d.ban = { by: by || '管理员', at: Date.now(), reason: reason || '违规内容', on: 1 };
+      else delete d.ban;
+      return patch(RS + String(roomUid), d);
+    });
+  }
+
+  if (typeof window !== 'undefined') {
+    var bye = function () { if (view.on && view.vid) { try { del(SS + view.roomUid + '-' + view.vid); } catch (e) {} } };
+    window.addEventListener('pagehide', bye);
+    window.addEventListener('beforeunload', bye);
+  }
+
+  root.XXLive = {
+    MAXV: MAXV,
+    host: {
+      start: startHost, stop: stopHost, mute: hostMute,
+      isOn: function () { return host.on; },
+      peers: function () { return host.pc; },
+      streamOut: function () { return host.stream; },
+      roomId: function () { return host.rid; },
+      on: function (k, fn) { host.cbs[k] = fn; return this; }
+    },
+    viewer: {
+      join: joinLive, leave: leaveLive,
+      isOn: function () { return view.on; },
+      pcObj: function () { return view.pc; },
+      on: function (k, fn) { view.cbs[k] = fn; return this; }
+    },
+    room: roomInfo,
+    list: listRooms,
+    listAll: listAllRooms,
+    fresh: fresh,
+    adminIn: adminIn,
+    adminOut: adminOut,
+    ban: banRoom,
+    _db: { read: read, put: put, patch: patch, del: del, RS: RS, SS: SS }
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+/* ===== 小修科技 · 后台直播管理逻辑 ===== */
+(function () {
+  'use strict';
+  var sec = document.querySelector('[data-sec="live"]');
+  if (!sec || !window.XXLive) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var listEl = $('adlList'), cntEl = $('adlCount'), video = $('adlVideo'), vEmpty = $('adlVEmpty'), vTag = $('adlVTag'), btnLeave = $('adlLeave');
+  var rooms = [], watching = '', timer = 0;
+
+  function toast(msg, warn) {
+    var el = document.createElement('div');
+    el.textContent = msg;
+    el.style.cssText = 'position:fixed;left:50%;bottom:36px;transform:translateX(-50%);z-index:99999;padding:11px 18px;border-radius:11px;'
+      + 'background:' + (warn ? 'rgba(150,40,40,.95)' : 'rgba(24,30,46,.96)') + ';color:#fff;font-size:12.5px;font-weight:700;'
+      + 'box-shadow:0 18px 40px -18px rgba(0,0,0,.9);font-family:inherit;max-width:70%;line-height:1.6';
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2200);
+  }
+  function fmt(ms) {
+    if (ms < 0 || !ms) return '00:00';
+    var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+    var p = function (v) { return v < 10 ? '0' + v : '' + v; };
+    return (h ? p(h) + ':' : '') + p(m) + ':' + p(ss);
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]; }); }
+
+  function render() {
+    var isLive = function (r) { return !!(r.on && Date.now() - Number(r.at || 0) < 20000); };
+    var live = rooms.filter(isLive);
+    cntEl.textContent = live.length + ' 人在直播';
+    var badge = document.getElementById('liveBadge');
+    if (badge) { badge.hidden = live.length === 0; badge.textContent = live.length; }
+    var rows = rooms.filter(function (r) { return isLive(r) || r.on || (r.ban && r.ban.on !== 0); });
+    if (!rows.length) { listEl.innerHTML = '<p class="adl-empty">还没有人开播</p>'; return; }
+    var h = '';
+    rows.forEach(function (r) {
+      var banned = r.ban && r.ban.on !== 0;
+      var live2 = isLive(r);
+      var cls = 'adl-row' + (banned ? ' banned' : (live2 ? ' on' : ''));
+      var tag = banned ? '<span class="adl-tag ban">已封禁</span>' : (live2 ? '<span class="adl-tag live">直播中</span>' : '<span class="adl-tag">已下播</span>');
+      var adm = r.adm && live2 ? '<span class="adl-tag adm">管理员在</span>' : '';
+      var dur = live2 ? fmt(Date.now() - (r.startedAt || r.at || Date.now())) : '';
+      h += '<div class="' + cls + '">'
+        + '<span class="adl-dot"></span>'
+        + '<div class="adl-main"><b>' + esc(r.nick || '主播') + ' <span style="font-weight:600;color:#8d94a8;font-size:11px">' + esc(r.uid || '') + '</span></b>'
+        + '<span>' + esc(r.title || '未命名直播') + (r.cat ? ' · ' + esc(r.cat) : '') + (live2 ? ' · ' + (r.n || 0) + ' 人在看 · 已播 ' + dur : '') + '</span></div>'
+        + tag + adm
+        + '<div class="adl-btns">'
+        + (live2 ? '<button class="adl-btn pri" data-act="watch" data-uid="' + esc(r.uid) + '">进直播间</button>' : '')
+        + (banned ? '<button class="adl-btn" data-act="unban" data-uid="' + esc(r.uid) + '">解封</button>'
+                  : '<button class="adl-btn dan" data-act="ban" data-uid="' + esc(r.uid) + '">封禁直播间</button>')
+        + '</div></div>';
+    });
+    listEl.innerHTML = h;
+    [].forEach.call(listEl.querySelectorAll('button[data-act]'), function (b) {
+      b.addEventListener('click', function () {
+        var uid = b.getAttribute('data-uid'), act = b.getAttribute('data-act');
+        if (act === 'watch') watch(uid);
+        else if (act === 'ban') doBan(uid);
+        else if (act === 'unban') doUnban(uid);
+      });
+    });
+  }
+
+  async function load() {
+    try { rooms = await window.XXLive.listAll(); } catch (e) { rooms = []; }
+    render();
+  }
+
+  async function watch(uid) {
+    if (watching === uid) return;
+    if (watching) await stopWatch();
+    var r = rooms.filter(function (x) { return String(x.uid) === String(uid); })[0];
+    try {
+      await window.XXLive.adminIn(uid, '管理员');
+      var res = await window.XXLive.viewer.join({ roomUid: uid, uid: 'ADMIN', nick: '管理员', adm: true });
+      if (!res.ok) { toast(res.err === 'ban' ? '该直播间已被封禁' : '进入失败，请稍后再试', true); return; }
+      watching = uid;
+      vEmpty.hidden = true; vTag.hidden = false;
+      vTag.textContent = '管理员视角 · ' + ((r && r.nick) || uid);
+      btnLeave.hidden = false;
+      toast('已进入直播间，主播端会看到「管理员已介入」');
+    } catch (e) { toast('进入失败：' + e.message, true); }
+  }
+  async function stopWatch() {
+    if (!watching) return;
+    var uid = watching; watching = '';
+    try { await window.XXLive.viewer.leave(); } catch (e) {}
+    try { await window.XXLive.adminOut(uid); } catch (e) {}
+    video.srcObject = null; vEmpty.hidden = false; vTag.hidden = true; btnLeave.hidden = true;
+  }
+
+  /* 封禁原因用自建弹窗：Electron 渲染进程不支持 window.prompt */
+  var banModal = $('adlBanModal'), banWho = $('adlBanWho'), banReason = $('adlBanReason'), banOk = $('adlBanOk'), banCancel = $('adlBanCancel');
+  var banTarget = '';
+  function doBan(uid) {
+    var r = rooms.filter(function (x) { return String(x.uid) === String(uid); })[0];
+    banTarget = uid;
+    banWho.textContent = ((r && r.nick) || uid) + ' · ' + ((r && r.title) || '直播中');
+    banReason.value = '直播内容违规';
+    banModal.hidden = false;
+    setTimeout(function () { try { banReason.focus(); banReason.select(); } catch (e) {} }, 60);
+  }
+  function closeBan() { banModal.hidden = true; banTarget = ''; }
+  banCancel.addEventListener('click', closeBan);
+  banModal.addEventListener('click', function (e) { if (e.target === banModal) closeBan(); });
+  banOk.addEventListener('click', async function () {
+    var uid = banTarget, reason = (banReason.value || '').trim() || '直播内容违规';
+    closeBan();
+    try {
+      await window.XXLive.ban(uid, true, reason, '管理员');
+      toast('已封禁该直播间，主播会被立刻断开');
+      if (watching === uid) await stopWatch();
+      await load();
+    } catch (e) { toast('封禁失败：' + e.message, true); }
+  });
+  async function doUnban(uid) {
+    try {
+      await window.XXLive.ban(uid, false);
+      toast('已解封，主播可以重新开播');
+      await load();
+    } catch (e) { toast('解封失败：' + e.message, true); }
+  }
+
+  window.XXLive.viewer.on('stream', function (ms) {
+    video.muted = false; video.srcObject = ms;
+    var p = video.play(); if (p && p.catch) p.catch(function () {});
+  });
+  window.XXLive.viewer.on('error', function (m) { if (watching) toast(m, true); });
+  window.XXLive.viewer.on('end', function () { if (watching) { toast('主播已结束直播'); stopWatch(); } });
+  window.XXLive.viewer.on('ban', function (b) { if (watching) { toast('该直播间已被封禁：' + ((b && b.reason) || ''), true); stopWatch(); } });
+
+  $('adlRefresh').addEventListener('click', load);
+  btnLeave.addEventListener('click', stopWatch);
+  setInterval(function () { if (!document.hidden) load(); }, 5000);
+  load();
+  window.__adlLoad = load;
+})();
+
 </script>
 </body>
 </html>
