@@ -425,23 +425,27 @@ footer{margin-top:88px;border-top:1px solid var(--line);padding:38px 0 46px}
   els.forEach(function(e,i){ e.style.transitionDelay=(Math.min(i,6)*40)+"ms"; io.observe(e); });
 })();
 
-  /* 首页「看直播」实时人数（轻量，只在首页跑） */
-  (function(){
-    var badge=document.getElementById('liveCnt');
-    if(!badge) return;
-    function load(){
-      fetch(SB+'/rest/v1/submissions?select=data&id=like.'+encodeURIComponent('SITE-LIVE-R-')+'*',
-        {headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
-        .then(function(r){return r.json()})
-        .then(function(a){
-          var n=0;
-          (a||[]).forEach(function(x){var d=x.data||{};
-            if(d.on && Date.now()-Number(d.at||0)<20000 && !(d.ban&&Number(d.ban.on)===1)) n++;});
-          badge.textContent = n ? (n+' 位主播在播') : '当前无人开播';
-        }).catch(function(){});
-    }
-    load(); setInterval(load, 20000);
-  })();
+
+</script>
+<script>
+/* 首页「看直播」实时在播人数（独立脚本，避免作用域问题） */
+(function(){
+  var SB='https://hqohhkfoonsczqrkrrxa.supabase.co', KEY='sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
+  var badge=document.getElementById('liveCnt');
+  if(!badge) return;
+  function load(){
+    fetch(SB+'/rest/v1/submissions?select=data&id=like.'+encodeURIComponent('SITE-LIVE-R-')+'*',
+      {headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+      .then(function(r){return r.json()})
+      .then(function(a){
+        var n=0;
+        (a||[]).forEach(function(x){var d=x.data||{};
+          if(d.on && Date.now()-Number(d.at||0)<20000 && !(d.ban&&Number(d.ban.on)===1)) n++;});
+        badge.textContent = n ? (n+' 位主播在播') : '当前无人开播';
+      }).catch(function(){ badge.textContent='看直播'; });
+  }
+  load(); setInterval(load, 20000);
+})();
 </script>
 </body>
 </html>
