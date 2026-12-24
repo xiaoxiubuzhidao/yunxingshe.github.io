@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1204a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1205a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1663,7 +1663,7 @@ html.app .shell{max-width:1040px}
 [data-theme="dark"] .app-titlebar .tb-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#aab4c8}
 [data-theme="dark"] .app-titlebar .tb-btn:hover{background:rgba(255,255,255,.14);color:#fff}
 
-.app-rail{position:fixed;top:var(--tbar-h);left:0;bottom:0;width:var(--rail-w);z-index:150;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 12px;
+.app-rail{position:fixed;top:var(--tbar-h);left:0;bottom:0;width:var(--rail-w);z-index:150;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 12px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;
   background:rgba(255,255,255,.74);backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);
   border-right:1px solid rgba(20,30,60,.075)}
 [data-theme="dark"] .app-rail{background:rgba(11,14,26,.74);border-right-color:rgba(255,255,255,.075)}
@@ -2237,6 +2237,7 @@ body:before{opacity:.13!important}
   <button class="rail-item" type="button" data-rail="mail"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m3.6 7 8.4 6 8.4-6"/></svg><span>邮箱</span><i class="rail-dot" id="mailDot" hidden aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="notice"><svg viewBox="0 0 24 24"><path d="M4 9.5v5a2 2 0 0 0 2 2h1.4L12 20V4L7.4 7.5H6a2 2 0 0 0-2 2Z"/><path d="M16 9c1.3 1 1.3 5 0 6"/></svg><span>公告</span></button>
   <button class="rail-item" type="button" data-rail="chat"><svg viewBox="0 0 24 24"><path d="M20.5 11.8c0 3.8-3.8 6.9-8.5 6.9-1 0-2-.1-2.9-.4L4.6 20l1.3-3.5C4.6 15 3.5 13.5 3.5 11.8 3.5 8 7.3 4.9 12 4.9s8.5 3.1 8.5 6.9Z"/></svg><span>聊天</span></button>
+  <button class="rail-item" type="button" data-rail="live" id="railLive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M7.2 7.2a6.8 6.8 0 0 0 0 9.6M16.8 7.2a6.8 6.8 0 0 1 0 9.6"/></svg><span>直播</span><i class="rail-dot" id="railLiveDot" hidden aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="cs"><svg viewBox="0 0 24 24"><path d="M4.5 13v-1.5a7.5 7.5 0 0 1 15 0V13"/><rect x="2.8" y="12.6" width="4.4" height="6.4" rx="2.2"/><rect x="16.8" y="12.6" width="4.4" height="6.4" rx="2.2"/><path d="M19 19v.6a2.4 2.4 0 0 1-2.4 2.4H13"/></svg><span>客服</span><i class="rail-dot" id="csDot" aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="after"><svg viewBox="0 0 24 24"><path d="M4.5 12.5v-1A7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 7.5 7.5v1"/><rect x="2.6" y="12.4" width="4.2" height="6.2" rx="2.1"/><rect x="17.2" y="12.4" width="4.2" height="6.2" rx="2.1"/><path d="M19.3 18.6v.5a2.3 2.3 0 0 1-2.3 2.3H13"/></svg><span>售后</span><i class="rail-dot" id="asDot" hidden aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="appeal"><svg viewBox="0 0 24 24"><path d="M12 3.5 5 6.4v5.2c0 4.4 2.9 8 7 9.4 4.1-1.4 7-5 7-9.4V6.4L12 3.5Z"/><path d="M12 8.6v4.2"/><path d="M12 15.8h.01"/></svg><span>申诉</span></button>
@@ -6652,6 +6653,7 @@ body:before{opacity:.13!important}
       if (card) card.scrollIntoView({behavior:'smooth', block:'center'});
     },
     chat: function(){ hideOverlays(); click('pubBtn'); },
+    live: function(){ hideOverlays(); var b=document.getElementById('liveBtn'); if (b) b.click(); },
     cs: function(){ click('chatFab'); },
     appeal: function(){
       hideOverlays(); click('myBtn');
