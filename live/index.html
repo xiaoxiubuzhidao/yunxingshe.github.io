@@ -76,6 +76,13 @@ main{padding:26px 0 60px}
 /* 播放器 */
 .player{display:none}
 .player.on{display:block}
+body.wf header,body.wf main.wrap:not(:has(#player.on)){display:none}
+body.wf #player{position:fixed;inset:0;z-index:9999;margin:0;border-radius:0;max-width:none;width:100%;height:100vh}
+body.wf #player .pv{height:calc(100vh - 52px)}
+body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
+#player:fullscreen{background:#000}
+#player:fullscreen .pv{height:calc(100vh - 52px)}
+#player:fullscreen #video{width:100%;height:100%;object-fit:contain;max-height:none}
 .pv{position:relative;background:#000;border:1px solid var(--line);border-radius:18px;overflow:hidden;
   aspect-ratio:16/9;display:grid;place-items:center}
 .pv video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
@@ -147,6 +154,8 @@ main{padding:26px 0 60px}
       <span class="who" id="pWho">—</span>
       <span class="sp"></span>
       <button class="btn mini" id="btnMute" type="button">🔊 声音开</button>
+      <button class="btn mini" id="btnWFull" type="button">网页全屏</button>
+      <button class="btn mini" id="btnFull" type="button">全屏</button>
       <button class="btn mini" id="btnLeave" type="button">退出观看</button>
     </div>
     <div class="hint">点画面可切换声音 · 主播下播会自动返回列表</div>
@@ -560,6 +569,7 @@ main{padding:26px 0 60px}
   var grid=$('grid'), hall=$('hall'), player=$('player'), video=$('video'), pmsg=$('pmsg');
   var hdTag=$('hdTag'), hallSub=$('hallSub'), pWho=$('pWho'), pAud=$('pAud'), pPill=$('pPill');
   var btnRe=$('btnRe'), btnLeave=$('btnLeave'), btnMute=$('btnMute');
+  var btnWFull=$('btnWFull'), btnFull=$('btnFull');
   var rooms=[], tick=0, busy=false, cur=null, watching=false, guard=0, muted=false;
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -675,6 +685,24 @@ main{padding:26px 0 60px}
   });
   btnRe.addEventListener('click',function(){ load(); toast('已刷新'); });
   btnLeave.addEventListener('click',function(){ leave(); });
+  if(btnWFull) btnWFull.addEventListener('click',function(){
+    var on=document.body.classList.toggle('wf');
+    btnWFull.textContent=on?'退出网页全屏':'网页全屏';
+  });
+  if(btnFull) btnFull.addEventListener('click',function(){
+    if(document.fullscreenElement){ document.exitFullscreen(); return; }
+    var el=document.getElementById('player');
+    var f=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen();
+    if(f&&f.catch) f.catch(function(){});
+  });
+  document.addEventListener('fullscreenchange',function(){
+    if(btnFull) btnFull.textContent=document.fullscreenElement?'退出全屏':'全屏';
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape') return;
+    if(document.fullscreenElement) return;
+    if(document.body.classList.contains('wf')){ document.body.classList.remove('wf'); if(btnWFull) btnWFull.textContent='网页全屏'; }
+  });
   btnMute.addEventListener('click',function(){
     muted=!muted; video.muted=muted;
     btnMute.textContent=muted?'🔇 已静音':'🔊 声音开';

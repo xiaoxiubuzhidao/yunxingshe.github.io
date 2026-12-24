@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1208a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1209a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2353,6 +2353,29 @@ body:before{opacity:.13!important}
 .lvg.is-watch .lv-tool,.lvg.is-watch .lv-side-foot{display:none}
 .lvg.is-watch .lv-side-hd button[data-side="viewers"]{display:none}
 .lvg.is-watch .lv-side-hd button[data-side="inter"]{border-radius:8px}
+
+/* 画质菜单 */
+.lv-qwrap{position:relative;display:flex}
+.lv-qmenu{position:absolute;right:0;bottom:32px;width:212px;padding:6px;border-radius:10px;background:#1b1d23;
+  border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 44px -16px rgba(0,0,0,.9);z-index:9;display:flex;flex-direction:column;gap:2px}
+.lv-qmenu[hidden]{display:none}
+.lv-qmenu button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:0;border-radius:7px;
+  background:transparent;color:#c9cfdb;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
+.lv-qmenu button span{font-size:10.5px;font-weight:600;color:#6f7787}
+.lv-qmenu button:hover{background:#252831;color:#fff}
+.lv-qmenu button.on{background:rgba(255,91,31,.14);color:#ff8a4c}
+.lv-qmenu button.on span{color:#c98a63}
+
+/* 网页全屏：预览铺满窗口，隐藏导航/侧栏/工具条 */
+.lvg.is-webfull .lv-main{position:fixed;inset:0;z-index:99998;padding:0;background:#000;border-radius:0}
+.lvg.is-webfull .lv-nav,.lvg.is-webfull .lv-side,.lvg.is-webfull .lv-tools{display:none!important}
+.lvg.is-webfull .lv-stage{border:0;border-radius:0}
+.lvg.is-webfull .lv-stagebar{left:16px;right:16px;bottom:14px}
+.lvg.is-webfull .lv-pane{display:none!important}
+
+/* 系统全屏 */
+.lv-stage:fullscreen{background:#000;display:flex;flex-direction:column}
+.lv-stage:fullscreen video{flex:1;min-height:0}
 
 </style>
 </head>
@@ -8771,7 +8794,17 @@ body:before{opacity:.13!important}
             <span class="lv-chip" id="lvSrcChip">画面源 · 整个屏幕</span>
             <button class="lv-chip lv-chipbtn" id="lvLeave" type="button" hidden>退出观看</button>
             <span class="lv-sp"></span>
-            <span class="lv-chip" id="lvQualityChip">蓝光 1080P60</span>
+            <div class="lv-qwrap">
+              <button class="lv-chip lv-chipbtn" id="lvQualityChip" type="button">蓝光 1080P ▾</button>
+              <div class="lv-qmenu" id="lvQMenu" hidden>
+                <button type="button" class="on" data-q="蓝光 1080P">蓝光 1080P<span>约 4.5 Mbps · 原画</span></button>
+                <button type="button" data-q="超清 720P">超清 720P<span>约 2.5 Mbps · 推荐</span></button>
+                <button type="button" data-q="流畅 480P">流畅 480P<span>约 1 Mbps · 省流量</span></button>
+                <button type="button" data-q="省流 360P">省流 360P<span>约 0.5 Mbps · 弱网</span></button>
+              </div>
+            </div>
+            <button class="lv-chip lv-chipbtn" id="lvWebFull" type="button">网页全屏</button>
+            <button class="lv-chip lv-chipbtn" id="lvFull" type="button">全屏</button>
           </div>
         </div>
 
@@ -8800,7 +8833,7 @@ body:before{opacity:.13!important}
               <div class="lv-fld">
                 <label>画质</label>
                 <div class="lv-chips" id="lvQuality">
-                  <button type="button" class="on" data-q="蓝光 1080P60">蓝光 1080P60</button><button type="button" data-q="超清 720P30">超清 720P30</button><button type="button" data-q="流畅 480P">流畅 480P</button>
+                  <button type="button" class="on" data-q="蓝光 1080P">蓝光 1080P</button><button type="button" data-q="超清 720P">超清 720P</button><button type="button" data-q="流畅 480P">流畅 480P</button><button type="button" data-q="省流 360P">省流 360P</button>
                 </div>
                 <div class="lv-tip">点对点直连实际上限取决于主播上传带宽，人多建议超清</div>
               </div>
@@ -9337,25 +9370,36 @@ body:before{opacity:.13!important}
   var viewersList = $('lvViewersList'), interCnt = $('lvInterCnt'), viewCnt = $('lvViewCnt');
   var dnEl = $('lvDn'), dupEl = $('lvDup'), dtimeEl = $('lvDtime');
   var srcChip = $('lvSrcChip'), qChip = $('lvQualityChip'), srcText = $('lvSrc');
+  var qMenu = $('lvQMenu'), btnWebFull = $('lvWebFull'), btnFull = $('lvFull'), stageEl = $('lvStage');
   var micSw = $('lvMicSw'), micState = $('lvMicState'), micVolEl = $('lvMicVol');
   var srcGrid2 = $('lvSrcGrid2'), chkNet = $('lvChkNet');
   var sayIn = $('lvSayIn'), sayBtn = $('lvSay');
 
   var st = {
     view: 'cast', hosting: false, watching: false, t0: 0, mic: true,
-    bytes0: 0, t0stat: 0, rate: 0, srcName: '整个屏幕', srcId: '', quality: '蓝光 1080P60',
+    bytes0: 0, t0stat: 0, rate: 0, srcName: '整个屏幕', srcId: '', quality: '蓝光 1080P',
     events: []
   };
   var hallT = 0, hallBusy = false, joining = false, watchGuard = 0;
 
   /* ---------- 小工具 ---------- */
+  var toastBox = null;
   function toast(msg) {
+    if (!toastBox) {
+      toastBox = document.createElement('div');
+      toastBox.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99999;' +
+        'display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none';
+      document.body.appendChild(toastBox);
+    }
     var el = document.createElement('div');
     el.textContent = msg;
-    el.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:999px;' +
-      'background:rgba(20,26,40,.94);color:#fff;font-size:12.5px;font-weight:700;box-shadow:0 16px 40px -18px rgba(0,0,0,.85);font-family:inherit';
-    document.body.appendChild(el);
-    setTimeout(function () { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(function () { el.remove(); }, 320); }, 1900);
+    el.style.cssText = 'padding:10px 18px;border-radius:999px;background:rgba(20,26,40,.94);color:#fff;' +
+      'font-size:12.5px;font-weight:700;box-shadow:0 16px 40px -18px rgba(0,0,0,.85);font-family:inherit;white-space:nowrap';
+    toastBox.appendChild(el);
+    setTimeout(function () {
+      el.style.transition = 'opacity .3s'; el.style.opacity = '0';
+      setTimeout(function () { el.remove(); }, 320);
+    }, 1900);
   }
   function esc(x) {
     return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
@@ -9480,7 +9524,9 @@ body:before{opacity:.13!important}
     if (st.view === 'cast' && !hosting && !watching) idle.hidden = false;
     if (hosting || watching) idle.hidden = true;
     if (srcChip) srcChip.textContent = '画面源 · ' + st.srcName;
-    if (qChip) qChip.textContent = st.quality;
+    if (qChip) qChip.textContent = st.quality + ' ▾';
+  if (qChip) qChip.hidden = !!watching;
+  if (btnWebFull) btnWebFull.hidden = false;
   }
 
   /* ---------- 开播 ---------- */
@@ -9503,6 +9549,7 @@ body:before{opacity:.13!important}
       st.hosting = true; st.t0 = Date.now(); statBase = 0; statT = 0; st.rate = 0;
       video.muted = true; video.srcObject = window.XXLive.host.streamOut();
       badges.innerHTML = '<span class="lv-bd">● LIVE · 直连中</span><span class="lv-bd" id="lvBdN">0 人在看</span>';
+      applyQuality(true);
       pushEv('good', '', '直播已开始 · 标题：' + ((titleIn.value || '').trim() || '直播中'));
       setView('cast'); refresh(); toast('已开播');
     } catch (e) {
@@ -9621,6 +9668,74 @@ body:before{opacity:.13!important}
     if (listEl) listEl.innerHTML = h || '<p>还没有人进来</p>';
   }
 
+  /* ---------- 画质 ---------- */
+  var QA = {
+    '蓝光 1080P': { br: 4500000, sc: 1 },
+    '超清 720P': { br: 2500000, sc: 1.5 },
+    '流畅 480P': { br: 1000000, sc: 2.25 },
+    '省流 360P': { br: 500000, sc: 3 }
+  };
+  function applyQuality(force) {
+    if (!st.hosting) return;
+    var q = QA[st.quality] || QA['蓝光 1080P'];
+    var peers = window.XXLive.host.peers();
+    Object.keys(peers).forEach(function (k) {
+      var p = peers[k];
+      if (!p || !p.pc) return;
+      if (!force && p.__q === st.quality) return;
+      var jobs = [];
+      try {
+        p.pc.getSenders().forEach(function (sn) {
+          if (!sn.track || sn.track.kind !== 'video') return;
+          try {
+            var prm = sn.getParameters();
+            prm.encodings = (prm.encodings && prm.encodings.length) ? prm.encodings : [{}];
+            prm.encodings[0].maxBitrate = q.br;
+            prm.encodings[0].scaleResolutionDownBy = q.sc;
+            var r = sn.setParameters(prm);
+            if (r && r.then) jobs.push(r);
+          } catch (e) {}
+        });
+      } catch (e) {}
+      // 只有真正 setParameters 成功才记住，失败下轮重试（建连初期常失败）
+      if (jobs.length) {
+        Promise.all(jobs).then(function () { p.__q = st.quality; }).catch(function () { p.__q = ''; });
+      }
+    });
+  }
+  function setQuality(name, silent) {
+    if (!QA[name]) return;
+    st.quality = name;
+    [].forEach.call(document.querySelectorAll('#lvQuality button'), function (x) {
+      x.classList.toggle('on', x.getAttribute('data-q') === name);
+    });
+    if (qMenu) [].forEach.call(qMenu.querySelectorAll('button'), function (x) {
+      x.classList.toggle('on', x.getAttribute('data-q') === name);
+    });
+    refresh();
+    applyQuality(true);
+    if (!silent) toast(st.hosting ? '画质已切到「' + name + '」' : '画质已设为「' + name + '」，开播后生效');
+  }
+
+  /* ---------- 网页全屏 / 全屏 ---------- */
+  function toggleWebFull() {
+    var on = gate.classList.toggle('is-webfull');
+    if (btnWebFull) btnWebFull.textContent = on ? '退出网页全屏' : '网页全屏';
+    if (qMenu) qMenu.hidden = true;
+    toast(on ? '网页全屏：Esc 退出' : '已退出网页全屏');
+  }
+  function toggleFull() {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (!stageEl) return;
+    var f = stageEl.requestFullscreen ? stageEl.requestFullscreen() : stageEl.webkitRequestFullscreen();
+    if (f && f.catch) f.catch(function () { toast('全屏被系统拦下了，可以试「网页全屏」'); });
+  }
+  document.addEventListener('fullscreenchange', function () {
+    var on = !!document.fullscreenElement;
+    if (btnFull) btnFull.textContent = on ? '退出全屏' : '全屏';
+    if (on && !st.hosting && !st.watching) { /* 空闲也可全屏看列表 */ }
+  });
+
   /* ---------- 麦克风 ---------- */
   function syncMicUI() {
     if (btnMic) btnMic.classList.toggle('off', st.hosting && !st.mic);
@@ -9661,7 +9776,12 @@ body:before{opacity:.13!important}
 
   $('lvClose').addEventListener('click', close);
   gate.querySelector('.gate-veil').addEventListener('click', close);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !gate.hidden) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (document.fullscreenElement) return;
+    if (gate.classList.contains('is-webfull')) { toggleWebFull(); return; }
+    if (!gate.hidden) close();
+  });
   fab.addEventListener('click', open);
   $('lvAdmClose').addEventListener('click', function () { admBar.hidden = true; });
   $('lvBanClose').addEventListener('click', function () { banBar.hidden = true; });
@@ -9732,12 +9852,28 @@ body:before{opacity:.13!important}
   });
   if ($('lvQuality')) $('lvQuality').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    [].forEach.call($('lvQuality').querySelectorAll('button'), function (x) { x.classList.remove('on'); });
-    b.classList.add('on');
-    st.quality = b.getAttribute('data-q') || b.textContent.trim();
-    refresh();
-    toast(st.hosting ? '画质将在下次开播生效' : '画质已设为 ' + st.quality);
+    setQuality(b.getAttribute('data-q') || b.textContent.trim());
   });
+
+  /* 预览条上的画质菜单 / 全屏按钮 */
+  if (qChip) qChip.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (!qMenu) return;
+    qMenu.hidden = !qMenu.hidden;
+  });
+  if (qMenu) {
+    qMenu.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      setQuality(b.getAttribute('data-q'));
+      qMenu.hidden = true;
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (qMenu && !qMenu.hidden && !e.target.closest('.lv-qwrap')) qMenu.hidden = true;
+  });
+  if (btnWebFull) btnWebFull.addEventListener('click', toggleWebFull);
+  if (btnFull) btnFull.addEventListener('click', toggleFull);
 
   /* 列表 */
   hallRe.addEventListener('click', function () { loadRooms(); toast('列表已刷新'); });
@@ -9845,6 +9981,7 @@ body:before{opacity:.13!important}
     viewCnt.textContent = keys.length;
     var bdn = $('lvBdN'); if (bdn) bdn.textContent = keys.length + ' 人在看';
     renderViewers(peers);
+    applyQuality(false);
     var total = 0;
     for (var i = 0; i < keys.length; i++) {
       try {
@@ -9896,7 +10033,8 @@ body:before{opacity:.13!important}
   var navBtn = document.getElementById('liveBtn');
   if (navBtn) navBtn.addEventListener('click', open);
 
-  window.XXLivePanel = { open: open, close: close, isHosting: function () { return st.hosting; } };
+  window.XXLivePanel = { open: open, close: close, isHosting: function () { return st.hosting; },
+    quality: function (n) { if (n) setQuality(n); return st.quality; }, applyQ: function () { applyQuality(true); } };
 })();
 
 </script>
