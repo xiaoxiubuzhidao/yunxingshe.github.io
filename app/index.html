@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1214a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1215a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2482,7 +2482,7 @@ body:before{opacity:.13!important}
 .lv-srcitem span{font-size:10.5px;color:#b0b0b0;padding:6px 8px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ── 右栏 ── */
-.lv-audbox{flex:0 0 160px}
+.lv-audbox{flex:0 0 auto;min-height:150px;max-height:230px}
 .lv-interbox{flex:1;min-height:0}
 .lv-vlist,.lv-evlist{flex:1;overflow:auto;padding:0 12px 10px;display:flex;flex-direction:column;gap:5px}
 .lv-vlist p,.lv-evlist p{font-size:11px;color:#5f5f5f;margin:0;padding:6px 0}
@@ -2645,6 +2645,27 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 .lv-dmcl button[data-c="5"]{background:#ffb07a}
 .lv-stagebar .lv-dmsw{font-variant-numeric:tabular-nums}
 .lvg.dm-off .lv-stagebar .lv-dmsw{opacity:.55}
+
+/* ================= 观众管理 ================= */
+.lv-vrow[data-vid]{cursor:pointer;transition:background .15s,border-color .15s;border:1px solid transparent}
+.lv-vrow[data-vid]:hover{background:#2b2b2b;border-color:#3a3a3a}
+.lv-vrow.adm{background:#2a2418;border-color:#3d3320}
+.lv-vrow.adm i{background:#f0b429}
+.lv-vrow.muted{background:#2a1c1f;border-color:#3d262b}
+.lv-vrow.muted i{background:#ff5a6e}
+.lv-vrow .tg{font-size:9px;font-weight:800;padding:1px 6px;border-radius:999px;letter-spacing:.3px}
+.lv-vrow .tg{background:rgba(240,180,41,.18);color:#f0b429}
+.lv-vrow .tg.mut{background:rgba(255,90,110,.18);color:#ff7a8c}
+.lv-vops{display:flex;flex-wrap:wrap;gap:5px;padding:6px 7px;margin:-1px 0 2px;border-radius:8px;
+  background:#1b1b1b;border:1px solid #333;animation:vopsIn .14s ease-out}
+@keyframes vopsIn{from{transform:translateY(-3px)}to{transform:none}}
+.lv-vops button{flex:1 1 calc(50% - 5px);min-width:0;padding:5px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;
+  border:1px solid #3a3a3a;background:#242424;color:#d8d8d8;font:inherit;font-size:10.5px;font-weight:700;transition:.15s}
+.lv-vops button:hover{background:#2e2e2e;border-color:#4a4a4a;color:#fff}
+.lv-vops button.danger{flex:1 1 calc(50% - 5px);border-color:rgba(255,90,110,.32);background:rgba(255,90,110,.12);color:#ff8a98}
+.lv-vops button.danger:hover{background:rgba(255,90,110,.2);border-color:rgba(255,90,110,.5)}
+.lv-dmsay.locked input{opacity:.55;cursor:not-allowed}
+.lv-dmsay.locked::after{content:"";position:absolute;inset:0;border-radius:inherit}
 
 </style>
 </head>
@@ -9383,6 +9404,15 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 </div>
 </div>
 </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 
 <script id="xxLiveJs">
 /* 小修科技 · 自建直播（WebRTC 点对点 · 无媒体服务器 · 多主播）
@@ -9570,6 +9600,8 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       if (!id || id.indexOf(pre) !== 0) continue;
       var vid = id.slice(pre.length);
       if (!vid) continue;
+      host.banned = host.banned || {};
+      if (host.banned[vid] && host.banned[vid] > Date.now()) { delete alive[vid]; del(id).catch(function () {}); continue; }
       var oa = probe[i].oa, at = Number(probe[i].at || 0);
       if (!at || Date.now() - at > 45000) { alive[vid] = 1; del(id).catch(function () {}); continue; }
       alive[vid] = 1;
@@ -9577,11 +9609,11 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       if (p && probe[i].q && probe[i].q !== p.q) applyPeerQ(vid, probe[i].q);   /* 观众自选画质 */
       if (!oa) continue;
       if (p && p.oa === oa) continue;
-      if (!p && Object.keys(host.pc).length >= MAXV) { patch(id, { err: 'full', at: Date.now() }).catch(function () {}); continue; }
+      if (!p && Object.keys(host.pc).length >= MAXV) { pmerge(id, { err: 'full' }).catch(function () {}); continue; }
       acceptViewer(id, vid, oa);
     }
     for (var k in host.pc) { if (!alive[k]) closePeer(k); }
-    hostEmit('viewers', Object.keys(host.pc).map(function (k) { return { vid: k, nick: host.pc[k].nick, adm: host.pc[k].adm }; }));
+    pushViewers();
     var n = Object.keys(host.pc).length;
     if (n !== host._n) { host._n = n; mergePub({ on: 1 }); }
   }
@@ -9594,7 +9626,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     } catch (e) { return; }
     if (!d || !d.off) return;
     var pc = new RTCPeerConnection(ICE);
-    host.pc[vid] = { pc: pc, oa: oa, nick: d.nick || ('观众' + vid.slice(0, 3)), adm: !!d.adm };
+    host.pc[vid] = { pc: pc, oa: oa, nick: d.nick || ('观众' + vid.slice(0, 3)), adm: !!d.adm, mute: Number(d.mute || 0) };
     host.stream.getTracks().forEach(function (t) {
       var s = pc.addTrack(t, host.stream);
       if (t.kind === 'video') {
@@ -9615,11 +9647,53 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       var ans = await pc.createAnswer();
       await pc.setLocalDescription(ans);
       await waitIce(pc, 4000);
-      await patch(id, { role: 'v', nick: host.pc[vid] ? host.pc[vid].nick : '', adm: !!d.adm, oa: oa, ans: pc.localDescription, st: 'ok', at: Date.now() });
+      /* 合并写：保留主播写入的 adm / mute / kick */
+      await pmerge(id, { role: 'v', nick: host.pc[vid] ? host.pc[vid].nick : '', oa: oa, ans: pc.localDescription, st: 'ok' });
     } catch (e) {
-      patch(id, { role: 'v', err: 'fail', oa: oa, at: Date.now() }).catch(function () {});
+      pmerge(id, { role: 'v', err: 'fail', oa: oa }).catch(function () {});
       closePeer(vid);
     }
+  }
+
+  /* 主播对某个观众的动作：adm(0/1) · mute(分钟, 0=解除) · kick */
+  async function hostPatrol(vid, act, val) {
+    if (!vid) return false;
+    host.banned = host.banned || {};
+    var p = host.pc[vid];
+    var rowId = SS + host.uid + '-' + vid;
+    var nick = p ? p.nick : '';
+    if (act === 'adm') {
+      var on = val ? 1 : 0;
+      if (p) p.adm = !!on;
+      await pmerge(rowId, { adm: on, role: 'v', nick: nick }).catch(function () {});
+      pushViewers();
+      return true;
+    }
+    if (act === 'mute') {
+      var min = Number(val || 0);
+      var until = min > 0 ? Date.now() + min * 60000 : 0;
+      if (p) p.mute = until;
+      await pmerge(rowId, { mute: until, muteMin: min, role: 'v', nick: nick }).catch(function () {});
+      pushViewers();
+      return true;
+    }
+    if (act === 'kick') {
+      host.banned[vid] = Date.now() + 600000;          /* 10 分钟内这个会话一律清理 */
+      await pmerge(rowId, { kick: 1 }).catch(function () {});
+      pushViewers();
+      setTimeout(function () {
+        closePeer(vid);
+        del(rowId).catch(function () {});
+        pushViewers();
+      }, 1800);
+      return true;
+    }
+    return false;
+  }
+  function pushViewers() {
+    hostEmit('viewers', Object.keys(host.pc).map(function (k) {
+      return { vid: k, nick: host.pc[k].nick, adm: !!host.pc[k].adm, mute: Number(host.pc[k].mute || 0), st: host.pc[k].pc ? host.pc[k].pc.connectionState : '' };
+    }));
   }
 
   function closePeer(vid) {
@@ -9651,8 +9725,13 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   var view = { on: false, vid: '', pc: null, off: null, ans: null, tick: 0, beat: 0, cbs: {}, room: null, uid: '', nick: '', roomUid: '' };
 
   async function joinLive(opt) {
-    opt = opt || {};
     if (view.on) return { ok: true };
+    if (view.busy) return { ok: false, err: 'busy' };   /* 连点进房只认第一次，避免残留僵尸会话 */
+    view.busy = true;
+    try { return await joinLiveInner(opt || {}); } finally { view.busy = false; }
+  }
+
+  async function joinLiveInner(opt) {
     var roomUid = safeUid(opt.roomUid || ''), room = null;
     if (!roomUid) {
       var list = await listRooms();
@@ -9688,9 +9767,12 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     } catch (e) { return { ok: false, err: 'signal' }; }
     view.on = true;
     view.tick = setInterval(viewPoll, 1300);
+    clearInterval(view.gate);
+    view.gate = setInterval(viewGate, 3000);
     view.beat = setInterval(function () {
-      if (!view.on) return;
-      patch(SS + view.roomUid + '-' + view.vid, { role: 'v', uid: view.uid, nick: view.nick, adm: !!opt.adm, oa: view.oaAt || 0, off: view.off, ans: view.ans, at: Date.now() }).catch(function () {});
+      if (!view.on || !view.vid) return;
+      /* 必须合并写：整块 patch 会把主播写的 adm/mute/kick 冲掉 */
+      pmerge(SS + view.roomUid + '-' + view.vid, { role: 'v', uid: view.uid, nick: view.nick, oa: view.oaAt || 0, off: view.off, ans: view.ans }).catch(function () {});
     }, 15000);
     if (typeof view.cbs.state === 'function') view.cbs.state({ on: true, room: room });
     return { ok: true, room: room };
@@ -9717,10 +9799,38 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     }
   }
 
+  /* 主播对单个观众的操作（禁言/踢人/管理员）都写在这位观众的会话行上，这里盯住它 */
+  async function viewGate() {
+    if (!view.on || !view.vid) return;
+    var row = null;
+    try { row = await read(SS + view.roomUid + '-' + view.vid); } catch (e) { return; }
+    if (!row) {                                   /* 行被删掉 = 已被移出 */
+      leaveLive();
+      if (typeof view.cbs.kick === 'function') view.cbs.kick();
+      return;
+    }
+    if (row.kick) {
+      leaveLive();
+      if (typeof view.cbs.kick === 'function') view.cbs.kick();
+      return;
+    }
+    var until = Number(row.mute || 0);
+    var cur = until > Date.now() ? until : 0;
+    if (cur !== view.muteUntil) {
+      view.muteUntil = cur;
+      if (typeof view.cbs.mute === 'function') view.cbs.mute(cur);
+    }
+    var adm = !!row.adm;
+    if (adm !== view.isAdm) {
+      view.isAdm = adm;
+      if (typeof view.cbs.role === 'function') view.cbs.role(adm);
+    }
+  }
+
   async function leaveLive() {
-    if (!view.on) return;
+    if (!view.on && !view.vid) return;
     view.on = false;
-    clearInterval(view.tick); clearInterval(view.beat); view.tick = 0;
+    clearInterval(view.tick); clearInterval(view.beat); clearInterval(view.gate); view.tick = 0; view.gate = 0;
     try { view.pc && view.pc.close(); } catch (e) {}
     view.pc = null;
     if (view.vid) del(SS + view.roomUid + '-' + view.vid).catch(function () {});
@@ -10056,10 +10166,15 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       peers: function () { return host.pc; },
       streamOut: function () { return host.stream; },
       roomId: function () { return host.rid; },
+      patrol: hostPatrol,
       on: function (k, fn) { host.cbs[k] = fn; return this; }
     },
     viewer: {
       join: joinLive, leave: leaveLive, setQuality: viewerSetQuality,
+      vid: function () { return view.vid; },
+      roomUid: function () { return view.roomUid; },
+      isAdmin: function () { return !!view.isAdm; },
+      muteUntil: function () { return Number(view.muteUntil || 0); },
       isOn: function () { return view.on; },
       pcObj: function () { return view.pc; },
       on: function (k, fn) { view.cbs[k] = fn; return this; }
@@ -10117,7 +10232,8 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   var st = {
     view: 'cast', hosting: false, watching: false, t0: 0, mic: true,
     bytes0: 0, t0stat: 0, rate: 0, srcName: '整个屏幕', srcId: '', quality: '蓝光 1080P',
-    roomUid: '', roomNick: '', linkLive: false, events: []
+    roomUid: '', roomNick: '', linkLive: false, events: [],
+    muteUntil: 0, isAdmin: false
   };
   var hallT = 0, hallBusy = false, joining = false, watchGuard = 0;
 
@@ -10271,17 +10387,35 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     if (dmBox) dmBox.innerHTML = '';
     dmLaneUse = [];
   }
+  function dmMutePaint() {
+    var left = Number(st.muteUntil || 0) - Date.now();
+    var on = left > 0;
+    if (dmSay) dmSay.classList.toggle('locked', on);
+    if (dmIn) {
+      dmIn.disabled = on;
+      dmIn.placeholder = on
+        ? ('你已被主播禁言，' + Math.ceil(left / 60000) + ' 分钟后可再发言')
+        : '发条弹幕，和大家一起看…';
+    }
+    if (sayIn) {
+      sayIn.disabled = on;
+      sayIn.placeholder = on ? '你已被主播禁言，暂时不能发言' : '主播发言 / 公告…';
+    }
+    if (sayBtn) sayBtn.disabled = on;
+  }
+
   function sendDm(text) {
     var t = String(text || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 40);
     if (!t) return false;
     var m = me();
     if (!m.logged) { toast('请先登录再发弹幕'); return false; }
+    if (Number(st.muteUntil || 0) > Date.now()) { toast('你已被主播禁言，暂时不能发言'); return false; }
     var bad = dmBad(t);
     if (bad) { toast('弹幕里有违规词「' + bad + '」，换一句吧'); return false; }
     var room = dmRoom || (st.hosting ? window.XXLive.host.roomId() : '');
     if (!room) { toast('先进直播间再发弹幕'); return false; }
-    window.XXLive.dm.send({ room: room, uid: m.uid, nick: m.nick, text: t, color: dmColor, adm: st.hosting ? 1 : 0 });
-    dmFeed([{ n: m.nick, t: t, u: m.uid, c: dmColor, a: st.hosting ? 1 : 0, at: Date.now() }]);
+    window.XXLive.dm.send({ room: room, uid: m.uid, nick: m.nick, text: t, color: dmColor, adm: (st.hosting || st.isAdmin) ? 1 : 0 });
+    dmFeed([{ n: m.nick, t: t, u: m.uid, c: dmColor, a: (st.hosting || st.isAdmin) ? 1 : 0, at: Date.now() }]);
     return true;
   }
 
@@ -10520,6 +10654,62 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     hallBusy = false;
   }
 
+  /* ---------- 观众管理（禁言 / 踢出 / 设管理员） ---------- */
+  function vopsHtml(p) {
+    var muted = Number(p.mute || 0) > Date.now();
+    var h = '<div class="lv-vops">';
+    h += p.adm
+      ? '<button type="button" data-act="adm" data-val="0">取消管理员</button>'
+      : '<button type="button" data-act="adm" data-val="1">设为管理员</button>';
+    h += muted
+      ? '<button type="button" data-act="mute" data-val="0">解除禁言</button>'
+      : '<button type="button" data-act="mute" data-val="10">禁言 10 分钟</button>';
+    if (!muted) h += '<button type="button" data-act="mute" data-val="60">禁言 1 小时</button>';
+    h += '<button type="button" class="danger" data-act="kick" data-val="1">踢出直播间</button>';
+    h += '</div>';
+    return h;
+  }
+  var vopsVid = '';
+  function vopsClose() {
+    vopsVid = '';
+    var old = document.querySelectorAll('.lv-vops');
+    for (var i = 0; i < old.length; i++) old[i].parentNode && old[i].parentNode.removeChild(old[i]);
+  }
+  function vopsPaint() {
+    var old = document.querySelectorAll('.lv-vops');
+    for (var i = 0; i < old.length; i++) old[i].parentNode && old[i].parentNode.removeChild(old[i]);
+    if (!vopsVid) return;
+    var box = $('lvViewers'); if (!box) return;
+    var row = null, rows = box.querySelectorAll('.lv-vrow');
+    for (var j = 0; j < rows.length; j++) { if (rows[j].getAttribute('data-vid') === vopsVid) { row = rows[j]; break; } }
+    if (!row) return;
+    var peers = window.XXLive.host.peers() || {};
+    var p = peers[vopsVid];
+    if (!p) { vopsVid = ''; return; }
+    row.insertAdjacentHTML('afterend', vopsHtml(p));
+    var vbox = row.nextSibling;
+    if (!vbox || !vbox.classList || !vbox.classList.contains('lv-vops')) return;
+    vbox.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-act]');
+      if (!b) return;
+      e.stopPropagation();
+      var act = b.getAttribute('data-act'), val = b.getAttribute('data-val');
+      var nm = p.nick || '该观众';
+      try { window.XXLive.host.patrol(vopsVid, act, val); } catch (err) { toast('操作失败：' + err.message); }
+      if (act === 'kick') toast('已把 ' + nm + ' 移出直播间');
+      else if (act === 'adm') toast(val === '1' ? (nm + ' 已成为管理员') : (nm + ' 的管理员已取消'));
+      else if (act === 'mute') toast(val === '0' ? (nm + ' 已解除禁言') : (nm + ' 已被禁言 ' + val + ' 分钟'));
+      vopsClose();
+    });
+  }
+  function vopsOpen(row) {
+    var vid = row.getAttribute('data-vid');
+    if (!vid) return;
+    if (vopsVid === vid) { vopsClose(); return; }
+    vopsVid = vid;
+    vopsPaint();
+  }
+
   /* ---------- 观众渲染 ---------- */
   function renderViewers(peers) {
     var keys = Object.keys(peers || {});
@@ -10528,12 +10718,18 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     var h = '';
     keys.forEach(function (k) {
       var p = peers[k];
-      h += '<div class="lv-vrow"><i></i>' + esc(p.nick || '观众') + '<em>' + (cn[p.pc.connectionState] || p.pc.connectionState) + '</em></div>';
+      var muted = Number(p.mute || 0) > Date.now();
+      h += '<div class="lv-vrow' + (p.adm ? ' adm' : '') + (muted ? ' muted' : '') + '" data-vid="' + esc(k) + '">'
+        + '<i></i>' + esc(p.nick || '观众')
+        + (p.adm ? '<b class="tg">管理员</b>' : '')
+        + (muted ? '<b class="tg mut">禁言中</b>' : '')
+        + '<em>' + (cn[p.pc.connectionState] || p.pc.connectionState) + '</em></div>';
     });
     if (viewersList) viewersList.innerHTML = h || '<p>还没有人进来</p>';
     if (listEl) listEl.innerHTML = h || '<p>还没有人进来</p>';
     var rv = $('lvViewers'); if (rv) rv.innerHTML = h || '<p>还没有人进来</p>';
     var vc2 = $('lvViewCnt2'); if (vc2) vc2.textContent = String(keys.length);
+    if (vopsVid) vopsPaint();
   }
 
   /* ---------- 画质 ---------- */
@@ -10953,6 +11149,41 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     var c = e.target.closest('.lv-rc');
     if (!c) return;
     joinView(c.getAttribute('data-uid'));
+  });
+
+  /* 主播对我的操作 */
+  window.XXLive.viewer.on('mute', function (until) {
+    st.muteUntil = Number(until || 0);
+    dmMutePaint();
+    if (st.muteUntil > Date.now()) {
+      var left = Math.ceil((st.muteUntil - Date.now()) / 60000);
+      toast('你被主播禁言了，' + left + ' 分钟后可再发言');
+    } else if (st.muteUntil === 0 && st.watching) {
+      toast('禁言已解除，可以继续发言了');
+    }
+  });
+  window.XXLive.viewer.on('kick', function () {
+    if (!st.watching) return;
+    toast('你已被主播移出直播间');
+    leaveView();
+  });
+  window.XXLive.viewer.on('role', function (adm) {
+    st.isAdmin = !!adm;
+    if (!st.watching) return;
+    toast(adm ? '你已被设为管理员，发言会显示金色昵称' : '你的管理员已被取消');
+    pushEv(adm ? 'good' : '', '系统', adm ? '你已成为本直播间管理员' : '你的管理员身份已被取消');
+  });
+
+  /* 在线观众：点人弹管理操作 */
+  var vBox = $('lvViewers');
+  if (vBox) vBox.addEventListener('click', function (e) {
+    var row = e.target.closest('.lv-vrow');
+    if (row) vopsOpen(row);
+  });
+  document.addEventListener('click', function (e) {
+    if (!vopsVid) return;
+    if (e.target.closest('.lv-vops') || e.target.closest('.lv-vrow')) return;
+    vopsClose();
   });
 
   /* 发言 */
