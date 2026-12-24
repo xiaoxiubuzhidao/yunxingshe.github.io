@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1213a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1214a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2508,6 +2508,9 @@ body:before{opacity:.13!important}
 .lv-ev.bad{background:rgba(232,17,35,.12)}
 .lv-ev.bad .av{background:rgba(232,17,35,.22);color:#ff7a8c}
 .lv-ev.sys .av{background:rgba(240,180,41,.16);color:#f0b429}
+.lv-ev.say{background:#1c1c1c}
+.lv-ev.say .av{background:rgba(248,50,90,.16);color:#ff7a95}
+.lv-ev.say .tx b{color:#ffd2dc}
 
 .lv-say{flex:0 0 auto;display:flex;gap:8px}
 .lv-inp{
@@ -9378,6 +9381,8 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 </div>
 </div>
 </div>
+</div>
+</div>
 
 <script id="xxLiveJs">
 /* 小修科技 · 自建直播（WebRTC 点对点 · 无媒体服务器 · 多主播）
@@ -10016,6 +10021,9 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     dm.busy = true;
     read(dmRowId(dm.room)).then(function (d) {
       dm.busy = false;
+      /* 第一次成功拉取就当作基准（哪怕当时还没有弹幕），否则进房后的前几条会被当成历史吞掉 */
+      var first = dm.boot;
+      dm.boot = false;
       if (!d || !d.list || !d.list.length) return;
       var out = [];
       for (var i = 0; i < d.list.length; i++) {
@@ -10024,7 +10032,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
         dm.seen[it.i] = 1;
         out.push(it);
       }
-      if (dm.boot) { dm.boot = false; return; }          /* 刚进房：只播种，不重放历史 */
+      if (first) return;                                  /* 刚进房：只播种，不重放历史 */
       if (out.length && typeof dm.cb === 'function') { try { dm.cb(out, false); } catch (e) {} }
     }).catch(function () { dm.busy = false; });
   }
@@ -10227,13 +10235,34 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     } catch (e) { /* 老内核兜底 */ }
     setTimeout(kill, (dur + 1.5) * 1000);
   }
+  /* 一条评论 = 画面飘屏 + 右侧互动消息，两边都要看到 */
+  function dmFeed(list) {
+    if (!list || !list.length) return;
+    var nearBottom = true;
+    try {
+      if (evList) nearBottom = (evList.scrollHeight - evList.scrollTop - evList.clientHeight) < 40;
+    } catch (e) { nearBottom = true; }
+    var added = 0;
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (!it || !it.t) continue;
+      dmFly(it);
+      st.events.push({ kind: 'say', who: it.n || '观众', text: String(it.t), t: clock() });
+      added++;
+    }
+    if (!added) return;
+    while (st.events.length > 80) st.events.shift();
+    renderEv();
+    if (nearBottom && evList) { try { evList.scrollTop = evList.scrollHeight; } catch (e) {} }
+  }
   function dmStart(roomUid) {
     if (!roomUid) return;
     dmRoom = roomUid; dmLaneUse = [];
     if (dmBox) dmBox.innerHTML = '';
     if (!window.XXLive || !window.XXLive.dm) return;
-    window.XXLive.dm.poll(roomUid, function (list) {
-      (list || []).forEach(dmFly);
+    window.XXLive.dm.poll(roomUid, function (list, mine) {
+      if (mine) return;          /* 自己发的那条 sendDm 里已经上屏，避免重复 */
+      dmFeed(list);
     });
   }
   function dmStopDm() {
@@ -10252,6 +10281,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     var room = dmRoom || (st.hosting ? window.XXLive.host.roomId() : '');
     if (!room) { toast('先进直播间再发弹幕'); return false; }
     window.XXLive.dm.send({ room: room, uid: m.uid, nick: m.nick, text: t, color: dmColor, adm: st.hosting ? 1 : 0 });
+    dmFeed([{ n: m.nick, t: t, u: m.uid, c: dmColor, a: st.hosting ? 1 : 0, at: Date.now() }]);
     return true;
   }
 

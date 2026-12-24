@@ -875,6 +875,9 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
     dm.busy = true;
     read(dmRowId(dm.room)).then(function (d) {
       dm.busy = false;
+      /* 第一次成功拉取就当作基准（哪怕当时还没有弹幕），否则进房后的前几条会被当成历史吞掉 */
+      var first = dm.boot;
+      dm.boot = false;
       if (!d || !d.list || !d.list.length) return;
       var out = [];
       for (var i = 0; i < d.list.length; i++) {
@@ -883,7 +886,7 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
         dm.seen[it.i] = 1;
         out.push(it);
       }
-      if (dm.boot) { dm.boot = false; return; }          /* 刚进房：只播种，不重放历史 */
+      if (first) return;                                  /* 刚进房：只播种，不重放历史 */
       if (out.length && typeof dm.cb === 'function') { try { dm.cb(out, false); } catch (e) {} }
     }).catch(function () { dm.busy = false; });
   }
