@@ -461,6 +461,30 @@ body.dark .dicon span{text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .app-tile .meta b{display:block;font-size:13px}
 .app-tile .meta span{font-size:11px;color:var(--text-sub)}
 
+/* ===== 下载中心 ===== */
+.dl-box{display:flex;flex-direction:column;gap:11px;min-height:0}
+.dl-cats{display:flex;gap:7px;flex-wrap:wrap;flex:none}
+.dl-cat{border:1px solid var(--glass-border);background:var(--hover);color:var(--text-sub);border-radius:999px;padding:6px 13px;font-size:12px;cursor:pointer;transition:all .25s}
+.dl-cat.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dl-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:min-content;align-content:start;gap:10px;overflow:auto;padding-right:2px}
+.dl-card{position:relative;display:flex;gap:10px;align-items:center;min-height:66px;padding:12px;border-radius:16px;background:var(--hover);border:1px solid var(--glass-border);overflow:hidden}
+.dl-ic{font-size:24px;flex:none;width:44px;height:44px;border-radius:12px;background:var(--glass-strong);display:grid;place-items:center}
+.dl-meta{flex:1;min-width:0}
+.dl-meta b{display:block;font-size:13px}
+.dl-meta span{display:block;font-size:11px;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl-meta em{font-style:normal;font-size:10px;color:var(--text-faint)}
+.dl-act{display:flex;flex-direction:column;gap:5px;align-items:stretch;flex:none}
+.dl-btn{border:none;background:var(--accent);color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;transition:transform .2s var(--spring)}
+.dl-btn:hover{transform:scale(1.05)}
+.dl-btn:disabled{opacity:.6;cursor:default;transform:none}
+.dl-btn.ghost{background:var(--glass-strong);color:var(--text-sub);border:1px solid var(--glass-border)}
+.dl-official{font-size:10px;color:var(--accent);text-align:center;text-decoration:none}
+.dl-official:hover{text-decoration:underline}
+.dl-prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--glass-border)}
+.dl-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .12s linear}
+.dl-note{flex:none;font-size:11px;color:var(--text-faint);line-height:1.5;border-top:1px dashed var(--glass-border);padding-top:9px}
+@media (max-width:640px){.dl-grid{grid-template-columns:1fr}}
+
 /* ===== 服务器选择 ===== */
 .srv-top{display:flex;gap:8px;margin-bottom:12px;align-items:center}
 .srv-top input{
@@ -682,7 +706,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{
 const SB = 'https://hqohhkfoonsczqrkrrxa.supabase.co';
 const KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
 const API = SB + '/rest/v1/submissions';
-const APP_VER = '1.1.1';
+const APP_VER = '1.2.0';
 function sbFetch(path, opt){
   return fetch(SB + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'apikey=' + encodeURIComponent(KEY),
     Object.assign({ cache: 'no-store' }, opt || {}));
@@ -1088,6 +1112,7 @@ const APPS = {
   browser: { name:'浏览器',   icon:'🌐', w:640, h:480, render: renderBrowser },
   video:   { name:'视频',     icon:'📺', w:640, h:480, render: renderVideo },
   bilibili:{ name:'哔哩哔哩', icon:'🅱️', w:660, h:500, render: renderBilibili },
+  download:{ name:'下载中心', icon:'📥', w:680, h:520, render: renderDownload },
   store:   { name:'应用中心', icon:'🧩', w:500, h:430, render: renderStore },
   settings:{ name:'设置',     icon:'⚙️', w:430, h:420, render: renderSettings },
   chat:    { name:'客服',     icon:'💬', w:400, h:440, render: renderChat },
@@ -1095,7 +1120,7 @@ const APPS = {
   mine:    { name:'我的',     icon:'👤', w:430, h:440, render: renderMine },
   perf:    { name:'性能监控', icon:'📊', w:560, h:300, render: renderPerf },
 };
-const DESKTOP_ORDER = ['servers','games','pc','drive','browser','video','bilibili','store','mine','settings'];
+const DESKTOP_ORDER = ['servers','games','pc','drive','browser','video','bilibili','download','store','mine','settings'];
 const DOCK_ORDER = ['start','servers','games','browser','video','bilibili','chat','mine','store'];
 function openApp(id){
   closeStartMenu();
@@ -1376,8 +1401,87 @@ function renderBilibili(body){
   body.querySelector('#biliOpen').onclick = () => window.open('https://www.bilibili.com', '_blank', 'noopener');
   body.querySelector('#biliCur').onclick = () => { if(curBvid) window.open('https://www.bilibili.com/video/' + curBvid, '_blank', 'noopener'); };
 }
+/* ================= 下载中心 ================= */
+const SOFTWARE = [
+  {id:'steam',   name:'Steam',     icon:'🎮', cat:'游戏平台', desc:'全球最大PC游戏平台', size:'安装器约3MB', url:'https://store.steampowered.com/about/'},
+  {id:'epic',    name:'Epic Games',icon:'🛒', cat:'游戏平台', desc:'每周免费游戏领取',   size:'约30MB',     url:'https://store.epicgames.com/zh-CN/'},
+  {id:'wegame',  name:'WeGame',    icon:'🐧', cat:'游戏平台', desc:'腾讯游戏平台',       size:'约80MB',     url:'https://www.wegame.com.cn/'},
+  {id:'uu',      name:'UU加速器',  icon:'🚀', cat:'游戏平台', desc:'网易游戏加速',       size:'约60MB',     url:'https://uu.163.com/'},
+  {id:'wechat',  name:'微信',      icon:'💬', cat:'社交通讯', desc:'电脑版微信',         size:'约200MB',    url:'https://weixin.qq.com/'},
+  {id:'qq',      name:'QQ',        icon:'🐧', cat:'社交通讯', desc:'电脑版QQ',           size:'约200MB',    url:'https://im.qq.com/'},
+  {id:'dingtalk',name:'钉钉',      icon:'📌', cat:'社交通讯', desc:'办公协作沟通',       size:'约150MB',    url:'https://www.dingtalk.com/'},
+  {id:'tim',     name:'TIM',       icon:'📨', cat:'社交通讯', desc:'轻聊办公版QQ',       size:'约120MB',    url:'https://tim.qq.com/'},
+  {id:'chrome',  name:'Chrome',    icon:'🌐', cat:'浏览器',   desc:'谷歌浏览器',         size:'约90MB',     url:'https://www.google.cn/chrome/'},
+  {id:'edge',    name:'Edge',      icon:'🧭', cat:'浏览器',   desc:'微软浏览器',         size:'约120MB',    url:'https://www.microsoft.com/zh-cn/edge'},
+  {id:'firefox', name:'Firefox',   icon:'🦊', cat:'浏览器',   desc:'火狐浏览器',         size:'约60MB',     url:'https://www.firefox.com.cn/'},
+  {id:'quark',   name:'夸克',      icon:'🔍', cat:'浏览器',   desc:'夸克浏览器/网盘',    size:'约100MB',    url:'https://www.quark.cn/'},
+  {id:'xunlei',  name:'迅雷',      icon:'⚡', cat:'实用工具', desc:'高速下载工具',       size:'约90MB',     url:'https://www.xunlei.com/'},
+  {id:'baidupan',name:'百度网盘',  icon:'☁️', cat:'实用工具', desc:'云存储网盘',         size:'约150MB',    url:'https://pan.baidu.com/download'},
+  {id:'alipan',  name:'阿里云盘',  icon:'🗂️', cat:'实用工具', desc:'不限速网盘',         size:'约120MB',    url:'https://www.alipan.com/'},
+  {id:'7zip',    name:'7-Zip',     icon:'🗜️', cat:'实用工具', desc:'免费解压缩',         size:'约1.5MB',    url:'https://www.7-zip.org/'},
+  {id:'netease', name:'网易云音乐',icon:'🎵', cat:'影音娱乐', desc:'听歌客户端',         size:'约120MB',    url:'https://music.163.com/#/download'},
+  {id:'qqmusic', name:'QQ音乐',    icon:'🎶', cat:'影音娱乐', desc:'听歌客户端',         size:'约100MB',    url:'https://y.qq.com/download.html'},
+  {id:'potplayer',name:'PotPlayer',icon:'🎞️', cat:'影音娱乐', desc:'本地视频播放器',     size:'约30MB',     url:'https://potplayer.daum.net/'},
+  {id:'bilicli', name:'哔哩哔哩',  icon:'📺', cat:'影音娱乐', desc:'B站电脑客户端',      size:'约150MB',    url:'https://app.bilibili.com/'},
+  {id:'wps',     name:'WPS Office',icon:'📄', cat:'办公开发', desc:'办公套件',           size:'约200MB',    url:'https://www.wps.cn/'},
+  {id:'vscode',  name:'VS Code',   icon:'💻', cat:'办公开发', desc:'代码编辑器',         size:'约90MB',     url:'https://code.visualstudio.com/'},
+  {id:'txdocs',  name:'腾讯文档',  icon:'📝', cat:'办公开发', desc:'在线协作文档',       size:'约80MB',     url:'https://docs.qq.com/'},
+  {id:'notion',  name:'Notion',    icon:'🗒️', cat:'办公开发', desc:'笔记与协作',         size:'约100MB',    url:'https://www.notion.so/'},
+];
+const SW_CATS = ['全部','游戏平台','社交通讯','浏览器','实用工具','影音娱乐','办公开发'];
+let swCat = '全部';
+let installed = [];
+try{ installed = JSON.parse(localStorage.getItem('xxc-installed') || '[]'); }catch(e){ installed = []; }
+function saveInstalled(){ localStorage.setItem('xxc-installed', JSON.stringify(installed)); }
+function isInstalled(id){ return installed.indexOf(id) >= 0; }
+function swById(id){ return SOFTWARE.find(s => s.id === id); }
+function renderDownload(body){
+  body.classList.add('dl-box');
+  const list = SOFTWARE.filter(s => swCat === '全部' || s.cat === swCat);
+  body.innerHTML =
+    '<div class="dl-cats">' + SW_CATS.map(c => '<button class="dl-cat' + (c === swCat ? ' on' : '') + '" data-cat="' + c + '">' + c + '</button>').join('') + '</div>' +
+    '<div class="dl-grid">' + list.map(s => {
+      const inst = isInstalled(s.id);
+      return '<div class="dl-card" data-id="' + s.id + '">' +
+        '<div class="dl-ic">' + s.icon + '</div>' +
+        '<div class="dl-meta"><b>' + s.name + '</b><span>' + s.desc + '</span><em>' + s.size + '</em></div>' +
+        '<div class="dl-act">' +
+          (inst
+            ? '<button class="dl-btn" data-open="' + s.id + '">打开</button><button class="dl-btn ghost" data-uninstall="' + s.id + '">卸载</button>'
+            : '<button class="dl-btn" data-dl="' + s.id + '">下载</button>') +
+          '<a class="dl-official" href="' + s.url + '" target="_blank" rel="noopener">官网↗</a>' +
+        '</div>' +
+        '<div class="dl-prog" hidden><i></i></div>' +
+      '</div>';
+    }).join('') + '</div>' +
+    '<div class="dl-note">云桌面内「下载 / 安装」为演示效果，安装后会在桌面生成图标；真实安装包请点「官网↗」前往官方下载。</div>';
+  bindDownload(body);
+}
+function bindDownload(body){
+  body.querySelectorAll('.dl-cat').forEach(b => b.onclick = () => { swCat = b.dataset.cat; renderDownload(body); });
+  body.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const s = swById(b.dataset.open); window.open(s.url, '_blank', 'noopener'); toast('已在新标签页打开 ' + s.name); });
+  body.querySelectorAll('[data-uninstall]').forEach(b => b.onclick = () => { installed = installed.filter(x => x !== b.dataset.uninstall); saveInstalled(); buildDesktop(); renderDownload(body); toast('已卸载'); });
+  body.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => startDownload(body, b.dataset.dl, b));
+}
+function startDownload(body, id, btn){
+  const card = btn.closest('.dl-card');
+  const prog = card.querySelector('.dl-prog'), bar = prog.querySelector('i');
+  btn.disabled = true; btn.textContent = '下载中'; prog.hidden = false; bar.style.width = '0%';
+  let p = 0;
+  const t = setInterval(() => {
+    p += 6 + Math.random() * 11; if(p >= 100) p = 100;
+    bar.style.width = p + '%';
+    if(p >= 100){
+      clearInterval(t);
+      btn.textContent = '安装'; btn.disabled = false;
+      btn.removeAttribute('data-dl');
+      btn.onclick = () => { if(!isInstalled(id)) installed.push(id); saveInstalled(); buildDesktop(); renderDownload(body); toast('已安装到云桌面'); };
+    }
+  }, 120);
+}
 function renderStore(body){
   const apps = [
+    ['📥','下载中心','软件 · 下载安装','app:download'],
     ['🅱️','哔哩哔哩','视频 · 内嵌播放','app:bilibili'],
     ['📺','视频','影视 · 播放器','app:video'],
     ['🎮','游戏中心','游戏 · 官网启动','app:games'],
@@ -1520,8 +1624,9 @@ function drawChart(){
 function buildDesktop(){
   $('#desktopIcons').innerHTML = DESKTOP_ORDER.map(id =>
     '<button class="dicon" data-app="' + id + '"><div class="ic">' + APPS[id].icon + '</div><span>' + APPS[id].name + '</span></button>'
-  ).join('');
-  document.querySelectorAll('.dicon').forEach(el => el.onclick = () => openApp(el.dataset.app));
+  ).join('') + installed.map(id => { const s = swById(id); return s ? '<button class="dicon" data-sw="' + id + '"><div class="ic">' + s.icon + '</div><span>' + s.name + '</span></button>' : ''; }).join('');
+  document.querySelectorAll('.dicon[data-app]').forEach(el => el.onclick = () => openApp(el.dataset.app));
+  document.querySelectorAll('.dicon[data-sw]').forEach(el => el.onclick = () => { const s = swById(el.dataset.sw); if(s){ window.open(s.url, '_blank', 'noopener'); toast('已在新标签页打开 ' + s.name); } });
   $('#dock').innerHTML = DOCK_ORDER.map(id => {
     if(id === 'start') return '<button class="dock-item" id="startBtn" aria-label="开始菜单">🪟<span class="tip">开始</span></button>';
     return '<button class="dock-item" data-app="' + id + '" aria-label="' + APPS[id].name + '">' + APPS[id].icon + '<span class="tip">' + APPS[id].name + '</span><span class="run-dot"></span></button>';
