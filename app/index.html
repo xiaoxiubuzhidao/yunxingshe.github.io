@@ -2118,7 +2118,7 @@ body:before{opacity:.13!important}
 <style id="xxLiveCss">
 /* ===== 小修科技 · 直播（电脑端）样式 ===== */
 .gate.lvg{z-index:9610;padding:14px}
-.lvg .lv-card{position:relative;z-index:2;width:min(1180px,96vw);height:min(782px,92vh);padding:0;border-radius:24px;overflow:hidden;
+.lvg .lv-card{position:relative;z-index:2;width:min(1180px,96vw);max-width:min(1180px,96vw);height:min(782px,92vh);padding:0;border-radius:24px;overflow:hidden;
   display:flex;flex-direction:column;background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.9);
   box-shadow:0 40px 90px -40px rgba(24,38,80,.55);color:#22314f;font-size:13px}
 .lv-head{height:60px;flex:0 0 60px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid rgba(120,135,170,.18);
@@ -2206,6 +2206,14 @@ body:before{opacity:.13!important}
 .lv-adm b{font-weight:800}
 .lv-adm em{font-style:normal;color:#a5762a;font-weight:700}
 .lv-adm button{margin-left:auto;border:1px solid rgba(224,140,31,.4);background:#fff;color:#8a5a08;border-radius:9px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
+
+/* 直播间被封禁横幅 */
+.lv-ban{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:11px 18px;background:linear-gradient(90deg,rgba(214,54,54,.16),rgba(214,54,54,.05));border-bottom:1px solid rgba(214,54,54,.34);font-size:12.5px;color:#a82525}
+.lv-ban[hidden]{display:none}
+.lv-ban span{font-size:15px}
+.lv-ban b{font-weight:800}
+.lv-ban em{font-style:normal;color:#b8474b;font-weight:700}
+.lv-ban button{margin-left:auto;border:1px solid rgba(214,54,54,.4);background:#fff;color:#a82525;border-radius:9px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
 
 </style>
 </head>
@@ -8721,6 +8729,7 @@ body:before{opacity:.13!important}
       <button class="chat-close" id="lvClose" type="button" aria-label="关闭">×</button>
     </div>
     <div class="lv-adm" id="lvAdm" hidden><span>⚠</span><b>管理员已介入直播间</b><em id="lvAdmBy"></em><button type="button" id="lvAdmClose">知道了</button></div>
+    <div class="lv-ban" id="lvBan" hidden><span>⛔</span><b>你的直播间已被管理员封禁</b><em id="lvBanWhy"></em><button type="button" id="lvBanClose">知道了</button></div>
     <div class="lv-body">
       <div class="lv-stage">
         <video id="lvVideo" autoplay playsinline muted></video>
@@ -8772,6 +8781,7 @@ body:before{opacity:.13!important}
   var T = '/rest/v1/submissions';
   var RS = 'SITE-LIVE-R-';
   var SS = 'SITE-LIVE-S-';
+  var AR = 'SITE-LIVE-A-';
   var MAXV = 12;
   var VIDEO_BITRATE = 1500000;
   var ICE = { iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.chat.bilibili.com:3478', 'stun:stun.l.google.com:19302'] }] };
@@ -8808,6 +8818,8 @@ body:before{opacity:.13!important}
     });
   }
   function rid() { return Math.random().toString(36).slice(2, 8); }
+  /* 行 id 只允许字母数字下划线连字符，避免空格/星号破坏 like 前缀探测 */
+  function safeUid(u) { return String(u == null ? '' : u).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'guest'; }
 
   /* ============================ 主播端 ============================ */
   var host = {
@@ -8823,8 +8835,6 @@ body:before{opacity:.13!important}
       at: Date.now(), n: Object.keys(host.pc).length, max: MAXV, mode: 'p2p'
     };
     if (host.startAt) d.startedAt = host.startAt;
-    if (host.adm) d.adm = host.adm;
-    if (host.ban) d.ban = host.ban;
     for (var k in extra || {}) d[k] = extra[k];
     return d;
   }
@@ -8847,10 +8857,10 @@ body:before{opacity:.13!important}
   async function startHost(opt) {
     opt = opt || {};
     if (host.on) return { ok: true };
-    var uid = String(opt.uid || 'guest');
-    var pre = null;
-    try { pre = await read(RS + uid); } catch (e) { pre = null; }
-    if (pre && pre.ban && pre.ban.on !== 0) return { ok: false, err: 'ban', ban: pre.ban };
+    if (!opt.uid) return { ok: false, err: 'login' };
+    var uid = safeUid(opt.uid);
+    var meta0 = await readMeta(uid);
+    if (meta0 && meta0.ban && meta0.ban.on !== 0) return { ok: false, err: 'ban', ban: meta0.ban };
 
     var screen = await getScreen(opt);
     var mic = null;
@@ -8882,17 +8892,17 @@ body:before{opacity:.13!important}
     if (!host.on) return;
     var d = null;
     try { d = await read(host.rid); } catch (e) { return; }
-    if (!d) { mergePub({ on: 1 }); return; }
-    if (d.ban && d.ban.on !== 0) {
-      host.ban = d.ban;
+    var meta = await readMeta(host.uid);
+    if (meta && meta.ban && meta.ban.on !== 0) {
+      host.ban = meta.ban;
       await stopHost(false, true);
-      hostEmit('ban', d.ban);
+      hostEmit('ban', meta.ban);
       return;
     }
-    var admNew = d.adm && (!host.adm || d.adm.at !== host.adm.at);
-    host.adm = d.adm || null;
-    await mergePub({ on: 1 });
-    if (admNew) hostEmit('admin', d.adm);
+    var admNew = !!(meta && meta.adm && (!host.adm || meta.adm.at !== host.adm.at));
+    host.adm = (meta && meta.adm) || null;
+    if (d) await mergePub({ on: 1 }); else await mergePub({ on: 1 });
+    if (admNew) hostEmit('admin', meta.adm);
   }
 
   async function hostPoll() {
@@ -8988,16 +8998,17 @@ body:before{opacity:.13!important}
   async function joinLive(opt) {
     opt = opt || {};
     if (view.on) return { ok: true };
-    var roomUid = String(opt.roomUid || ''), room = null;
+    var roomUid = safeUid(opt.roomUid || ''), room = null;
     if (!roomUid) {
       var list = await listRooms();
       if (!list.length) return { ok: false, err: 'off' };
-      room = list[0]; roomUid = String(room.uid);
+      room = list[0]; roomUid = safeUid(room.uid);
     } else {
       try { room = await read(RS + roomUid); } catch (e) { return { ok: false, err: 'net' }; }
     }
     if (!fresh(room)) return { ok: false, err: 'off', room: room };
-    if (room.ban && room.ban.on !== 0) return { ok: false, err: 'ban', room: room };
+    var vmeta = await readMeta(roomUid);
+    if (vmeta && vmeta.ban && vmeta.ban.on !== 0) return { ok: false, err: 'ban', room: room };
 
     var vid = rid();
     var pc = new RTCPeerConnection(ICE);
@@ -9062,6 +9073,18 @@ body:before{opacity:.13!important}
     if (typeof view.cbs.state === 'function') view.cbs.state({ on: false });
   }
 
+  /* 后台控制行：管理员介入 / 封禁 单独存一行，主播心跳只读不写，避免互相覆盖 */
+  function rid2uid(x) { var t = String(x == null ? '' : x); if (t.indexOf(RS) === 0) t = t.slice(RS.length); return safeUid(t); }
+  function readMeta(uid) { return read(AR + rid2uid(uid)).catch(function () { return null; }); }
+  async function writeMeta(uid, fn) {
+    var u = rid2uid(uid), id = AR + u;
+    var cur = null;
+    try { cur = await read(id); } catch (e) { cur = null; }
+    var d = cur || { uid: u };
+    fn(d);
+    d.at = Date.now();
+    return put(id, d);
+  }
   function fresh(d) { return !!(d && d.on && Date.now() - Number(d.at || 0) < 20000); }
   async function roomInfo(uid) { try { return await read(RS + String(uid || '')); } catch (e) { return null; } }
   async function listRooms() {
@@ -9071,31 +9094,33 @@ body:before{opacity:.13!important}
     } catch (e) { return []; }
   }
   async function listAllRooms() {
+    var rooms = [], metas = {};
     try {
       var a = await jget(SB + T + '?select=id,data&id=like.' + encodeURIComponent(RS) + '*');
-      return a.map(function (x) { return x.data; }).filter(Boolean);
+      rooms = a.map(function (x) { return x.data; }).filter(Boolean);
     } catch (e) { return []; }
+    try {
+      var b = await jget(SB + T + '?select=id,data&id=like.' + encodeURIComponent(AR) + '*');
+      b.forEach(function (x) { if (x.data) metas[String(x.data.uid || x.id.slice(AR.length))] = x.data; });
+    } catch (e) {}
+    rooms.forEach(function (d) {
+      var m = metas[String(d.uid)];
+      if (!m) return;
+      if (m.adm) d.adm = m.adm; else delete d.adm;
+      if (m.ban) d.ban = m.ban;
+    });
+    return rooms;
   }
   function adminIn(roomUid, by) {
-    return read(RS + String(roomUid)).then(function (d) {
-      if (!d) throw new Error('房间不存在');
-      d.adm = { by: by || '管理员', at: Date.now() };
-      return patch(RS + String(roomUid), d);
-    });
+    return writeMeta(roomUid, function (d) { d.adm = { by: by || '管理员', at: Date.now() }; });
   }
   function adminOut(roomUid) {
-    return read(RS + String(roomUid)).then(function (d) {
-      if (!d) return;
-      delete d.adm;
-      return patch(RS + String(roomUid), d);
-    });
+    return writeMeta(roomUid, function (d) { delete d.adm; });
   }
   function banRoom(roomUid, on, reason, by) {
-    return read(RS + String(roomUid)).then(function (d) {
-      if (!d) throw new Error('房间不存在');
+    return writeMeta(roomUid, function (d) {
       if (on) d.ban = { by: by || '管理员', at: Date.now(), reason: reason || '违规内容', on: 1 };
       else delete d.ban;
-      return patch(RS + String(roomUid), d);
     });
   }
 
@@ -9143,6 +9168,7 @@ body:before{opacity:.13!important}
   var nEl = $('lvN'), upEl = $('lvUp'), timeEl = $('lvTime'), listEl = $('lvList'), hintEl = $('lvHint'), srcEl = $('lvSrc');
   var titleIn = $('lvTitleIn'), catsEl = $('lvCats'), fab = $('liveFab'), fabT = $('liveFabT');
   var admBar = $('lvAdm'), admBy = $('lvAdmBy');
+  var banBar = $('lvBan'), banWhy = $('lvBanWhy');
   var st = { tab: 'host', hosting: false, watching: false, t0: 0, mic: true, bytes0: 0, t0stat: 0, rate: 0, srcName: '整个屏幕', srcId: '' };
 
   function toast(msg) {
@@ -9154,10 +9180,24 @@ body:before{opacity:.13!important}
     setTimeout(function () { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(function () { el.remove(); }, 320); }, 1900);
   }
   function me() {
+    var a = null;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i), v = null;
+        try { v = JSON.parse(localStorage.getItem(k)); } catch (e) { continue; }
+        if (v && v.number) { a = v; break; }
+        if (v && v.account && v.account.number) { a = v.account; break; }
+      }
+    } catch (e) {}
+    if (a && a.number) {
+      var n = String(a.number);
+      return { logged: true, uid: (a.type === 'tel' ? 'T' : 'Q') + n, nick: (a.type === 'tel' ? '手机' : 'QQ') + n.slice(-4) };
+    }
     var el = document.getElementById('acctText');
     var t = ((el && el.textContent) || '').trim();
     var logged = !!t && t !== '未登录' && t !== '登录';
-    return { logged: logged, uid: logged ? t : '', nick: logged ? ('玩家' + t.slice(-4)) : '游客' };
+    var dig = t.replace(/[^0-9]/g, '');
+    return { logged: logged, uid: logged ? ('U' + (dig || 'user').slice(-6)) : '', nick: logged ? ('玩家' + (dig || '0').slice(-4)) : '游客' };
   }
   function cat() {
     var b = catsEl.querySelector('button.on');
@@ -9205,6 +9245,7 @@ body:before{opacity:.13!important}
       if (window.NATIVE && NATIVE.setLiveSource) { try { NATIVE.setLiveSource(st.srcId || ''); } catch (e) {} }
       var r = await window.XXLive.host.start({ uid: m.uid, nick: m.nick, title: (titleIn.value || '').trim() || '直播中', cat: cat() });
       if (!r || !r.ok) {
+        if (r && r.err === 'login') { toast('请先登录再开播'); st.hosting = false; refresh(); btnStart.disabled = false; btnStart2.disabled = false; return; }
         if (r && r.err === 'ban') {
           toast('你的直播间已被管理员封禁：' + ((r.ban && r.ban.reason) || '违规内容'));
           st.hosting = false; refresh(); btnStart.disabled = false; btnStart2.disabled = false; return;
@@ -9273,7 +9314,10 @@ body:before{opacity:.13!important}
   window.XXLive.host.on('ban', function (b) {
     st.hosting = false; st.t0 = 0;
     video.srcObject = null; st.tab = 'host'; syncTab(); refresh();
-    alert('你的直播间已被管理员封禁\n原因：' + ((b && b.reason) || '违规内容') + '\n如需恢复请联系管理员解封。');
+    admBar.hidden = true;
+    banBar.hidden = false;
+    banWhy.textContent = '原因：' + ((b && b.reason) || '违规内容') + '（联系管理员解封后才能重新开播）';
+    toast('你的直播间已被管理员封禁');
   });
   window.XXLive.viewer.on('ban', function (b) {
     toast('该直播间已被管理员封禁');
@@ -9299,6 +9343,7 @@ body:before{opacity:.13!important}
   });
   $('lvClose').addEventListener('click', close);
   $('lvAdmClose').addEventListener('click', function () { admBar.hidden = true; });
+  $('lvBanClose').addEventListener('click', function () { banBar.hidden = true; });
   gate.querySelector('.gate-veil').addEventListener('click', close);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !gate.hidden) close(); });
   fab.addEventListener('click', open);

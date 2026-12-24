@@ -866,7 +866,7 @@ label{color:#a9a6c9!important}
 .adl-vbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#05070d;border:1px solid rgba(255,255,255,.12)}
 .adl-vbox video{width:100%;height:100%;display:block;object-fit:contain;background:#05070d}
 .adl-vempty{position:absolute;inset:0;display:grid;place-items:center;color:#7d859a;font-size:12px;text-align:center;line-height:1.8;padding:14px}
-.adl-vtag{position:absolute;left:9px;top:9px;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:rgba(9,16,30,.7);color:#ffd48a;border:1px solid rgba(255,255,255,.18)}
+.adl-vtag{position:absolute;right:9px;top:9px;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:rgba(9,16,30,.7);color:#ffd48a;border:1px solid rgba(255,255,255,.18)}
 .adl-empty{font-size:12px;color:#8c92a6;padding:14px;text-align:center;border:1px dashed rgba(255,255,255,.16);border-radius:14px}
 .adl-note{font-size:11px;color:#8c92a6;line-height:1.7}
 .adl-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -4811,6 +4811,7 @@ label{color:#a9a6c9!important}
   var T = '/rest/v1/submissions';
   var RS = 'SITE-LIVE-R-';
   var SS = 'SITE-LIVE-S-';
+  var AR = 'SITE-LIVE-A-';
   var MAXV = 12;
   var VIDEO_BITRATE = 1500000;
   var ICE = { iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.chat.bilibili.com:3478', 'stun:stun.l.google.com:19302'] }] };
@@ -4847,6 +4848,8 @@ label{color:#a9a6c9!important}
     });
   }
   function rid() { return Math.random().toString(36).slice(2, 8); }
+  /* 行 id 只允许字母数字下划线连字符，避免空格/星号破坏 like 前缀探测 */
+  function safeUid(u) { return String(u == null ? '' : u).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'guest'; }
 
   /* ============================ 主播端 ============================ */
   var host = {
@@ -4862,8 +4865,6 @@ label{color:#a9a6c9!important}
       at: Date.now(), n: Object.keys(host.pc).length, max: MAXV, mode: 'p2p'
     };
     if (host.startAt) d.startedAt = host.startAt;
-    if (host.adm) d.adm = host.adm;
-    if (host.ban) d.ban = host.ban;
     for (var k in extra || {}) d[k] = extra[k];
     return d;
   }
@@ -4886,10 +4887,10 @@ label{color:#a9a6c9!important}
   async function startHost(opt) {
     opt = opt || {};
     if (host.on) return { ok: true };
-    var uid = String(opt.uid || 'guest');
-    var pre = null;
-    try { pre = await read(RS + uid); } catch (e) { pre = null; }
-    if (pre && pre.ban && pre.ban.on !== 0) return { ok: false, err: 'ban', ban: pre.ban };
+    if (!opt.uid) return { ok: false, err: 'login' };
+    var uid = safeUid(opt.uid);
+    var meta0 = await readMeta(uid);
+    if (meta0 && meta0.ban && meta0.ban.on !== 0) return { ok: false, err: 'ban', ban: meta0.ban };
 
     var screen = await getScreen(opt);
     var mic = null;
@@ -4921,17 +4922,17 @@ label{color:#a9a6c9!important}
     if (!host.on) return;
     var d = null;
     try { d = await read(host.rid); } catch (e) { return; }
-    if (!d) { mergePub({ on: 1 }); return; }
-    if (d.ban && d.ban.on !== 0) {
-      host.ban = d.ban;
+    var meta = await readMeta(host.uid);
+    if (meta && meta.ban && meta.ban.on !== 0) {
+      host.ban = meta.ban;
       await stopHost(false, true);
-      hostEmit('ban', d.ban);
+      hostEmit('ban', meta.ban);
       return;
     }
-    var admNew = d.adm && (!host.adm || d.adm.at !== host.adm.at);
-    host.adm = d.adm || null;
-    await mergePub({ on: 1 });
-    if (admNew) hostEmit('admin', d.adm);
+    var admNew = !!(meta && meta.adm && (!host.adm || meta.adm.at !== host.adm.at));
+    host.adm = (meta && meta.adm) || null;
+    if (d) await mergePub({ on: 1 }); else await mergePub({ on: 1 });
+    if (admNew) hostEmit('admin', meta.adm);
   }
 
   async function hostPoll() {
@@ -5027,16 +5028,17 @@ label{color:#a9a6c9!important}
   async function joinLive(opt) {
     opt = opt || {};
     if (view.on) return { ok: true };
-    var roomUid = String(opt.roomUid || ''), room = null;
+    var roomUid = safeUid(opt.roomUid || ''), room = null;
     if (!roomUid) {
       var list = await listRooms();
       if (!list.length) return { ok: false, err: 'off' };
-      room = list[0]; roomUid = String(room.uid);
+      room = list[0]; roomUid = safeUid(room.uid);
     } else {
       try { room = await read(RS + roomUid); } catch (e) { return { ok: false, err: 'net' }; }
     }
     if (!fresh(room)) return { ok: false, err: 'off', room: room };
-    if (room.ban && room.ban.on !== 0) return { ok: false, err: 'ban', room: room };
+    var vmeta = await readMeta(roomUid);
+    if (vmeta && vmeta.ban && vmeta.ban.on !== 0) return { ok: false, err: 'ban', room: room };
 
     var vid = rid();
     var pc = new RTCPeerConnection(ICE);
@@ -5101,6 +5103,18 @@ label{color:#a9a6c9!important}
     if (typeof view.cbs.state === 'function') view.cbs.state({ on: false });
   }
 
+  /* 后台控制行：管理员介入 / 封禁 单独存一行，主播心跳只读不写，避免互相覆盖 */
+  function rid2uid(x) { var t = String(x == null ? '' : x); if (t.indexOf(RS) === 0) t = t.slice(RS.length); return safeUid(t); }
+  function readMeta(uid) { return read(AR + rid2uid(uid)).catch(function () { return null; }); }
+  async function writeMeta(uid, fn) {
+    var u = rid2uid(uid), id = AR + u;
+    var cur = null;
+    try { cur = await read(id); } catch (e) { cur = null; }
+    var d = cur || { uid: u };
+    fn(d);
+    d.at = Date.now();
+    return put(id, d);
+  }
   function fresh(d) { return !!(d && d.on && Date.now() - Number(d.at || 0) < 20000); }
   async function roomInfo(uid) { try { return await read(RS + String(uid || '')); } catch (e) { return null; } }
   async function listRooms() {
@@ -5110,31 +5124,33 @@ label{color:#a9a6c9!important}
     } catch (e) { return []; }
   }
   async function listAllRooms() {
+    var rooms = [], metas = {};
     try {
       var a = await jget(SB + T + '?select=id,data&id=like.' + encodeURIComponent(RS) + '*');
-      return a.map(function (x) { return x.data; }).filter(Boolean);
+      rooms = a.map(function (x) { return x.data; }).filter(Boolean);
     } catch (e) { return []; }
+    try {
+      var b = await jget(SB + T + '?select=id,data&id=like.' + encodeURIComponent(AR) + '*');
+      b.forEach(function (x) { if (x.data) metas[String(x.data.uid || x.id.slice(AR.length))] = x.data; });
+    } catch (e) {}
+    rooms.forEach(function (d) {
+      var m = metas[String(d.uid)];
+      if (!m) return;
+      if (m.adm) d.adm = m.adm; else delete d.adm;
+      if (m.ban) d.ban = m.ban;
+    });
+    return rooms;
   }
   function adminIn(roomUid, by) {
-    return read(RS + String(roomUid)).then(function (d) {
-      if (!d) throw new Error('房间不存在');
-      d.adm = { by: by || '管理员', at: Date.now() };
-      return patch(RS + String(roomUid), d);
-    });
+    return writeMeta(roomUid, function (d) { d.adm = { by: by || '管理员', at: Date.now() }; });
   }
   function adminOut(roomUid) {
-    return read(RS + String(roomUid)).then(function (d) {
-      if (!d) return;
-      delete d.adm;
-      return patch(RS + String(roomUid), d);
-    });
+    return writeMeta(roomUid, function (d) { delete d.adm; });
   }
   function banRoom(roomUid, on, reason, by) {
-    return read(RS + String(roomUid)).then(function (d) {
-      if (!d) throw new Error('房间不存在');
+    return writeMeta(roomUid, function (d) {
       if (on) d.ban = { by: by || '管理员', at: Date.now(), reason: reason || '违规内容', on: 1 };
       else delete d.ban;
-      return patch(RS + String(roomUid), d);
     });
   }
 
