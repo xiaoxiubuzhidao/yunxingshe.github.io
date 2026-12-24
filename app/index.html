@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1210a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1211a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2566,6 +2566,47 @@ body:before{opacity:.13!important}
   .lv-left{flex-basis:258px;width:258px}
   .lv-right{flex-basis:280px;width:280px}
 }
+
+/* ── 连麦 ── */
+.lv-linkbox{flex:0 0 auto}
+.lv-linkbody{padding:9px 11px 11px}
+.lv-muted{margin:0;font-size:10.5px;color:#6f6f6f;line-height:1.6}
+.lv-lreq{display:flex;align-items:center;gap:8px;background:#232323;border:1px solid #333;border-radius:8px;padding:8px 9px}
+.lv-lreq .nm{flex:1;min-width:0;font-size:11.5px;font-weight:800;color:#f0f0f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-lreq .nm i{display:block;font-style:normal;font-size:9.5px;color:#8a8a8a;font-weight:600;margin-top:2px}
+.lv-lreq button{
+  flex:0 0 auto;border:1px solid #3a3a3a;background:#2b2b2b;color:#d8d8d8;border-radius:6px;
+  padding:4px 10px;font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer;
+}
+.lv-lreq button.ok{background:#f8325a;border-color:#f8325a;color:#fff}
+.lv-lreq button.ok:hover{background:#ff436b}
+.lv-lreq button:hover{background:#363636;color:#fff}
+.lv-lreq.live{border-color:rgba(248,50,90,.5);background:rgba(248,50,90,.1)}
+.lv-lreq.live .nm{color:#ff8fa6}
+.lv-linkwin{
+  position:absolute;right:10px;bottom:46px;width:246px;z-index:6;border-radius:8px;overflow:hidden;
+  background:#0d0d0d;border:1px solid #3a3a3a;box-shadow:0 10px 26px rgba(0,0,0,.55);
+}
+.lv-linkwin[hidden]{display:none}
+.lv-linkwin video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.lv-linkwin .lw-bar{
+  position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:4px 7px;
+  background:linear-gradient(transparent,rgba(0,0,0,.8));
+}
+.lv-linkwin .lw-bar b{font-size:10px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-linkwin .lw-bar em{font-style:normal;font-size:9.5px;color:#c9c9c9;margin-left:auto}
+.lv-linkwin .lw-x{
+  position:absolute;right:6px;top:6px;border:0;border-radius:5px;background:rgba(0,0,0,.55);
+  color:#fff;font-family:inherit;font-size:9.5px;font-weight:800;padding:3px 7px;cursor:pointer;
+}
+.lv-chip.lv-askmic{background:#f8325a;border-color:#f8325a;color:#fff}
+.lv-chip.lv-askmic:hover{background:#ff436b}
+.lv-chip.lv-askmic.on{background:#2b2b2b;border-color:#4a4a4a;color:#ff8fa6}
+.lvg.is-hall .lv-linkbox,.lvg.is-watch .lv-linkbox{display:flex}
+
+html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;height:100%!important}
+
+.lvg.is-watch .lv-audbox{display:none}
 
 </style>
 </head>
@@ -9042,6 +9083,12 @@ body:before{opacity:.13!important}
               <em>不填推流码 · 不接第三方平台 · 点对点直连</em>
             </div>
 
+            <div class="lv-linkwin" id="lvLinkWin" hidden>
+              <video id="lvLinkVideo" autoplay playsinline muted></video>
+              <div class="lw-bar"><b id="lvLinkName">嘉宾</b><em id="lvLinkTime">00:00</em></div>
+              <button class="lw-x" id="lvLinkHang" type="button">断开</button>
+            </div>
+
             <!-- 看直播：主播列表 -->
             <div class="lv-hall" id="lvHall" hidden>
               <div class="lv-hallhd">
@@ -9053,6 +9100,7 @@ body:before{opacity:.13!important}
             </div>
 
             <div class="lv-stagebar">
+              <button class="lv-chip lv-chipbtn lv-askmic" id="lvAskMic" type="button" hidden>申请连麦</button>
               <button class="lv-chip lv-chipbtn" id="lvLeave" type="button" hidden>退出观看</button>
               <i class="lv-sp"></i>
               <div class="lv-qwrap">
@@ -9203,6 +9251,11 @@ body:before{opacity:.13!important}
           <div class="lv-vlist" id="lvViewers"><p>还没有人进来</p></div>
         </div>
 
+        <div class="lv-panel lv-linkbox" id="lvLinkBox">
+          <div class="lv-panelhd"><b>连麦</b><span class="lv-num" id="lvLinkNum">0</span></div>
+          <div class="lv-linkbody" id="lvLinkBody"><p class="lv-muted">暂无连麦申请</p></div>
+        </div>
+
         <div class="lv-panel lv-interbox">
           <div class="lv-panelhd"><b>互动消息</b><span class="lv-num" id="lvInterCnt">0</span></div>
           <div class="lv-ev-empty" id="lvEvEmpty">开播后这里会显示观众进入、管理员介入、系统提示等实时事件。</div>
@@ -9243,6 +9296,15 @@ body:before{opacity:.13!important}
   <button class="chat-fab lv-fab" id="liveFab" hidden>
     <span class="dot"></span><b id="liveFabT">00:00</b><em>直播中</em>
   </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -9300,6 +9362,17 @@ body:before{opacity:.13!important}
   function read(id) {
     return jget(SB + T + '?select=data&id=eq.' + encodeURIComponent(id)).then(function (a) { return a && a[0] ? a[0].data : null; });
   }
+  /* 读-合并-写：PATCH 会整块替换 data，连麦行需要保留 off/ans，故先读再合并 */
+  async function pmerge(id, extra) {
+    var cur = null;
+    try { cur = await read(id); } catch (e) { cur = null; }
+    var d = {};
+    if (cur) { for (var k in cur) d[k] = cur[k]; }
+    for (var j in (extra || {})) d[j] = extra[j];
+    d.at = Date.now();
+    return patch(id, d);
+  }
+
   function waitIce(pc, ms) {
     return new Promise(function (res) {
       if (pc.iceGatheringState === 'complete') return res();
@@ -9565,6 +9638,195 @@ body:before{opacity:.13!important}
     if (typeof view.cbs.state === 'function') view.cbs.state({ on: false });
   }
 
+  /* ============================ 连麦（嘉宾上麦） ============================ */
+  var LU = 'SITE-LIVE-U-';
+  var MAXLINK = 1;
+  var link = {
+    role: '', on: false, key: '', uid: '', nick: '', roomUid: '', pc: null, local: null,
+    tick: 0, beat: 0, st: '', t0: 0, reqKey: '', reqNick: '', applied: 0, cbs: {}
+  };
+  function linkEmit(k, v) { if (typeof link.cbs[k] === 'function') { try { link.cbs[k](v); } catch (e) {} } }
+  function lrow(room, key) { return LU + safeUid(room) + '-' + key; }
+
+  function linkStopRow() {
+    if (link.roomUid && link.key) pmerge(lrow(link.roomUid, link.key), { st: 'end' }).catch(function () {});
+  }
+  function linkClose() {
+    try { link.pc && link.pc.close(); } catch (e) {}
+    link.pc = null; link.applied = 0;
+  }
+  function linkDrop(silent) {
+    clearInterval(link.tick); clearInterval(link.beat); link.tick = 0; link.beat = 0;
+    linkClose();
+    try { link.local && link.local.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    link.local = null;
+    link.role = ''; link.on = false; link.key = ''; link.st = ''; link.t0 = 0; link.reqKey = '';
+    if (!silent) linkEmit('state', { st: 'idle' });
+  }
+
+  /* ---------- 观众端：申请连麦 ---------- */
+  async function linkAsk(opt) {
+    opt = opt || {};
+    if (link.on && link.role === 'guest') return { ok: true, key: link.key };
+    var roomUid = safeUid(opt.roomUid || '');
+    if (!roomUid) return { ok: false, err: 'room' };
+    var key = rid();
+    link.role = 'guest'; link.on = true; link.key = key;
+    link.roomUid = roomUid; link.uid = opt.uid || ''; link.nick = opt.nick || '观众';
+    link.st = 'req'; link.t0 = Date.now(); link.applied = 0;
+    try { await put(lrow(roomUid, key), { st: 'req', uid: link.uid, nick: link.nick, at: Date.now() }); }
+    catch (e) { linkDrop(true); return { ok: false, err: 'net' }; }
+    clearInterval(link.tick);
+    link.tick = setInterval(linkGuestPoll, 1200);
+    clearInterval(link.beat);
+    link.beat = setInterval(function () {
+      if (!link.on || link.role !== 'guest' || !link.key) return;
+      pmerge(lrow(link.roomUid, link.key), {}).catch(function () {});
+    }, 8000);
+    linkEmit('state', { st: 'req' });
+    return { ok: true, key: key };
+  }
+
+  async function linkGuestPoll() {
+    if (!link.on || link.role !== 'guest') return;
+    var row;
+    try { row = await read(lrow(link.roomUid, link.key)); } catch (e) { return; }
+    if (!row || row.st === 'end') { linkDrop(); linkEmit('end', {}); return; }
+    link.st = row.st;
+    if (row.st === 'no') { linkDrop(); linkEmit('reject', {}); return; }
+    if (row.st === 'accept' && !link.pc) {
+      try { await linkGuestOffer(); } catch (e) {
+        try { window.__linkErr = String((e && e.message) || e); } catch (e2) {}
+        linkEmit('error', '连麦协商失败：' + ((e && e.message) || e));
+        linkDrop();
+      }
+      return;
+    }
+    if (row.st === 'live' && row.ans && link.pc && !link.applied) {
+      link.applied = 1;
+      try { await link.pc.setRemoteDescription(row.ans); linkEmit('state', { st: 'live' }); }
+      catch (e) { linkEmit('error', '连麦协商失败'); linkDrop(); }
+    }
+  }
+
+  async function linkGuestOffer() {
+    var s = null;
+    try {
+      s = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true },
+        video: { width: 640, height: 360, frameRate: 24 }
+      });
+    } catch (e) {
+      try { s = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { s = null; }
+    }
+    if (!s || typeof s.getTracks !== 'function') { linkStopRow(); linkDrop(); linkEmit('error', '没拿到摄像头/麦克风权限，无法连麦'); return; }
+    link.local = s;
+    var pc = new RTCPeerConnection(ICE);
+    link.pc = pc; link.applied = 0; link.st = 'offer';
+    s.getTracks().forEach(function (t) { pc.addTrack(t, s); });
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+        linkEmit('error', '连麦连接断开'); linkStopRow(); linkDrop();
+      }
+    };
+    try {
+      var off = await pc.createOffer();
+      await pc.setLocalDescription(off);
+      await waitIce(pc, 3500);
+      await pmerge(lrow(link.roomUid, link.key), { st: 'offer', off: pc.localDescription.toJSON(), uid: link.uid, nick: link.nick });
+      linkEmit('local', s);
+      linkEmit('state', { st: 'offer' });
+    } catch (e) { linkStopRow(); linkDrop(); linkEmit('error', '连麦协商失败'); }
+  }
+
+  /* ---------- 主播端：接收/管理连麦 ---------- */
+  async function linkWatch(roomUid, uid, nick) {
+    link.role = 'host'; link.on = true; link.roomUid = safeUid(roomUid || uid);
+    link.uid = uid || ''; link.nick = nick || '主播';
+    link.st = 'idle'; link.t0 = 0;
+    clearInterval(link.tick);
+    link.tick = setInterval(linkHostPoll, 1500);
+    return { ok: true };
+  }
+
+  async function linkHostPoll() {
+    if (!link.on || link.role !== 'host') return;
+    var pre = LU + link.roomUid + '-', a;
+    try { a = await jget(SB + T + '?select=id,data&id=like.' + encodeURIComponent(pre) + '*'); }
+    catch (e) { return; }
+    var req = null, offer = null, mine = null;
+    (a || []).forEach(function (x) {
+      var d = (x && x.data) || {};
+      if (!x || !x.id || x.id.indexOf(pre) !== 0) return;
+      var key = x.id.slice(pre.length);
+      if (!key) return;
+      if (link.key && key === link.key) mine = { key: key, d: d };
+      if (!d.at || Date.now() - Number(d.at) > 25000 || d.st === 'end') return;
+      if (d.st === 'req') req = { key: key, uid: d.uid || '', nick: d.nick || '观众' };
+      if (d.st === 'offer' && d.off && !link.pc) offer = { key: key, d: d };
+    });
+    /* 我方连麦行被清/超时 */
+    if (link.pc && link.key) {
+      if (!mine || !mine.d.at || Date.now() - Number(mine.d.at) > 26000) {
+        linkClose(); link.key = ''; linkEmit('state', { st: 'idle' }); linkEmit('peer-gone', {});
+      }
+    }
+    if (req && !link.pc && link.reqKey !== req.key) { link.reqKey = req.key; linkEmit('req', req); }
+    if (!req && link.reqKey && !link.pc) { link.reqKey = ''; linkEmit('req', null); }
+    if (offer && link.key !== offer.key) await linkHostAnswer(offer.key, offer.d);
+  }
+
+  async function linkHostAnswer(key, d) {
+    linkClose();
+    var pc = new RTCPeerConnection(ICE);
+    link.pc = pc; link.key = key; link.st = 'live'; link.t0 = Date.now();
+    link.nick = d.nick || '嘉宾';
+    if (host.mic) { try { host.mic.getAudioTracks().forEach(function (t) { pc.addTrack(t, host.mic); }); } catch (e) {} }
+    pc.ontrack = function (ev) {
+      var ms = ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]);
+      linkEmit('stream', ms);
+    };
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+        linkClose(); link.key = ''; linkEmit('state', { st: 'idle' });
+      }
+    };
+    try {
+      await pc.setRemoteDescription(d.off);
+      var ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await waitIce(pc, 3500);
+      await pmerge(lrow(link.roomUid, key), { st: 'live', ans: pc.localDescription.toJSON(), nick: d.nick || '', uid: d.uid || '' });
+      linkEmit('state', { st: 'live', nick: link.nick });
+    } catch (e) {
+      linkClose(); link.key = ''; linkEmit('error', '连麦建立失败（对方网络或权限问题）');
+    }
+  }
+
+  function linkAccept(key) {
+    if (link.role !== 'host' || !key) return Promise.resolve(false);
+    link.reqKey = key;
+    return pmerge(lrow(link.roomUid, key), { st: 'accept' }).then(function () { return true; }).catch(function () { return false; });
+  }
+  function linkReject(key) {
+    if (link.role !== 'host' || !key) return Promise.resolve(false);
+    link.reqKey = '';
+    return pmerge(lrow(link.roomUid, key), { st: 'no' }).then(function () {
+      del(lrow(link.roomUid, key)).catch(function () {});
+      linkEmit('req', null);
+      return true;
+    }).catch(function () { return false; });
+  }
+  function linkHang() {
+    if (link.key) { linkStopRow(); }
+    linkClose();
+    link.key = ''; link.st = 'idle';
+    try { link.local && link.local.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    link.local = null;
+    linkEmit('state', { st: 'idle' });
+  }
+  function linkUnwatch() { linkDrop(true); }
+
   /* 后台控制行：管理员介入 / 封禁 单独存一行，主播心跳只读不写，避免互相覆盖 */
   function rid2uid(x) { var t = String(x == null ? '' : x); if (t.indexOf(RS) === 0) t = t.slice(RS.length); return safeUid(t); }
   function readMeta(uid) { return read(AR + rid2uid(uid)).catch(function () { return null; }); }
@@ -9645,6 +9907,16 @@ body:before{opacity:.13!important}
     adminIn: adminIn,
     adminOut: adminOut,
     ban: banRoom,
+    link: {
+      ask: linkAsk, hang: linkHang, watch: linkWatch, unwatch: linkUnwatch,
+      accept: linkAccept, reject: linkReject,
+      isOn: function () { return !!link.on || !!link.pc; },
+      role: function () { return link.role; },
+      st: function () { return link.st; },
+      local: function () { return link.local; },
+      reqKey: function () { return link.reqKey; },
+      on: function (k, fn) { link.cbs[k] = fn; return this; }
+    },
     _db: { read: read, put: put, patch: patch, del: del, RS: RS, SS: SS }
   };
 })(typeof window !== 'undefined' ? window : this);
@@ -9666,6 +9938,10 @@ body:before{opacity:.13!important}
   var nav = $('lvNav'), panes = $('lvPanes');
   var evList = $('lvEvList'), evEmpty = $('lvEvEmpty');
   var viewersList = $('lvViewersList'), interCnt = $('lvInterCnt'), viewCnt = $('lvViewCnt');
+  var linkBody = $('lvLinkBody'), linkNum = $('lvLinkNum'), linkBox = $('lvLinkBox');
+  var linkWin = $('lvLinkWin'), linkVideo = $('lvLinkVideo'), linkName = $('lvLinkName');
+  var linkTime = $('lvLinkTime'), linkHang = $('lvLinkHang'), askMic = $('lvAskMic');
+  var linkT0 = 0, linkPeerNick = '', linkReqCur = null, linkTimer = 0;
   var dnEl = $('lvDn'), dupEl = $('lvDup'), dtimeEl = $('lvDtime');
   var srcChip = $('lvSrcChip'), qChip = $('lvQualityChip'), srcText = $('lvSrc');
   var qMenu = $('lvQMenu'), btnWebFull = $('lvWebFull'), btnFull = $('lvFull'), stageEl = $('lvStage');
@@ -9676,7 +9952,7 @@ body:before{opacity:.13!important}
   var st = {
     view: 'cast', hosting: false, watching: false, t0: 0, mic: true,
     bytes0: 0, t0stat: 0, rate: 0, srcName: '整个屏幕', srcId: '', quality: '蓝光 1080P',
-    events: []
+    roomUid: '', roomNick: '', linkLive: false, events: []
   };
   var hallT = 0, hallBusy = false, joining = false, watchGuard = 0;
 
@@ -9801,6 +10077,7 @@ body:before{opacity:.13!important}
     btnStart.hidden = hosting || watching || st.view !== 'cast';
     btnStop.hidden = !hosting;
     if (btnLeave) btnLeave.hidden = !watching;
+    if (askMic) askMic.hidden = !watching || st.hosting;
     pill.textContent = hosting ? '直播中' : (watching ? '观看中' : '未开播');
     pill.className = 'lv-pill' + (hosting ? ' on' : (watching ? ' ok' : ''));
     fab.hidden = !hosting;
@@ -9855,6 +10132,7 @@ body:before{opacity:.13!important}
       badges.innerHTML = '<span class="lv-bd">● LIVE · 直连中</span><span class="lv-bd" id="lvBdN">0 人在看</span>';
       applyQuality(true);
       pushEv('good', '', '直播已开始 · 标题：' + ((titleIn.value || '').trim() || '直播中'));
+      if (window.XXLive && window.XXLive.link) window.XXLive.link.watch(m.uid, m.uid, m.nick);
       setView('cast'); refresh(); toast('已开播');
     } catch (e) {
       var nm = String((e && e.name) || '');
@@ -9875,6 +10153,8 @@ body:before{opacity:.13!important}
     admBar.hidden = true;
     var cvs2 = $('lvCanvas');
     if (cvs2) cvs2.innerHTML = '<span>从下方按钮添加画面或素材</span>';
+    if (window.XXLive && window.XXLive.link) window.XXLive.link.unwatch();
+    linkReset();
     pushEv('', '', '直播已结束 · 本场时长 ' + dur);
     refresh(); toast('直播已结束');
   }
@@ -9896,6 +10176,8 @@ body:before{opacity:.13!important}
         joining = false; refresh(); loadRooms(); return;
       }
       st.watching = true;
+      st.roomUid = (r.room && r.room.uid) || roomUid || '';
+      st.roomNick = (r.room && r.room.nick) || '主播';
       video.muted = true;
       stopHallTimer();
       setView('watch');
@@ -9911,6 +10193,8 @@ body:before{opacity:.13!important}
     joining = false;
   }
   async function leaveView() {
+    if (window.XXLive && window.XXLive.link && window.XXLive.link.isOn()) window.XXLive.link.hang();
+    linkPaintIdle();
     if (watchGuard) { clearTimeout(watchGuard); watchGuard = 0; }
     if (!st.watching) return;
     st.watching = false;
@@ -10167,6 +10451,122 @@ body:before{opacity:.13!important}
     if (!gate.hidden) close();
   });
   fab.addEventListener('click', open);
+  /* ---------- 连麦 ---------- */
+  function linkReset() {
+    linkT0 = 0; linkPeerNick = ''; linkReqCur = null;
+    if (linkWin) linkWin.hidden = true;
+    if (linkVideo) linkVideo.srcObject = null;
+    if (linkBody) linkBody.innerHTML = '<p class="lv-muted">暂无连麦申请</p>';
+    if (linkNum) linkNum.textContent = '0';
+    if (askMic) { askMic.textContent = '申请连麦'; askMic.classList.remove('on'); askMic.hidden = !st.watching; }
+  }
+  function linkPaintReq(req) {
+    linkReqCur = req || null;
+    if (!linkBody) return;
+    if (!req) {
+      if (!st.linkLive) linkBody.innerHTML = '<p class="lv-muted">暂无连麦申请</p>';
+      if (linkNum) linkNum.textContent = '0';
+      return;
+    }
+    if (linkNum) linkNum.textContent = '1';
+    linkBody.innerHTML = '<div class="lv-lreq"><span class="nm">' + esc(req.nick || '观众')
+      + '<i>申请连麦 · 等待你确认</i></span>'
+      + '<button type="button" data-act="no">拒绝</button>'
+      + '<button type="button" class="ok" data-act="ok">同意</button></div>';
+  }
+  function linkPaintLive(nick) {
+    st.linkLive = true; linkT0 = Date.now();
+    var isGuest = window.XXLive && window.XXLive.link && window.XXLive.link.role() === 'guest';
+    linkPeerNick = nick || '嘉宾';
+    var nm = isGuest ? '我 · 嘉宾位' : linkPeerNick;
+    var sub = isGuest ? ('与 ' + esc(st.roomNick || '主播') + ' 连麦中') : '连麦中';
+    if (linkNum) linkNum.textContent = '1';
+    if (linkBody) {
+      linkBody.innerHTML = '<div class="lv-lreq live"><span class="nm">' + esc(nm)
+        + '<i>' + sub + ' · <em id="lvLinkT2">00:00</em></i></span>'
+        + '<button type="button" data-act="hang">断开</button></div>';
+    }
+    if (linkName) linkName.textContent = isGuest ? '我' : linkPeerNick;
+    clearInterval(linkTimer);
+    linkTimer = setInterval(function () {
+      var ld = fmt(Date.now() - linkT0);
+      if (linkTime) linkTime.textContent = ld;
+      var e2 = document.getElementById('lvLinkT2'); if (e2) e2.textContent = ld;
+    }, 1000);
+    if (linkWin) linkWin.hidden = false;
+    if (askMic) { askMic.textContent = '断开连麦'; askMic.classList.add('on'); askMic.hidden = !st.watching; }
+    if (linkTime) linkTime.textContent = '00:00';
+  }
+  function linkPaintIdle(msg) {
+    st.linkLive = false; linkT0 = 0;
+    clearInterval(linkTimer); linkTimer = 0;
+    if (linkWin) { linkWin.hidden = true; linkVideo.srcObject = null; }
+    if (linkBody) linkBody.innerHTML = '<p class="lv-muted">' + (msg || '暂无连麦申请') + '</p>';
+    if (linkNum) linkNum.textContent = '0';
+    if (askMic) { askMic.textContent = '申请连麦'; askMic.classList.remove('on'); askMic.hidden = !st.watching; }
+  }
+  if (linkBody) {
+    linkBody.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-act]');
+      if (!b || !window.XXLive || !window.XXLive.link) return;
+      var act = b.getAttribute('data-act');
+      if (act === 'ok') {
+        var key = (linkReqCur && linkReqCur.key) || window.XXLive.link.reqKey();
+        window.XXLive.link.accept(key);
+        linkBody.innerHTML = '<p class="lv-muted">已同意，等待对方推流…</p>';
+      } else if (act === 'no') {
+        window.XXLive.link.reject((linkReqCur && linkReqCur.key) || window.XXLive.link.reqKey());
+        linkPaintIdle('已拒绝该连麦申请');
+      } else if (act === 'hang') {
+        window.XXLive.link.hang();
+        linkPaintIdle('连麦已断开');
+        pushEv('', '', '连麦已断开');
+      }
+    });
+  }
+  if (linkHang) linkHang.addEventListener('click', function () {
+    if (window.XXLive && window.XXLive.link) window.XXLive.link.hang();
+    linkPaintIdle('连麦已断开');
+  });
+  if (askMic) askMic.addEventListener('click', async function () {
+    if (!window.XXLive || !window.XXLive.link) return;
+    if (st.linkLive || window.XXLive.link.isOn()) {
+      window.XXLive.link.hang();
+      linkPaintIdle('已取消连麦');
+      return;
+    }
+    var m = me();
+    if (!m.logged) { toast('请先登录再申请连麦'); return; }
+    askMic.textContent = '申请中…';
+    var r = await window.XXLive.link.ask({ roomUid: st.roomUid || '', uid: m.uid, nick: m.nick });
+    if (!r || !r.ok) { toast('申请连麦失败，请稍后重试'); askMic.textContent = '申请连麦'; return; }
+    toast('已发送连麦申请，等主播同意');
+  });
+
+  if (window.XXLive && window.XXLive.link) {
+    window.XXLive.link.on('req', function (r) { linkPaintReq(r); });
+    window.XXLive.link.on('stream', function (ms) {
+      if (linkVideo) { linkVideo.srcObject = ms; linkVideo.muted = false; try { linkVideo.play(); } catch (e) {} }
+      if (linkWin) linkWin.hidden = false;
+      if (!st.linkLive) linkPaintLive(linkPeerNick || '嘉宾');
+    });
+    window.XXLive.link.on('local', function (ms) {
+      if (linkVideo) { linkVideo.srcObject = ms; linkVideo.muted = true; try { linkVideo.play(); } catch (e) {} }
+      if (linkWin) linkWin.hidden = false;
+    });
+    window.XXLive.link.on('state', function (o) {
+      var s2 = (o && o.st) || '';
+      if (s2 === 'live') { linkPaintLive((o && o.nick) || linkPeerNick || '嘉宾'); pushEv('good', '', '连麦已接通'); }
+      else if (s2 === 'offer') { if (askMic) askMic.textContent = '接通中…'; }
+      else if (s2 === 'req') { if (askMic) askMic.textContent = '申请已发出'; }
+      else if (s2 === 'idle') { linkPaintIdle(); }
+    });
+    window.XXLive.link.on('reject', function () { linkPaintIdle('主播拒绝了连麦申请'); toast('主播拒绝了连麦申请'); });
+    window.XXLive.link.on('end', function () { linkPaintIdle(); toast('连麦已结束'); });
+    window.XXLive.link.on('peer-gone', function () { linkPaintIdle('对方已断开连麦'); toast('对方已断开连麦'); });
+    window.XXLive.link.on('error', function (m) { toast(m || '连麦出错'); });
+  }
+
   $('lvAdmClose').addEventListener('click', function () {
     admBar.hidden = true;
     var rt = $('lvRatio'); if (rt) rt.style.top = '';
@@ -10418,11 +10818,13 @@ body:before{opacity:.13!important}
   /* ---------- 打开 / 关闭 ---------- */
   function open() {
     gate.hidden = false;
+    document.documentElement.classList.add('lv-noscroll'); document.body.classList.add('lv-noscroll');
     st.mic = true; syncMicUI();
     setView(st.view || 'cast');
   }
   function close() {
     gate.hidden = true;
+    document.documentElement.classList.remove('lv-noscroll'); document.body.classList.remove('lv-noscroll');
     stopHallTimer();
   }
 
