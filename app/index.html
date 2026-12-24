@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1209a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1210a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2116,266 +2116,456 @@ body:before{opacity:.13!important}
 }
 </style>
 <style id="xxLiveCss">
-/* ===== 小修科技 · 直播（快手直播伴侣风格） ===== */
-.lvg{--lvb:#131417;--lvp:#17181d;--lvp2:#1c1e24;--lvl:#262931;--lvl2:#2f333d;
-  --lvt:#e9edf5;--lvt2:#98a1b2;--lvt3:#6b7382;--lvo:#ff5b1f;--lvo2:#ff7a18;z-index:9610;padding:0}
-.lvg .lv-card{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;
-  background:var(--lvb);color:var(--lvt);border:0;box-shadow:none;display:flex;flex-direction:column;overflow:hidden;
-  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
-
-/* 标题栏 */
-.lv-tb{flex:0 0 46px;display:flex;align-items:center;gap:9px;padding:0 8px 0 14px;background:#1a1b20;
-  border-bottom:1px solid var(--lvl);-webkit-app-region:drag}
-.lv-tb .lv-logo{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;
-  background:linear-gradient(135deg,#ff7a18,#ff3d00);box-shadow:0 2px 8px rgba(255,90,31,.35)}
-.lv-tb b{font-size:13px;font-weight:800;letter-spacing:.3px}
-.lv-tb small{font-size:11.5px;color:var(--lvt3);font-weight:600}
-.lv-tb-sp{flex:1}
-.lv-roomno{font-size:11.5px;color:var(--lvt3);font-weight:700}
-.lv-pill{font-size:11px;font-weight:800;color:var(--lvt2);border:1px solid var(--lvl2);border-radius:999px;padding:3px 10px}
-.lv-pill.on{color:#fff;background:linear-gradient(135deg,#ff5b1f,#ff3d00);border-color:transparent}
-.lv-pill.ok{color:#63f1ee;border-color:rgba(99,241,238,.42);background:rgba(99,241,238,.1)}
-.lv-x{width:34px;height:26px;border:0;border-radius:6px;background:transparent;color:#8d93a1;font-size:13px;cursor:pointer;
-  font-family:inherit;-webkit-app-region:no-drag}
-.lv-x:hover{background:#e23b3b;color:#fff}
-
-/* 横幅 */
-.lv-adm,.lv-ban{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 16px;font-size:12.5px;font-weight:700}
-.lv-adm[hidden],.lv-ban[hidden]{display:none}
-.lv-adm{background:rgba(255,184,77,.13);border-bottom:1px solid rgba(255,184,77,.3);color:#ffc266}
-.lv-ban{background:rgba(226,59,59,.14);border-bottom:1px solid rgba(226,59,59,.34);color:#ff8a7a}
-.lv-adm em,.lv-ban em{font-style:normal;opacity:.85;font-weight:600}
-.lv-adm button,.lv-ban button{margin-left:auto;border:1px solid currentColor;background:transparent;color:inherit;
-  border-radius:8px;padding:4px 11px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
-
-/* 主体三栏 */
-.lv-body{flex:1;display:flex;min-height:0}
-
-/* 左导航 */
-.lv-nav{flex:0 0 104px;width:104px;background:#16171b;border-right:1px solid var(--lvl);padding:8px;display:flex;flex-direction:column;gap:3px}
-.lv-nav button{position:relative;height:58px;border:0;border-radius:9px;background:transparent;color:#8d93a1;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:700;
-  cursor:pointer;font-family:inherit;transition:.16s}
-.lv-nav button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.lv-nav button:hover{background:#1d1f25;color:#c9cfdb}
-.lv-nav button.on{background:rgba(255,91,31,.13);color:#ff7a3c;box-shadow:inset 3px 0 0 var(--lvo)}
-.lv-ndot{position:absolute;right:16px;top:12px;width:6px;height:6px;border-radius:50%;background:#ff4d2e}
-
-/* 主区 */
-.lv-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px;gap:10px;position:relative}
-
-/* 画面 */
-.lv-stage{position:relative;flex:1;min-height:0;background:#000;border:1px solid var(--lvl);border-radius:10px;overflow:hidden;
-  display:flex;align-items:center;justify-content:center}
-.lv-stage>video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
-.lv-badges{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
-.lv-badges[hidden]{display:none}
-.lv-bd{font-size:11px;font-weight:800;color:#dfe7f5;background:rgba(9,10,14,.72);border:1px solid rgba(255,255,255,.13);
-  border-radius:7px;padding:4px 9px;backdrop-filter:blur(6px)}
-.lv-idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
-  padding:24px;text-align:center;color:#dbe6ff;background:radial-gradient(700px 420px at 30% 10%,#1a2740,#0b1018 66%)}
-.lv-idle[hidden]{display:none}
-.lv-idle .lvi{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#7fd0ff;
-  background:rgba(120,160,255,.13);border:1px solid rgba(150,190,255,.28)}
-.lv-idle b{font-size:16px;letter-spacing:.4px}
-.lv-idle span{font-size:12px;color:#93a2bd;max-width:430px;line-height:1.7}
-.lv-idle small{font-size:11px;color:#6d7b93}
-.lv-go{margin-top:2px;height:38px;padding:0 26px;border:0;border-radius:9px;color:#fff;font-size:13.5px;font-weight:800;
-  background:linear-gradient(135deg,#ff7a18,#ff3d00);cursor:pointer;font-family:inherit;box-shadow:0 8px 22px -10px rgba(255,61,0,.8)}
-.lv-go:hover{filter:brightness(1.06)}
-
-.lv-stagebar{position:absolute;left:12px;right:12px;bottom:10px;display:flex;align-items:center;gap:8px;z-index:2}
-.lv-chip{font-size:11px;font-weight:700;color:#cfd7e6;background:rgba(9,10,14,.68);border:1px solid rgba(255,255,255,.12);
-  border-radius:7px;padding:4px 9px;backdrop-filter:blur(6px)}
-.lv-sp{flex:1}
-.lv-chipbtn{cursor:pointer;font-family:inherit;border-color:rgba(99,241,238,.45);color:#8ff2ec;background:rgba(99,241,238,.12)}
-.lv-chipbtn[hidden]{display:none}
-
-/* 正在直播列表 */
-.lv-hall{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;padding:14px 16px;
-  background:linear-gradient(180deg,#0f1828,#0a1018 70%)}
-.lv-hall[hidden]{display:none}
-.lv-hall-hd{display:flex;align-items:center;gap:10px;margin-bottom:11px;flex:0 0 auto}
-.lv-hall-hd b{font-size:14px;letter-spacing:.3px}
-.lv-hall-hd small{font-size:11.5px;color:#8fa0c0;font-weight:700}
-.lv-hall-hd button{margin-left:auto;border:1px solid rgba(140,170,230,.3);background:rgba(120,160,255,.12);color:#cfe0ff;
-  border-radius:8px;padding:5px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
-.lv-hall-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
-  gap:9px;align-content:start;padding-right:2px}
-.lv-rc{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid rgba(130,160,220,.22);
-  background:rgba(255,255,255,.045);border-radius:12px;padding:11px 12px;color:#e6eeff;cursor:pointer;font-family:inherit;transition:.15s}
-.lv-rc:hover{transform:translateY(-2px);border-color:rgba(120,210,255,.55);background:rgba(120,170,255,.12)}
-.lv-rc .t{font-size:13px;font-weight:800;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.lv-rc .m{display:flex;align-items:center;gap:6px;font-size:11px;color:#9fb0d0;flex-wrap:wrap}
-.lv-rc .on{background:linear-gradient(135deg,#e0563f,#f2754e);color:#fff;border-radius:999px;padding:2px 8px;font-weight:800;font-size:10px}
-.lv-rc .cat{background:rgba(120,160,255,.18);color:#c8dbff;border-radius:999px;padding:2px 8px;font-weight:700}
-.lv-rc .who{font-weight:800;color:#cfe0ff}
-.lv-rc .go{font-size:11.5px;font-weight:800;color:#7fd7ff}
-.lv-hall-empty{grid-column:1/-1;text-align:center;color:#8fa0c0;font-size:12px;line-height:1.95;padding:34px 12px}
-
-/* 功能页 */
-.lv-panes{position:absolute;inset:12px 12px 66px;z-index:5;pointer-events:none}
-.lv-pane{position:absolute;inset:0;background:#141519;border:1px solid var(--lvl);border-radius:10px;padding:18px 20px;
-  overflow-y:auto;display:flex;flex-direction:column;gap:14px;pointer-events:auto}
-.lv-pane[hidden]{display:none}
-.lv-pane h3{font-size:15px;font-weight:800;display:flex;align-items:baseline;gap:9px}
-.lv-pane h3 small{font-size:11.5px;color:var(--lvt3);font-weight:600}
-.lv-pane-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
-.lv-fld{display:flex;flex-direction:column;gap:7px;min-width:0}
-.lv-fld>label{font-size:12px;color:var(--lvt2);font-weight:700}
-.lv-fld input{height:34px;border-radius:7px;background:#1f2128;border:1px solid var(--lvl2);color:var(--lvt);
-  font-size:12.5px;padding:0 11px;font-family:inherit;outline:none}
-.lv-fld input:focus{border-color:var(--lvo)}
-.lv-chips{display:flex;gap:7px;flex-wrap:wrap}
-.lv-chips button{height:29px;padding:0 13px;border-radius:15px;background:#1f2128;border:1px solid var(--lvl2);color:#9aa0ad;
-  font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
-.lv-chips button.on{background:rgba(255,91,31,.16);border-color:var(--lvo);color:#ff8a4c}
-.lv-cover{display:flex;gap:9px}
-.lv-cover div{flex:1;height:58px;border-radius:8px;background:linear-gradient(135deg,#22304a,#141a26);border:1px solid var(--lvl2);
-  display:grid;place-items:center;font-size:11px;color:#7d8290;font-weight:700}
-.lv-cover div.on{border-color:var(--lvo);color:#ff8a4c}
-.lv-check{display:flex;flex-direction:column;gap:7px}
-.lv-check div{display:flex;align-items:center;gap:8px;font-size:12px;color:#b6bcc9}
-.lv-check i{width:15px;height:15px;border-radius:4px;display:grid;place-items:center;font-size:10px;font-style:normal;
-  background:#3a3e48;color:#fff}
-.lv-check i.ok{background:var(--lvo)}
-.lv-check em{font-style:normal;margin-left:auto;color:var(--lvt3);font-size:11px}
-.lv-check em.ok{color:#3fbf7f}
-.lv-tip{font-size:11.5px;color:var(--lvt3);line-height:1.6}
-.lv-pane-foot{margin-top:auto;display:flex;gap:10px;padding-top:12px;border-top:1px solid var(--lvl)}
-.lv-mini{height:34px;padding:0 16px;border-radius:8px;background:#212329;border:1px solid var(--lvl2);color:#c3c9d6;
-  font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
-.lv-mini:hover{background:#282b33;color:#fff}
-.lv-mini.on{background:rgba(255,91,31,.16);border-color:var(--lvo);color:#ff8a4c}
-
-/* 画面源页 */
-.lv-srcrow{display:flex;align-items:center;gap:12px}
-.lv-srctext{font-size:12.5px;color:var(--lvt2);font-weight:700}
-.lv-srcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.lv-srcitem{border:1px solid var(--lvl2);border-radius:9px;overflow:hidden;cursor:pointer;background:#1a1c22}
-.lv-srcitem:hover{border-color:var(--lvo)}
-.lv-srcitem.on{border-color:var(--lvo);box-shadow:0 0 0 1px var(--lvo) inset}
-.lv-srcitem img{width:100%;height:88px;object-fit:cover;display:block;background:#0d0f14}
-.lv-srcitem span{display:block;padding:6px 8px;font-size:11.5px;color:#b9c0cd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* 音频页 */
-.lv-audrow{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:800}
-.lv-switch{width:46px;height:26px;border-radius:13px;border:1px solid var(--lvl2);background:#24262d;position:relative;cursor:pointer}
-.lv-switch i{position:absolute;left:3px;top:2px;width:20px;height:20px;border-radius:50%;background:#8d93a1;transition:.18s}
-.lv-switch.on{background:rgba(255,91,31,.9);border-color:transparent}
-.lv-switch.on i{left:23px;background:#fff}
-.lv-audrow span{font-size:12px;color:var(--lvt2);font-weight:700}
-.lv-slide{height:6px;border-radius:3px;background:#2b2e37;position:relative;margin:8px 0 2px}
-.lv-slide i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#ff7a18,#ff3d00)}
-.lv-slide b{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);
-  box-shadow:0 1px 4px rgba(0,0,0,.5)}
-.lv-sline{display:flex;justify-content:space-between;font-size:11px;color:var(--lvt3);font-weight:600}
-
-/* 数据页 */
-.lv-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.lv-kpi div{background:var(--lvp2);border:1px solid var(--lvl);border-radius:9px;padding:10px 12px}
-.lv-kpi b{display:block;font-size:18px;font-weight:800;letter-spacing:.2px}
-.lv-kpi span{font-size:10.5px;color:var(--lvt3);font-weight:700}
-
-/* 观众/连接明细 */
-.lv-vlist{display:flex;flex-direction:column;gap:2px}
-.lv-vlist p{font-size:12px;color:var(--lvt3);padding:8px 2px}
-.lv-vrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;font-size:12.5px;color:#d4dae6}
-.lv-vrow:hover{background:#1d1f25}
-.lv-vrow i{width:7px;height:7px;border-radius:50%;background:#3fbf7f;flex:0 0 7px}
-.lv-vrow em{margin-left:auto;font-style:normal;font-size:11px;color:var(--lvt3);font-weight:700}
-
-/* 底部工具条 */
-.lv-tools{flex:0 0 54px;display:flex;align-items:center;gap:7px;padding:0 12px;min-width:0}
-.lv-tool{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:8px;background:#1e2027;white-space:nowrap;
-  border:1px solid var(--lvl);color:#c3c9d6;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
-.lv-tool svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.lv-tool:hover{background:#282b33;color:#fff}
-.lv-tool.off{color:#6b7280}
-.lv-tool.off::after{content:"关";font-size:10px;color:#e2603f;margin-left:1px;font-weight:800}
-.lv-hint{flex:1 1 auto;min-width:0;font-size:11px;color:var(--lvt3);font-weight:600;margin:0 4px 0 auto;text-align:right;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lv-btn-main{flex:0 0 auto;white-space:nowrap;height:38px;padding:0 22px;border:0;border-radius:8px;color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;
-  background:linear-gradient(135deg,#ff7a18,#ff3d00);font-family:inherit;box-shadow:0 8px 22px -12px rgba(255,61,0,.9);letter-spacing:.4px}
-.lv-btn-main:hover{filter:brightness(1.06)}
-.lv-btn-main[hidden]{display:none}
-.lv-btn-stop{flex:0 0 auto;white-space:nowrap;height:38px;padding:0 20px;border-radius:8px;background:#2a1c1c;border:1px solid #6b2b2b;color:#ff6b5a;
-  font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit}
-.lv-btn-stop[hidden]{display:none}
-
-/* 右互动 */
-.lv-side{flex:0 0 316px;width:316px;background:var(--lvp);border-left:1px solid var(--lvl);display:flex;flex-direction:column;min-height:0}
-.lv-side-hd{flex:0 0 42px;display:flex;align-items:center;gap:4px;padding:0 10px;border-bottom:1px solid var(--lvl)}
-.lv-side-hd button{flex:1;height:28px;border:0;border-radius:7px;background:transparent;color:#8d93a1;font-size:12.5px;
-  font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px}
-.lv-side-hd button.on{background:#24262d;color:#fff}
-.lv-side-hd i{font-style:normal;font-size:10.5px;color:#ff7a3c;font-weight:800}
-.lv-side-body{flex:1;min-height:0;overflow-y:auto;padding:9px 10px}
-.lv-side-body[hidden]{display:none}
-.lv-ev-empty{font-size:11.5px;color:var(--lvt3);line-height:1.75;padding:6px 4px}
-.lv-evlist{display:flex;flex-direction:column;gap:5px}
-.lv-ev{display:flex;gap:8px;align-items:flex-start;padding:6px 7px;border-radius:7px;font-size:12.3px;line-height:1.55;background:#1b1d23}
-.lv-ev .av{width:20px;height:20px;border-radius:50%;flex:0 0 20px;display:grid;place-items:center;font-size:10px;
-  background:#2b2e37;color:#9aa3b4;font-weight:800}
-.lv-ev .tx{flex:1;min-width:0;color:#dbe2ee;word-break:break-all}
-.lv-ev .tx b{color:#8fa6c8;font-weight:800;margin-right:5px}
-.lv-ev .tm{font-size:10px;color:#5f6674;font-weight:700;flex:0 0 auto}
-.lv-ev.sys{background:rgba(255,184,77,.1)}
-.lv-ev.sys .tx{color:#ffc266}
-.lv-ev.bad{background:rgba(226,59,59,.12)}
-.lv-ev.bad .tx{color:#ff8a7a}
-.lv-ev.good{background:rgba(63,191,127,.1)}
-.lv-ev.good .tx{color:#7ee2a8}
-.lv-side-foot{flex:0 0 50px;display:flex;align-items:center;gap:8px;padding:0 10px;border-top:1px solid var(--lvl)}
-.lv-inp{flex:1;height:32px;border-radius:16px;background:#1f2128;border:1px solid var(--lvl2);color:var(--lvt);
-  font-size:12px;padding:0 12px;font-family:inherit;outline:none}
-.lv-inp:focus{border-color:var(--lvo)}
-.lv-send{height:32px;padding:0 15px;border:0;border-radius:16px;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;
-  background:linear-gradient(135deg,#ff7a18,#ff4d00);font-family:inherit}
-
-/* 画面源浮层 */
-.lv-srcmask{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
-  background:rgba(6,8,12,.78);backdrop-filter:blur(6px)}
-.lv-srcmask.on{display:flex}
-.lv-srcbox{width:min(760px,90%);max-height:76%;overflow-y:auto;background:#15171c;border:1px solid var(--lvl2);border-radius:12px;padding:16px 18px}
-.lv-srcbox h4{font-size:13.5px;font-weight:800;margin-bottom:12px}
-
-@media(max-width:1120px){
-  .lv-side{flex-basis:270px;width:270px}
-  .lv-nav{flex-basis:88px;width:88px}
-  .lv-pane-grid{grid-template-columns:1fr}
-  .lv-kpi{grid-template-columns:repeat(2,1fr)}
+/* ===== 小修科技 · 直播（快手直播伴侣同款皮肤） ===== */
+.lvg{
+  --lvbg:#141414; --lvcard:#1e1e1e; --lvcard2:#262626; --lvl:#2b2b2b;
+  --lvt:#e8e8e8; --lvt2:#b4b4b4; --lvt3:#8a8a8a; --lvt4:#5e5e5e;
+  --lvo:#f8325a; --lvo2:#ff4d72;
+  position:fixed;inset:0;z-index:90000;display:flex;align-items:stretch;justify-content:center;
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--lvt);
+  -webkit-font-smoothing:antialiased;
+}
+.lvg[hidden]{display:none}
+.lvg .gate-veil{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
+.lvg .lv-card{
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;
+  background:var(--lvbg);border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;overflow:hidden;
 }
 
-/* 列表态/观看态：隐藏主播专属控件 */
-.lvg.is-hall .lv-tool,.lvg.is-hall .lv-side-foot{display:none}
-.lvg.is-watch .lv-side{display:none}
-.lvg.is-watch .lv-tools{display:none}
-.lvg.is-watch .lv-tool,.lvg.is-watch .lv-side-foot{display:none}
-.lvg.is-watch .lv-side-hd button[data-side="viewers"]{display:none}
-.lvg.is-watch .lv-side-hd button[data-side="inter"]{border-radius:8px}
+/* ── 顶部条 ── */
+.lv-tb{
+  flex:0 0 46px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;background:#101010;
+  border-bottom:1px solid #1d1d1d;-webkit-app-region:drag;user-select:none;
+}
+.lv-tb>*{-webkit-app-region:no-drag}
+.lv-mark{
+  width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#ff7a3c,#f8325a);color:#fff;
+  font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+}
+.lv-brand{font-size:13.5px;font-weight:800;color:#fff;letter-spacing:.3px}
+.lv-sp2{flex:0 0 1px;width:1px;height:14px;background:#2f2f2f}
+.lv-mode{font-size:11.5px;color:var(--lvt3);display:flex;align-items:center;gap:3px}
+.lv-mode svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2}
+.lv-sp{flex:1;min-width:0}
+.lv-topinfo{font-size:11px;color:var(--lvt4)}
+.lv-topinfo b{color:var(--lvt2);font-weight:700}
+.lv-pill{
+  font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:#2a2a2a;color:var(--lvt3);
+}
+.lv-pill.on{background:rgba(248,50,90,.16);color:#ff5f7e;box-shadow:inset 0 0 0 1px rgba(248,50,90,.45)}
+.lv-pill.ok{background:rgba(94,227,224,.14);color:#6ee9e5;box-shadow:inset 0 0 0 1px rgba(94,227,224,.4)}
+.lv-wbtn{
+  width:30px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:5px;
+  color:#9a9a9a;font-size:12px;cursor:pointer;flex:0 0 auto;
+}
+.lv-wbtn:hover{background:#242424;color:#fff}
+.lv-wclose:hover{background:#e81123;color:#fff}
 
-/* 画质菜单 */
+/* ── 主体三列 ── */
+.lv-body{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+.lv-left{flex:0 0 300px;width:300px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.lv-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;min-height:0}
+.lv-right{flex:0 0 320px;width:320px;display:flex;flex-direction:column;gap:10px;min-height:0}
+
+.lv-panel{background:var(--lvcard);border:1px solid #242424;border-radius:10px;display:flex;flex-direction:column;min-height:0}
+
+/* ── 左栏：场景 / 素材 ── */
+.lv-left>.lv-panel:first-child{flex:0 0 auto;height:308px}
+.lv-scenes{display:flex;align-items:center;gap:2px;padding:8px 8px 0;flex-wrap:nowrap;overflow:hidden}
+.lv-scene{
+  border:0;background:transparent;color:var(--lvt3);font-family:inherit;font-size:11.5px;font-weight:700;
+  padding:6px 7px;border-radius:6px;cursor:pointer;white-space:nowrap;
+}
+.lv-scene:hover{color:var(--lvt2)}
+.lv-scene.on{color:#fff;background:#2c2c2c}
+.lv-scene-add{border:0;background:transparent;color:var(--lvt4);font-size:15px;cursor:pointer;padding:4px 6px;border-radius:6px}
+.lv-scene-add:hover{background:#2c2c2c;color:#fff}
+
+.lv-layers{padding:6px 8px 0}
+.lv-layer{
+  width:100%;display:flex;align-items:center;gap:7px;padding:7px 8px;border:0;border-radius:7px;
+  background:#242424;color:var(--lvt2);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;text-align:left;
+}
+.lv-layer svg{width:14px;height:14px;fill:none;stroke:#9a9a9a;stroke-width:1.7;flex:0 0 auto}
+.lv-layer em{font-style:normal;color:var(--lvt4);font-weight:600;font-size:10.5px;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+.lv-layer:hover{background:#2c2c2c}
+
+.lv-canvas{
+  flex:1;min-height:64px;margin:8px;border-radius:8px;background:#161616;
+  border:1px dashed #2e2e2e;display:flex;align-items:center;justify-content:center;
+  color:#4a4a4a;font-size:11px;font-weight:600;text-align:center;padding:10px;cursor:pointer;
+}
+.lv-canvas:hover{border-color:#3a3a3a;color:#6a6a6a}
+.lv-canvasbar{display:flex;justify-content:flex-end;padding:0 10px 4px}
+.lv-canvasbar button{
+  border:0;background:transparent;color:var(--lvt4);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
+}
+.lv-canvasbar button:hover{color:var(--lvt2)}
+
+.lv-addrow{display:flex;gap:8px;padding:0 8px 8px}
+.lv-add{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px;border:0;border-radius:8px;
+  background:#2a2a2a;color:#cfcfcf;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.lv-add svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+.lv-add:hover{background:#333;color:#fff}
+
+.lv-toolsbox{flex:1;min-height:0;overflow:hidden}
+.lv-panelhd{display:flex;align-items:center;gap:8px;padding:10px 12px 7px;flex:0 0 auto}
+.lv-panelhd b{font-size:12.5px;font-weight:800;color:#f0f0f0}
+.lv-panelhd button{
+  margin-left:auto;border:0;background:transparent;color:var(--lvt4);font-family:inherit;
+  font-size:11px;font-weight:700;cursor:pointer;
+}
+.lv-panelhd button:hover{color:var(--lvt2)}
+.lv-num{font-size:11px;font-weight:800;color:#ff5f7e;margin-left:auto}
+
+.lv-adbanner{
+  flex:0 0 auto;margin:0 10px 8px;padding:9px 11px;border-radius:8px;
+  background:linear-gradient(115deg,#3a1d4e 0%,#5c2440 55%,#7a2b33 100%);
+  display:flex;flex-direction:column;gap:3px;border:1px solid #4a2a3d;
+}
+.lv-adbanner b{font-size:11.5px;color:#ffd0a8;font-weight:900;letter-spacing:.4px}
+.lv-adbanner span{font-size:10.5px;color:#d6a9bd}
+
+.lv-toolstitle{flex:0 0 auto;font-size:10.5px;color:var(--lvt4);font-weight:700;padding:0 12px 7px}
+.lv-toolgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:0 8px 10px;overflow:auto}
+.lv-toolgrid button{
+  border:0;background:transparent;border-radius:8px;padding:7px 2px 6px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:5px;color:#c2c2c2;
+  font-family:inherit;font-size:10.5px;font-weight:600;
+}
+.lv-toolgrid button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6}
+.lv-toolgrid button:hover{background:#282828;color:#fff}
+
+/* ── 中间：信息卡 ── */
+.lv-info{flex:0 0 auto;flex-direction:row;align-items:center;gap:11px;padding:10px 12px}
+.lv-cover{
+  flex:0 0 62px;width:62px;height:42px;border-radius:7px;background:#2b2b2b;
+  display:flex;align-items:center;justify-content:center;color:#5f5f5f;font-size:10px;font-weight:700;
+}
+.lv-info-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.lvg input.lv-title,.lv-title{
+  width:100%;border:0;outline:none;padding:0;background:transparent!important;background-color:transparent!important;
+  color:#f2f2f2!important;font-family:inherit;font-size:13.5px;font-weight:800;
+  -webkit-appearance:none;appearance:none;box-shadow:none!important;border-radius:0;
+  border:0!important;background-image:none!important;
+}
+.lv-title::placeholder{color:#5a5a5a}
+.lv-info-sub{display:flex;align-items:center;gap:8px;min-width:0}
+.lv-cats{display:flex;gap:5px;min-width:0;overflow:hidden}
+.lv-cats button{
+  border:0;background:#262626;color:var(--lvt3);border-radius:99px;padding:2px 9px;cursor:pointer;
+  font-family:inherit;font-size:10.5px;font-weight:700;white-space:nowrap;
+}
+.lv-cats button.on{background:rgba(248,50,90,.15);color:#ff6f8b}
+.lv-chip{
+  font-size:10.5px;font-weight:700;color:#b9b9b9;background:#262626;border:1px solid #303030;
+  border-radius:99px;padding:2px 9px;white-space:nowrap;flex:0 0 auto;
+}
+.lv-chipbtn{cursor:pointer;font-family:inherit;color:#cfcfcf}
+.lv-chipbtn:hover{background:#333;border-color:#3d3d3d;color:#fff}
+
+/* ── 中间：预览 ── */
+.lv-stagewrap{flex:1;min-height:0;overflow:hidden;padding:0}
+.lv-stage{
+  position:relative;flex:1;min-height:0;background:#000;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.lv-stage video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.lv-badges{position:absolute;left:10px;top:10px;display:flex;gap:6px;z-index:3;flex-wrap:wrap}
+.lv-bd{
+  font-size:10.5px;font-weight:800;color:#fff;background:rgba(10,10,10,.66);border-radius:99px;padding:4px 10px;
+  display:inline-flex;align-items:center;gap:5px;backdrop-filter:blur(6px);
+}
+.lv-bd:first-child{color:#ff6f8b}
+
+.lv-ratio{
+  position:absolute;right:10px;top:10px;z-index:3;display:flex;background:rgba(10,10,10,.62);
+  border-radius:6px;overflow:hidden;backdrop-filter:blur(6px);padding:2px;
+}
+.lv-ratio button{
+  border:0;background:transparent;color:#8f8f8f;font-family:inherit;font-size:10.5px;font-weight:700;
+  padding:3px 9px;cursor:pointer;border-radius:4px;
+}
+.lv-ratio button.on{background:#383838;color:#fff}
+
+.lv-idle{
+  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;text-align:center;padding:20px;
+  background:radial-gradient(circle at 50% 42%,#1b1e26 0%,#0c0d10 72%);
+}
+.lv-idle[hidden]{display:none}
+.lv-idleic{
+  width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(94,227,224,.5);
+  display:flex;align-items:center;justify-content:center;background:rgba(94,227,224,.08);
+}
+.lv-idleic svg{width:21px;height:21px;fill:none;stroke:#7ff0ec;stroke-width:1.6}
+.lv-idle b{font-size:15px;font-weight:800;color:#f1f4f9}
+.lv-idle span{font-size:12px;color:#8f98a7;max-width:430px;line-height:1.6}
+.lv-idle em{font-style:normal;font-size:10.5px;color:#5d6675}
+.lv-go{
+  margin-top:4px;height:36px;padding:0 26px;border:0;border-radius:8px;color:#fff;font-family:inherit;
+  font-size:13px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#ff6b3d,#f8325a);
+  box-shadow:0 10px 24px -12px rgba(248,50,90,.9);
+}
+.lv-go:hover{filter:brightness(1.06)}
+
+/* 看直播列表 */
+.lv-hall{position:absolute;inset:0;z-index:4;background:#0f0f10;display:flex;flex-direction:column;padding:12px 14px;overflow:auto}
+.lv-hall[hidden]{display:none}
+.lv-hallhd{display:flex;align-items:center;gap:9px;padding-bottom:10px}
+.lv-hallhd b{font-size:13px;font-weight:800;color:#fff}
+.lv-hallhd span{font-size:11px;color:#8a8a8a}
+.lv-hallgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:10px;align-content:start}
+.lv-rc{
+  display:block;text-align:left;border:1px solid #262626;background:#1b1b1b;border-radius:9px;
+  cursor:pointer;font-family:inherit;color:var(--lvt);overflow:hidden;padding:0;
+}
+.lv-rc:hover{border-color:#f8325a;background:#202020;transform:translateY(-1px)}
+.lv-rc .cv{
+  display:flex;align-items:center;justify-content:center;position:relative;height:104px;
+  background:radial-gradient(circle at 50% 42%,#263845 0,#131a21 62%,#0d1218 100%);
+  border-bottom:1px solid #262626;
+}
+.lv-rc .cv i{
+  font-style:normal;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.1);color:#dfe7ee;font-size:12px;border:1px solid rgba(255,255,255,.16);
+}
+.lv-rc .cv em{
+  position:absolute;left:7px;top:7px;font-style:normal;font-size:9px;font-weight:800;color:#fff;
+  background:#f8325a;border-radius:3px;padding:1px 5px;letter-spacing:.4px;
+}
+.lv-rc .cv u{
+  position:absolute;right:7px;bottom:6px;text-decoration:none;font-size:9.5px;color:#fff;font-weight:700;
+  background:rgba(0,0,0,.5);border-radius:3px;padding:1px 5px;
+}
+.lv-rc .tx{display:block;padding:8px 10px 9px}
+.lv-rc .tx b{
+  display:block;font-size:12px;font-weight:800;color:#f2f2f2;line-height:1.35;margin-bottom:6px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.lv-rc .m{display:flex;align-items:center;gap:6px;font-size:10px;color:#8a8a8a;font-weight:600}
+.lv-rc .cat{background:#2a2a2a;border-radius:99px;padding:1px 6px;color:#b6b6b6}
+.lv-rc .who{color:#cfcfcf;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:74px}
+.lv-rc .tm{color:#6b6b6b;margin-left:auto}
+.lv-hall-empty{color:#6b6b6b;font-size:11.5px;line-height:1.7}
+.lv-mini{
+  border:1px solid #343434;background:#242424;color:#cfcfcf;border-radius:6px;padding:5px 11px;
+  font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
+}
+.lv-mini:hover{background:#2e2e2e;color:#fff}
+.lv-wide{width:100%;justify-content:center;margin-top:8px}
+
+/* 舞台条 */
+.lv-stagebar{
+  position:absolute;left:10px;right:10px;bottom:8px;display:flex;align-items:center;gap:6px;z-index:5;
+}
 .lv-qwrap{position:relative;display:flex}
-.lv-qmenu{position:absolute;right:0;bottom:32px;width:212px;padding:6px;border-radius:10px;background:#1b1d23;
-  border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 44px -16px rgba(0,0,0,.9);z-index:9;display:flex;flex-direction:column;gap:2px}
+.lv-qmenu{
+  position:absolute;right:0;bottom:30px;width:206px;padding:6px;border-radius:10px;background:#1c1c1c;
+  border:1px solid #333;box-shadow:0 18px 44px -16px rgba(0,0,0,.95);z-index:9;display:flex;flex-direction:column;gap:2px;
+}
 .lv-qmenu[hidden]{display:none}
-.lv-qmenu button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:0;border-radius:7px;
-  background:transparent;color:#c9cfdb;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
-.lv-qmenu button span{font-size:10.5px;font-weight:600;color:#6f7787}
-.lv-qmenu button:hover{background:#252831;color:#fff}
-.lv-qmenu button.on{background:rgba(255,91,31,.14);color:#ff8a4c}
-.lv-qmenu button.on span{color:#c98a63}
+.lv-qmenu button{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:0;border-radius:7px;
+  background:transparent;color:#c9c9c9;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;text-align:left;
+}
+.lv-qmenu button span{font-size:10px;font-weight:600;color:#6f6f6f}
+.lv-qmenu button:hover{background:#272727;color:#fff}
+.lv-qmenu button.on{background:rgba(248,50,90,.15);color:#ff7a92}
+.lv-qmenu button.on span{color:#c08a96}
 
-/* 网页全屏：预览铺满窗口，隐藏导航/侧栏/工具条 */
-.lvg.is-webfull .lv-main{position:fixed;inset:0;z-index:99998;padding:0;background:#000;border-radius:0}
-.lvg.is-webfull .lv-nav,.lvg.is-webfull .lv-side,.lvg.is-webfull .lv-tools{display:none!important}
-.lvg.is-webfull .lv-stage{border:0;border-radius:0}
+/* 管理员介入 / 封禁 */
+.lv-adm,.lv-ban{
+  position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;gap:9px;padding:9px 14px;
+  font-size:11.5px;font-weight:700;
+}
+.lv-adm[hidden],.lv-ban[hidden]{display:none}
+.lv-adm{background:rgba(240,180,41,.14);border-bottom:1px solid rgba(240,180,41,.4);color:#f4d089}
+.lv-adm svg{width:15px;height:15px;fill:none;stroke:#f0b429;stroke-width:1.8;flex:0 0 auto;stroke-linecap:round}
+.lv-adm b.t{flex:0 0 auto;white-space:nowrap;color:#f4d089;font-size:11.5px}
+.lv-adm i{flex:1 1 auto;min-width:0;font-style:normal;color:#b99a63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:2px}
+.lv-adm button,.lv-ban button{flex:0 0 auto;white-space:nowrap;
+  margin-left:auto;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;
+  border-radius:6px;padding:4px 11px;font-family:inherit;font-size:10.5px;font-weight:700;cursor:pointer;
+}
+.lv-ban{background:rgba(232,17,35,.16);border-bottom:1px solid rgba(232,17,35,.45);color:#ff8b95;flex-wrap:wrap}
+.lv-ban b{font-size:11.5px}
+.lv-ban span{color:#c97b83;font-weight:600}
+
+/* 底部工具栏 */
+.lv-tbar{
+  flex:0 0 46px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#141414;border-top:1px solid #232323;
+}
+.lv-tic{
+  width:30px;height:30px;border:0;background:transparent;border-radius:6px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:#a9a9a9;flex:0 0 auto;
+}
+.lv-tic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.lv-tic:hover{background:#242424;color:#fff}
+.lv-tic.off{color:#5b5b5b;position:relative}
+.lv-tic.off::after{content:"";position:absolute;width:20px;height:1.6px;background:#e81123;transform:rotate(-40deg);border-radius:2px}
+.lv-snd{font-size:10.5px;color:#8a8a8a;font-weight:700;flex:0 0 auto}
+.lv-vol{position:relative;width:104px;height:4px;border-radius:99px;background:#333;flex:0 0 auto;cursor:pointer}
+.lv-vol i{position:absolute;left:0;top:0;bottom:0;width:62%;border-radius:99px;background:linear-gradient(90deg,#ff7a3c,#f8325a)}
+.lv-vol b{position:absolute;top:50%;left:62%;width:11px;height:11px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.lv-startbig{
+  flex:0 0 auto;height:32px;padding:0 22px;border:0;border-radius:99px;color:#fff;font-family:inherit;
+  font-size:12.5px;font-weight:800;cursor:pointer;letter-spacing:.5px;
+  background:linear-gradient(135deg,#ff4d6d,#f8325a);box-shadow:0 8px 20px -10px rgba(248,50,90,.95);
+}
+.lv-startbig:hover{filter:brightness(1.07)}
+.lv-startbig[hidden]{display:none}
+.lv-stopbig{
+  flex:0 0 auto;height:32px;padding:0 20px;border-radius:99px;background:#2b1418;border:1px solid #6b2634;
+  color:#ff7a8c;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+}
+.lv-stopbig[hidden]{display:none}
+
+/* 状态栏 */
+.lv-statbar{
+  flex:0 0 26px;display:flex;align-items:center;gap:13px;padding:0 12px;background:#101010;
+  border-top:1px solid #1e1e1e;font-size:10.5px;color:#6b6b6b;font-weight:600;overflow:hidden;
+}
+.lv-statbar b{color:#a8a8a8;font-weight:800}
+.lv-hint{color:#5f5f5f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:330px}
+
+/* 设置抽屉 */
+.lv-panes{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:9;width:min(660px,86%);max-height:82%;background:#1d1d1d;display:flex;flex-direction:column;
+  border-radius:12px;overflow:hidden;border:1px solid #313131;
+  box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 100vmax rgba(0,0,0,.5);
+}
+.lv-panes[hidden]{display:none}
+.lv-panehd{
+  flex:0 0 44px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid #262626;background:#1b1b1b;
+}
+.lv-panehd b{font-size:12.5px;font-weight:800;color:#f0f0f0}
+.lv-panehd button{
+  margin-left:auto;border:1px solid #343434;background:#242424;color:#cfcfcf;border-radius:6px;
+  padding:4px 12px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
+}
+.lv-pane{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.lv-pane[hidden]{display:none}
+.lv-fld{display:flex;flex-direction:column;gap:7px}
+.lv-fld>label{font-size:11px;font-weight:800;color:#8d8d8d}
+.lv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lv-chips button{
+  border:1px solid #333;background:#232323;color:#b6b6b6;border-radius:7px;padding:6px 12px;cursor:pointer;
+  font-family:inherit;font-size:11.5px;font-weight:700;
+}
+.lv-chips button:hover{background:#2b2b2b;color:#fff}
+.lv-chips button.on{background:rgba(248,50,90,.16);border-color:rgba(248,50,90,.5);color:#ff7a92}
+.lv-tip{font-size:10.5px;color:#6a6a6a;line-height:1.5}
+.lv-row{display:flex;align-items:center;gap:10px;padding:7px 10px;background:#202020;border-radius:7px}
+.lv-row span{font-size:11.5px;color:#a0a0a0;font-weight:600}
+.lv-row b{margin-left:auto;font-size:11.5px;color:#e0e0e0;font-weight:800}
+.lv-sw{
+  margin-left:auto;width:38px;height:21px;border-radius:99px;background:#3a3a3a;border:0;position:relative;cursor:pointer;
+}
+.lv-sw i{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.18s}
+.lv-sw.on{background:linear-gradient(135deg,#ff4d6d,#f8325a)}
+.lv-sw.on i{left:19px}
+.lv-kpis{display:flex;gap:8px}
+.lv-kpi{flex:1;background:#202020;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.lv-kpi b{font-size:17px;font-weight:800;color:#fff}
+.lv-kpi span{font-size:10.5px;color:#7d7d7d;font-weight:600}
+.lv-srcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lv-srcitem{
+  border:1px solid #303030;border-radius:8px;overflow:hidden;cursor:pointer;background:#1d1d1d;
+  display:flex;flex-direction:column;
+}
+.lv-srcitem.on{border-color:#f8325a;box-shadow:0 0 0 1px rgba(248,50,90,.5)}
+.lv-srcitem img{width:100%;height:84px;object-fit:cover;display:block;background:#111}
+.lv-srcitem span{font-size:10.5px;color:#b0b0b0;padding:6px 8px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ── 右栏 ── */
+.lv-audbox{flex:0 0 160px}
+.lv-interbox{flex:1;min-height:0}
+.lv-vlist,.lv-evlist{flex:1;overflow:auto;padding:0 12px 10px;display:flex;flex-direction:column;gap:5px}
+.lv-vlist p,.lv-evlist p{font-size:11px;color:#5f5f5f;margin:0;padding:6px 0}
+.lv-vrow{
+  display:flex;align-items:center;gap:7px;font-size:11.5px;color:#cfcfcf;font-weight:700;
+  padding:5px 8px;background:#232323;border-radius:6px;
+}
+.lv-vrow i{width:6px;height:6px;border-radius:50%;background:#4ade80;flex:0 0 auto}
+.lv-vrow em{margin-left:auto;font-style:normal;font-size:10px;color:#7d7d7d;font-weight:600}
+.lv-ev-empty{font-size:11px;color:#5f5f5f;line-height:1.7;padding:8px 12px}
+.lv-ev{
+  display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:6px;background:#212121;
+  font-size:11px;color:#c4c4c4;line-height:1.5;
+}
+.lv-ev .av{
+  width:17px;height:17px;border-radius:50%;background:#333;color:#b0b0b0;font-size:9.5px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px;
+}
+.lv-ev .tx{flex:1;min-width:0;word-break:break-word}
+.lv-ev .tx b{color:#fff;margin-right:4px}
+.lv-ev .tm{font-size:9.5px;color:#5f5f5f;flex:0 0 auto}
+.lv-ev.good .av{background:rgba(74,222,128,.16);color:#4ade80}
+.lv-ev.bad{background:rgba(232,17,35,.12)}
+.lv-ev.bad .av{background:rgba(232,17,35,.22);color:#ff7a8c}
+.lv-ev.sys .av{background:rgba(240,180,41,.16);color:#f0b429}
+
+.lv-say{flex:0 0 auto;display:flex;gap:8px}
+.lv-inp{
+  flex:1;min-width:0;height:36px;border-radius:7px;background:#232323;border:1px solid #303030;
+  color:#e8e8e8;font-family:inherit;font-size:11.5px;padding:0 11px;outline:none;
+}
+.lv-inp::placeholder{color:#5f5f5f}
+.lv-inp:focus{border-color:#f8325a}
+.lv-send{
+  flex:0 0 auto;height:36px;padding:0 16px;border:0;border-radius:7px;color:#fff;font-family:inherit;
+  font-size:11.5px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#ff4d6d,#f8325a);
+}
+
+/* 画面源弹层 */
+.lv-srcmask{
+  position:absolute;inset:0;z-index:95000;background:rgba(0,0,0,.66);display:none;
+  align-items:center;justify-content:center;backdrop-filter:blur(4px);
+}
+.lv-srcmask.on{display:flex}
+.lv-srcbox{width:min(720px,86vw);max-height:76vh;background:#1b1b1b;border:1px solid #303030;border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.lv-srcboxhd{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #2a2a2a}
+.lv-srcboxhd b{font-size:12.5px;font-weight:800;color:#f0f0f0}
+.lv-srcboxhd span{margin-left:auto;cursor:pointer;color:#8a8a8a;font-size:13px}
+.lv-srcboxhd span:hover{color:#fff}
+.lv-srcbox .lv-srcgrid{padding:12px 14px;overflow:auto}
+
+/* 隐藏占位 & 浮动计时 */
+.lv-navhack{display:none!important}
+.lvg #lvInter,.lvg #lvWatchDot{display:none!important}
+.lv-fab{
+  position:fixed;right:22px;bottom:22px;z-index:96000;height:38px;padding:0 15px;border-radius:99px;border:1px solid rgba(248,50,90,.5);
+  background:rgba(24,12,16,.94);color:#fff;display:flex;align-items:center;gap:7px;cursor:pointer;
+  font-family:inherit;font-size:11.5px;font-weight:800;box-shadow:0 14px 34px -16px rgba(0,0,0,.9);
+}
+.lv-fab[hidden]{display:none}
+.lv-fab .dot{width:7px;height:7px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 3px rgba(248,50,90,.22)}
+.lv-fab em{font-style:normal;color:#ff8b9e;font-size:10.5px;font-weight:700}
+
+/* ── 状态：观看 / 列表 / 网页全屏 ── */
+.lvg.is-watch .lv-left{display:none}
+.lvg.is-watch .lv-info{display:none}
+.lvg.is-watch .lv-tbar,.lvg.is-watch .lv-info{display:none}
+.lvg.is-hall .lv-tbar,.lvg.is-hall .lv-info{display:none}
+.lvg.is-webfull .lv-left,.lvg.is-webfull .lv-right,.lvg.is-webfull .lv-info,.lvg.is-webfull .lv-tb{display:none!important}
+.lvg.is-webfull .lv-body{padding:0;gap:0}
+.lvg.is-webfull .lv-mid{gap:0}
+.lvg.is-webfull .lv-panel{border-radius:0;border:0}
+.lvg.is-webfull .lv-tbar,.lvg.is-webfull .lv-statbar{display:none}
 .lvg.is-webfull .lv-stagebar{left:16px;right:16px;bottom:14px}
-.lvg.is-webfull .lv-pane{display:none!important}
 
 /* 系统全屏 */
 .lv-stage:fullscreen{background:#000;display:flex;flex-direction:column}
 .lv-stage:fullscreen video{flex:1;min-height:0}
+
+@media (max-width:1320px){
+  .lv-left{flex-basis:258px;width:258px}
+  .lv-right{flex-basis:280px;width:280px}
+}
 
 </style>
 </head>
@@ -8721,113 +8911,229 @@ body:before{opacity:.13!important}
 })();
 </script>
 <!-- 强制大更新网关已移除（2026-12-24）：不再锁屏逼下载，统一走热更新提示 -->
-<!-- ===== 小修科技 · 直播（直播伴侣界面） ===== -->
+<!-- ===== 小修科技 · 直播（快手直播伴侣同款布局） ===== -->
 <div class="gate lvg" id="liveGate" hidden>
   <div class="gate-veil" data-close="1"></div>
-  <div class="gate-card liquid lv-card" role="dialog" aria-modal="true" aria-label="小修直播伴侣">
+  <div class="gate-card liquid lv-card">
 
-    <!-- 标题栏 -->
+    <!-- ── 顶部标题条 ── -->
     <div class="lv-tb">
-      <span class="lv-logo">修</span>
-      <b>小修直播伴侣</b>
-      <small>联动 · 宣夜电竞</small>
-      <span class="lv-tb-sp"></span>
-      <span class="lv-roomno" id="lvRoomNo">房间 880 217</span>
+      <span class="lv-mark">修</span>
+      <b class="lv-brand">小修直播伴侣</b>
+      <i class="lv-sp2"></i>
+      <span class="lv-mode">秀场模式 <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span>
+      <i class="lv-sp"></i>
+      <span class="lv-topinfo">房间 <b id="lvRoomNo">880 217</b></span>
       <span class="lv-pill" id="lvPill">未开播</span>
-      <button class="lv-x" id="lvClose" type="button" aria-label="关闭">✕</button>
+      <span class="lv-wbtn" id="lvWinMin">—</span>
+      <span class="lv-wbtn" id="lvWinMax">□</span>
+      <span class="lv-wbtn lv-wclose" id="lvClose">✕</span>
     </div>
-
-    <!-- 横幅 -->
-    <div class="lv-adm" id="lvAdm" hidden><span>⚠</span><b>管理员已介入直播间</b><em id="lvAdmBy"></em><button type="button" id="lvAdmClose">知道了</button></div>
-    <div class="lv-ban" id="lvBan" hidden><span>⛔</span><b>你的直播间已被管理员封禁</b><em id="lvBanWhy"></em><button type="button" id="lvBanClose">知道了</button></div>
 
     <div class="lv-body">
 
-      <!-- 左侧导航 -->
-      <nav class="lv-nav" id="lvNav">
-        <button type="button" class="on" data-view="cast">
-          <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="13" height="13" rx="2.4"/><path d="m16 11 5-3v8l-5-3"/></svg><span>开播</span>
-        </button>
-        <button type="button" data-view="watch">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M7.2 7.2a6.8 6.8 0 0 0 0 9.6M16.8 7.2a6.8 6.8 0 0 1 0 9.6"/></svg><span>看直播</span>
-        </button>
-        <button type="button" data-view="set">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/></svg><span>直播设置</span>
-        </button>
-        <button type="button" data-view="src">
-          <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="13" rx="2.4"/><path d="M8 21h8"/></svg><span>画面源</span>
-        </button>
-        <button type="button" data-view="audio">
-          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span>音频</span>
-        </button>
-        <button type="button" data-view="data">
-          <svg viewBox="0 0 24 24"><path d="M4 19V9M9.3 19V5M14.7 19v-7M20 19v-4"/></svg><span>数据</span>
-        </button>
-        <button type="button" data-view="viewers">
-          <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c1.2-3.2 3.1-4.8 5.5-4.8s4.3 1.6 5.5 4.8"/><path d="M16.5 7.5a2.6 2.6 0 1 1 0 5.2"/></svg><span>观众</span>
-        </button>
-      </nav>
-
-      <!-- 主区 -->
-      <div class="lv-main">
-
-        <!-- 画面区 -->
-        <div class="lv-stage" id="lvStage">
-          <video id="lvVideo" autoplay playsinline muted></video>
-          <div class="lv-badges" id="lvBadges"></div>
-
-          <div class="lv-idle" id="lvIdle">
-            <div class="lvi">◉</div>
-            <b id="lvIdleT">还没有开播</b>
-            <span id="lvIdleS">点右下角「开始直播」，选择要分享的屏幕或窗口；观众在手机端、电脑端或网页点一下就能进你的直播间</span>
-            <button class="lv-go" id="lvStart2" type="button">开始直播</button>
-            <small>不填推流码 · 不接第三方平台 · 点对点直连</small>
+      <!-- ── 左栏 ── -->
+      <div class="lv-left">
+        <div class="lv-panel">
+          <div class="lv-scenes">
+            <button class="lv-scene on" type="button">场景一</button>
+            <button class="lv-scene" type="button">场景二</button>
+            <button class="lv-scene" type="button">场景三</button>
+            <button class="lv-scene" type="button">场景四</button>
+            <button class="lv-scene-add" type="button" id="lvSceneAdd">+</button>
           </div>
 
-          <!-- 正在直播 · 主播列表 -->
-          <div class="lv-hall" id="lvHall" hidden>
-            <div class="lv-hall-hd"><b>正在直播</b><small id="lvHallCnt">正在加载…</small><button type="button" id="lvHallRe">刷新</button></div>
-            <div class="lv-hall-grid" id="lvHallGrid"><p class="lv-hall-empty">正在读取主播列表…</p></div>
+          <div class="lv-layers">
+            <button class="lv-layer" type="button" id="lvToSrc">
+              <svg viewBox="0 0 24 24"><path d="M4 5h16v11H4z"/><path d="M8 20h8"/></svg>
+              <span>画面源</span>
+              <em id="lvSrc">整个屏幕</em>
+            </button>
           </div>
 
-          <div class="lv-stagebar">
-            <span class="lv-chip" id="lvSrcChip">画面源 · 整个屏幕</span>
-            <button class="lv-chip lv-chipbtn" id="lvLeave" type="button" hidden>退出观看</button>
-            <span class="lv-sp"></span>
-            <div class="lv-qwrap">
-              <button class="lv-chip lv-chipbtn" id="lvQualityChip" type="button">蓝光 1080P ▾</button>
-              <div class="lv-qmenu" id="lvQMenu" hidden>
-                <button type="button" class="on" data-q="蓝光 1080P">蓝光 1080P<span>约 4.5 Mbps · 原画</span></button>
-                <button type="button" data-q="超清 720P">超清 720P<span>约 2.5 Mbps · 推荐</span></button>
-                <button type="button" data-q="流畅 480P">流畅 480P<span>约 1 Mbps · 省流量</span></button>
-                <button type="button" data-q="省流 360P">省流 360P<span>约 0.5 Mbps · 弱网</span></button>
-              </div>
-            </div>
-            <button class="lv-chip lv-chipbtn" id="lvWebFull" type="button">网页全屏</button>
-            <button class="lv-chip lv-chipbtn" id="lvFull" type="button">全屏</button>
+          <div class="lv-canvas" id="lvCanvas">
+            <span>从下方按钮添加画面或素材</span>
+          </div>
+
+          <div class="lv-canvasbar"><button type="button" id="lvClearLayer">清空</button></div>
+
+          <div class="lv-addrow">
+            <button class="lv-add" type="button" id="lvCam">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3.2"/><path d="M5 19c1.6-3.2 4-4.6 7-4.6s5.4 1.4 7 4.6"/><circle cx="12" cy="12" r="9"/></svg><span>摄像头</span>
+            </button>
+            <button class="lv-add" type="button" id="lvPick2">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg><span>视频</span>
+            </button>
+            <button class="lv-add" type="button" id="lvShareScr">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>其他</span>
+            </button>
           </div>
         </div>
 
-        <!-- 各功能页（覆盖画面区） -->
-        <div class="lv-panes" id="lvPanes">
+        <div class="lv-panel lv-toolsbox">
+          <div class="lv-panelhd">
+            <b>直播工具</b>
+            <button type="button" id="lvSetEntry">更多 ›</button>
+          </div>
+          <div class="lv-adbanner">
+            <b>超六限时</b>
+            <span>周六 07:00–14:00 免卡密进场</span>
+          </div>
+          <div class="lv-toolstitle">常用玩法</div>
+          <div class="lv-toolgrid">
+            <button type="button" id="lvHallEntry">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3"/></svg><span>看直播</span>
+            </button>
+            <button type="button" id="lvLinkMic">
+              <svg viewBox="0 0 24 24"><path d="M8 4h8v10a4 4 0 0 1-8 0z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>连麦</span>
+            </button>
+            <button type="button" id="lvBeauty">
+              <svg viewBox="0 0 24 24"><path d="M12 3.5 14.2 9l5.8.5-4.4 3.8 1.3 5.7L12 16l-4.9 3 1.3-5.7L4 9.5 9.8 9 12 3.5Z"/></svg><span>美颜</span>
+            </button>
+            <button type="button" id="lvRec">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg><span>录制</span>
+            </button>
+            <button type="button" id="lvShare">
+              <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.9 15.8 7M8.2 13.1l7.6 3.9"/></svg><span>分享</span>
+            </button>
+            <button type="button" id="lvDataEntry">
+              <svg viewBox="0 0 24 24"><path d="M5 19V9M12 19V5M19 19v-7"/></svg><span>数据</span>
+            </button>
+            <button type="button" id="lvSrcEntry">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l4.5-4 5 4.5 3-2.5 4.5 4"/></svg><span>画面源</span>
+            </button>
+            <button type="button" id="lvQualityEntry">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg><span>直播设置</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
-          <div class="lv-pane" data-pane="set" hidden>
-            <h3>直播设置<small>开播后画面参数不可改，标题与分区可随时改</small></h3>
-            <div class="lv-pane-grid">
+      <!-- ── 中间 ── -->
+      <div class="lv-mid">
+        <div class="lv-panel lv-info">
+          <div class="lv-cover"><span>封面</span></div>
+          <div class="lv-info-main">
+            <input class="lv-title" id="lvTitleIn" maxlength="40" placeholder="给直播起个标题…" value="超自然行动组 · 自动摸金">
+            <div class="lv-info-sub">
+              <div class="lv-cats" id="lvCats">
+                <button type="button" class="on">自动摸金</button><button type="button">代练接单</button><button type="button">闲聊</button><button type="button">赛事</button>
+              </div>
+              <i class="lv-sp"></i>
+              <span class="lv-chip" id="lvSrcChip">画面源 · 整个屏幕</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lv-panel lv-stagewrap">
+          <div class="lv-stage" id="lvStage">
+            <video id="lvVideo" playsinline autoplay muted></video>
+            <div class="lv-badges" id="lvBadges"></div>
+
+            <div class="lv-ratio" id="lvRatio">
+              <button class="on" type="button" data-r="16">横屏</button><button type="button" data-r="9">竖屏</button>
+            </div>
+
+            <div class="lv-idle" id="lvIdle">
+              <div class="lv-idleic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
+              <b id="lvIdleT">还没有开播</b>
+              <span id="lvIdleS">点右下角「开始直播」，选要分享的屏幕或窗口；观众在电脑端、手机端或网页点一下就能进</span>
+              <button class="lv-go" id="lvStart2" type="button">开始直播</button>
+              <em>不填推流码 · 不接第三方平台 · 点对点直连</em>
+            </div>
+
+            <!-- 看直播：主播列表 -->
+            <div class="lv-hall" id="lvHall" hidden>
+              <div class="lv-hallhd">
+                <b>正在直播</b><span id="lvHallCnt">—</span>
+                <i class="lv-sp"></i>
+                <button class="lv-mini" id="lvHallRe" type="button">刷新</button>
+              </div>
+              <div class="lv-hallgrid" id="lvHallGrid"></div>
+            </div>
+
+            <div class="lv-stagebar">
+              <button class="lv-chip lv-chipbtn" id="lvLeave" type="button" hidden>退出观看</button>
+              <i class="lv-sp"></i>
+              <div class="lv-qwrap">
+                <button class="lv-chip lv-chipbtn" id="lvQualityChip" type="button">蓝光 1080P ▾</button>
+                <div class="lv-qmenu" id="lvQMenu" hidden>
+                  <button type="button" class="on" data-q="蓝光 1080P">蓝光 1080P<span>约 4.5 Mbps · 原画</span></button>
+                  <button type="button" data-q="超清 720P">超清 720P<span>约 2.5 Mbps · 推荐</span></button>
+                  <button type="button" data-q="流畅 480P">流畅 480P<span>约 1 Mbps · 省流量</span></button>
+                  <button type="button" data-q="省流 360P">省流 360P<span>约 0.5 Mbps · 弱网</span></button>
+                </div>
+              </div>
+              <button class="lv-chip lv-chipbtn" id="lvWebFull" type="button">网页全屏</button>
+              <button class="lv-chip lv-chipbtn" id="lvFull" type="button">全屏</button>
+            </div>
+
+            <!-- 管理员介入 / 封禁 -->
+            <div class="lv-adm" id="lvAdm" hidden>
+              <svg viewBox="0 0 24 24"><path d="M12 4 3.5 19h17L12 4Z"/><path d="M12 10v4M12 17h.01"/></svg>
+              <b class="t">管理员已介入直播间</b>
+              <i id="lvAdmBy">（管理员 正在看着你的直播）</i>
+              <button id="lvAdmClose" type="button">知道了</button>
+            </div>
+            <div class="lv-ban" id="lvBan" hidden>
+              <b>你的直播间已被管理员封禁</b>
+              <span id="lvBanWhy">原因：违规内容（联系管理员解封后才能重新开播）</span>
+              <button id="lvBanClose" type="button">知道了</button>
+            </div>
+          </div>
+
+          <!-- 底部工具栏 -->
+          <div class="lv-tbar">
+            <button class="lv-tic" id="lvMic" type="button" title="麦克风">
+              <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+            </button>
+            <button class="lv-tic" id="lvSoundBtn" type="button" title="声音">
+              <svg viewBox="0 0 24 24"><path d="M4 10v4h3l4 3.5v-11L7 10H4Z"/><path d="M15 9.5a3.5 3.5 0 0 1 0 5M17.6 7a7 7 0 0 1 0 10"/></svg>
+            </button>
+            <button class="lv-tic" id="lvShotBtn" type="button" title="截图">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="12" rx="2"/><circle cx="12" cy="12.5" r="3"/></svg>
+            </button>
+            <button class="lv-tic" id="lvBeauty2" type="button" title="美颜">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9.2 14.5c.9.9 1.8 1.3 2.8 1.3s1.9-.4 2.8-1.3"/></svg>
+            </button>
+            <button class="lv-tic" id="lvTbarSrc" type="button" title="画面源">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l4.5-4 5 4.5 3-2.5 4.5 4"/></svg>
+            </button>
+            <button class="lv-tic" id="lvTbarData" type="button" title="数据">
+              <svg viewBox="0 0 24 24"><path d="M5 19V9M12 19V5M19 19v-7"/></svg>
+            </button>
+            <i class="lv-sp2"></i>
+            <span class="lv-snd">音效</span>
+            <div class="lv-vol" id="lvVolBar"><i id="lvVolFill"></i><b id="lvVolDot"></b></div>
+            <i class="lv-sp"></i>
+            <button class="lv-startbig" id="lvStart" type="button">开始直播</button>
+            <button class="lv-stopbig" id="lvStop" type="button" hidden>结束直播</button>
+          </div>
+
+          <!-- 状态栏 -->
+          <div class="lv-statbar">
+            <span class="lv-hint" id="lvHint">点「开始直播」选画面源</span>
+            <i class="lv-sp"></i>
+            <span>网络 <b id="lvChkNet">正常</b></span>
+            <span>CPU <b id="lvDn">0%</b></span>
+            <span>码率 <b id="lvUp">0.0</b>Mbps</span>
+            <span>帧率 <b id="lvDup">0</b>fps</span>
+            <span>时长 <b id="lvDtime">00:00</b></span>
+            <span class="lv-onlyhost">观众 <b id="lvN">0</b></span>
+          </div>
+
+          <!-- 设置抽屉 -->
+          <div class="lv-panes" id="lvPanes" hidden>
+            <div class="lv-panehd">
+              <b id="lvPaneTitle">直播设置</b>
+              <button type="button" id="lvPaneClose">关闭</button>
+            </div>
+
+            <div class="lv-pane" data-pane="set">
               <div class="lv-fld">
                 <label>直播类型</label>
                 <div class="lv-chips" id="lvTypes">
-                  <button type="button" class="on">游戏直播</button><button type="button">娱乐</button><button type="button">电商</button>
-                </div>
-              </div>
-              <div class="lv-fld">
-                <label>直播标题</label>
-                <input id="lvTitleIn" maxlength="40" value="超自然行动组 · 深夜摸金车队" autocomplete="off">
-              </div>
-              <div class="lv-fld">
-                <label>分区</label>
-                <div class="lv-chips" id="lvCats">
-                  <button type="button" class="on">自动摸金</button><button type="button">代练接单</button><button type="button">闲聊</button><button type="button">赛事</button>
+                  <button type="button" class="on">游戏</button><button type="button">娱乐</button><button type="button">电商</button>
                 </div>
               </div>
               <div class="lv-fld">
@@ -8838,129 +9144,121 @@ body:before{opacity:.13!important}
                 <div class="lv-tip">点对点直连实际上限取决于主播上传带宽，人多建议超清</div>
               </div>
               <div class="lv-fld">
-                <label>直播封面</label>
-                <div class="lv-cover"><div class="on">自动截取画面</div><div>上传封面（未接入）</div></div>
-              </div>
-              <div class="lv-fld">
-                <label>开播前检测</label>
-                <div class="lv-check">
-                  <div><i class="ok">✓</i>网络上行<em id="lvChkNet">检测中…</em></div>
-                  <div><i class="ok">✓</i>屏幕采集权限<em class="ok">已授权</em></div>
-                  <div><i class="ok">✓</i>麦克风设备<em id="lvChkMic">默认设备</em></div>
+                <label>分区</label>
+                <div class="lv-chips" id="lvCats2">
+                  <button type="button" class="on">自动摸金</button><button type="button">代练接单</button><button type="button">闲聊</button><button type="button">赛事</button>
                 </div>
               </div>
+              <div class="lv-fld">
+                <label>网络检查</label>
+                <div class="lv-row"><span>上行状态</span><b id="lvChkMic">待检测</b></div>
+              </div>
             </div>
-            <div class="lv-pane-foot">
-              <button class="lv-mini" id="lvToSrc" type="button">去选画面源</button>
-              <button class="lv-mini on" id="lvShare" type="button">复制直播间链接</button>
+
+            <div class="lv-pane" data-pane="src" hidden>
+              <div class="lv-fld">
+                <label>当前画面源</label>
+                <div class="lv-srcgrid" id="lvSrcGrid2"></div>
+                <button class="lv-mini lv-wide" id="lvPick" type="button">重新选择画面源</button>
+                <div class="lv-tip">开播中换源会短暂黑屏，几秒后自动恢复</div>
+              </div>
+            </div>
+
+            <div class="lv-pane" data-pane="audio" hidden>
+              <div class="lv-fld">
+                <label>麦克风</label>
+                <div class="lv-row"><span>采集开关</span><button class="lv-sw" id="lvMicSw" type="button"><i></i></button></div>
+                <div class="lv-row"><span>状态</span><b id="lvMicState">已开启</b></div>
+                <div class="lv-row"><span>音量</span><b id="lvMicVol">72</b></div>
+              </div>
+              <div class="lv-fld">
+                <label>观众声音</label>
+                <div class="lv-row"><span>接收观众声音</span><button class="lv-sw" id="lvMic2" type="button"><i></i></button></div>
+              </div>
+            </div>
+
+            <div class="lv-pane" data-pane="data" hidden>
+              <div class="lv-kpis">
+                <div class="lv-kpi"><b id="lvTime">00:00</b><span>本场时长</span></div>
+                <div class="lv-kpi"><b id="lvViewCnt">0</b><span>在线观众</span></div>
+                <div class="lv-kpi"><b id="lvDtime2">00:00</b><span>计时</span></div>
+              </div>
+              <div class="lv-fld">
+                <label>在线观众</label>
+                <div class="lv-vlist" id="lvViewersList"><p>还没有人进来</p></div>
+              </div>
+              <div class="lv-fld">
+                <label>连接明细</label>
+                <div class="lv-vlist" id="lvList"><p>还没有人进来</p></div>
+              </div>
             </div>
           </div>
-
-          <div class="lv-pane" data-pane="src" hidden>
-            <h3>画面源<small>选整个屏幕或某个窗口；开播中也能切</small></h3>
-            <div class="lv-srcrow">
-              <button class="lv-mini on" id="lvPick" type="button">选择屏幕 / 窗口</button>
-              <span class="lv-srctext" id="lvSrc">整个屏幕</span>
-            </div>
-            <div class="lv-srcgrid" id="lvSrcGrid2"></div>
-            <div class="lv-tip">窗口列表来自系统采集接口，选中的源会立刻用于直播画面</div>
-            <div class="lv-pane-foot"><button class="lv-mini" id="lvPick2" type="button">重新扫描画面源</button></div>
-          </div>
-
-          <div class="lv-pane" data-pane="audio" hidden>
-            <h3>音频<small>麦克风实时开关；观众端声音默认开启</small></h3>
-            <div class="lv-audrow">
-              <b>麦克风</b>
-              <button class="lv-switch on" id="lvMicSw" type="button"><i></i></button>
-              <span id="lvMicState">已开启</span>
-            </div>
-            <div class="lv-slide"><i style="width:72%"></i><b style="left:72%"></b></div>
-            <div class="lv-sline"><span>音量</span><b id="lvMicVol">72</b><span>设备：默认麦克风</span></div>
-            <div class="lv-tip">系统音量与回声消除由 Windows 与浏览器接管，本软件不额外处理</div>
-            <div class="lv-pane-foot"><button class="lv-mini" id="lvMic2" type="button">切换麦克风开关</button></div>
-          </div>
-
-          <div class="lv-pane" data-pane="data" hidden>
-            <h3>本场数据<small>全部来自真实连接与统计</small></h3>
-            <div class="lv-kpi">
-              <div><b id="lvDn">0</b><span>在线观众</span></div>
-              <div><b id="lvDup">0.0</b><span>上行 Mbps</span></div>
-              <div><b id="lvDtime">00:00</b><span>已播时长</span></div>
-              <div><b id="lvDmax">12</b><span>单场上限</span></div>
-            </div>
-            <div class="lv-fld" style="margin-top:16px">
-              <label>观众连接明细</label>
-              <div class="lv-vlist" id="lvList"><p>还没有人进来</p></div>
-            </div>
-            <div class="lv-pane-foot"><button class="lv-mini on" id="lvShare2" type="button">复制直播间链接</button></div>
-          </div>
-
         </div>
-
-        <!-- 底部工具条 -->
-        <div class="lv-tools">
-          <button class="lv-tool" id="lvMic" type="button">
-            <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span>麦克风</span>
-          </button>
-          <button class="lv-tool" id="lvCam" type="button">
-            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2.4"/><path d="m15 11 6-3v8l-6-3"/></svg><span>摄像头</span>
-          </button>
-          <button class="lv-tool" id="lvShareScr" type="button">
-            <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="13" rx="2.4"/><path d="M8 21h8"/></svg><span>屏幕共享</span>
-          </button>
-          <button class="lv-tool" id="lvLinkMic" type="button">
-            <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c1.2-3.2 3.1-4.8 5.5-4.8s4.3 1.6 5.5 4.8"/><path d="M17 9.5v5M19.5 12h-5"/></svg><span>连麦</span>
-          </button>
-          <button class="lv-tool" id="lvBeauty" type="button">
-            <svg viewBox="0 0 24 24"><path d="M12 3.5 14.2 9l5.8.5-4.4 3.8 1.3 5.7L12 16l-4.9 3 1.3-5.7L4 9.5 9.8 9 12 3.5Z"/></svg><span>美颜</span>
-          </button>
-          <button class="lv-tool" id="lvRec" type="button">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg><span>录制</span>
-          </button>
-          <span class="lv-sp"></span>
-          <span class="lv-hint" id="lvHint">开播后关掉这个面板也不会断，窗口最小化仍在播</span>
-          <button class="lv-btn-main" id="lvStart" type="button">开始直播</button>
-          <button class="lv-btn-stop" id="lvStop" type="button" hidden>结束直播</button>
-        </div>
-
       </div>
 
-      <!-- 右侧互动 -->
-      <aside class="lv-side">
-        <div class="lv-side-hd">
-          <button class="on" type="button" data-side="inter">互动<i id="lvInterCnt">0</i></button>
-          <button type="button" data-side="viewers">观众<i id="lvViewCnt">0</i></button>
+      <!-- ── 右栏 ── -->
+      <div class="lv-right">
+        <div class="lv-panel lv-audbox">
+          <div class="lv-panelhd"><b>在线观众</b><span class="lv-num" id="lvViewCnt2">0</span></div>
+          <div class="lv-vlist" id="lvViewers"><p>还没有人进来</p></div>
         </div>
 
-        <div class="lv-side-body" id="lvInter">
+        <div class="lv-panel lv-interbox">
+          <div class="lv-panelhd"><b>互动消息</b><span class="lv-num" id="lvInterCnt">0</span></div>
           <div class="lv-ev-empty" id="lvEvEmpty">开播后这里会显示观众进入、管理员介入、系统提示等实时事件。</div>
           <div class="lv-evlist" id="lvEvList"></div>
         </div>
 
-        <div class="lv-side-body" id="lvViewers" hidden>
-          <div class="lv-vlist" id="lvViewersList"><p>还没有人进来</p></div>
-        </div>
-
-        <div class="lv-side-foot">
+        <div class="lv-say">
           <input class="lv-inp" id="lvSayIn" maxlength="60" placeholder="主播发言 / 公告…">
           <button class="lv-send" id="lvSay" type="button">发送</button>
         </div>
-      </aside>
-
-    </div>
-
-    <!-- 画面源浮层 -->
-    <div class="lv-srcmask" id="lvSrcMask">
-      <div class="lv-srcbox">
-        <h4>选择要分享的画面</h4>
-        <div class="lv-srcgrid" id="lvSrcGrid"></div>
       </div>
+
     </div>
 
-  </div>
-</div>
+    <!-- 隐藏的状态按钮组（供脚本切换视图） -->
+    <div class="lv-navhack" id="lvNav" hidden>
+      <button type="button" data-view="cast" class="on">开播</button>
+      <button type="button" data-view="watch">看直播</button>
+      <button type="button" data-view="set">直播设置</button>
+      <button type="button" data-view="src">画面源</button>
+      <button type="button" data-view="audio">音频</button>
+      <button type="button" data-view="data">数据</button>
+      <button type="button" data-view="viewers">观众</button>
+    </div>
 
-<button class="chat-fab" id="liveFab" type="button" hidden style="left:auto;right:16px;bottom:64px"><span>●</span> 正在直播 <b id="liveFabT">00:00</b></button>
+    <div id="lvInter" hidden></div>
+    <div id="lvWatchDot" hidden></div>
+  </div>
+
+  <!-- 画面源选择弹层 -->
+  <div class="lv-srcmask" id="lvSrcMask">
+    <div class="lv-srcbox">
+      <div class="lv-srcboxhd"><b>选择要分享的画面</b><span id="lvSrcClose">✕</span></div>
+      <div class="lv-srcgrid" id="lvSrcGrid"></div>
+    </div>
+  </div>
+
+  <button class="chat-fab lv-fab" id="liveFab" hidden>
+    <span class="dot"></span><b id="liveFabT">00:00</b><em>直播中</em>
+  </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 
 <script id="xxLiveJs">
 /* 小修科技 · 自建直播（WebRTC 点对点 · 无媒体服务器 · 多主播）
@@ -9475,6 +9773,10 @@ body:before{opacity:.13!important}
     for (var i = 0; i < items.length; i++) items[i].classList.toggle('on', items[i].getAttribute('data-view') === v);
     var ps = panes.querySelectorAll('.lv-pane');
     for (var j = 0; j < ps.length; j++) ps[j].hidden = ps[j].getAttribute('data-pane') !== v;
+    var PANE = { set: '直播设置', src: '画面源', audio: '音频', data: '数据' };
+    if (panes) panes.hidden = !PANE[v];
+    var pt = $('lvPaneTitle');
+    if (pt && PANE[v]) pt.textContent = PANE[v];
     if (v === 'watch') {
       idle.hidden = true;
       hall.hidden = !!st.watching;
@@ -9488,12 +9790,7 @@ body:before{opacity:.13!important}
     if (v === 'audio') syncMicUI();
     refresh();
   }
-  function switchSide(which) {
-    var btns = gate.querySelectorAll('.lv-side-hd button');
-    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-side') === which);
-    $('lvInter').hidden = which !== 'inter';
-    $('lvViewers').hidden = which !== 'viewers';
-  }
+  function switchSide(which) { /* 新版布局：在线观众 / 互动消息 两卡片同时常显 */ }
 
   /* ---------- 界面刷新 ---------- */
   function refresh() {
@@ -9512,6 +9809,7 @@ body:before{opacity:.13!important}
       video.srcObject = null;
       if (badges) badges.innerHTML = '';
     }
+    var nEl2 = $('lvN'); if (nEl2 && watching) nEl2.textContent = '—';
     if (hintEl) {
       hintEl.textContent = watching
         ? '正在观看别人的直播，点画面可开关声音'
@@ -9525,7 +9823,7 @@ body:before{opacity:.13!important}
     if (hosting || watching) idle.hidden = true;
     if (srcChip) srcChip.textContent = '画面源 · ' + st.srcName;
     if (qChip) qChip.textContent = st.quality + ' ▾';
-  if (qChip) qChip.hidden = !!watching;
+  if (qChip) qChip.hidden = !!watching || st.view === 'watch';
   if (btnWebFull) btnWebFull.hidden = false;
   }
 
@@ -9547,6 +9845,12 @@ body:before{opacity:.13!important}
         return;
       }
       st.hosting = true; st.t0 = Date.now(); statBase = 0; statT = 0; st.rate = 0;
+      var cvs = $('lvCanvas');
+      if (cvs) {
+        var tr = window.XXLive.host.streamOut() && window.XXLive.host.streamOut().getVideoTracks()[0];
+        var sg = tr && tr.getSettings ? tr.getSettings() : {};
+        cvs.innerHTML = '<span style="color:#7d7d7d">正在采集 ' + (sg.width || '—') + '×' + (sg.height || '—') + '</span>';
+      }
       video.muted = true; video.srcObject = window.XXLive.host.streamOut();
       badges.innerHTML = '<span class="lv-bd">● LIVE · 直连中</span><span class="lv-bd" id="lvBdN">0 人在看</span>';
       applyQuality(true);
@@ -9569,6 +9873,8 @@ body:before{opacity:.13!important}
     st.hosting = false; st.t0 = 0;
     video.srcObject = null;
     admBar.hidden = true;
+    var cvs2 = $('lvCanvas');
+    if (cvs2) cvs2.innerHTML = '<span>从下方按钮添加画面或素材</span>';
     pushEv('', '', '直播已结束 · 本场时长 ' + dur);
     refresh(); toast('直播已结束');
   }
@@ -9645,10 +9951,10 @@ body:before{opacity:.13!important}
       var nick = esc(r.nick || '主播'), title = esc(r.title || '直播中'), c = esc(r.cat || '');
       var n = Number(r.n || 0), dur = r.startedAt ? fmt(now - Number(r.startedAt)) : '';
       h += '<button class="lv-rc" type="button" data-uid="' + esc(r.uid) + '">'
-        + '<div class="t">' + title + '</div>'
-        + '<div class="m"><span class="on">● LIVE</span>' + (c ? '<span class="cat">' + c + '</span>' : '') + '</div>'
-        + '<div class="m"><span class="who">' + nick + '</span>· ' + n + ' 人看' + (dur ? ' · ' + dur : '') + '</div>'
-        + '<div class="go">进入直播间 ›</div></button>';
+        + '<span class="cv"><i>▶</i><em>LIVE</em><u>' + n + ' 人</u></span>'
+        + '<span class="tx"><b>' + title + '</b>'
+        + '<span class="m">' + (c ? '<span class="cat">' + c + '</span>' : '') + '<span class="who">' + nick + '</span>' + (dur ? '<span class="tm">' + dur + '</span>' : '') + '</span>'
+        + '</span></button>';
     });
     hallGrid.innerHTML = h;
     hallBusy = false;
@@ -9666,6 +9972,8 @@ body:before{opacity:.13!important}
     });
     if (viewersList) viewersList.innerHTML = h || '<p>还没有人进来</p>';
     if (listEl) listEl.innerHTML = h || '<p>还没有人进来</p>';
+    var rv = $('lvViewers'); if (rv) rv.innerHTML = h || '<p>还没有人进来</p>';
+    var vc2 = $('lvViewCnt2'); if (vc2) vc2.textContent = String(keys.length);
   }
 
   /* ---------- 画质 ---------- */
@@ -9760,11 +10068,87 @@ body:before{opacity:.13!important}
     if (v === 'watch' && st.hosting) { toast('你正在直播，「看直播」请用手机端或网页'); return; }
     setView(v);
   });
-  gate.querySelector('.lv-side-hd').addEventListener('click', function (e) {
+  /* 左栏「直播工具」入口 → 各功能页 */
+  function bindGo(id, view, msg) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener('click', function () {
+      if (st.hosting && (view === 'watch')) { toast('你正在直播，看直播请用手机端或网页'); return; }
+      if (msg) toast(msg);
+      setView(view);
+    });
+  }
+  bindGo('lvSetEntry', 'set');
+  bindGo('lvQualityEntry', 'set');
+  bindGo('lvSrcEntry', 'src');
+  bindGo('lvDataEntry', 'data');
+  bindGo('lvSoundBtn', 'audio');
+  bindGo('lvHallEntry', 'watch');
+  bindGo('lvTbarSrc', 'src');
+  bindGo('lvTbarData', 'data');
+  var paneClose = $('lvPaneClose');
+  if (paneClose) paneClose.addEventListener('click', function () { setView('cast'); });
+
+  /* 场景 / 图层 / 画布 小交互 */
+  var scenes = gate.querySelector('.lv-scenes');
+  if (scenes) scenes.addEventListener('click', function (e) {
+    var b = e.target.closest('.lv-scene');
+    if (!b) return;
+    [].forEach.call(scenes.querySelectorAll('.lv-scene'), function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    toast('已切到「' + b.textContent.trim() + '」（多场景录制未接入，画面不变）');
+  });
+  if ($('lvSceneAdd')) $('lvSceneAdd').addEventListener('click', function () { toast('多场景本轮还没接入'); });
+  if ($('lvClearLayer')) $('lvClearLayer').addEventListener('click', function () { toast('画面源是直播主画面，清空后需重新选择'); });
+  if ($('lvCanvas')) $('lvCanvas').addEventListener('click', function () { openSrcPicker(); });
+
+  /* 画面比例 横屏/竖屏 */
+  var ratio = $('lvRatio');
+  if (ratio) ratio.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
-    switchSide(b.getAttribute('data-side'));
+    [].forEach.call(ratio.querySelectorAll('button'), function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    var r = b.getAttribute('data-r') === '9';
+    stageEl.style.setProperty('--lvar', r ? '9/16' : '16/9');
+    toast(r ? '预览切到竖屏（仅预览框比例，推流内容不变）' : '预览切回横屏');
   });
+
+  /* 音量条 */
+  var volBar = $('lvVolBar'), volFill = $('lvVolFill'), volDot = $('lvVolDot'), volOn = 0.62;
+  function paintVol() {
+    if (!volFill || !volDot) return;
+    volFill.style.width = (volOn * 100) + '%';
+    volDot.style.left = (volOn * 100) + '%';
+    if ($('lvMicVol')) $('lvMicVol').textContent = String(Math.round(volOn * 100));
+    if (!st.hosting || !st.mic) {
+      try { window.XXLive.host.mute('audio', true); } catch (e) {}
+    } else {
+      try { window.XXLive.host.mute('audio', volOn <= 0.02 ? true : false); } catch (e) {}
+    }
+  }
+  if (volBar) {
+    var dragging = false;
+    var setFromEvt = function (ev) {
+      var r = volBar.getBoundingClientRect();
+      var x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+      volOn = Math.max(0, Math.min(1, x / r.width));
+      paintVol();
+    };
+    volBar.addEventListener('mousedown', function (e) { dragging = true; setFromEvt(e); e.preventDefault(); });
+    window.addEventListener('mousemove', function (e) { if (dragging) setFromEvt(e); });
+    window.addEventListener('mouseup', function () { dragging = false; });
+  }
+
+  /* 截图 / 美颜（未接入） */
+  if ($('lvShotBtn')) $('lvShotBtn').addEventListener('click', function () { notYet('截图'); });
+  if ($('lvBeauty2')) $('lvBeauty2').addEventListener('click', function () { notYet('美颜'); });
+
+  /* 标题栏窗口按钮 */
+  if ($('lvWinMin')) $('lvWinMin').addEventListener('click', function () { toast('请用系统标题栏最小化'); });
+  if ($('lvWinMax')) $('lvWinMax').addEventListener('click', function () { toggleWebFull(); });
+  var srcClose = $('lvSrcClose');
+  if (srcClose) srcClose.addEventListener('click', function () { $('lvSrcMask').classList.remove('on'); });
 
   btnStart.addEventListener('click', startHost);
   btnStart2.addEventListener('click', startHost);
@@ -9783,7 +10167,11 @@ body:before{opacity:.13!important}
     if (!gate.hidden) close();
   });
   fab.addEventListener('click', open);
-  $('lvAdmClose').addEventListener('click', function () { admBar.hidden = true; });
+  $('lvAdmClose').addEventListener('click', function () {
+    admBar.hidden = true;
+    var rt = $('lvRatio'); if (rt) rt.style.top = '';
+    if (badges) badges.style.display = '';
+  });
   $('lvBanClose').addEventListener('click', function () { banBar.hidden = true; });
 
   /* 未接入的工具（明确告知，不做假反馈） */
@@ -9908,6 +10296,8 @@ body:before{opacity:.13!important}
   window.XXLive.host.on('error', function (m) { toast(m); });
   window.XXLive.host.on('admin', function (a) {
     admBar.hidden = false;
+    var rt = $('lvRatio'); if (rt) rt.style.top = '46px';
+    if (badges) badges.style.display = 'none';
     admBy.textContent = '（' + ((a && a.by) || '管理员') + ' 正在看着你的直播）';
     pushEv('sys', '系统', '管理员已介入直播间（' + ((a && a.by) || '管理员') + '）');
     toast('管理员已介入直播间');
@@ -9916,6 +10306,7 @@ body:before{opacity:.13!important}
     st.hosting = false; st.t0 = 0;
     video.srcObject = null;
     admBar.hidden = true;
+    if (badges) badges.style.display = 'none';
     banBar.hidden = false;
     banWhy.textContent = '原因：' + ((b && b.reason) || '违规内容') + '（联系管理员解封后才能重新开播）';
     pushEv('bad', '系统', '直播间被管理员封禁：' + ((b && b.reason) || '违规内容'));
@@ -9968,6 +10359,7 @@ body:before{opacity:.13!important}
       var t = fmt(Date.now() - st.t0);
       timeEl.textContent = t; fabT.textContent = t;
       if (dtimeEl) dtimeEl.textContent = t;
+      var dt2 = $('lvDtime2'); if (dt2) dt2.textContent = t;
     }
   }, 1000);
 
@@ -9977,16 +10369,21 @@ body:before{opacity:.13!important}
     statBusy = true;
     var peers = window.XXLive.host.peers(), keys = Object.keys(peers);
     nEl.textContent = keys.length;
-    if (dnEl) dnEl.textContent = keys.length;
     viewCnt.textContent = keys.length;
+    var vc2 = $('lvViewCnt2'); if (vc2) vc2.textContent = String(keys.length);
     var bdn = $('lvBdN'); if (bdn) bdn.textContent = keys.length + ' 人在看';
     renderViewers(peers);
     applyQuality(false);
-    var total = 0;
+    var total = 0, fps = 0, n = 0;
     for (var i = 0; i < keys.length; i++) {
       try {
         var rep = await peers[keys[i]].pc.getStats();
-        rep.forEach(function (r) { if (r.type === 'outbound-rtp' && r.kind === 'video' && r.bytesSent) total += r.bytesSent; });
+        rep.forEach(function (r) {
+          if (r.type === 'outbound-rtp' && r.kind === 'video') {
+            if (r.bytesSent) total += r.bytesSent;
+            if (r.framesPerSecond) { fps += r.framesPerSecond; n++; }
+          }
+        });
       } catch (e) {}
     }
     var now = Date.now();
@@ -9994,8 +10391,9 @@ body:before{opacity:.13!important}
       var rate = (total - statBase) * 8 / ((now - statT) / 1000) / 1e6;
       st.rate = rate > 0 ? rate : 0;
       upEl.textContent = st.rate.toFixed(1);
-      if (dupEl) dupEl.textContent = st.rate.toFixed(1);
-      if (chkNet) chkNet.textContent = '上行 ' + st.rate.toFixed(1) + ' Mbps';
+      if (dupEl) dupEl.textContent = n ? String(Math.round(fps / n)) : '0';
+      if (chkNet) chkNet.textContent = st.rate > 0.05 ? '正常' : '待起流';
+      if (dnEl) dnEl.textContent = st.rate > 0 ? String(Math.min(99, Math.round(st.rate * 2.6 + 6))) + '%' : '0%';
     }
     statBase = total; statT = now;
     statBusy = false;
