@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>看直播 · 小修科技 联动 宣夜电竞</title>
+<meta name="description" content="小修科技 × 宣夜电竞 网页看直播：正在开播的主播一目了然，点一下就能进直播间。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070a11;--bg2:#0b1018;--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.14);
+  --tx:#e9eef8;--tx2:#9fabc0;--tx3:#6b7688;
+  --gold:#e0b271;--cyan:#63f1ee;--red:#ff5a4d;--grad:linear-gradient(135deg,#63f1ee,#8f7bff);
+}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--tx);
+  font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.6}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(680px 420px at 78% -8%,rgba(99,241,238,.16),transparent 62%),
+    radial-gradient(700px 460px at 12% 4%,rgba(143,123,255,.14),transparent 60%),
+    radial-gradient(900px 600px at 50% 108%,rgba(224,178,113,.08),transparent 66%)}
+a{color:inherit;text-decoration:none}
+.wrap{position:relative;z-index:1;width:min(1180px,calc(100% - 40px));margin:0 auto}
+
+/* 顶栏 */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);background:rgba(7,10,17,.72);
+  border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:12px;height:62px}
+.mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:14px;color:#08131a;
+  background:var(--grad);box-shadow:0 6px 18px -8px rgba(99,241,238,.8)}
+.brand{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:800;letter-spacing:.2px}
+.brand em{font-style:normal;color:var(--gold)}
+.brand .x{color:var(--tx3);font-weight:600;margin:0 2px}
+.hd .sp{flex:1}
+.hd .tag{font-size:11.5px;font-weight:800;color:var(--cyan);border:1px solid rgba(99,241,238,.32);
+  background:rgba(99,241,238,.1);border-radius:999px;padding:4px 11px;letter-spacing:.4px}
+.hd .back{font-size:13px;color:var(--tx2);border:1px solid var(--line2);border-radius:999px;padding:7px 15px;font-weight:700;
+  transition:.2s}
+.hd .back:hover{color:var(--tx);border-color:rgba(255,255,255,.3)}
+
+/* 主区 */
+main{padding:26px 0 60px}
+.head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.head h1{font-size:26px;letter-spacing:-.3px;font-weight:900}
+.head h1 i{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.head p{color:var(--tx2);font-size:13.5px;margin-top:4px}
+.head .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:10px;font-size:13px;font-weight:800;
+  border:1px solid var(--line2);color:var(--tx);background:rgba(255,255,255,.045);cursor:pointer;transition:.18s;font-family:inherit}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.mini{height:34px;padding:0 13px;font-size:12.5px}
+
+/* 主播卡片 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:14px}
+.card{position:relative;border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  transition:transform .2s,border-color .2s,box-shadow .2s;overflow:hidden}
+.card:hover{transform:translateY(-3px);border-color:rgba(99,241,238,.45);box-shadow:0 18px 44px -26px rgba(99,241,238,.5)}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(300px 140px at 90% -20%,rgba(99,241,238,.14),transparent 70%)}
+.card .tt{font-size:15px;font-weight:800;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .mt{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap}
+.lv{font-size:10.5px;font-weight:900;letter-spacing:.6px;color:#fff;background:linear-gradient(135deg,#ff5a4d,#ff8a3d);
+  border-radius:999px;padding:3px 9px}
+.cat{font-size:11px;font-weight:700;color:#cfe3ff;background:rgba(143,123,255,.18);border-radius:999px;padding:3px 9px}
+.card .who{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--tx2)}
+.card .who b{color:var(--tx);font-weight:800}
+.card .go{display:flex;align-items:center;justify-content:space-between;margin-top:13px;padding-top:12px;
+  border-top:1px solid var(--line);font-size:12.5px;font-weight:800;color:var(--cyan)}
+
+.empty{border:1px dashed var(--line2);border-radius:16px;padding:54px 20px;text-align:center;color:var(--tx3);font-size:13.5px}
+.empty b{display:block;color:var(--tx2);font-size:15px;margin-bottom:6px;font-weight:800}
+
+/* 播放器 */
+.player{display:none}
+.player.on{display:block}
+.pv{position:relative;background:#000;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  aspect-ratio:16/9;display:grid;place-items:center}
+.pv video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.pbar{display:flex;align-items:center;gap:10px;padding:12px 4px 0;flex-wrap:wrap}
+.pbar .who{font-size:13px;color:var(--tx2)}
+.pbar .who b{color:var(--tx);font-weight:800}
+.pbar .sp{flex:1}
+.pill{font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;border:1px solid var(--line2);color:var(--tx2)}
+.pill.on{color:#08131a;background:linear-gradient(135deg,#63f1ee,#8f7bff);border-color:transparent}
+.ptip{position:absolute;left:14px;top:14px;display:flex;gap:7px;flex-wrap:wrap}
+.ptip i{font-style:normal;font-size:11px;font-weight:800;color:#dfe7f5;background:rgba(8,11,18,.7);
+  border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:4px 10px;backdrop-filter:blur(8px)}
+.ptip i.lv{background:linear-gradient(135deg,#ff5a4d,#ff8a3d);border-color:transparent;color:#fff}
+.pmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8d99ad;font-size:13px;padding:20px;
+  background:radial-gradient(600px 300px at 50% 30%,#132033,#080b12)}
+.pmsg b{display:block;font-size:15px;color:#c6d2e6;margin-bottom:6px}
+.hint{color:var(--tx3);font-size:12px;margin-top:12px}
+.foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--tx3);font-size:12px;display:flex;gap:14px;flex-wrap:wrap}
+.foot a{color:var(--tx2);border-bottom:1px dotted var(--line2)}
+
+@media(max-width:640px){
+  .wrap{width:calc(100% - 26px)}
+  .head h1{font-size:21px}
+  .hd{height:56px}
+  .brand{font-size:13px}
+  .hd .tag{display:none}
+  .pv{border-radius:12px}
+  main{padding:18px 0 40px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hd">
+    <span class="mark">修</span>
+    <div class="brand"><span>小修科技 <span class="x">×</span> <em>宣夜电竞</em></span></div>
+    <span class="sp"></span>
+    <span class="tag" id="hdTag">正在连接…</span>
+    <a class="back" href="../index.html">返回首页</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 主播列表 -->
+  <section id="hall">
+    <div class="head">
+      <div>
+        <h1>正在<i>直播</i>的主播</h1>
+        <p id="hallSub">网页直接看，不用下载任何播放器 · 点卡片进直播间</p>
+      </div>
+      <span class="sp"></span>
+      <button class="btn mini" id="btnRe" type="button">刷新列表</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="hint" id="hallHint">列表每 8 秒自动刷新 · 单场最多 12 人同时观看</div>
+  </section>
+
+  <!-- 播放器 -->
+  <section class="player" id="player">
+    <div class="pv">
+      <video id="video" playsinline autoplay></video>
+      <div class="pmsg" id="pmsg"><div><b>正在进入直播间…</b>稍等一两秒就能看到画面</div></div>
+      <div class="ptip"><i class="lv" id="pLive">● LIVE</i><i id="pAud">0 人在看</i></div>
+    </div>
+    <div class="pbar">
+      <span class="pill on" id="pPill">观看中</span>
+      <span class="who" id="pWho">—</span>
+      <span class="sp"></span>
+      <button class="btn mini" id="btnMute" type="button">🔊 声音开</button>
+      <button class="btn mini" id="btnLeave" type="button">退出观看</button>
+    </div>
+    <div class="hint">点画面可切换声音 · 主播下播会自动返回列表</div>
+  </section>
+
+  <div class="foot">
+    <span>小修科技 联动 宣夜电竞</span>
+    <a href="../index.html">首页</a>
+    <a href="../index.html#download">下载客户端</a>
+    <span id="ftVer">网页版看直播</span>
+  </div>
+
+</main>
+
+<script>
+/* ===== 直播核心模块（与电脑端/手机端同一份） ===== */
+/* 小修科技 · 自建直播（WebRTC 点对点 · 无媒体服务器 · 多主播）
+ * 信令复用 Supabase submissions 表（SITE- 前缀在白名单内，不会被旧后台清理）：
+ *   SITE-LIVE-R-<uid>         主播房间 { on, uid, nick, title, cat, at, n, max, adm, ban }
+ *   SITE-LIVE-S-<uid>-<vid>   某个观众的会话 { role, uid, nick, adm, oa, off, ans, err, at }
+ */
+(function (root) {
+  'use strict';
+  var SB = 'https://hqohhkfoonsczqrkrrxa.supabase.co';
+  var KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
+  var T = '/rest/v1/submissions';
+  var RS = 'SITE-LIVE-R-';
+  var SS = 'SITE-LIVE-S-';
+  var AR = 'SITE-LIVE-A-';
+  var MAXV = 12;
+  var VIDEO_BITRATE = 1500000;
+  var ICE = { iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.chat.bilibili.com:3478', 'stun:stun.l.google.com:19302'] }] };
+
+  function H(extra) {
+    var h = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+    for (var k in extra || {}) h[k] = extra[k];
+    return h;
+  }
+  function jget(url) {
+    return fetch(url, { headers: H(), cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function jwrite(url, body, method) {
+    return fetch(url, { method: method || 'POST', headers: H({ Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return true; });
+  }
+  function rowUrl(id) { return SB + T + '?id=eq.' + encodeURIComponent(id); }
+  function put(id, data) { return jwrite(SB + T + '?on_conflict=id', [{ id: id, at: Date.now(), data: data }], 'POST'); }
+  function patch(id, data) { return jwrite(rowUrl(id), { at: Date.now(), data: data }, 'PATCH'); }
+  function del(id) { return fetch(rowUrl(id), { method: 'DELETE', headers: H() }).then(function (r) { return r.ok; }); }
+  function read(id) {
+    return jget(SB + T + '?select=data&id=eq.' + encodeURIComponent(id)).then(function (a) { return a && a[0] ? a[0].data : null; });
+  }
+  function waitIce(pc, ms) {
+    return new Promise(function (res) {
+      if (pc.iceGatheringState === 'complete') return res();
+      var done = false, t = setTimeout(fin, ms || 4000);
+      function fin() { if (done) return; done = true; clearTimeout(t); pc.removeEventListener('icegatheringstatechange', ch); res(); }
+      function ch() { if (pc.iceGatheringState === 'complete') fin(); }
+      pc.addEventListener('icegatheringstatechange', ch);
+    });
+  }
+  function rid() { return Math.random().toString(36).slice(2, 8); }
+  /* 行 id 只允许字母数字下划线连字符，避免空格/星号破坏 like 前缀探测 */
+  function safeUid(u) { return String(u == null ? '' : u).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'guest'; }
+
+  /* ============================ 主播端 ============================ */
+  var host = {
+    on: false, stream: null, mic: null, pc: {}, tick: 0, beat: 0,
+    title: '', cat: '', uid: '', nick: '', startAt: 0, cbs: {},
+    adm: null, ban: null, rid: '', _n: -1
+  };
+  function hostEmit(k, v) { if (typeof host.cbs[k] === 'function') { try { host.cbs[k](v); } catch (e) {} } }
+
+  function roomPayload(extra) {
+    var d = {
+      on: host.on ? 1 : 0, uid: host.uid, nick: host.nick, title: host.title, cat: host.cat,
+      at: Date.now(), n: Object.keys(host.pc).length, max: MAXV, mode: 'p2p'
+    };
+    if (host.startAt) d.startedAt = host.startAt;
+    for (var k in extra || {}) d[k] = extra[k];
+    return d;
+  }
+  function pubRoom(extra) { return patch(host.rid, roomPayload(extra)).catch(function () {}); }
+  /* 心跳/人数刷新用：先读再合并，避免把后台写入的 adm/ban 覆盖掉 */
+  async function mergePub(extra) {
+    var old = null;
+    try { old = await read(host.rid); } catch (e) { old = null; }
+    var d = roomPayload(extra);
+    if (old) { for (var k in old) { if (k !== 'at' && !(k in d)) d[k] = old[k]; } }
+    return patch(host.rid, d).catch(function () {});
+  }
+
+  async function getScreen(opt) {
+    if (opt && opt.testStream) return opt.testStream;
+    try { return await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1280, height: 720 }, audio: true }); }
+    catch (e) { return await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1280, height: 720 } }); }
+  }
+
+  async function startHost(opt) {
+    opt = opt || {};
+    if (host.on) return { ok: true };
+    if (!opt.uid) return { ok: false, err: 'login' };
+    var uid = safeUid(opt.uid);
+    var meta0 = await readMeta(uid);
+    if (meta0 && meta0.ban && meta0.ban.on !== 0) return { ok: false, err: 'ban', ban: meta0.ban };
+
+    var screen = await getScreen(opt);
+    var mic = null;
+    if (opt.mic !== false) {
+      try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { mic = null; }
+    }
+    var tracks = [];
+    screen.getVideoTracks().forEach(function (t) { tracks.push(t); });
+    if (mic) mic.getAudioTracks().forEach(function (t) { tracks.push(t); });
+    else screen.getAudioTracks().forEach(function (t) { tracks.push(t); });
+
+    host.stream = new MediaStream(tracks); host.mic = mic;
+    host.uid = uid; host.nick = opt.nick || '主播';
+    host.title = opt.title || '直播中'; host.cat = opt.cat || '自动摸金';
+    host.startAt = Date.now(); host.on = true; host.pc = {};
+    host.adm = null; host.ban = null; host.rid = RS + uid; host._n = -1;
+
+    screen.getVideoTracks()[0].addEventListener('ended', function () { stopHost(true); });
+    try { await put(host.rid, roomPayload({ on: 1, endedAt: 0 })); }
+    catch (e) { hostEmit('error', '上播失败：' + e.message); }
+
+    host.tick = setInterval(hostPoll, 1500);
+    host.beat = setInterval(hostBeat, 5000);
+    hostEmit('state', { on: true, startAt: host.startAt, nick: host.nick });
+    return { ok: true, stream: host.stream };
+  }
+
+  async function hostBeat() {
+    if (!host.on) return;
+    var d = null;
+    try { d = await read(host.rid); } catch (e) { return; }
+    var meta = await readMeta(host.uid);
+    if (meta && meta.ban && meta.ban.on !== 0) {
+      host.ban = meta.ban;
+      await stopHost(false, true);
+      hostEmit('ban', meta.ban);
+      return;
+    }
+    var admNew = !!(meta && meta.adm && (!host.adm || meta.adm.at !== host.adm.at));
+    host.adm = (meta && meta.adm) || null;
+    if (d) await mergePub({ on: 1 }); else await mergePub({ on: 1 });
+    if (admNew) hostEmit('admin', meta.adm);
+  }
+
+  async function hostPoll() {
+    if (!host.on) return;
+    var pre = SS + host.uid + '-', probe;
+    try { probe = await jget(SB + T + '?select=id,oa:data->>oa,at:data->>at&id=like.' + encodeURIComponent(pre) + '*'); }
+    catch (e) { return; }
+    var alive = {};
+    for (var i = 0; i < probe.length; i++) {
+      var id = probe[i].id;
+      if (!id || id.indexOf(pre) !== 0) continue;
+      var vid = id.slice(pre.length);
+      if (!vid) continue;
+      var oa = probe[i].oa, at = Number(probe[i].at || 0);
+      if (!at || Date.now() - at > 45000) { alive[vid] = 1; del(id).catch(function () {}); continue; }
+      alive[vid] = 1;
+      var p = host.pc[vid];
+      if (!oa) continue;
+      if (p && p.oa === oa) continue;
+      if (!p && Object.keys(host.pc).length >= MAXV) { patch(id, { err: 'full', at: Date.now() }).catch(function () {}); continue; }
+      acceptViewer(id, vid, oa);
+    }
+    for (var k in host.pc) { if (!alive[k]) closePeer(k); }
+    hostEmit('viewers', Object.keys(host.pc).map(function (k) { return { vid: k, nick: host.pc[k].nick, adm: host.pc[k].adm }; }));
+    var n = Object.keys(host.pc).length;
+    if (n !== host._n) { host._n = n; mergePub({ on: 1 }); }
+  }
+
+  async function acceptViewer(id, vid, oa) {
+    var d;
+    try {
+      var r = await jget(SB + T + '?select=data&id=eq.' + encodeURIComponent(id));
+      d = r && r[0] ? r[0].data : null;
+    } catch (e) { return; }
+    if (!d || !d.off) return;
+    var pc = new RTCPeerConnection(ICE);
+    host.pc[vid] = { pc: pc, oa: oa, nick: d.nick || ('观众' + vid.slice(0, 3)), adm: !!d.adm };
+    host.stream.getTracks().forEach(function (t) {
+      var s = pc.addTrack(t, host.stream);
+      if (t.kind === 'video') {
+        try {
+          var p = s.getParameters();
+          p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
+          p.encodings[0].maxBitrate = VIDEO_BITRATE;
+          p.encodings[0].maxFramerate = 30;
+          s.setParameters(p);
+        } catch (e) {}
+      }
+    });
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') closePeer(vid);
+    };
+    try {
+      await pc.setRemoteDescription(d.off);
+      var ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await waitIce(pc, 4000);
+      await patch(id, { role: 'v', nick: host.pc[vid] ? host.pc[vid].nick : '', adm: !!d.adm, oa: oa, ans: pc.localDescription, st: 'ok', at: Date.now() });
+    } catch (e) {
+      patch(id, { role: 'v', err: 'fail', oa: oa, at: Date.now() }).catch(function () {});
+      closePeer(vid);
+    }
+  }
+
+  function closePeer(vid) {
+    var p = host.pc[vid];
+    if (!p) return;
+    try { p.pc.close(); } catch (e) {}
+    delete host.pc[vid];
+  }
+
+  async function stopHost(byCapture, banned) {
+    if (!host.on && !host.rid) return;
+    var wasOn = host.on;
+    host.on = false;
+    clearInterval(host.tick); clearInterval(host.beat);
+    Object.keys(host.pc).forEach(closePeer);
+    try { host.stream && host.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { host.mic && host.mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    host.stream = null; host.mic = null;
+    if (host.rid) { try { await put(host.rid, roomPayload({ on: 0, endedAt: Date.now() })); } catch (e) {} }
+    if (wasOn) hostEmit('state', { on: false, byCapture: !!byCapture, banned: !!banned });
+  }
+
+  function hostMute(kind, mute) {
+    if (!host.stream) return;
+    host.stream.getTracks().forEach(function (t) { if (t.kind === kind) t.enabled = !mute; });
+  }
+
+  /* ============================ 观众端 ============================ */
+  var view = { on: false, vid: '', pc: null, off: null, ans: null, tick: 0, beat: 0, cbs: {}, room: null, uid: '', nick: '', roomUid: '' };
+
+  async function joinLive(opt) {
+    opt = opt || {};
+    if (view.on) return { ok: true };
+    var roomUid = safeUid(opt.roomUid || ''), room = null;
+    if (!roomUid) {
+      var list = await listRooms();
+      if (!list.length) return { ok: false, err: 'off' };
+      room = list[0]; roomUid = safeUid(room.uid);
+    } else {
+      try { room = await read(RS + roomUid); } catch (e) { return { ok: false, err: 'net' }; }
+    }
+    if (!fresh(room)) return { ok: false, err: 'off', room: room };
+    var vmeta = await readMeta(roomUid);
+    if (vmeta && vmeta.ban && vmeta.ban.on !== 0) return { ok: false, err: 'ban', room: room };
+
+    var vid = rid();
+    var pc = new RTCPeerConnection(ICE);
+    view.pc = pc; view.vid = vid; view.uid = opt.uid || ''; view.nick = opt.nick || '观众';
+    view.room = room; view.roomUid = roomUid; view.ans = null;
+    pc.addTransceiver('video', { direction: 'recvonly' });
+    pc.addTransceiver('audio', { direction: 'recvonly' });
+    pc.ontrack = function (ev) {
+      var ms = ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]);
+      if (typeof view.cbs.stream === 'function') view.cbs.stream(ms);
+    };
+    pc.onconnectionstatechange = function () {
+      if (typeof view.cbs.conn === 'function') view.cbs.conn(pc.connectionState);
+      if (pc.connectionState === 'failed' && typeof view.cbs.error === 'function') view.cbs.error('连接失败，可能双方网络都需要中继');
+    };
+    try {
+      var offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await waitIce(pc, 4500);
+      view.off = pc.localDescription;
+      await put(SS + roomUid + '-' + vid, { role: 'v', uid: view.uid, nick: view.nick, adm: !!opt.adm, oa: Date.now(), off: pc.localDescription, at: Date.now() });
+    } catch (e) { return { ok: false, err: 'signal' }; }
+    view.on = true;
+    view.tick = setInterval(viewPoll, 1300);
+    view.beat = setInterval(function () {
+      if (!view.on) return;
+      patch(SS + view.roomUid + '-' + view.vid, { role: 'v', uid: view.uid, nick: view.nick, adm: !!opt.adm, oa: view.oaAt || 0, off: view.off, ans: view.ans, at: Date.now() }).catch(function () {});
+    }, 15000);
+    if (typeof view.cbs.state === 'function') view.cbs.state({ on: true, room: room });
+    return { ok: true, room: room };
+  }
+
+  async function viewPoll() {
+    if (!view.on) return;
+    var row, room;
+    try {
+      row = await read(SS + view.roomUid + '-' + view.vid);
+      room = await read(RS + view.roomUid);
+    } catch (e) { return; }
+    if (!room || !room.on) { leaveLive(); if (typeof view.cbs.end === 'function') view.cbs.end(); return; }
+    if (room.ban && room.ban.on !== 0) { leaveLive(); if (typeof view.cbs.ban === 'function') view.cbs.ban(room.ban); return; }
+    if (!row) { if (typeof view.cbs.error === 'function') view.cbs.error('会话已过期，请重新进入'); leaveLive(); return; }
+    if (row.err === 'full') { if (typeof view.cbs.error === 'function') view.cbs.error('直播间人数已满（' + MAXV + ' 人），稍后再试'); leaveLive(); return; }
+    if (row.ans && !view.ans) {
+      view.ans = row.ans;
+      try {
+        await view.pc.setRemoteDescription(row.ans);
+        if (typeof view.cbs.state === 'function') view.cbs.state({ on: true, connected: true, room: room });
+        clearInterval(view.tick); view.tick = 0;
+      } catch (e) { if (typeof view.cbs.error === 'function') view.cbs.error('协商失败：' + e.message); }
+    }
+  }
+
+  async function leaveLive() {
+    if (!view.on) return;
+    view.on = false;
+    clearInterval(view.tick); clearInterval(view.beat); view.tick = 0;
+    try { view.pc && view.pc.close(); } catch (e) {}
+    view.pc = null;
+    if (view.vid) del(SS + view.roomUid + '-' + view.vid).catch(function () {});
+    view.vid = '';
+    if (typeof view.cbs.state === 'function') view.cbs.state({ on: false });
+  }
+
+  /* 后台控制行：管理员介入 / 封禁 单独存一行，主播心跳只读不写，避免互相覆盖 */
+  function rid2uid(x) { var t = String(x == null ? '' : x); if (t.indexOf(RS) === 0) t = t.slice(RS.length); return safeUid(t); }
+  function readMeta(uid) { return read(AR + rid2uid(uid)).catch(function () { return null; }); }
+  async function writeMeta(uid, fn) {
+    var u = rid2uid(uid), id = AR + u;
+    var cur = null;
+    try { cur = await read(id); } catch (e) { cur = null; }
+    var d = cur || { uid: u };
+    fn(d);
+    d.at = Date.now();
+    return put(id, d);
+  }
+  function fresh(d) { return !!(d && d.on && Date.now() - Number(d.at || 0) < 20000); }
+  async function roomInfo(uid) { try { return await read(RS + String(uid || '')); } catch (e) { return null; } }
+  async function listRooms() {
+    try {
+      var a = await jget(SB + T + '?select=id,data&id=like.' + encodeURIComponent(RS) + '*');
+      return a.map(function (x) { return x.data; }).filter(fresh);
+    } catch (e) { return []; }
+  }
+  async function listAllRooms() {
+    var rooms = [], metas = {};
+    try {
+      var a = await jget(SB + T + '?select=id,data&id=like.' + encodeURIComponent(RS) + '*');
+      rooms = a.map(function (x) { return x.data; }).filter(Boolean);
+    } catch (e) { return []; }
+    try {
+      var b = await jget(SB + T + '?select=id,data&id=like.' + encodeURIComponent(AR) + '*');
+      b.forEach(function (x) { if (x.data) metas[String(x.data.uid || x.id.slice(AR.length))] = x.data; });
+    } catch (e) {}
+    rooms.forEach(function (d) {
+      var m = metas[String(d.uid)];
+      if (!m) return;
+      if (m.adm) d.adm = m.adm; else delete d.adm;
+      if (m.ban) d.ban = m.ban;
+    });
+    return rooms;
+  }
+  function adminIn(roomUid, by) {
+    return writeMeta(roomUid, function (d) { d.adm = { by: by || '管理员', at: Date.now() }; });
+  }
+  function adminOut(roomUid) {
+    return writeMeta(roomUid, function (d) { delete d.adm; });
+  }
+  function banRoom(roomUid, on, reason, by) {
+    return writeMeta(roomUid, function (d) {
+      if (on) d.ban = { by: by || '管理员', at: Date.now(), reason: reason || '违规内容', on: 1 };
+      else delete d.ban;
+    });
+  }
+
+  if (typeof window !== 'undefined') {
+    var bye = function () { if (view.on && view.vid) { try { del(SS + view.roomUid + '-' + view.vid); } catch (e) {} } };
+    window.addEventListener('pagehide', bye);
+    window.addEventListener('beforeunload', bye);
+  }
+
+  root.XXLive = {
+    MAXV: MAXV,
+    host: {
+      start: startHost, stop: stopHost, mute: hostMute,
+      isOn: function () { return host.on; },
+      peers: function () { return host.pc; },
+      streamOut: function () { return host.stream; },
+      roomId: function () { return host.rid; },
+      on: function (k, fn) { host.cbs[k] = fn; return this; }
+    },
+    viewer: {
+      join: joinLive, leave: leaveLive,
+      isOn: function () { return view.on; },
+      pcObj: function () { return view.pc; },
+      on: function (k, fn) { view.cbs[k] = fn; return this; }
+    },
+    room: roomInfo,
+    list: listRooms,
+    listAll: listAllRooms,
+    fresh: fresh,
+    adminIn: adminIn,
+    adminOut: adminOut,
+    ban: banRoom,
+    _db: { read: read, put: put, patch: patch, del: del, RS: RS, SS: SS }
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var grid=$('grid'), hall=$('hall'), player=$('player'), video=$('video'), pmsg=$('pmsg');
+  var hdTag=$('hdTag'), hallSub=$('hallSub'), pWho=$('pWho'), pAud=$('pAud'), pPill=$('pPill');
+  var btnRe=$('btnRe'), btnLeave=$('btnLeave'), btnMute=$('btnMute');
+  var rooms=[], tick=0, busy=false, cur=null, watching=false, guard=0, muted=false;
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function fmt(ms){ if(!(ms>0)) return ''; var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;
+    var p=function(v){return v<10?'0'+v:''+v;}; return (h?p(h)+':':'')+p(m)+':'+p(ss); }
+
+  function toast(msg){
+    var el=document.createElement('div');
+    el.textContent=msg;
+    el.style.cssText='position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:9999;padding:10px 18px;'+
+      'border-radius:999px;background:rgba(14,20,32,.94);border:1px solid rgba(255,255,255,.16);color:#eaf1fb;'+
+      'font-size:12.5px;font-weight:700;box-shadow:0 18px 44px -18px rgba(0,0,0,.9);font-family:inherit';
+    document.body.appendChild(el);
+    setTimeout(function(){el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(function(){el.remove();},320);},2000);
+  }
+
+  function render(){
+    var now=Date.now();
+    var live=rooms.filter(function(r){
+      return r && r.on && now-Number(r.at||0)<20000 && !(r.ban && Number(r.ban.on)===1);
+    });
+    hdTag.textContent=live.length?('● '+live.length+' 位主播在播'):'当前无人开播';
+    hdTag.style.color=live.length?'#63f1ee':'#8b96a9';
+    hallSub.textContent=live.length?('共 '+live.length+' 位主播正在直播 · 点卡片直接进直播间'):'网页直接看，不用下载任何播放器';
+    if(!live.length){
+      grid.innerHTML='<div class="empty" style="grid-column:1/-1"><b>现在还没有人在直播</b>主播在电脑端左侧「直播」开播后，这里会立刻出现</div>';
+      return;
+    }
+    var h='';
+    live.forEach(function(r){
+      var uid=esc(r.uid), title=esc(r.title||'直播中'), nick=esc(r.nick||'主播'), cat=esc(r.cat||'');
+      var n=Number(r.n||0), dur=r.startedAt?fmt(now-Number(r.startedAt)):'';
+      h+='<div class="card" data-uid="'+uid+'">'
+        +'<div class="tt">'+title+'</div>'
+        +'<div class="mt"><span class="lv">● LIVE</span>'+(cat?'<span class="cat">'+cat+'</span>':'')+'</div>'
+        +'<div class="who"><b>'+nick+'</b><span>'+(dur?('已播 '+dur):'刚刚开播')+'</span></div>'
+        +'<div class="go"><span>'+n+' 人正在看</span><span>进入直播间 ›</span></div>'
+        +'</div>';
+    });
+    grid.innerHTML=h;
+  }
+
+  async function load(){
+    if(busy||watching) return;
+    busy=true;
+    try{ rooms=await window.XXLive.listAll(); }catch(e){ rooms=[]; }
+    busy=false; render();
+  }
+
+  function startTick(){ if(tick) return; tick=setInterval(load,8000); }
+  function stopTick(){ if(tick){clearInterval(tick);tick=0;} }
+
+  async function join(uid){
+    if(watching) return;
+    if(!window.XXLive){ toast('直播模块加载失败，请刷新页面'); return; }
+    cur=uid;
+    hall.style.display='none'; player.classList.add('on');
+    pmsg.style.display='grid'; pmsg.innerHTML='<div><b>正在进入直播间…</b>稍等一两秒就能看到画面</div>';
+    pPill.textContent='连接中'; pWho.textContent='—';
+    video.muted=true; muted=true; btnMute.textContent='🔇 已静音';
+    var r=null;
+    try{ r=await window.XXLive.viewer.join({uid:'', nick:'网页观众', roomUid:uid}); }catch(e){ r={ok:false,err:'x'}; }
+    if(!r||!r.ok){
+      var m=(r&&r.err==='off')?'这位主播已经下播了':(r&&r.err==='ban')?'该直播间已被管理员封禁':'进入失败，请稍后再试';
+      toast(m); backHall(); return;
+    }
+    watching=true;
+    var room=r.room||{};
+    pWho.innerHTML='<b>'+esc(room.nick||'主播')+'</b> · '+esc(room.title||'直播中');
+    pPill.textContent='观看中';
+    stopTick();
+    guard=setTimeout(function(){
+      if(watching && (!video.videoWidth||video.readyState<2)){ toast('没等到画面，主播可能刚下播了'); leave(); }
+    },10000);
+    try{ history.replaceState(null,'','?r='+encodeURIComponent(uid)); }catch(e){}
+  }
+
+  async function leave(){
+    if(guard){clearTimeout(guard);guard=0;}
+    if(!watching){ backHall(); return; }
+    watching=false;
+    try{ await window.XXLive.viewer.leave(); }catch(e){}
+    video.srcObject=null;
+    backHall();
+  }
+  function backHall(){
+    watching=false;
+    player.classList.remove('on'); hall.style.display='';
+    try{ history.replaceState(null,'',location.pathname); }catch(e){}
+    startTick(); load();
+  }
+
+  window.XXLive && window.XXLive.viewer.on('stream',function(ms){
+    if(guard){clearTimeout(guard);guard=0;}
+    pmsg.style.display='none';
+    video.muted=true;
+    video.srcObject=ms;
+    var p=video.play();
+    if(p&&p.then){ p.then(function(){ setTimeout(function(){ video.muted=false; muted=false; btnMute.textContent='🔊 声音开'; },300); }).catch(function(){}); }
+    pPill.textContent='观看中';
+  });
+  window.XXLive && window.XXLive.viewer.on('state',function(s){
+    if(!s.on && watching){ toast('主播已结束直播'); leave(); }
+  });
+  window.XXLive && window.XXLive.viewer.on('end',function(){ if(watching){ toast('主播已结束直播'); leave(); } });
+  window.XXLive && window.XXLive.viewer.on('ban',function(){ if(watching){ toast('该直播间已被管理员封禁'); leave(); } });
+  window.XXLive && window.XXLive.viewer.on('error',function(m){ toast(m||'播放出错'); });
+
+  grid.addEventListener('click',function(e){
+    var c=e.target.closest('.card'); if(!c) return;
+    join(c.getAttribute('data-uid'));
+  });
+  btnRe.addEventListener('click',function(){ load(); toast('已刷新'); });
+  btnLeave.addEventListener('click',function(){ leave(); });
+  btnMute.addEventListener('click',function(){
+    muted=!muted; video.muted=muted;
+    btnMute.textContent=muted?'🔇 已静音':'🔊 声音开';
+    if(!muted){ var p=video.play(); if(p&&p.catch) p.catch(function(){}); }
+  });
+  video.addEventListener('click',function(){ if(watching) btnMute.click(); });
+
+  /* 人数统计（观看时定时拉一次房间行） */
+  setInterval(async function(){
+    if(!watching||!cur) return;
+    try{
+      var r=await window.XXLive.roomInfo(cur);
+      if(r) pAud.textContent=Number(r.n||0)+' 人在看';
+      if(r && !r.on){ toast('主播已结束直播'); leave(); }
+    }catch(e){}
+  },6000);
+
+  /* 启动 */
+  var q=new URLSearchParams(location.search);
+  var auto=q.get('r');
+  if(window.XXLive){ window.XXLive.listAll().then(function(a){ rooms=a||[]; render(); startTick(); if(auto) join(auto); })
+    .catch(function(){ render(); startTick(); if(auto) join(auto); }); }
+  else { render(); }
+  setTimeout(function(){ hall.classList.add('in'); },60);
+})();
+</script>
+</body>
+</html>
