@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1179a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1180a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1928,7 +1928,34 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   .ny-row{min-width:58px;padding:8px 4px}
   .ny-row b{font-size:20px}
 }
-</style></head>
+</style><style id="xxMLiveCss">
+/* ===== 小修科技 · 手机端直播间 ===== */
+.m-live{position:fixed;inset:0;z-index:9950;display:flex;flex-direction:column;background:#0a0f1c;color:#e8eefc;
+  padding:calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.m-live[hidden]{display:none}
+.ml-head{display:flex;align-items:center;gap:8px;padding:4px 2px 10px}
+.ml-live{background:linear-gradient(135deg,#e0563f,#f2754e);color:#fff;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:800;letter-spacing:.5px}
+.ml-head b{font-size:13.5px}
+.ml-x{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center}
+.ml-stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.12)}
+.ml-stage video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.ml-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8fa0c0;font-size:12.5px;line-height:1.9;padding:16px}
+.ml-pill{position:absolute;left:9px;top:9px;display:flex;gap:6px}
+.ml-pill i{font-style:normal;background:rgba(9,16,30,.66);color:#dbe6ff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800}
+.ml-info{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.ml-info b{display:block;font-size:14px;margin-bottom:4px}
+.ml-info span{font-size:11.5px;color:#8fa0c0;line-height:1.7}
+.ml-chat{margin-top:10px;flex:1;min-height:0;overflow:auto;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px 12px}
+.ml-chat p{margin:0 0 7px;font-size:12px;color:#a9b7d2;line-height:1.6}
+.ml-chat p b{color:#dbe6ff}
+.ml-foot{margin-top:12px;display:flex;gap:9px}
+.ml-foot button{flex:1;height:46px;border-radius:13px;border:0;font-size:14px;font-weight:800;color:#fff;font-family:inherit;
+  background:linear-gradient(135deg,#2f5bd7,#6f7bff);box-shadow:0 14px 30px -16px rgba(47,91,215,.9)}
+.ml-foot button.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);box-shadow:none}
+.ml-tip{margin-top:9px;text-align:center;font-size:10.5px;color:#6d7c9a}
+
+</style>
+</head>
 <body>
 
 <div id="mLogin" hidden>
@@ -1977,6 +2004,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
         </div>
       </div>
       <div class="tools">
+        <button class="acct" id="liveBtnM" type="button" aria-label="直播" title="直播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M6.9 6.9a7.2 7.2 0 0 0 0 10.2M17.1 6.9a7.2 7.2 0 0 1 0 10.2"/></svg><span class="acct-text">直播</span></button>
         <a class="acct dl-entry" id="mApp" href="./m/" target="_blank" rel="noopener" aria-label="手机版页面" title="手机版（手机浏览器打开，也可装安卓 App）">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18.5h2"/></svg>
           <span class="acct-text">手机版</span>
@@ -8134,6 +8162,434 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 
   setTimeout(check, 1200);
   setInterval(check, 30000);
+})();
+
+</script>
+<!-- ===== 小修科技 · 手机端直播间 ===== -->
+<div class="m-live" id="mLive" hidden>
+  <div class="ml-head">
+    <span class="ml-live">● LIVE</span>
+    <b id="mlNick">直播间</b>
+    <button class="ml-x" id="mlClose" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="ml-stage">
+    <video id="mlVideo" playsinline autoplay muted></video>
+    <div class="ml-pill" id="mlPill"></div>
+    <div class="ml-empty" id="mlEmpty">主播还没开播<br>开播后这里会自动出现画面</div>
+  </div>
+  <div class="ml-info"><b id="mlTitle">还没有人开播</b><span id="mlSub">自家平台直播 · 点对点直连，不经过第三方</span></div>
+  <div class="ml-chat" id="mlChat"><p>进直播间可以发弹幕，主播这边 12 人以内最稳。</p></div>
+  <div class="ml-foot">
+    <button id="mlJoin" type="button">进入直播间</button>
+    <button id="mlOut" class="ghost" type="button" hidden>退出</button>
+  </div>
+  <div class="ml-tip">画面来自主播屏幕 · 不上传服务器</div>
+</div>
+
+<script id="xxMLiveJs">
+/* 小修科技 · 自建直播（WebRTC 点对点 · 无媒体服务器）
+ * 信令复用 Supabase submissions 表：
+ *   SITE-LIVE1            房间状态 { on, uid, nick, title, cat, at, n, max }
+ *   SITE-LIVE-V-<vid>     每个观众的会话 { role, uid, nick, oa, off, ans, err, at }
+ * 采用非 trickle ICE（等 gathering 完成再交换），因此每人只有 offer/answer 两条信令。
+ */
+(function (root) {
+  'use strict';
+  var SB = 'https://hqohhkfoonsczqrkrrxa.supabase.co';
+  var KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
+  var T = '/rest/v1/submissions';
+  var ROOM = 'SITE-LIVE1';
+  var PRE = 'SITE-LIVE-V-';
+  var MAXV = 12;                 // 同时在线观众上限（P2P 主播上行）
+  var VIDEO_BITRATE = 1500000;   // 每路观众 1.5 Mbps / 720p30
+  var ICE = {
+    iceServers: [
+      { urls: ['stun:stun.miwifi.com:3478', 'stun:stun.chat.bilibili.com:3478', 'stun:stun.l.google.com:19302'] }
+    ]
+  };
+
+  function H(extra) {
+    var h = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+    for (var k in extra || {}) h[k] = extra[k];
+    return h;
+  }
+  function jget(url) {
+    return fetch(url, { headers: H(), cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function jwrite(url, body, method) {
+    return fetch(url, {
+      method: method || 'POST',
+      headers: H({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return true;
+    });
+  }
+  function rowUrl(id) { return SB + T + '?id=eq.' + encodeURIComponent(id); }
+  function put(id, data) { return jwrite(SB + T + '?on_conflict=id', [{ id: id, at: Date.now(), data: data }], 'POST'); }
+  function patch(id, data) { return jwrite(rowUrl(id), { at: Date.now(), data: data }, 'PATCH'); }
+  function del(id) { return fetch(rowUrl(id), { method: 'DELETE', headers: H() }).then(function (r) { return r.ok; }); }
+  function read(id) {
+    return jget(SB + T + '?select=data&id=eq.' + encodeURIComponent(id)).then(function (a) {
+      return a && a[0] ? a[0].data : null;
+    });
+  }
+  function waitIce(pc, ms) {
+    return new Promise(function (res) {
+      if (pc.iceGatheringState === 'complete') return res();
+      var done = false;
+      var t = setTimeout(fin, ms || 4000);
+      function fin() { if (done) return; done = true; clearTimeout(t); pc.removeEventListener('icegatheringstatechange', ch); res(); }
+      function ch() { if (pc.iceGatheringState === 'complete') fin(); }
+      pc.addEventListener('icegatheringstatechange', ch);
+    });
+  }
+  function rid() { return Math.random().toString(36).slice(2, 8); }
+
+  /* ============================ 主播端 ============================ */
+  var host = {
+    on: false, stream: null, mic: null, pc: {}, tick: 0, beat: 0,
+    title: '', cat: '', uid: '', nick: '', startAt: 0, cbs: {}
+  };
+
+  function hostEmit(k, v) { if (typeof host.cbs[k] === 'function') { try { host.cbs[k](v); } catch (e) {} } }
+
+  async function getScreen(opt) {
+    if (opt && opt.testStream) return opt.testStream;
+    var s = null;
+    try {
+      s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1280, height: 720 }, audio: true });
+    } catch (e) {
+      s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1280, height: 720 } });
+    }
+    return s;
+  }
+
+  async function startHost(opt) {
+    opt = opt || {};
+    if (host.on) return { ok: true };
+    var screen = await getScreen(opt);
+    var mic = null;
+    if (opt.mic !== false) {
+      try {
+        mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch (e) { mic = null; }
+    }
+    var tracks = [];
+    screen.getVideoTracks().forEach(function (t) { tracks.push(t); });
+    if (mic) mic.getAudioTracks().forEach(function (t) { tracks.push(t); });
+    else screen.getAudioTracks().forEach(function (t) { tracks.push(t); });
+    var mixed = new MediaStream(tracks);
+
+    host.stream = mixed;
+    host.mic = mic;
+    host.uid = opt.uid || '';
+    host.nick = opt.nick || '主播';
+    host.title = opt.title || '直播中';
+    host.cat = opt.cat || '自动摸金';
+    host.startAt = Date.now();
+    host.on = true;
+    host.pc = {};
+
+    screen.getVideoTracks()[0].addEventListener('ended', function () { stopHost(true); });
+
+    try {
+      await put(ROOM, { on: 1, uid: host.uid, nick: host.nick, title: host.title, cat: host.cat, at: Date.now(), n: 0, max: MAXV, mode: 'p2p' });
+    } catch (e) { hostEmit('error', '上播失败：' + e.message); }
+
+    host.tick = setInterval(hostPoll, 1500);
+    host.beat = setInterval(function () {
+      if (!host.on) return;
+      read(ROOM).then(function (d) {
+        if (!d || !d.on) return;
+        patch(ROOM, { on: 1, uid: host.uid, nick: host.nick, title: host.title, cat: host.cat, at: Date.now(), n: Object.keys(host.pc).length, max: MAXV, mode: 'p2p' }).catch(function () {});
+      }).catch(function () {});
+    }, 8000);
+
+    hostEmit('state', { on: true, startAt: host.startAt, nick: host.nick });
+    return { ok: true, stream: mixed };
+  }
+
+  async function hostPoll() {
+    if (!host.on) return;
+    var probe;
+    try {
+      probe = await jget(SB + T + '?select=id,oa:data->>oa,at:data->>at&id=like.' + encodeURIComponent(PRE) + '*');
+    } catch (e) { return; }
+    var alive = {};
+    for (var i = 0; i < probe.length; i++) {
+      var id = probe[i].id;
+      if (!id || id.indexOf(PRE) !== 0) continue;
+      var vid = id.slice(PRE.length);
+      if (!vid) continue;
+      var oa = probe[i].oa;
+      var at = Number(probe[i].at || 0);
+      if (!at || Date.now() - at > 45000) { alive[vid] = 1; del(id).catch(function () {}); continue; }
+      alive[vid] = 1;
+      var p = host.pc[vid];
+      if (!oa) continue;
+      if (p && p.oa === oa) continue;
+      if (!p && Object.keys(host.pc).length >= MAXV) { patch(id, { err: 'full', at: Date.now() }).catch(function () {}); continue; }
+      acceptViewer(id, vid, oa);
+    }
+    for (var k in host.pc) { if (!alive[k]) closePeer(k); }
+    hostEmit('viewers', Object.keys(host.pc).map(function (k) { return { vid: k, nick: host.pc[k].nick }; }));
+    var n = Object.keys(host.pc).length;
+    if (n !== host._n) {
+      host._n = n;
+      patch(ROOM, { on: 1, uid: host.uid, nick: host.nick, title: host.title, cat: host.cat, at: Date.now(), n: n, max: MAXV, mode: 'p2p' }).catch(function () {});
+    }
+  }
+
+  async function acceptViewer(id, vid, oa) {
+    var d;
+    try {
+      var r = await jget(SB + T + '?select=data&id=eq.' + encodeURIComponent(id));
+      d = r && r[0] ? r[0].data : null;
+    } catch (e) { return; }
+    if (!d || !d.off) return;
+    var pc = new RTCPeerConnection(ICE);
+    host.pc[vid] = { pc: pc, oa: oa, nick: d.nick || ('观众' + vid.slice(0, 3)) };
+    host.stream.getTracks().forEach(function (t) {
+      var s = pc.addTrack(t, host.stream);
+      if (t.kind === 'video') {
+        try {
+          var p = s.getParameters();
+          p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
+          p.encodings[0].maxBitrate = VIDEO_BITRATE;
+          p.encodings[0].maxFramerate = 30;
+          s.setParameters(p);
+        } catch (e) {}
+      }
+    });
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') closePeer(vid);
+    };
+    try {
+      await pc.setRemoteDescription(d.off);
+      var ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await waitIce(pc, 4000);
+      await patch(id, { role: 'v', nick: host.pc[vid] ? host.pc[vid].nick : '', oa: oa, ans: pc.localDescription, st: 'ok', at: Date.now() });
+    } catch (e) {
+      patch(id, { role: 'v', err: 'fail', oa: oa, at: Date.now() }).catch(function () {});
+      closePeer(vid);
+    }
+  }
+
+  function closePeer(vid) {
+    var p = host.pc[vid];
+    if (!p) return;
+    try { p.pc.close(); } catch (e) {}
+    delete host.pc[vid];
+  }
+
+  async function stopHost(byCapture) {
+    if (!host.on) return;
+    host.on = false;
+    clearInterval(host.tick); clearInterval(host.beat);
+    Object.keys(host.pc).forEach(closePeer);
+    try { host.stream && host.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { host.mic && host.mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    host.stream = null; host.mic = null;
+    try {
+      var d = await read(ROOM);
+      if (d && d.uid === host.uid) await put(ROOM, { on: 0, uid: host.uid, nick: host.nick, title: '', cat: '', at: Date.now(), n: 0, max: MAXV, mode: 'p2p' });
+    } catch (e) {}
+    hostEmit('state', { on: false, byCapture: !!byCapture });
+  }
+
+  function hostMute(kind, mute) {
+    if (!host.stream) return;
+    host.stream.getTracks().forEach(function (t) { if (t.kind === kind) t.enabled = !mute; });
+  }
+
+  /* ============================ 观众端 ============================ */
+  var view = { on: false, vid: '', pc: null, off: null, ans: null, tick: 0, beat: 0, cbs: {}, room: null, uid: '', nick: '' };
+
+  async function joinLive(opt) {
+    opt = opt || {};
+    if (view.on) return { ok: true };
+    var room;
+    try { room = await read(ROOM); } catch (e) { return { ok: false, err: 'net' }; }
+    if (!room || !room.on) return { ok: false, err: 'off', room: room };
+    if (room.uid && opt.uid && room.uid === opt.uid) { /* 主播自己也可以看，不拦 */ }
+
+    var vid = rid();
+    var pc = new RTCPeerConnection(ICE);
+    view.pc = pc; view.vid = vid; view.uid = opt.uid || ''; view.nick = opt.nick || '观众'; view.room = room;
+    view.ans = null;
+    pc.addTransceiver('video', { direction: 'recvonly' });
+    pc.addTransceiver('audio', { direction: 'recvonly' });
+    pc.ontrack = function (ev) {
+      var ms = ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]);
+      if (typeof view.cbs.stream === 'function') view.cbs.stream(ms);
+    };
+    pc.onconnectionstatechange = function () {
+      if (typeof view.cbs.conn === 'function') view.cbs.conn(pc.connectionState);
+      if (pc.connectionState === 'failed') { if (typeof view.cbs.error === 'function') view.cbs.error('连接失败，可能双方网络都需要中继'); }
+    };
+
+    try {
+      var offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await waitIce(pc, 4500);
+      view.off = pc.localDescription;
+      await put(PRE + vid, { role: 'v', uid: view.uid, nick: view.nick, oa: Date.now(), off: pc.localDescription, at: Date.now() });
+    } catch (e) {
+      return { ok: false, err: 'signal' };
+    }
+    view.on = true;
+    view.tick = setInterval(viewPoll, 1300);
+    view.beat = setInterval(function () {
+      if (!view.on) return;
+      patch(PRE + view.vid, { role: 'v', uid: view.uid, nick: view.nick, oa: view.oaAt || 0, off: view.off, ans: view.ans, at: Date.now() }).catch(function () {});
+    }, 15000);
+    if (typeof view.cbs.state === 'function') view.cbs.state({ on: true, room: room });
+    return { ok: true, room: room };
+  }
+
+  async function viewPoll() {
+    if (!view.on) return;
+    var row, room;
+    try {
+      row = await read(PRE + view.vid);
+      room = await read(ROOM);
+    } catch (e) { return; }
+    if (!room || !room.on) { leaveLive(); if (typeof view.cbs.end === 'function') view.cbs.end(); return; }
+    if (!row) { if (typeof view.cbs.error === 'function') view.cbs.error('会话已过期，请重新进入'); leaveLive(); return; }
+    if (row.err === 'full') { if (typeof view.cbs.error === 'function') view.cbs.error('直播间人数已满（' + MAXV + ' 人），稍后再试'); leaveLive(); return; }
+    if (row.ans && !view.ans) {
+      view.ans = row.ans;
+      try {
+        await view.pc.setRemoteDescription(row.ans);
+        if (typeof view.cbs.state === 'function') view.cbs.state({ on: true, connected: true, room: room });
+        clearInterval(view.tick); view.tick = 0;
+      } catch (e) {
+        if (typeof view.cbs.error === 'function') view.cbs.error('协商失败：' + e.message);
+      }
+    }
+  }
+
+  async function leaveLive() {
+    if (!view.on) return;
+    view.on = false;
+    clearInterval(view.tick); clearInterval(view.beat); view.tick = 0;
+    try { view.pc && view.pc.close(); } catch (e) {}
+    view.pc = null;
+    if (view.vid) { del(PRE + view.vid).catch(function () {}); }
+    view.vid = '';
+    if (typeof view.cbs.state === 'function') view.cbs.state({ on: false });
+  }
+
+  async function roomInfo() { try { return await read(ROOM); } catch (e) { return null; } }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', function () { if (view.on && view.vid) { try { del(PRE + view.vid); } catch (e) {} } });
+    window.addEventListener('beforeunload', function () { if (view.on && view.vid) { try { del(PRE + view.vid); } catch (e) {} } });
+  }
+
+  root.XXLive = {
+    MAXV: MAXV,
+    host: {
+      start: startHost, stop: stopHost, mute: hostMute,
+      isOn: function () { return host.on; },
+      peers: function () { return host.pc; },
+      streamOut: function () { return host.stream; },
+      on: function (k, fn) { host.cbs[k] = fn; return this; }
+    },
+    viewer: {
+      join: joinLive, leave: leaveLive,
+      isOn: function () { return view.on; },
+      pcObj: function () { return view.pc; },
+      on: function (k, fn) { view.cbs[k] = fn; return this; }
+    },
+    room: roomInfo,
+    _db: { read: read, put: put, patch: patch, del: del, ROOM: ROOM, PRE: PRE }
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+/* ===== 小修科技 · 手机端直播间逻辑 ===== */
+(function () {
+  'use strict';
+  var box = document.getElementById('mLive');
+  if (!box) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var video = $('mlVideo'), empty = $('mlEmpty'), pill = $('mlPill'), nick = $('mlNick'), title = $('mlTitle'), sub = $('mlSub');
+  var btnJoin = $('mlJoin'), btnOut = $('mlOut'), chatBox = $('mlChat');
+  var st = { on: false, room: null, timer: 0 };
+
+  function toast(msg) {
+    var el = document.createElement('div');
+    el.textContent = msg;
+    el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;padding:10px 18px;border-radius:999px;background:rgba(20,26,40,.92);color:#fff;font-size:12.5px;font-weight:700';
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1800);
+  }
+  function me() {
+    var a = null;
+    try { a = JSON.parse(localStorage.getItem('xiaoxiu-account-v1') || 'null'); } catch (e) {}
+    if (!a || !a.number) return { logged: false, uid: '', nick: '游客' };
+    var n = String(a.number);
+    return { logged: true, uid: (a.type === 'tel' ? 'T' : 'Q') + n, nick: (a.type === 'tel' ? '手机' : 'QQ') + n.slice(-4) };
+  }
+  function open() { box.hidden = false; probe(); }
+  function close() { box.hidden = true; }
+  function render(s) {
+    st.room = s;
+    if (s && s.on) {
+      nick.textContent = s.nick || '主播';
+      title.textContent = s.title || '直播中';
+      sub.textContent = (s.cat ? s.cat + ' · ' : '') + '直连中 · ' + (s.n || 0) + ' 人在看';
+      empty.hidden = !!video.srcObject;
+      btnJoin.textContent = st.on ? '已进入' : '进入直播间';
+      btnJoin.disabled = !!st.on;
+    } else {
+      nick.textContent = '直播间';
+      title.textContent = '主播还没开播';
+      sub.textContent = '开播后这里会自动出现画面';
+      empty.hidden = false;
+      btnJoin.textContent = '进入直播间';
+      btnJoin.disabled = false;
+    }
+  }
+  async function probe() {
+    var d = null;
+    try { d = await window.XXLive.room(); } catch (e) { d = null; }
+    render(d);
+  }
+  async function join() {
+    var m = me();
+    var r = await window.XXLive.viewer.join({ uid: m.uid, nick: m.nick });
+    if (!r.ok) { toast(r.err === 'off' ? '主播还没开播' : '进入失败，稍后再试'); return; }
+    st.on = true;
+    render(r.room);
+    pill.innerHTML = '<i>● 连接中</i>';
+  }
+  window.XXLive.viewer.on('stream', function (ms) {
+    video.muted = false; video.srcObject = ms; empty.hidden = true;
+    var p = video.play(); if (p && p.catch) p.catch(function () {});
+    pill.innerHTML = '<i>● LIVE 直连</i>';
+  });
+  window.XXLive.viewer.on('state', function (s) {
+    if (!s.on) { st.on = false; video.srcObject = null; pill.innerHTML = ''; render(st.room); }
+  });
+  window.XXLive.viewer.on('error', function (m) { toast(m); });
+  window.XXLive.viewer.on('end', function () { toast('主播已结束直播'); st.on = false; video.srcObject = null; pill.innerHTML = ''; probe(); });
+
+  btnJoin.addEventListener('click', function () { if (!st.on) join(); });
+  btnOut.addEventListener('click', function () { window.XXLive.viewer.leave(); });
+  $('mlClose').addEventListener('click', close);
+  setInterval(function () { if (!box.hidden && !st.on) probe(); }, 8000);
+
+  window.XXLiveMobile = { open: open, close: close };
+  var b = document.getElementById('liveBtnM');
+  if (b) b.addEventListener('click', open);
+  if (/[?&]live=1/.test(location.search)) setTimeout(open, 700);
 })();
 
 </script>
