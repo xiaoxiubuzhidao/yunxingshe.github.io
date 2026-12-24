@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1211a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1212a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2607,6 +2607,41 @@ body:before{opacity:.13!important}
 html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;height:100%!important}
 
 .lvg.is-watch .lv-audbox{display:none}
+
+/* ================= 弹幕 ================= */
+.lv-dmbox{position:absolute;left:0;right:0;top:46px;bottom:132px;overflow:hidden;pointer-events:none;z-index:6;mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%)}
+.lvg.dm-off .lv-dmbox{display:none}
+.lv-dm{position:absolute;left:100%;top:0;white-space:nowrap;font:600 17px/26px var(--lvuifont,"PingFang SC","Microsoft YaHei",sans-serif);color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.65);will-change:transform}
+.lv-dm.mine{outline:0}
+.lv-dm.mine .n{color:#8be0ff}
+.lv-dm.adm .n{color:#ffd166}
+.lv-dm .n::after{content:"：";opacity:.55}
+.lv-dm.c1{color:#ff9dc0}.lv-dm.c2{color:#ffdc6b}.lv-dm.c3{color:#8be0ff}.lv-dm.c4{color:#9ef0b4}.lv-dm.c5{color:#ffb07a}
+@keyframes lvDmFly{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--d,1200px)))}}
+
+.lv-dmsay{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;
+  width:min(560px,72%);padding:7px 8px 7px 10px;border-radius:999px;background:rgba(18,18,20,.62);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.lv-dmsay[hidden]{display:none}
+.lv-dmsay input{flex:1;min-width:0;border:0!important;background:transparent!important;background-image:none!important;color:#fff!important;
+  font:500 13.5px/1.2 inherit;outline:0;appearance:none;box-shadow:none!important;padding:4px 2px}
+.lv-dmsay input::placeholder{color:rgba(255,255,255,.45)}
+.lv-dmsay>button{border:0;cursor:pointer;border-radius:999px;padding:7px 16px;font:600 12.5px/1 inherit;color:#fff;
+  background:linear-gradient(135deg,#f8325a,#ff6a86);box-shadow:0 4px 14px rgba(248,50,90,.35)}
+.lv-dmsay>button:active{transform:scale(.96)}
+.lv-dmcl{display:flex;align-items:center;gap:4px;padding-right:6px;border-right:1px solid rgba(255,255,255,.14)}
+.lv-dmcl button{width:13px;height:13px;padding:0;border:0;border-radius:50%;cursor:pointer;opacity:.5;transition:transform .12s,opacity .12s}
+.lv-dmcl button:hover{opacity:.9;transform:scale(1.12)}
+.lv-dmcl button.on{opacity:1;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.lv-dmcl button[data-c="0"]{background:#fff}
+.lv-dmcl button[data-c="1"]{background:#ff9dc0}
+.lv-dmcl button[data-c="2"]{background:#ffdc6b}
+.lv-dmcl button[data-c="3"]{background:#8be0ff}
+.lv-dmcl button[data-c="4"]{background:#9ef0b4}
+.lv-dmcl button[data-c="5"]{background:#ffb07a}
+.lv-stagebar .lv-dmsw{font-variant-numeric:tabular-nums}
+.lvg.dm-off .lv-stagebar .lv-dmsw{opacity:.55}
 
 </style>
 </head>
@@ -9070,6 +9105,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
           <div class="lv-stage" id="lvStage">
             <video id="lvVideo" playsinline autoplay muted></video>
             <div class="lv-badges" id="lvBadges"></div>
+            <div class="lv-dmbox" id="lvDmBox"></div>
 
             <div class="lv-ratio" id="lvRatio">
               <button class="on" type="button" data-r="16">横屏</button><button type="button" data-r="9">竖屏</button>
@@ -9099,7 +9135,21 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
               <div class="lv-hallgrid" id="lvHallGrid"></div>
             </div>
 
+            <div class="lv-dmsay" id="lvDmSay" hidden>
+              <div class="lv-dmcl" id="lvDmCl">
+                <button type="button" class="on" data-c="0" title="白色"></button>
+                <button type="button" data-c="1" title="粉色"></button>
+                <button type="button" data-c="2" title="黄色"></button>
+                <button type="button" data-c="3" title="蓝色"></button>
+                <button type="button" data-c="4" title="绿色"></button>
+                <button type="button" data-c="5" title="橙色"></button>
+              </div>
+              <input id="lvDmIn" maxlength="40" placeholder="发条弹幕，和大家一起看…">
+              <button id="lvDmGo" type="button">发送</button>
+            </div>
+
             <div class="lv-stagebar">
+              <button class="lv-chip lv-chipbtn lv-dmsw" id="lvDmSwitch" type="button">弹幕 开</button>
               <button class="lv-chip lv-chipbtn lv-askmic" id="lvAskMic" type="button" hidden>申请连麦</button>
               <button class="lv-chip lv-chipbtn" id="lvLeave" type="button" hidden>退出观看</button>
               <i class="lv-sp"></i>
@@ -9321,6 +9371,10 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 </div>
 </div>
 </div>
+</div>
+</div>
+</div>
+</div>
 
 <script id="xxLiveJs">
 /* 小修科技 · 自建直播（WebRTC 点对点 · 无媒体服务器 · 多主播）
@@ -9336,6 +9390,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   var RS = 'SITE-LIVE-R-';
   var SS = 'SITE-LIVE-S-';
   var AR = 'SITE-LIVE-A-';
+  var DM = 'SITE-LIVE-D-';   /* 弹幕共享行：{seq, list:[{i,u,n,t,c,a,at}]} 保留最近 80 条 */
   var MAXV = 12;
   var VIDEO_BITRATE = 1500000;
   var ICE = { iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.chat.bilibili.com:3478', 'stun:stun.l.google.com:19302'] }] };
@@ -9884,6 +9939,68 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     window.addEventListener('beforeunload', bye);
   }
 
+  /* ============================ 弹幕 ============================ */
+  /* 一条房间行存最近 80 条弹幕，前端增量拉取；发送先本地上屏再落云端 */
+  var dm = { room: '', cb: null, timer: 0, seen: {}, boot: true, busy: false, lastAt: 0 };
+
+  /* 归一化：主播传进来的可能是完整行 id（SITE-LIVE-R-xxx），这里统一压成房间 uid */
+  function dmRoomKey(ru) {
+    return safeUid(String(ru == null ? '' : ru).replace(/^SITE-LIVE-R-/, '').replace(/^SITE-LIVE-D-/, ''));
+  }
+  function dmRowId(ru) { return DM + dmRoomKey(ru); }
+
+  function dmSend(opt) {
+    opt = opt || {};
+    if (!opt.room || !opt.text) return Promise.resolve(false);
+    var it = {
+      i: Date.now().toString(36) + rid(),
+      u: safeUid(opt.uid), n: String(opt.nick || '').slice(0, 20),
+      t: String(opt.text).slice(0, 80), c: (opt.color | 0) || 0, a: opt.adm ? 1 : 0, at: Date.now()
+    };
+    dm.seen[it.i] = 1;
+    if (typeof dm.cb === 'function') { try { dm.cb([it], true); } catch (e) {} }
+    var id = dmRowId(opt.room);
+    return read(id).catch(function () { return null; }).then(function (cur) {
+      var d = { seq: 0, list: [] };
+      if (cur && typeof cur === 'object') { if (cur.seq) d.seq = cur.seq; if (cur.list && cur.list.length) d.list = cur.list.slice(-80); }
+      d.seq += 1; it.q = d.seq;
+      d.list.push(it);
+      if (d.list.length > 80) d.list = d.list.slice(-80);
+      d.at = Date.now();
+      /* 必须 upsert：弹幕行首次发送时不存在，PATCH 只会更新 0 行 */
+      return put(id, d).then(function () { return true; }).catch(function () { return false; });
+    });
+  }
+
+  function dmPull() {
+    if (!dm.room || dm.busy) return;
+    dm.busy = true;
+    read(dmRowId(dm.room)).then(function (d) {
+      dm.busy = false;
+      if (!d || !d.list || !d.list.length) return;
+      var out = [];
+      for (var i = 0; i < d.list.length; i++) {
+        var it = d.list[i];
+        if (!it || !it.i || dm.seen[it.i]) continue;
+        dm.seen[it.i] = 1;
+        out.push(it);
+      }
+      if (dm.boot) { dm.boot = false; return; }          /* 刚进房：只播种，不重放历史 */
+      if (out.length && typeof dm.cb === 'function') { try { dm.cb(out, false); } catch (e) {} }
+    }).catch(function () { dm.busy = false; });
+  }
+
+  function dmPoll(roomUid, cb) {
+    dm.room = dmRoomKey(roomUid);
+    dm.cb = cb;
+    dm.seen = {}; dm.boot = true;
+    clearInterval(dm.timer);
+    dmPull();
+    dm.timer = setInterval(dmPull, 1400);
+  }
+  function dmStop() { clearInterval(dm.timer); dm.timer = 0; dm.room = ''; dm.cb = null; }
+  function dmClear(roomUid) { return del(dmRowId(roomUid)).catch(function () { return false; }); }
+
   root.XXLive = {
     MAXV: MAXV,
     host: {
@@ -9917,7 +10034,8 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       reqKey: function () { return link.reqKey; },
       on: function (k, fn) { link.cbs[k] = fn; return this; }
     },
-    _db: { read: read, put: put, patch: patch, del: del, RS: RS, SS: SS }
+    dm: { send: dmSend, poll: dmPoll, stop: dmStop, clear: dmClear, rowId: dmRowId, D: DM },
+    _db: { read: read, put: put, patch: patch, del: del, pmerge: pmerge, RS: RS, SS: SS }
   };
 })(typeof window !== 'undefined' ? window : this);
 
@@ -9955,6 +10073,12 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     roomUid: '', roomNick: '', linkLive: false, events: []
   };
   var hallT = 0, hallBusy = false, joining = false, watchGuard = 0;
+
+  /* ---------- 弹幕 ---------- */
+  var dmBox = $('lvDmBox'), dmSay = $('lvDmSay'), dmIn = $('lvDmIn'), dmGo = $('lvDmGo'),
+      dmSwitch = $('lvDmSwitch'), dmCl = $('lvDmCl');
+  var dmOn = true, dmColor = 0, dmLaneUse = [], dmRoom = '', dmTotal = 0;
+  var DM_BAD = ['加微信', '加vx', '微信号', '代练', '外挂', '辅助器', '出售', '私聊我', 'qq群', '开挂', '赌博', '色情', '约炮', '刷单'];
 
   /* ---------- 小工具 ---------- */
   var toastBox = null;
@@ -10014,6 +10138,82 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   function cat() {
     var b = catsEl && catsEl.querySelector('button.on');
     return b ? b.textContent.trim() : '自动摸金';
+  }
+
+
+  /* ---------- 弹幕飘屏 ---------- */
+  function dmBad(t) {
+    var s = String(t || '').toLowerCase();
+    for (var i = 0; i < DM_BAD.length; i++) { if (s.indexOf(String(DM_BAD[i]).toLowerCase()) >= 0) return DM_BAD[i]; }
+    return '';
+  }
+  function dmColorCls(c) { c = c | 0; return c >= 1 && c <= 5 ? ' c' + c : ''; }
+  function dmFly(it) {
+    if (!dmBox || !dmOn || !it || !it.t) return;
+    var h = dmBox.clientHeight || 240, LH = 30;
+    var lanes = Math.max(1, Math.min(8, Math.floor((h - 6) / LH)));
+    var now = Date.now(), lane = -1, best = 1e15;
+    for (var i = 0; i < lanes; i++) {
+      var t = dmLaneUse[i] || 0;
+      if (now - t < 820) continue;               /* 这条轨道上一条还没走开 */
+      if (t < best) { best = t; lane = i; }
+    }
+    if (lane < 0) return;                        /* 轨道占满就丢，避免叠成一团 */
+    dmLaneUse[lane] = now;
+    if (dmLaneUse.length > lanes) dmLaneUse = dmLaneUse.slice(0, lanes);
+
+    var m = me();
+    var el = document.createElement('div');
+    el.className = 'lv-dm' + dmColorCls(it.c) + (it.a ? ' adm' : '') + (it.u && it.u === m.uid ? ' mine' : '');
+    if (it.n) {
+      var ns = document.createElement('span');
+      ns.className = 'n'; ns.textContent = it.n;
+      el.appendChild(ns);
+    }
+    el.appendChild(document.createTextNode(String(it.t)));
+    el.style.top = (lane * LH + 4) + 'px';
+    dmBox.appendChild(el);
+
+    var w = el.offsetWidth || 200;
+    var span = (dmBox.clientWidth || 800) + w + 24;
+    var dur = Math.min(14, Math.max(8, 7 + w / 110));   /* 字越多飘越久，速度基本一致 */
+    dmTotal += 1;
+    var kill = function () { if (el && el.parentNode) el.parentNode.removeChild(el); };
+    try {
+      var an = el.animate(
+        [{ transform: 'translateX(0)' }, { transform: 'translateX(-' + span + 'px)' }],
+        { duration: dur * 1000, easing: 'linear', fill: 'forwards' }
+      );
+      an.onfinish = kill;
+    } catch (e) { /* 老内核兜底 */ }
+    setTimeout(kill, (dur + 1.5) * 1000);
+  }
+  function dmStart(roomUid) {
+    if (!roomUid) return;
+    dmRoom = roomUid; dmLaneUse = [];
+    if (dmBox) dmBox.innerHTML = '';
+    if (!window.XXLive || !window.XXLive.dm) return;
+    window.XXLive.dm.poll(roomUid, function (list) {
+      (list || []).forEach(dmFly);
+    });
+  }
+  function dmStopDm() {
+    dmRoom = '';
+    try { if (window.XXLive && window.XXLive.dm) window.XXLive.dm.stop(); } catch (e) {}
+    if (dmBox) dmBox.innerHTML = '';
+    dmLaneUse = [];
+  }
+  function sendDm(text) {
+    var t = String(text || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 40);
+    if (!t) return false;
+    var m = me();
+    if (!m.logged) { toast('请先登录再发弹幕'); return false; }
+    var bad = dmBad(t);
+    if (bad) { toast('弹幕里有违规词「' + bad + '」，换一句吧'); return false; }
+    var room = dmRoom || (st.hosting ? window.XXLive.host.roomId() : '');
+    if (!room) { toast('先进直播间再发弹幕'); return false; }
+    window.XXLive.dm.send({ room: room, uid: m.uid, nick: m.nick, text: t, color: dmColor, adm: st.hosting ? 1 : 0 });
+    return true;
   }
 
   /* ---------- 事件流 ---------- */
@@ -10102,6 +10302,8 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     if (qChip) qChip.textContent = st.quality + ' ▾';
   if (qChip) qChip.hidden = !!watching || st.view === 'watch';
   if (btnWebFull) btnWebFull.hidden = false;
+  if (dmSay) dmSay.hidden = !(watching && !hosting);
+  if (dmSwitch) dmSwitch.hidden = false;
   }
 
   /* ---------- 开播 ---------- */
@@ -10133,6 +10335,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       applyQuality(true);
       pushEv('good', '', '直播已开始 · 标题：' + ((titleIn.value || '').trim() || '直播中'));
       if (window.XXLive && window.XXLive.link) window.XXLive.link.watch(m.uid, m.uid, m.nick);
+      dmStart(window.XXLive.host.roomId());
       setView('cast'); refresh(); toast('已开播');
     } catch (e) {
       var nm = String((e && e.name) || '');
@@ -10155,6 +10358,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     if (cvs2) cvs2.innerHTML = '<span>从下方按钮添加画面或素材</span>';
     if (window.XXLive && window.XXLive.link) window.XXLive.link.unwatch();
     linkReset();
+    dmStopDm();
     pushEv('', '', '直播已结束 · 本场时长 ' + dur);
     refresh(); toast('直播已结束');
   }
@@ -10182,6 +10386,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       stopHallTimer();
       setView('watch');
       refresh();
+      dmStart(st.roomUid);
       pushEv('', '', '进入直播间：' + ((r.room && r.room.title) || '直播中'));
       watchGuard = setTimeout(function () {
         if (st.watching && (!video.videoWidth || video.readyState < 2)) {
@@ -10198,6 +10403,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     if (watchGuard) { clearTimeout(watchGuard); watchGuard = 0; }
     if (!st.watching) return;
     st.watching = false;
+    dmStopDm();
     try { await window.XXLive.viewer.leave(); } catch (e) {}
     video.srcObject = null;
     admBar.hidden = true;
@@ -10675,10 +10881,32 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   sayBtn.addEventListener('click', function () {
     var t = (sayIn.value || '').trim();
     if (!t) { sayIn.focus(); return; }
-    toast('弹幕/评论还没接入，本轮不发送');
-    sayIn.value = '';
+    if (sendDm(t)) { sayIn.value = ''; }
   });
   sayIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') sayBtn.click(); });
+
+  /* 观众端弹幕输入条 */
+  if (dmGo) dmGo.addEventListener('click', function () {
+    if (sendDm(dmIn.value)) { dmIn.value = ''; dmIn.focus(); }
+  });
+  if (dmIn) dmIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (dmGo) dmGo.click(); } });
+  if (dmCl) dmCl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-c]');
+    if (!b) return;
+    dmColor = b.getAttribute('data-c') | 0;
+    var all = dmCl.querySelectorAll('button');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
+    if (dmIn) dmIn.focus();
+  });
+  if (dmSwitch) dmSwitch.addEventListener('click', function () {
+    dmOn = !dmOn;
+    gate.classList.toggle('dm-off', !dmOn);
+    dmSwitch.textContent = dmOn ? '弹幕 开' : '弹幕 关';
+    if (dmOn && dmBox && !dmBox.children.length && dmRoom) {
+      try { window.XXLive.dm.poll(dmRoom, function (l) { (l || []).forEach(dmFly); }); } catch (e) {}
+    }
+    toast(dmOn ? '弹幕已开启' : '弹幕已关闭');
+  });
 
   /* ---------- 直播模块事件 ---------- */
   window.XXLive.host.on('state', function (s) {
