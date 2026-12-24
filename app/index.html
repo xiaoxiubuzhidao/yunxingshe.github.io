@@ -9149,7 +9149,7 @@ body:before{opacity:.13!important}
       if (window.NATIVE && NATIVE.setLiveSource) { try { NATIVE.setLiveSource(st.srcId || ''); } catch (e) {} }
       var r = await window.XXLive.host.start({ uid: m.uid, nick: m.nick, title: (titleIn.value || '').trim() || '直播中', cat: cat() });
       if (!r || !r.ok) throw new Error('start failed');
-      st.hosting = true; st.t0 = Date.now(); st.bytes0 = 0; st.t0stat = Date.now(); st.rate = 0;
+      st.hosting = true; st.t0 = Date.now(); statBase = 0; statT = 0;
       video.muted = true; video.srcObject = window.XXLive.host.streamOut();
       badges.innerHTML = '<span class="lv-bd">● 直连中 · 720p30</span><span class="lv-bd" id="lvBdN">0 人在看</span>';
       refresh(); toast('已开播，右上角可直接分享链接');
@@ -9288,27 +9288,36 @@ body:before{opacity:.13!important}
     }
   }, 1000);
 
-  setInterval(function () {
-    if (!st.hosting) return;
-    var peers = window.XXLive.host.peers(), keys = Object.keys(peers), n = keys.length;
-    nEl.textContent = n;
-    var bdn = document.getElementById('lvBdN'); if (bdn) bdn.textContent = n + ' 人在看';
+  var statBase = 0, statT = 0, statBusy = false;
+  async function statTick() {
+    if (!st.hosting || statBusy) return;
+    statBusy = true;
+    var peers = window.XXLive.host.peers(), keys = Object.keys(peers);
+    nEl.textContent = keys.length;
+    var bdn = document.getElementById('lvBdN'); if (bdn) bdn.textContent = keys.length + ' 人在看';
+    var cn = { connected: '已连接', connecting: '连接中', new: '握手中', disconnected: '已断开', failed: '连接失败', closed: '已关闭' };
     var html = '';
-    keys.forEach(function (k) { html += '<div class="lv-vrow"><i></i>' + (peers[k].nick || '观众') + '<em>' + (peers[k].pc.connectionState || '') + '</em></div>'; });
-    listEl.innerHTML = html || '<p>还没有人进来</p>';
-    var sent = 0;
     keys.forEach(function (k) {
-      peers[k].pc.getStats().then(function (rep) {
-        rep.forEach(function (r) { if (r.type === 'outbound-rtp' && r.bytesSent) sent += r.bytesSent; });
-      }).catch(function () {});
+      var p = peers[k];
+      html += '<div class="lv-vrow"><i></i>' + (p.nick || '观众') + '<em>' + (cn[p.pc.connectionState] || p.pc.connectionState) + '</em></div>';
     });
-    setTimeout(function () {
-      if (!st.bytes0) { st.bytes0 = sent; st.t0stat = Date.now(); return; }
-      var dt = (Date.now() - st.t0stat) / 1000;
-      if (dt > 0.5) { st.rate = (sent - st.bytes0) * 8 / dt / 1e6; st.bytes0 = sent; st.t0stat = Date.now(); }
-      upEl.textContent = (st.rate || 0).toFixed(1);
-    }, 350);
-  }, 2500);
+    listEl.innerHTML = html || '<p>还没有人进来</p>';
+    var total = 0;
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var rep = await peers[keys[i]].pc.getStats();
+        rep.forEach(function (r) { if (r.type === 'outbound-rtp' && r.kind === 'video' && r.bytesSent) total += r.bytesSent; });
+      } catch (e) {}
+    }
+    var now = Date.now();
+    if (statT && now - statT > 800) {
+      var rate = (total - statBase) * 8 / ((now - statT) / 1000) / 1e6;
+      upEl.textContent = (rate > 0 ? rate : 0).toFixed(1);
+    }
+    statBase = total; statT = now;
+    statBusy = false;
+  }
+  setInterval(statTick, 2500);
 
   refresh();
   var navBtn = document.getElementById('liveBtn');
