@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1171a">
+<html lang="zh-CN" class="app admin-app" data-theme="dark" data-glass="on" data-scene="shu" data-ver="1172a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1383,12 +1383,8 @@ label{color:#a9a6c9!important}
       <label for="updNote">更新说明（会显示在客户端弹窗里）</label>
       <textarea id="updNote" maxlength="300" placeholder="例如：新增卡密申诉进度、修复手机端卡顿"></textarea>
     </div>
-    <div class="notice-field">
-      <label for="updUrl">安装包下载地址（勾选强制大更新时必填）</label>
-      <input id="updUrl" type="text" maxlength="400" placeholder="https://github.com/.../xiaoxiu-pc-1196a-win64.zip">
-    </div>
     <div style="display:flex;gap:11px;align-items:flex-start;margin:4px 0 16px;padding:13px 15px;border-radius:14px;background:rgba(96,150,255,.07);border:1px solid rgba(96,150,255,.22)">
-      <span style="font-size:12.8px;line-height:1.72;color:#e7ecf7"><b style="color:#9dc0ff">已取消强制更新</b><br>推送后客户端只会弹一次「发现新版本」提示，点更新就自动热更这几秒，不锁屏、不用重新下载整个安装包；点「稍后」也能继续用。安装包地址可以不填。</span>
+      <span style="font-size:12.8px;line-height:1.72;color:#e7ecf7"><b style="color:#9dc0ff">已取消强制更新</b><br>推送后客户端只会弹一次「发现新版本」提示，点更新就自动热更这几秒，不锁屏、不用重新下载整个安装包；点「稍后」也能继续用。</span>
     </div>
     <div class="notice-actions">
       <button class="ghost-btn" id="updPush" type="button">推送前台更新</button>
@@ -1417,14 +1413,9 @@ label{color:#a9a6c9!important}
       <label for="mUpdNote">手机端更新说明</label>
       <textarea id="mUpdNote" maxlength="300" placeholder="例如：手机端修好了卡密页的显示问题"></textarea>
     </div>
-    <div class="notice-field">
-      <label for="mUpdUrl">APK 下载地址（勾选强制大更新时必填）</label>
-      <input id="mUpdUrl" type="text" maxlength="400" placeholder="https://github.com/.../xiaoxiu-android-1177a.apk">
+    <div style="display:flex;gap:11px;align-items:flex-start;margin:4px 0 16px;padding:13px 15px;border-radius:14px;background:rgba(96,150,255,.07);border:1px solid rgba(96,150,255,.22)">
+      <span style="font-size:12.8px;line-height:1.72;color:#e7ecf7"><b style="color:#9dc0ff">已取消强制更新</b><br>推送后手机端打开会自动同步到新版本（页面直接热更，不用重装 APK），不会再锁屏；旧版也能继续用。</span>
     </div>
-    <label for="mUpdMajor" style="display:flex;gap:11px;align-items:flex-start;margin:4px 0 16px;padding:13px 15px;border-radius:14px;background:rgba(214,64,64,.07);border:1px solid rgba(214,64,64,.22);cursor:pointer">
-      <input id="mUpdMajor" type="checkbox" style="margin-top:3px;width:16px;height:16px;flex:0 0 auto;accent-color:#d64040">
-      <span style="font-size:12.8px;line-height:1.72;color:#e7ecf7"><b style="color:#ff8a8a">强制大更新（旧版禁用）</b><br>勾选后，手机端旧版会整屏拦住，只能下载新 APK。</span>
-    </label>
     <div class="notice-actions">
       <button class="ghost-btn" id="mUpdPush" type="button">推送手机端更新</button>
       <button class="ghost-btn" id="mUpdBump" type="button">版本号 +1</button>
@@ -3793,7 +3784,7 @@ label{color:#a9a6c9!important}
   var CH = {apikey:CLOUD.key, Authorization:"Bearer " + CLOUD.key, "Content-Type":"application/json"};
   var verIn = document.getElementById('updVer');
   var noteIn = document.getElementById('updNote');
-  var urlIn = document.getElementById('updUrl');
+  var urlIn = null;/* 安装包地址字段已移除 */
   var majorIn = document.getElementById('updMajor');
   var cloudState = document.getElementById('updCloudState');
   var pushState = document.getElementById('updPushState');
@@ -3816,7 +3807,7 @@ label{color:#a9a6c9!important}
           if (pushState && /^(未推送|)$/.test(pushState.textContent.trim())) pushState.textContent = '云端已生效 v' + (d.ver || '-');
           if (!verIn.value) verIn.value = bump(d.ver || cur());
           if (!noteIn.value && d.note) noteIn.value = d.note;
-          if (urlIn && !urlIn.value && d.url) urlIn.value = d.url;
+
           if (majorIn) majorIn.checked = d.major === true;
           render([{ver:d.ver, note:d.note, at:d.at}]);
         } else {
@@ -3842,7 +3833,7 @@ label{color:#a9a6c9!important}
     var ver = (verIn.value || '').trim();
     if (!/^[0-9a-z]{3,12}$/i.test(ver)){ alert('版本号格式不对，例如 1139a'); return; }
     var note = (noteIn.value || '').trim();
-    var url = (urlIn && urlIn.value || '').trim();
+    var url = '';
     var major = false;/* 强制更新已取消：永远不再锁屏拦人 */
     pushState.textContent = '正在推送…';
     fetch(CLOUD.url + "/rest/v1/submissions", {
@@ -3881,8 +3872,8 @@ label{color:#a9a6c9!important}
   var pushState = document.getElementById('mUpdPushState');
   var logBox = document.getElementById('mUpdLog');
   var pageVerEl = document.getElementById('mUpdPageVer');
-  var mUrlIn = document.getElementById('mUpdUrl');
-  var mMajorIn = document.getElementById('mUpdMajor');
+  var mUrlIn = null;/* APK 地址字段已移除 */
+  var mMajorIn = null;/* 强制勾选已移除 */
   if (!verIn) return;
 
   function readPageVer(){
@@ -3919,8 +3910,6 @@ label{color:#a9a6c9!important}
           if (pushState && /^(未推送|)$/.test(pushState.textContent.trim())) pushState.textContent = '云端已生效 v' + (d.ver || '-');
           if (!verIn.value) verIn.value = d.ver || '';
           if (!noteIn.value && d.note) noteIn.value = d.note;
-          if (mUrlIn && !mUrlIn.value && d.url) mUrlIn.value = d.url;
-          if (mMajorIn) mMajorIn.checked = d.major === true;
           render([{ver:d.ver, note:d.note, at:d.at}]);
         } else {
           cloudState.textContent = '云端手机版本 未设置';
@@ -3932,10 +3921,10 @@ label{color:#a9a6c9!important}
     var ver = (verIn.value || '').trim();
     if (!/^[0-9a-z]{3,12}$/i.test(ver)){ alert('版本号格式不对，例如 1160a'); return; }
     var note = (noteIn.value || '').trim();
-    var mUrl = (mUrlIn && mUrlIn.value || '').trim();
-    var mMajor = !!(mMajorIn && mMajorIn.checked);
-    if (mMajor && !/^https?:\/\//i.test(mUrl)){ alert('勾了强制大更新，就必须填 APK 下载地址'); return; }
-    if (mMajor && !confirm('确认手机端强制大更新？旧版手机端会被拦截，只能装 v' + ver + ' 才能用。')) return;
+    var mUrl = '';
+    var mMajor = false;/* 手机端强制更新也已取消 */
+
+
     pushState.textContent = '正在推送…';
     fetch(CLOUD.url + "/rest/v1/submissions", {
       method:"POST",
@@ -3943,7 +3932,7 @@ label{color:#a9a6c9!important}
       body: JSON.stringify({id:"DIAG-MOBILE-UPDATE", at:Date.now(), data:{ver:ver, note:note, major:mMajor, url:mUrl, at:Date.now()}})
     }).then(function(r){
       if (!r.ok && r.status !== 409) throw new Error('HTTP ' + r.status);
-      pushState.textContent = (mMajor ? '已推送手机端强制大更新 v' : '已推送手机 v') + ver + ' · ' + new Date().toLocaleTimeString('zh-CN');
+      pushState.textContent = '已推送手机 v' + ver + ' · ' + new Date().toLocaleTimeString('zh-CN');
       load();
     }).catch(function(e){ pushState.textContent = '推送失败：' + e.message; });
   }
