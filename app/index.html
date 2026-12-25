@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1216a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1217a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9426,6 +9426,18 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 </div>
 </div>
 </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 
 <script id="xxLiveJs">
 /* 小修科技 · 自建直播（WebRTC 点对点 · 无媒体服务器 · 多主播）
@@ -9547,6 +9559,16 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 
   async function getScreen(opt) {
     if (opt && opt.testStream) return opt.testStream;
+    /* 手机端 / 需要露脸时用摄像头开播 */
+    if (opt && opt.src === 'camera') {
+      var cam = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
+      if (opt.facing) cam.facingMode = { ideal: opt.facing };
+      try { return await navigator.mediaDevices.getUserMedia({ video: cam, audio: false }); }
+      catch (e) {
+        try { return await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+        catch (e2) { var er = new Error('camera'); er.code = 'denied'; throw er; }
+      }
+    }
     try { return await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1280, height: 720 }, audio: true }); }
     catch (e) { return await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1280, height: 720 } }); }
   }
@@ -9559,7 +9581,9 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     var meta0 = await readMeta(uid);
     if (meta0 && meta0.ban && meta0.ban.on !== 0) return { ok: false, err: 'ban', ban: meta0.ban };
 
-    var screen = await getScreen(opt);
+    var screen = null;
+    try { screen = await getScreen(opt); }
+    catch (e) { return { ok: false, err: (e && e.code) || 'denied' }; }
     var mic = null;
     if (opt.mic !== false) {
       try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { mic = null; }
@@ -11226,7 +11250,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     gate.classList.toggle('dm-off', !dmOn);
     dmSwitch.textContent = dmOn ? '弹幕 开' : '弹幕 关';
     if (dmOn && dmBox && !dmBox.children.length && dmRoom) {
-      try { window.XXLive.dm.poll(dmRoom, function (l) { (l || []).forEach(dmFly); }); } catch (e) {}
+      try { dmStart(dmRoom); } catch (e) {}
     }
     toast(dmOn ? '弹幕已开启' : '弹幕已关闭');
   });
@@ -11351,19 +11375,36 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   }
   setInterval(statTick, 2500);
 
-  /* 观众进出事件 */
-  var lastPeers = {};
+  /* 观众进出事件：按稳定身份去重 + 离开延迟确认，避免 WebRTC 抖动刷屏 */
+  var lastPeers = {}, leaveTimers = {}, joinAt = {};
+  function peerKey(p, k) { return String((p && (p.vid || p.uid || p.nick)) || k); }
+  function perHas(key) {
+    var ps = (window.XXLive.host.peers && window.XXLive.host.peers()) || {}, hit = false;
+    Object.keys(ps).forEach(function (k) { if (peerKey(ps[k], k) === key) hit = true; });
+    return hit;
+  }
   setInterval(function () {
     if (!st.hosting) return;
-    var peers = window.XXLive.host.peers();
+    var peers = window.XXLive.host.peers() || {}, now = Date.now(), seen = {};
     Object.keys(peers).forEach(function (k) {
-      if (!lastPeers[k]) pushEv('good', (peers[k] && peers[k].nick) || '观众', '进入了直播间');
+      var p = peers[k] || {}, key = peerKey(p, k);
+      seen[key] = 1;
+      if (leaveTimers[key]) { clearTimeout(leaveTimers[key]); delete leaveTimers[key]; }
+      if (!lastPeers[key]) {
+        lastPeers[key] = { nick: p.nick || '观众' };
+        if (now - (joinAt[key] || 0) > 8000) { joinAt[key] = now; pushEv('good', p.nick || '观众', '进入了直播间'); }
+      }
     });
-    Object.keys(lastPeers).forEach(function (k) {
-      if (!peers[k]) pushEv('', (lastPeers[k] && lastPeers[k].nick) || '观众', '离开了直播间');
+    Object.keys(lastPeers).forEach(function (key) {
+      if (seen[key] || leaveTimers[key]) return;
+      var nk = lastPeers[key].nick;
+      leaveTimers[key] = setTimeout(function () {
+        delete leaveTimers[key];
+        if (perHas(key)) return;
+        delete lastPeers[key];
+        pushEv('', nk, '离开了直播间');
+      }, 9000);
     });
-    lastPeers = {};
-    Object.keys(peers).forEach(function (k) { lastPeers[k] = { nick: (peers[k] && peers[k].nick) || '观众' }; });
   }, 3000);
 
   /* ---------- 打开 / 关闭 ---------- */

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1182a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1183a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1630,6 +1630,9 @@ body.pub-open{overflow:hidden}
   .nav .logo{width:26px;height:26px}
 }
 
+
+/* 直播入口统一走底部 tab，顶部小按钮隐藏，避免头部溢出 */
+#liveBtnM{display:none!important}
 </style>
 <style id="dl-entry-css">
 a.dl-entry{display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer}
@@ -1929,30 +1932,206 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   .ny-row b{font-size:20px}
 }
 </style><style id="xxMLiveCss">
-/* ===== 小修科技 · 手机端直播间 ===== */
-.m-live{position:fixed;inset:0;z-index:9950;display:flex;flex-direction:column;background:#0a0f1c;color:#e8eefc;
-  padding:calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+/* ===== 小修科技 · 手机端直播间（含平板布局） ===== */
+.m-live{
+  position:fixed;inset:0;z-index:10010;display:flex;flex-direction:column;
+  background:radial-gradient(120% 80% at 78% -12%,#1c2743 0%,#0a0f1c 58%,#070b14 100%);
+  color:#e8eefc;overflow:hidden;
+  padding:calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+}
 .m-live[hidden]{display:none}
-.ml-head{display:flex;align-items:center;gap:8px;padding:4px 2px 10px}
-.ml-live{background:linear-gradient(135deg,#e0563f,#f2754e);color:#fff;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:800;letter-spacing:.5px}
-.ml-head b{font-size:13.5px}
-.ml-x{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center}
-.ml-stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.12)}
+.m-live *{box-sizing:border-box}
+
+/* 顶栏 */
+.ml-top{display:flex;align-items:center;gap:10px;padding:2px 0 10px;flex:0 0 auto}
+.ml-back{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);
+  color:#fff;font-size:15px;line-height:1;display:grid;place-items:center;font-family:inherit}
+.ml-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
+.ml-seg button{border:0;background:transparent;color:#9aa8c6;font-family:inherit;font-size:12.5px;font-weight:800;
+  padding:7px 14px;border-radius:9px;transition:.16s}
+.ml-seg button.on{background:linear-gradient(135deg,#2f5bd7,#6f7bff);color:#fff;box-shadow:0 8px 18px -10px rgba(80,110,255,.9)}
+.ml-stat{margin-left:auto;font-size:11px;color:#7d8aa8;font-weight:700;white-space:nowrap}
+
+/* 通用面板 */
+.ml-pane{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.ml-pane[hidden]{display:none}
+
+/* ── 大厅 ── */
+.ml-hall{overflow:auto;-webkit-overflow-scrolling:touch}
+.ml-hh{display:flex;align-items:center;gap:8px;padding:0 2px}
+.ml-hh b{font-size:14.5px}
+.ml-hh span{font-size:11.5px;color:#8b9ab8;font-weight:700}
+.ml-hh button{margin-left:auto;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#cdd9f2;
+  font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:999px}
+.ml-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:8px;align-content:start;grid-auto-rows:min-content}
+.ml-card{display:block;border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.06)!important;
+  border-radius:14px;overflow:hidden;box-shadow:none!important;
+  padding:0;text-align:left;font-family:inherit;color:#e8eefc!important;transition:.16s}
+.ml-card:active{transform:scale(.98)}
+.ml-cover{position:relative;aspect-ratio:16/9;background:linear-gradient(145deg,#1a2a4d,#2b3a63 60%,#3d2b56);display:grid;place-items:center}
+.ml-cover::after{content:"";width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.ml-cover i{position:absolute;left:7px;top:7px;font-style:normal;background:linear-gradient(135deg,#e0563f,#f2754e);
+  color:#fff;font-size:9.5px;font-weight:900;letter-spacing:.6px;border-radius:5px;padding:2px 6px}
+.ml-cover u{position:absolute;right:7px;bottom:7px;text-decoration:none;font-size:10px;font-weight:800;color:#dbe6ff;
+  background:rgba(9,16,30,.62);border-radius:999px;padding:2px 7px}
+.ml-ctext{padding:8px 9px 10px}
+.ml-ctext b{display:block;color:#eef3ff;font-size:12.5px;line-height:1.4;margin-bottom:5px;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.ml-ctext span{font-size:10.5px;color:#8b9ab8;font-weight:700}
+.ml-none{text-align:center;color:#7d8aa8;font-size:12.5px;line-height:2;padding:36px 12px}
+.ml-none span{font-size:11.5px;color:#5f6c88}
+
+/* ── 房间 ── */
+.ml-room{overflow:hidden}
+.ml-stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;
+  background:#000;border:1px solid rgba(255,255,255,.12);flex:0 0 auto}
 .ml-stage video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
-.ml-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8fa0c0;font-size:12.5px;line-height:1.9;padding:16px}
-.ml-pill{position:absolute;right:9px;bottom:9px;display:flex;gap:6px}
-.ml-pill i{font-style:normal;background:rgba(9,16,30,.66);color:#dbe6ff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800}
-.ml-info{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
-.ml-info b{display:block;font-size:14px;margin-bottom:4px}
-.ml-info span{font-size:11.5px;color:#8fa0c0;line-height:1.7}
-.ml-chat{margin-top:10px;flex:1;min-height:0;overflow:auto;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:10px 12px}
-.ml-chat p{margin:0 0 7px;font-size:12px;color:#a9b7d2;line-height:1.6}
-.ml-chat p b{color:#dbe6ff}
-.ml-foot{margin-top:12px;display:flex;gap:9px}
-.ml-foot button{flex:1;height:46px;border-radius:13px;border:0;font-size:14px;font-weight:800;color:#fff;font-family:inherit;
-  background:linear-gradient(135deg,#2f5bd7,#6f7bff);box-shadow:0 14px 30px -16px rgba(47,91,215,.9)}
-.ml-foot button.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);box-shadow:none}
-.ml-tip{margin-top:9px;text-align:center;font-size:10.5px;color:#6d7c9a}
+.ml-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8fa0c0;
+  font-size:12.5px;line-height:1.9;padding:16px;pointer-events:none}
+.ml-ov{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:8px 9px;
+  background:linear-gradient(transparent,rgba(6,10,20,.72))}
+.ml-nick{font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);
+  max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ml-people{font-size:10.5px;color:#cfdcf7;font-weight:800;background:rgba(9,16,30,.55);border-radius:999px;padding:2px 8px}
+.ml-chip{border:1px solid rgba(255,255,255,.22);background:rgba(9,16,30,.62);color:#dbe6ff;
+  font-family:inherit;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.ml-ov .ml-chip:first-of-type{margin-left:auto}
+
+/* 弹幕层 */
+.ml-dm{position:absolute;left:0;right:0;top:6px;bottom:34px;overflow:hidden;pointer-events:none}
+.ml-dml{position:absolute;left:100%;white-space:nowrap;font-size:12.5px;font-weight:800;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.85);will-change:transform}
+.ml-dml.adm{color:#ffd45e}
+.ml-dml.mine{color:#8ef0ff}
+
+/* 互动消息 */
+.ml-side{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);overflow:hidden}
+.ml-evhd{flex:0 0 auto;padding:9px 12px;font-size:11.5px;font-weight:900;color:#aab8d4;
+  border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:6px}
+.ml-evhd span{color:#6f7d99;font-weight:800}
+.ml-ev{flex:1;min-height:0;overflow:auto;padding:8px 12px 10px;-webkit-overflow-scrolling:touch}
+.ml-evi{display:flex;gap:7px;align-items:flex-start;padding:4px 0;font-size:11.5px;line-height:1.55;color:#c2cfe8}
+.ml-evi b{font-weight:900;color:#dfe8fb;flex:0 0 auto;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ml-evi p{margin:0;flex:1;min-width:0;word-break:break-word}
+.ml-evi.sys b,.ml-evi.sys p{color:#8fd6a1}
+.ml-evi.adm b{color:#ffd45e}
+.ml-evi.mine b{color:#8ef0ff}
+.ml-evi .ml-av{width:18px;height:18px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:9.5px;font-weight:900;
+  background:rgba(248,50,90,.16);color:#ff8a9c}
+
+/* 底部说话条 */
+.ml-say{flex:0 0 auto;display:flex;gap:7px;align-items:center;padding-top:2px}
+.ml-say input{flex:1;min-width:0;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.08);color:#eaf1ff;font-family:inherit;font-size:13px;padding:0 14px;outline:none}
+.ml-say input::placeholder{color:#7f8da9}
+.ml-say input:disabled{opacity:.55}
+.ml-mic{width:40px;height:40px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);color:#fff;font-size:15px;line-height:1;display:grid;place-items:center}
+.ml-mic.on{background:linear-gradient(135deg,#2f5bd7,#6f7bff);border-color:transparent}
+.ml-send,.ml-out,.ml-go,.ml-stop{flex:0 0 auto;height:40px;padding:0 16px;border-radius:999px;border:0;
+  font-family:inherit;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(135deg,#2f5bd7,#6f7bff)}
+.ml-out,.ml-stop{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.ml-stop{color:#ff8a9c;border-color:rgba(255,120,140,.36);background:rgba(255,90,110,.12)}
+.ml-go{flex:1}
+.ml-stop{flex:1}
+
+/* ── 开播 ── */
+.ml-host{overflow:hidden}
+.ml-selfstage{aspect-ratio:16/9;background:#000}
+.ml-selfstage video{transform:scaleX(-1)}
+.ml-tools{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ml-tools button{height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);color:#dfe8fb;font-family:inherit;font-size:12px;font-weight:800;
+  padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ml-tools button.on{background:linear-gradient(135deg,#2f5bd7,#6f7bff);border-color:transparent;color:#fff}
+.ml-tools button.off{color:#ff8a9c;border-color:rgba(255,120,140,.34);background:rgba(255,90,110,.12)}
+.ml-form{flex:0 0 auto;display:flex;flex-direction:column;gap:8px}
+.ml-form input{height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);
+  color:#eaf1ff;font-family:inherit;font-size:13px;padding:0 13px;outline:none}
+.ml-cats{display:flex;gap:6px;overflow:auto;padding-bottom:2px;scrollbar-width:none}
+.ml-cats::-webkit-scrollbar{display:none}
+.ml-cats button{flex:0 0 auto;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#aab8d4;
+  font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:999px}
+.ml-cats button.on{background:linear-gradient(135deg,#2f5bd7,#6f7bff);color:#fff;border-color:transparent}
+
+/* 观众行（可点） */
+.ml-vrow{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.05);
+  margin-bottom:5px;font-size:11.5px;font-weight:800;color:#cfdbf3;cursor:pointer}
+.ml-vrow i{width:6px;height:6px;border-radius:50%;background:#4ade80;flex:0 0 auto}
+.ml-vrow.adm{background:rgba(240,180,41,.12);border:1px solid rgba(240,180,41,.26)}
+.ml-vrow.adm i{background:#f0b429}
+.ml-vrow.muted{background:rgba(255,90,110,.1);border:1px solid rgba(255,90,110,.24)}
+.ml-vrow.muted i{background:#ff5a6e}
+.ml-vrow b{font-size:9px;font-weight:900;padding:1px 6px;border-radius:999px;background:rgba(240,180,41,.18);color:#f0b429}
+.ml-vrow b.mut{background:rgba(255,90,110,.18);color:#ff7a8c}
+.ml-vrow em{margin-left:auto;font-style:normal;font-size:10px;color:#7d8aa8;font-weight:700}
+
+/* 观众操作弹层 */
+.ml-ops{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(4,8,16,.62);backdrop-filter:blur(3px);padding:0 0 env(safe-area-inset-bottom)}
+.ml-ops[hidden]{display:none}
+.ml-opsbox{width:100%;max-width:520px;background:#131a2b;border:1px solid rgba(255,255,255,.12);
+  border-radius:18px 18px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom))}
+.ml-opsbox>b{display:block;font-size:13px;margin-bottom:10px;color:#dfe8fb}
+.ml-opslist{display:flex;flex-direction:column;gap:8px}
+.ml-opslist button{height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);
+  color:#e2eafb;font-family:inherit;font-size:13px;font-weight:800}
+.ml-opslist button.danger{color:#ff8a9c;border-color:rgba(255,120,140,.34);background:rgba(255,90,110,.12)}
+.ml-opscancel{margin-top:10px;width:100%;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.06);
+  color:#9aa8c6;font-family:inherit;font-size:13px;font-weight:800}
+
+/* 顶部 tabbar 直播入口小圆点 */
+.m-tab button .rail-dot{position:absolute;margin-left:14px;margin-top:-12px}
+
+/* ================= 平板 / 大屏 ================= */
+@media (min-width:600px){
+  .m-live{padding:calc(14px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom))}
+  .ml-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .ml-stage{border-radius:18px}
+  .ml-side{border-radius:18px}
+  .ml-evi{font-size:12.5px}
+  .ml-say input{height:44px;font-size:14px}
+  .ml-send,.ml-out,.ml-go,.ml-stop,.ml-mic{height:44px}
+  .ml-mic{width:44px}
+  .ml-ctext b{font-size:13.5px}
+}
+@media (min-width:820px){
+  .ml-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .ml-room{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr) auto;
+    gap:14px;align-content:start}
+  .ml-room .ml-stage{grid-column:1;grid-row:1}
+  .ml-room .ml-side{grid-column:2;grid-row:1 / span 2;max-height:none}
+  .ml-room .ml-say{grid-column:1;grid-row:2;align-self:end;padding-bottom:2px}
+  .ml-room .ml-dm{font-size:14px}
+  .ml-host{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto minmax(0,1fr) auto;
+    gap:14px;align-content:start}
+  .ml-host .ml-selfstage{grid-column:1;grid-row:1}
+  .ml-host .ml-form{grid-column:1;grid-row:2}
+  .ml-host .ml-side{grid-column:2;grid-row:1 / span 3;max-height:none}
+  .ml-host .ml-tools{grid-column:1;grid-row:3;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start}
+  .ml-host .ml-tools button{height:46px;font-size:12.5px;border-radius:12px}
+  .ml-host .ml-say{grid-column:1;grid-row:4}
+  .ml-ops{align-items:center;padding:0 22px}
+  .ml-opsbox{max-width:420px;border-radius:18px;padding:18px}
+  .ml-opslist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ml-opslist button.danger{grid-column:1 / -1}
+}
+@media (min-width:1024px){
+  .ml-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:1180px){
+  .ml-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .ml-top,.ml-pane{max-width:1180px;width:100%;margin:0 auto}
+}
+/* 横屏手机（高度小）：画面别占满 */
+@media (max-height:520px) and (max-width:819px){
+  .ml-stage{aspect-ratio:auto;height:min(58vh,320px)}
+  .ml-side{max-height:34vh}
+}
+
+.ml-evph{padding:18px 6px;text-align:center;font-size:11.5px;color:#7d8aa8}
 
 </style>
 </head>
@@ -6743,6 +6922,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   <button type="button" data-tab="card" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="3"/><path d="M8 7V5h8v2"/></svg>卡密</button>
   <button type="button" data-tab="chat" role="tab"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 0-3.2 6.4L20 19l-.4-3.2A8 8 0 0 0 20 12Z"/></svg>客服</button>
   <button type="button" data-tab="mail" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m3.6 7 8.4 6 8.4-6"/></svg>邮箱<i class="rail-dot" id="mailDot" hidden aria-hidden="true"></i></button>
+  <button type="button" data-tab="live" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.8" y="4.8" width="18.4" height="12.4" rx="2.6"/><path d="M8.4 20.2h7.2"/><path d="M10.8 8.8 15.2 11l-4.4 2.2z" fill="currentColor" stroke="none"/></svg>直播</button>
   <button type="button" data-tab="mine" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20c1.5-3.6 4-5.2 7-5.2s5.5 1.6 7 5.2"/></svg>我的</button>
 </div>
 <script id="m-tabbar-js">
@@ -8075,25 +8255,92 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 
 <!-- ===== 小修科技 · 手机端直播间 ===== -->
 <div class="m-live" id="mvlBox" hidden>
-  <div class="ml-head">
-    <span class="ml-live">● LIVE</span>
-    <b id="mvlNick">直播间</b>
-    <button class="ml-x" id="mvlClose" type="button" aria-label="关闭">×</button>
+  <div class="ml-top">
+    <button class="ml-back" id="mvlClose" type="button" aria-label="关闭">✕</button>
+    <div class="ml-seg" id="mvlSeg" role="tablist">
+      <button type="button" data-seg="hall" class="on" role="tab">看直播</button>
+      <button type="button" data-seg="host" role="tab">我要开播</button>
+    </div>
+    <span class="ml-stat" id="mvlStat"></span>
   </div>
-  <div class="ml-stage">
-    <video id="mvlVideo" playsinline autoplay muted></video>
-    <div class="ml-pill" id="mvlPill"></div>
-    <div class="ml-empty" id="mvlEmpty">主播还没开播<br>开播后这里会自动出现画面</div>
-  </div>
-  <div class="ml-info"><b id="mvlTitle">还没有人开播</b><span id="mvlSub">自家平台直播 · 点对点直连，不经过第三方</span></div>
-  <div class="ml-chat" id="mvlChat"><p>进直播间可以发弹幕，主播这边 12 人以内最稳。</p></div>
-  <div class="ml-foot">
-    <button id="mvlJoin" type="button">进入直播间</button>
-    <button id="mvlOut" class="ghost" type="button" hidden>退出</button>
-  </div>
-  <div class="ml-tip">画面来自主播屏幕 · 不上传服务器</div>
-</div>
 
+  <!-- ── 看直播 · 大厅 ── -->
+  <div class="ml-pane ml-hall" id="mvlHall" data-pane="hall">
+    <div class="ml-hh">
+      <b>正在直播</b><span id="mvlCnt">0 位主播</span>
+      <button type="button" id="mvlRe">刷新</button>
+    </div>
+    <div class="ml-grid" id="mvlGrid"></div>
+    <div class="ml-none" id="mvlNone" hidden>现在还没有人开播<br><span>点上面「我要开播」，手机摄像头直接开</span></div>
+  </div>
+
+  <!-- ── 看直播 · 房间里 ── -->
+  <div class="ml-pane ml-room" id="mvlRoom" data-pane="room" hidden>
+    <div class="ml-stage">
+      <video id="mvlVideo" playsinline autoplay muted></video>
+      <div class="ml-dm" id="mvlDm"></div>
+      <div class="ml-empty" id="mvlEmpty">连接中…</div>
+      <div class="ml-ov">
+        <span class="ml-nick" id="mvlNick">主播</span>
+        <span class="ml-people" id="mvlN">0 人</span>
+        <button class="ml-chip" id="mvlQ" type="button">蓝光</button>
+        <button class="ml-chip" id="mvlFull" type="button">全屏</button>
+      </div>
+    </div>
+    <div class="ml-side">
+      <div class="ml-evhd">互动消息 <span id="mvlEvCnt">0</span></div>
+      <div class="ml-ev" id="mvlEv"></div>
+    </div>
+    <div class="ml-say">
+      <button class="ml-mic" id="mvlMic" type="button" title="申请连麦">🎤</button>
+      <input id="mvlIn" maxlength="40" placeholder="说点什么…" autocomplete="off">
+      <button class="ml-send" id="mvlSend" type="button">发送</button>
+      <button class="ml-out" id="mvlOut" type="button">退出</button>
+    </div>
+  </div>
+
+  <!-- ── 我要开播 ── -->
+  <div class="ml-pane ml-host" id="mvlHostPane" data-pane="host" hidden>
+    <div class="ml-stage ml-selfstage">
+      <video id="mvlSelf" playsinline autoplay muted></video>
+      <div class="ml-empty" id="mvlSelfEmpty">点下面「开始直播」，用手机摄像头开播</div>
+      <div class="ml-ov"><span class="ml-chip" id="mvlSelfTag">未开播</span></div>
+    </div>
+    <div class="ml-form">
+      <input id="mvlTitleIn" maxlength="24" placeholder="给直播间起个标题" autocomplete="off">
+      <div class="ml-cats" id="mvlCats">
+        <button type="button" data-c="自动摸金" class="on">自动摸金</button>
+        <button type="button" data-c="代练接单">代练接单</button>
+        <button type="button" data-c="闲聊">闲聊</button>
+        <button type="button" data-c="赛事">赛事</button>
+      </div>
+    </div>
+    <div class="ml-tools" id="mvlTools">
+      <button type="button" data-t="mic" id="mvlTMic">🎙 麦克风</button>
+      <button type="button" data-t="live" id="mvlTLive">⏱ 未开播</button>
+      <button type="button" data-t="copy" id="mvlTCopy">📋 房间号</button>
+      <button type="button" data-t="ref" id="mvlTRef">🔄 同步观众</button>
+    </div>
+    <div class="ml-side">
+      <div class="ml-evhd">在线观众 <span id="mvlViewCnt">0</span></div>
+      <div class="ml-ev" id="mvlViewers"></div>
+    </div>
+    <div class="ml-say">
+      <button class="ml-go" id="mvlStart" type="button">开始直播</button>
+      <button class="ml-stop" id="mvlStop" type="button" hidden>结束直播</button>
+    </div>
+  </div>
+
+  <!-- 观众操作弹层（主播点人用） -->
+  <div class="ml-ops" id="mvlOps" hidden>
+    <div class="ml-opsbox">
+      <b id="mvlOpsNick">观众</b>
+      <div class="ml-opslist" id="mvlOpsList"></div>
+      <button class="ml-opscancel" type="button" id="mvlOpsClose">取消</button>
+    </div>
+  </div>
+</div>
+<!-- ===== /小修科技 · 手机端直播间 ===== -->
 <script id="xxMLiveJs">
 /* 小修科技 · 自建直播（WebRTC 点对点 · 无媒体服务器 · 多主播）
  * 信令复用 Supabase submissions 表（SITE- 前缀在白名单内，不会被旧后台清理）：
@@ -8108,8 +8355,35 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   var RS = 'SITE-LIVE-R-';
   var SS = 'SITE-LIVE-S-';
   var AR = 'SITE-LIVE-A-';
+  var DM = 'SITE-LIVE-D-';   /* 弹幕共享行：{seq, list:[{i,u,n,t,c,a,at}]} 保留最近 80 条 */
   var MAXV = 12;
   var VIDEO_BITRATE = 1500000;
+  /* 观众自选画质：键必须与界面 QA 表一致 */
+  var QMAP = {
+    '蓝光 1080P': { br: 4500000, sc: 1, fr: 30 },
+    '超清 720P': { br: 2500000, sc: 1.5, fr: 30 },
+    '流畅 480P': { br: 1000000, sc: 2.25, fr: 24 },
+    '省流 360P': { br: 500000, sc: 3, fr: 15 }
+  };
+  function applyPeerQ(vid, key) {
+    var p = host.pc[vid], q = QMAP[key];
+    if (!p || !p.pc || !q) return;
+    try {
+      p.pc.getSenders().forEach(function (sn) {
+        if (!sn.track || sn.track.kind !== 'video') return;
+        try {
+          var prm = sn.getParameters();
+          prm.encodings = (prm.encodings && prm.encodings.length) ? prm.encodings : [{}];
+          prm.encodings[0].maxBitrate = q.br;
+          prm.encodings[0].scaleResolutionDownBy = q.sc;
+          if (q.fr) prm.encodings[0].maxFramerate = q.fr;
+          var r = sn.setParameters(prm);
+          if (r && r.catch) r.catch(function () {});
+        } catch (e) {}
+      });
+      p.q = key;
+    } catch (e) {}
+  }
   var ICE = { iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.chat.bilibili.com:3478', 'stun:stun.l.google.com:19302'] }] };
 
   function H(extra) {
@@ -8134,6 +8408,17 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   function read(id) {
     return jget(SB + T + '?select=data&id=eq.' + encodeURIComponent(id)).then(function (a) { return a && a[0] ? a[0].data : null; });
   }
+  /* 读-合并-写：PATCH 会整块替换 data，连麦行需要保留 off/ans，故先读再合并 */
+  async function pmerge(id, extra) {
+    var cur = null;
+    try { cur = await read(id); } catch (e) { cur = null; }
+    var d = {};
+    if (cur) { for (var k in cur) d[k] = cur[k]; }
+    for (var j in (extra || {})) d[j] = extra[j];
+    d.at = Date.now();
+    return patch(id, d);
+  }
+
   function waitIce(pc, ms) {
     return new Promise(function (res) {
       if (pc.iceGatheringState === 'complete') return res();
@@ -8176,6 +8461,16 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 
   async function getScreen(opt) {
     if (opt && opt.testStream) return opt.testStream;
+    /* 手机端 / 需要露脸时用摄像头开播 */
+    if (opt && opt.src === 'camera') {
+      var cam = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
+      if (opt.facing) cam.facingMode = { ideal: opt.facing };
+      try { return await navigator.mediaDevices.getUserMedia({ video: cam, audio: false }); }
+      catch (e) {
+        try { return await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+        catch (e2) { var er = new Error('camera'); er.code = 'denied'; throw er; }
+      }
+    }
     try { return await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1280, height: 720 }, audio: true }); }
     catch (e) { return await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1280, height: 720 } }); }
   }
@@ -8188,7 +8483,9 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     var meta0 = await readMeta(uid);
     if (meta0 && meta0.ban && meta0.ban.on !== 0) return { ok: false, err: 'ban', ban: meta0.ban };
 
-    var screen = await getScreen(opt);
+    var screen = null;
+    try { screen = await getScreen(opt); }
+    catch (e) { return { ok: false, err: (e && e.code) || 'denied' }; }
     var mic = null;
     if (opt.mic !== false) {
       try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { mic = null; }
@@ -8234,7 +8531,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   async function hostPoll() {
     if (!host.on) return;
     var pre = SS + host.uid + '-', probe;
-    try { probe = await jget(SB + T + '?select=id,oa:data->>oa,at:data->>at&id=like.' + encodeURIComponent(pre) + '*'); }
+    try { probe = await jget(SB + T + '?select=id,oa:data->>oa,at:data->>at,q:data->>q&id=like.' + encodeURIComponent(pre) + '*'); }
     catch (e) { return; }
     var alive = {};
     for (var i = 0; i < probe.length; i++) {
@@ -8242,17 +8539,20 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
       if (!id || id.indexOf(pre) !== 0) continue;
       var vid = id.slice(pre.length);
       if (!vid) continue;
+      host.banned = host.banned || {};
+      if (host.banned[vid] && host.banned[vid] > Date.now()) { delete alive[vid]; del(id).catch(function () {}); continue; }
       var oa = probe[i].oa, at = Number(probe[i].at || 0);
       if (!at || Date.now() - at > 45000) { alive[vid] = 1; del(id).catch(function () {}); continue; }
       alive[vid] = 1;
       var p = host.pc[vid];
+      if (p && probe[i].q && probe[i].q !== p.q) applyPeerQ(vid, probe[i].q);   /* 观众自选画质 */
       if (!oa) continue;
       if (p && p.oa === oa) continue;
-      if (!p && Object.keys(host.pc).length >= MAXV) { patch(id, { err: 'full', at: Date.now() }).catch(function () {}); continue; }
+      if (!p && Object.keys(host.pc).length >= MAXV) { pmerge(id, { err: 'full' }).catch(function () {}); continue; }
       acceptViewer(id, vid, oa);
     }
     for (var k in host.pc) { if (!alive[k]) closePeer(k); }
-    hostEmit('viewers', Object.keys(host.pc).map(function (k) { return { vid: k, nick: host.pc[k].nick, adm: host.pc[k].adm }; }));
+    pushViewers();
     var n = Object.keys(host.pc).length;
     if (n !== host._n) { host._n = n; mergePub({ on: 1 }); }
   }
@@ -8265,7 +8565,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     } catch (e) { return; }
     if (!d || !d.off) return;
     var pc = new RTCPeerConnection(ICE);
-    host.pc[vid] = { pc: pc, oa: oa, nick: d.nick || ('观众' + vid.slice(0, 3)), adm: !!d.adm };
+    host.pc[vid] = { pc: pc, oa: oa, nick: d.nick || ('观众' + vid.slice(0, 3)), adm: !!d.adm, mute: Number(d.mute || 0) };
     host.stream.getTracks().forEach(function (t) {
       var s = pc.addTrack(t, host.stream);
       if (t.kind === 'video') {
@@ -8286,11 +8586,53 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
       var ans = await pc.createAnswer();
       await pc.setLocalDescription(ans);
       await waitIce(pc, 4000);
-      await patch(id, { role: 'v', nick: host.pc[vid] ? host.pc[vid].nick : '', adm: !!d.adm, oa: oa, ans: pc.localDescription, st: 'ok', at: Date.now() });
+      /* 合并写：保留主播写入的 adm / mute / kick */
+      await pmerge(id, { role: 'v', nick: host.pc[vid] ? host.pc[vid].nick : '', oa: oa, ans: pc.localDescription, st: 'ok' });
     } catch (e) {
-      patch(id, { role: 'v', err: 'fail', oa: oa, at: Date.now() }).catch(function () {});
+      pmerge(id, { role: 'v', err: 'fail', oa: oa }).catch(function () {});
       closePeer(vid);
     }
+  }
+
+  /* 主播对某个观众的动作：adm(0/1) · mute(分钟, 0=解除) · kick */
+  async function hostPatrol(vid, act, val) {
+    if (!vid) return false;
+    host.banned = host.banned || {};
+    var p = host.pc[vid];
+    var rowId = SS + host.uid + '-' + vid;
+    var nick = p ? p.nick : '';
+    if (act === 'adm') {
+      var on = val ? 1 : 0;
+      if (p) p.adm = !!on;
+      await pmerge(rowId, { adm: on, role: 'v', nick: nick }).catch(function () {});
+      pushViewers();
+      return true;
+    }
+    if (act === 'mute') {
+      var min = Number(val || 0);
+      var until = min > 0 ? Date.now() + min * 60000 : 0;
+      if (p) p.mute = until;
+      await pmerge(rowId, { mute: until, muteMin: min, role: 'v', nick: nick }).catch(function () {});
+      pushViewers();
+      return true;
+    }
+    if (act === 'kick') {
+      host.banned[vid] = Date.now() + 600000;          /* 10 分钟内这个会话一律清理 */
+      await pmerge(rowId, { kick: 1 }).catch(function () {});
+      pushViewers();
+      setTimeout(function () {
+        closePeer(vid);
+        del(rowId).catch(function () {});
+        pushViewers();
+      }, 1800);
+      return true;
+    }
+    return false;
+  }
+  function pushViewers() {
+    hostEmit('viewers', Object.keys(host.pc).map(function (k) {
+      return { vid: k, nick: host.pc[k].nick, adm: !!host.pc[k].adm, mute: Number(host.pc[k].mute || 0), st: host.pc[k].pc ? host.pc[k].pc.connectionState : '' };
+    }));
   }
 
   function closePeer(vid) {
@@ -8322,8 +8664,13 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   var view = { on: false, vid: '', pc: null, off: null, ans: null, tick: 0, beat: 0, cbs: {}, room: null, uid: '', nick: '', roomUid: '' };
 
   async function joinLive(opt) {
-    opt = opt || {};
     if (view.on) return { ok: true };
+    if (view.busy) return { ok: false, err: 'busy' };   /* 连点进房只认第一次，避免残留僵尸会话 */
+    view.busy = true;
+    try { return await joinLiveInner(opt || {}); } finally { view.busy = false; }
+  }
+
+  async function joinLiveInner(opt) {
     var roomUid = safeUid(opt.roomUid || ''), room = null;
     if (!roomUid) {
       var list = await listRooms();
@@ -8340,6 +8687,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     var pc = new RTCPeerConnection(ICE);
     view.pc = pc; view.vid = vid; view.uid = opt.uid || ''; view.nick = opt.nick || '观众';
     view.room = room; view.roomUid = roomUid; view.ans = null;
+    view.isAdm = !!opt.adm; view.muteUntil = 0;      /* 初始就按真实身份，避免进房弹「管理员被取消」 */
     pc.addTransceiver('video', { direction: 'recvonly' });
     pc.addTransceiver('audio', { direction: 'recvonly' });
     pc.ontrack = function (ev) {
@@ -8359,9 +8707,12 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     } catch (e) { return { ok: false, err: 'signal' }; }
     view.on = true;
     view.tick = setInterval(viewPoll, 1300);
+    clearInterval(view.gate);
+    view.gate = setInterval(viewGate, 3000);
     view.beat = setInterval(function () {
-      if (!view.on) return;
-      patch(SS + view.roomUid + '-' + view.vid, { role: 'v', uid: view.uid, nick: view.nick, adm: !!opt.adm, oa: view.oaAt || 0, off: view.off, ans: view.ans, at: Date.now() }).catch(function () {});
+      if (!view.on || !view.vid) return;
+      /* 必须合并写：整块 patch 会把主播写的 adm/mute/kick 冲掉 */
+      pmerge(SS + view.roomUid + '-' + view.vid, { role: 'v', uid: view.uid, nick: view.nick, oa: view.oaAt || 0, off: view.off, ans: view.ans }).catch(function () {});
     }, 15000);
     if (typeof view.cbs.state === 'function') view.cbs.state({ on: true, room: room });
     return { ok: true, room: room };
@@ -8388,16 +8739,242 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     }
   }
 
+  /* 主播对单个观众的操作（禁言/踢人/管理员）都写在这位观众的会话行上，这里盯住它 */
+  async function viewGate() {
+    if (!view.on || !view.vid) return;
+    var row = null;
+    try { row = await read(SS + view.roomUid + '-' + view.vid); } catch (e) { return; }
+    if (!row) {                                   /* 行被删掉 = 已被移出 */
+      leaveLive();
+      if (typeof view.cbs.kick === 'function') view.cbs.kick();
+      return;
+    }
+    if (row.kick) {
+      leaveLive();
+      if (typeof view.cbs.kick === 'function') view.cbs.kick();
+      return;
+    }
+    var until = Number(row.mute || 0);
+    var cur = until > Date.now() ? until : 0;
+    if (cur !== view.muteUntil) {
+      view.muteUntil = cur;
+      if (typeof view.cbs.mute === 'function') view.cbs.mute(cur);
+    }
+    var adm = !!row.adm;
+    if (adm !== view.isAdm) {
+      view.isAdm = adm;
+      if (typeof view.cbs.role === 'function') view.cbs.role(adm);
+    }
+  }
+
   async function leaveLive() {
-    if (!view.on) return;
+    if (!view.on && !view.vid) return;
     view.on = false;
-    clearInterval(view.tick); clearInterval(view.beat); view.tick = 0;
+    clearInterval(view.tick); clearInterval(view.beat); clearInterval(view.gate); view.tick = 0; view.gate = 0;
     try { view.pc && view.pc.close(); } catch (e) {}
     view.pc = null;
     if (view.vid) del(SS + view.roomUid + '-' + view.vid).catch(function () {});
     view.vid = '';
     if (typeof view.cbs.state === 'function') view.cbs.state({ on: false });
   }
+
+  /* ============================ 连麦（嘉宾上麦） ============================ */
+  var LU = 'SITE-LIVE-U-';
+  var MAXLINK = 1;
+  var link = {
+    role: '', on: false, key: '', uid: '', nick: '', roomUid: '', pc: null, local: null,
+    tick: 0, beat: 0, st: '', t0: 0, reqKey: '', reqNick: '', applied: 0, cbs: {}
+  };
+  function linkEmit(k, v) { if (typeof link.cbs[k] === 'function') { try { link.cbs[k](v); } catch (e) {} } }
+  function lrow(room, key) { return LU + safeUid(room) + '-' + key; }
+
+  function linkStopRow() {
+    if (link.roomUid && link.key) pmerge(lrow(link.roomUid, link.key), { st: 'end' }).catch(function () {});
+  }
+  function linkClose() {
+    try { link.pc && link.pc.close(); } catch (e) {}
+    link.pc = null; link.applied = 0;
+  }
+  function linkDrop(silent) {
+    clearInterval(link.tick); clearInterval(link.beat); link.tick = 0; link.beat = 0;
+    linkClose();
+    try { link.local && link.local.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    link.local = null;
+    link.role = ''; link.on = false; link.key = ''; link.st = ''; link.t0 = 0; link.reqKey = '';
+    if (!silent) linkEmit('state', { st: 'idle' });
+  }
+
+  /* ---------- 观众端：申请连麦 ---------- */
+  async function linkAsk(opt) {
+    opt = opt || {};
+    if (link.on && link.role === 'guest') return { ok: true, key: link.key };
+    var roomUid = safeUid(opt.roomUid || '');
+    if (!roomUid) return { ok: false, err: 'room' };
+    var key = rid();
+    link.role = 'guest'; link.on = true; link.key = key;
+    link.roomUid = roomUid; link.uid = opt.uid || ''; link.nick = opt.nick || '观众';
+    link.st = 'req'; link.t0 = Date.now(); link.applied = 0;
+    try { await put(lrow(roomUid, key), { st: 'req', uid: link.uid, nick: link.nick, at: Date.now() }); }
+    catch (e) { linkDrop(true); return { ok: false, err: 'net' }; }
+    clearInterval(link.tick);
+    link.tick = setInterval(linkGuestPoll, 1200);
+    clearInterval(link.beat);
+    link.beat = setInterval(function () {
+      if (!link.on || link.role !== 'guest' || !link.key) return;
+      pmerge(lrow(link.roomUid, link.key), {}).catch(function () {});
+    }, 8000);
+    linkEmit('state', { st: 'req' });
+    return { ok: true, key: key };
+  }
+
+  async function linkGuestPoll() {
+    if (!link.on || link.role !== 'guest') return;
+    var row;
+    try { row = await read(lrow(link.roomUid, link.key)); } catch (e) { return; }
+    if (!row || row.st === 'end') { linkDrop(); linkEmit('end', {}); return; }
+    link.st = row.st;
+    if (row.st === 'no') { linkDrop(); linkEmit('reject', {}); return; }
+    if (row.st === 'accept' && !link.pc) {
+      try { await linkGuestOffer(); } catch (e) {
+        try { window.__linkErr = String((e && e.message) || e); } catch (e2) {}
+        linkEmit('error', '连麦协商失败：' + ((e && e.message) || e));
+        linkDrop();
+      }
+      return;
+    }
+    if (row.st === 'live' && row.ans && link.pc && !link.applied) {
+      link.applied = 1;
+      try { await link.pc.setRemoteDescription(row.ans); linkEmit('state', { st: 'live' }); }
+      catch (e) { linkEmit('error', '连麦协商失败'); linkDrop(); }
+    }
+  }
+
+  async function linkGuestOffer() {
+    var s = null;
+    try {
+      s = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true },
+        video: { width: 640, height: 360, frameRate: 24 }
+      });
+    } catch (e) {
+      try { s = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { s = null; }
+    }
+    if (!s || typeof s.getTracks !== 'function') { linkStopRow(); linkDrop(); linkEmit('error', '没拿到摄像头/麦克风权限，无法连麦'); return; }
+    link.local = s;
+    var pc = new RTCPeerConnection(ICE);
+    link.pc = pc; link.applied = 0; link.st = 'offer';
+    s.getTracks().forEach(function (t) { pc.addTrack(t, s); });
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+        linkEmit('error', '连麦连接断开'); linkStopRow(); linkDrop();
+      }
+    };
+    try {
+      var off = await pc.createOffer();
+      await pc.setLocalDescription(off);
+      await waitIce(pc, 3500);
+      await pmerge(lrow(link.roomUid, link.key), { st: 'offer', off: pc.localDescription.toJSON(), uid: link.uid, nick: link.nick });
+      linkEmit('local', s);
+      linkEmit('state', { st: 'offer' });
+    } catch (e) { linkStopRow(); linkDrop(); linkEmit('error', '连麦协商失败'); }
+  }
+
+  /* ---------- 主播端：接收/管理连麦 ---------- */
+  async function linkWatch(roomUid, uid, nick) {
+    link.role = 'host'; link.on = true; link.roomUid = safeUid(roomUid || uid);
+    link.uid = uid || ''; link.nick = nick || '主播';
+    link.st = 'idle'; link.t0 = 0;
+    clearInterval(link.tick);
+    link.tick = setInterval(linkHostPoll, 1500);
+    return { ok: true };
+  }
+
+  async function linkHostPoll() {
+    if (!link.on || link.role !== 'host') return;
+    var pre = LU + link.roomUid + '-', a;
+    try { a = await jget(SB + T + '?select=id,data&id=like.' + encodeURIComponent(pre) + '*'); }
+    catch (e) { return; }
+    var req = null, offer = null, mine = null;
+    (a || []).forEach(function (x) {
+      var d = (x && x.data) || {};
+      if (!x || !x.id || x.id.indexOf(pre) !== 0) return;
+      var key = x.id.slice(pre.length);
+      if (!key) return;
+      if (link.key && key === link.key) mine = { key: key, d: d };
+      if (!d.at || Date.now() - Number(d.at) > 25000 || d.st === 'end') return;
+      if (d.st === 'req') req = { key: key, uid: d.uid || '', nick: d.nick || '观众' };
+      if (d.st === 'offer' && d.off && !link.pc) offer = { key: key, d: d };
+    });
+    /* 我方连麦行被清/超时 */
+    if (link.pc && link.key) {
+      if (!mine || !mine.d.at || Date.now() - Number(mine.d.at) > 26000) {
+        linkClose(); link.key = ''; linkEmit('state', { st: 'idle' }); linkEmit('peer-gone', {});
+      }
+    }
+    if (req && !link.pc && link.reqKey !== req.key) { link.reqKey = req.key; linkEmit('req', req); }
+    if (!req && link.reqKey && !link.pc) { link.reqKey = ''; linkEmit('req', null); }
+    if (offer && link.key !== offer.key) await linkHostAnswer(offer.key, offer.d);
+  }
+
+  async function linkHostAnswer(key, d) {
+    linkClose();
+    var pc = new RTCPeerConnection(ICE);
+    link.pc = pc; link.key = key; link.st = 'live'; link.t0 = Date.now();
+    link.nick = d.nick || '嘉宾';
+    if (host.mic) { try { host.mic.getAudioTracks().forEach(function (t) { pc.addTrack(t, host.mic); }); } catch (e) {} }
+    pc.ontrack = function (ev) {
+      var ms = ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]);
+      linkEmit('stream', ms);
+    };
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+        linkClose(); link.key = ''; linkEmit('state', { st: 'idle' });
+      }
+    };
+    try {
+      await pc.setRemoteDescription(d.off);
+      var ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await waitIce(pc, 3500);
+      await pmerge(lrow(link.roomUid, key), { st: 'live', ans: pc.localDescription.toJSON(), nick: d.nick || '', uid: d.uid || '' });
+      linkEmit('state', { st: 'live', nick: link.nick });
+    } catch (e) {
+      linkClose(); link.key = ''; linkEmit('error', '连麦建立失败（对方网络或权限问题）');
+    }
+  }
+
+  function linkAccept(key) {
+    if (link.role !== 'host' || !key) return Promise.resolve(false);
+    link.reqKey = key;
+    return pmerge(lrow(link.roomUid, key), { st: 'accept' }).then(function () { return true; }).catch(function () { return false; });
+  }
+  function linkReject(key) {
+    if (link.role !== 'host' || !key) return Promise.resolve(false);
+    link.reqKey = '';
+    return pmerge(lrow(link.roomUid, key), { st: 'no' }).then(function () {
+      del(lrow(link.roomUid, key)).catch(function () {});
+      linkEmit('req', null);
+      return true;
+    }).catch(function () { return false; });
+  }
+  function linkHang() {
+    if (link.key) { linkStopRow(); }
+    linkClose();
+    link.key = ''; link.st = 'idle';
+    try { link.local && link.local.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    link.local = null;
+    linkEmit('state', { st: 'idle' });
+  }
+  /* 观众端切画质：写到自己会话行的 q 字段，主播端轮询到后单独给这条连接降码率/降分辨率 */
+  function viewerSetQuality(name) {
+    if (!view.on || !view.vid || !view.roomUid) return Promise.resolve(false);
+    if (!QMAP[name]) return Promise.resolve(false);
+    view.q = name;
+    return pmerge(SS + view.roomUid + '-' + view.vid, { role: 'v', nick: view.nick, uid: view.uid, q: name })
+      .then(function () { return true; }).catch(function () { return false; });
+  }
+
+  function linkUnwatch() { linkDrop(true); }
 
   /* 后台控制行：管理员介入 / 封禁 单独存一行，主播心跳只读不写，避免互相覆盖 */
   function rid2uid(x) { var t = String(x == null ? '' : x); if (t.indexOf(RS) === 0) t = t.slice(RS.length); return safeUid(t); }
@@ -8456,6 +9033,71 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     window.addEventListener('beforeunload', bye);
   }
 
+  /* ============================ 弹幕 ============================ */
+  /* 一条房间行存最近 80 条弹幕，前端增量拉取；发送先本地上屏再落云端 */
+  var dm = { room: '', cb: null, timer: 0, seen: {}, boot: true, busy: false, lastAt: 0 };
+
+  /* 归一化：主播传进来的可能是完整行 id（SITE-LIVE-R-xxx），这里统一压成房间 uid */
+  function dmRoomKey(ru) {
+    return safeUid(String(ru == null ? '' : ru).replace(/^SITE-LIVE-R-/, '').replace(/^SITE-LIVE-D-/, ''));
+  }
+  function dmRowId(ru) { return DM + dmRoomKey(ru); }
+
+  function dmSend(opt) {
+    opt = opt || {};
+    if (!opt.room || !opt.text) return Promise.resolve(false);
+    var it = {
+      i: Date.now().toString(36) + rid(),
+      u: safeUid(opt.uid), n: String(opt.nick || '').slice(0, 20),
+      t: String(opt.text).slice(0, 80), c: (opt.color | 0) || 0, a: opt.adm ? 1 : 0, at: Date.now()
+    };
+    dm.seen[it.i] = 1;
+    if (typeof dm.cb === 'function') { try { dm.cb([it], true); } catch (e) {} }
+    var id = dmRowId(opt.room);
+    return read(id).catch(function () { return null; }).then(function (cur) {
+      var d = { seq: 0, list: [] };
+      if (cur && typeof cur === 'object') { if (cur.seq) d.seq = cur.seq; if (cur.list && cur.list.length) d.list = cur.list.slice(-80); }
+      d.seq += 1; it.q = d.seq;
+      d.list.push(it);
+      if (d.list.length > 80) d.list = d.list.slice(-80);
+      d.at = Date.now();
+      /* 必须 upsert：弹幕行首次发送时不存在，PATCH 只会更新 0 行 */
+      return put(id, d).then(function () { return true; }).catch(function () { return false; });
+    });
+  }
+
+  function dmPull() {
+    if (!dm.room || dm.busy) return;
+    dm.busy = true;
+    read(dmRowId(dm.room)).then(function (d) {
+      dm.busy = false;
+      /* 第一次成功拉取就当作基准（哪怕当时还没有弹幕），否则进房后的前几条会被当成历史吞掉 */
+      var first = dm.boot;
+      dm.boot = false;
+      if (!d || !d.list || !d.list.length) return;
+      var out = [];
+      for (var i = 0; i < d.list.length; i++) {
+        var it = d.list[i];
+        if (!it || !it.i || dm.seen[it.i]) continue;
+        dm.seen[it.i] = 1;
+        out.push(it);
+      }
+      if (first) return;                                  /* 刚进房：只播种，不重放历史 */
+      if (out.length && typeof dm.cb === 'function') { try { dm.cb(out, false); } catch (e) {} }
+    }).catch(function () { dm.busy = false; });
+  }
+
+  function dmPoll(roomUid, cb) {
+    dm.room = dmRoomKey(roomUid);
+    dm.cb = cb;
+    dm.seen = {}; dm.boot = true;
+    clearInterval(dm.timer);
+    dmPull();
+    dm.timer = setInterval(dmPull, 1400);
+  }
+  function dmStop() { clearInterval(dm.timer); dm.timer = 0; dm.room = ''; dm.cb = null; }
+  function dmClear(roomUid) { return del(dmRowId(roomUid)).catch(function () { return false; }); }
+
   root.XXLive = {
     MAXV: MAXV,
     host: {
@@ -8464,10 +9106,15 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
       peers: function () { return host.pc; },
       streamOut: function () { return host.stream; },
       roomId: function () { return host.rid; },
+      patrol: hostPatrol,
       on: function (k, fn) { host.cbs[k] = fn; return this; }
     },
     viewer: {
-      join: joinLive, leave: leaveLive,
+      join: joinLive, leave: leaveLive, setQuality: viewerSetQuality,
+      vid: function () { return view.vid; },
+      roomUid: function () { return view.roomUid; },
+      isAdmin: function () { return !!view.isAdm; },
+      muteUntil: function () { return Number(view.muteUntil || 0); },
       isOn: function () { return view.on; },
       pcObj: function () { return view.pc; },
       on: function (k, fn) { view.cbs[k] = fn; return this; }
@@ -8479,33 +9126,62 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     adminIn: adminIn,
     adminOut: adminOut,
     ban: banRoom,
-    _db: { read: read, put: put, patch: patch, del: del, RS: RS, SS: SS }
+    link: {
+      ask: linkAsk, hang: linkHang, watch: linkWatch, unwatch: linkUnwatch,
+      accept: linkAccept, reject: linkReject,
+      isOn: function () { return !!link.on || !!link.pc; },
+      role: function () { return link.role; },
+      st: function () { return link.st; },
+      local: function () { return link.local; },
+      reqKey: function () { return link.reqKey; },
+      on: function (k, fn) { link.cbs[k] = fn; return this; }
+    },
+    dm: { send: dmSend, poll: dmPoll, stop: dmStop, clear: dmClear, rowId: dmRowId, D: DM },
+    _db: { read: read, put: put, patch: patch, del: del, pmerge: pmerge, RS: RS, SS: SS }
   };
 })(typeof window !== 'undefined' ? window : this);
 
-/* ===== 小修科技 · 手机端直播间逻辑（多主播 + 封禁提示） ===== */
+/* ===== 小修科技 · 手机端直播逻辑（看直播 + 手机开播 + 管人 + 连麦） ===== */
 (function () {
   'use strict';
   var box = document.getElementById('mvlBox');
   if (!box) return;
   var $ = function (id) { return document.getElementById(id); };
-  var video = $('mvlVideo'), empty = $('mvlEmpty'), pill = $('mvlPill'), nick = $('mvlNick'), title = $('mvlTitle'), sub = $('mvlSub');
-  var btnJoin = $('mvlJoin'), btnOut = $('mvlOut'), chatBox = $('mvlChat');
-  var st = { on: false, room: null, rooms: [], sel: '' };
 
+  var seg = $('mvlSeg'), stat = $('mvlStat');
+  var hall = $('mvlHall'), grid = $('mvlGrid'), cnt = $('mvlCnt'), none = $('mvlNone'), reBtn = $('mvlRe');
+  var room = $('mvlRoom'), video = $('mvlVideo'), empty = $('mvlEmpty'), nickEl = $('mvlNick'), nEl = $('mvlN');
+  var qBtn = $('mvlQ'), fullBtn = $('mvlFull'), dmBox = $('mvlDm'), evBox = $('mvlEv'), evCnt = $('mvlEvCnt');
+  var inEl = $('mvlIn'), sendBtn = $('mvlSend'), micBtn = $('mvlMic'), outBtn = $('mvlOut');
+  var hostPane = $('mvlHostPane'), selfV = $('mvlSelf'), selfEmpty = $('mvlSelfEmpty'), selfTag = $('mvlSelfTag');
+  var titleIn = $('mvlTitleIn'), catsEl = $('mvlCats'), startBtn = $('mvlStart'), stopBtn = $('mvlStop'), viewCnt = $('mvlViewCnt'), viewsEl = $('mvlViewers');
+  var ops = $('mvlOps'), opsNick = $('mvlOpsNick'), opsList = $('mvlOpsList'), opsClose = $('mvlOpsClose');
+
+  var st = { pane: 'hall', watching: false, hosting: false, roomUid: '', roomNick: '', q: '蓝光', mute: 0, adm: false, evN: 0, cat: '自动摸金' };
+  var QLIST = ['蓝光', '超清', '流畅', '省流'];
+  var hallT = 0, dmTimer = 0, laneUse = [], dmOn = true, opsVid = '';
+
+  /* ---------- 小工具 ---------- */
   function toast(msg) {
     var el = document.createElement('div');
     el.textContent = msg;
-    el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;padding:11px 18px;border-radius:12px;background:rgba(20,26,40,.94);color:#fff;font-size:12.5px;font-weight:700;max-width:78%;line-height:1.6;text-align:center';
+    el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;padding:11px 18px;' +
+      'border-radius:12px;background:rgba(20,26,40,.94);color:#fff;font-size:12.5px;font-weight:700;max-width:78%;' +
+      'line-height:1.6;text-align:center;box-shadow:0 18px 40px -20px rgba(0,0,0,.9)';
     document.body.appendChild(el);
-    setTimeout(function () { el.remove(); }, 2200);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2200);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
   }
   function me() {
     var a = null;
     try {
       for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i), v = null;
-        try { v = JSON.parse(localStorage.getItem(k)); } catch (e) { continue; }
+        var v = null;
+        try { v = JSON.parse(localStorage.getItem(localStorage.key(i))); } catch (e) { continue; }
         if (v && v.number) { a = v; break; }
         if (v && v.account && v.account.number) { a = v.account; break; }
       }
@@ -8514,95 +9190,476 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     var n = String(a.number);
     return { uid: (a.type === 'tel' ? 't' : 'q') + n, nick: (a.type === 'tel' ? '手机' : 'QQ') + n.slice(-4) };
   }
-  function open() { box.hidden = false; probe(); }
-  function close() { box.hidden = true; }
 
-  function render(s) {
-    st.room = s;
-    if (s && s.on) {
-      nick.textContent = s.nick || '主播';
-      title.textContent = s.title || '直播中';
-      sub.textContent = (s.cat ? s.cat + ' · ' : '') + '直连中 · ' + (s.n || 0) + ' 人在看';
-      empty.hidden = !!video.srcObject;
-      btnJoin.textContent = st.on ? '已进入' : '进入直播间';
-      btnJoin.disabled = !!st.on;
-      btnOut.hidden = !st.on;
-    } else {
-      nick.textContent = '直播间';
-      title.textContent = '主播还没开播';
-      sub.textContent = '开播后这里会自动出现画面';
-      empty.hidden = false;
-      btnJoin.textContent = '进入直播间';
-      btnJoin.disabled = true;
-      btnOut.hidden = true;
-    }
+  /* ---------- 面板切换 ---------- */
+  function pane(p) {
+    st.pane = p;
+    var ps = box.querySelectorAll('.ml-pane');
+    for (var i = 0; i < ps.length; i++) ps[i].hidden = ps[i].getAttribute('data-pane') !== p;
+    var bs = seg.querySelectorAll('button');
+    for (var j = 0; j < bs.length; j++) bs[j].classList.toggle('on', bs[j].getAttribute('data-seg') === p);
+    if (p !== 'hall') stopHall();
+    if (p === 'hall') startHall();
+    if (p === 'host' && !st.hosting) selfPreviewOn();
+    paintStat();
   }
-  function renderPick(list) {
-    if (st.on || list.length < 2) {
-      chatBox.innerHTML = '<p>进直播间可以发弹幕，主播这边 12 人以内最稳。</p>';
-      return;
-    }
-    var h = '<p>现在有 ' + list.length + ' 个直播间，点一个进：</p>';
-    list.forEach(function (r) {
-      h += '<p><b>' + (r.nick || '主播') + '</b> · ' + (r.title || '直播中') + ' · ' + (r.n || 0) + ' 人看'
-        + ' <a href="javascript:;" data-uid="' + r.uid + '" style="color:#7fa2ff;font-weight:800">进入 ›</a></p>';
-    });
-    chatBox.innerHTML = h;
-    [].forEach.call(chatBox.querySelectorAll('a[data-uid]'), function (a) {
-      a.addEventListener('click', function () {
-        st.sel = a.getAttribute('data-uid');
-        probe().then(function () { join(); });
-      });
-    });
+  function paintStat() {
+    if (st.hosting) stat.textContent = '直播中';
+    else if (st.watching && st.pane === 'room') stat.textContent = '观看中';
+    else if (st.pane === 'host') stat.textContent = '点对点直连';
+    else stat.textContent = '自家平台 · 不上传第三方';
   }
-  async function probe() {
+
+  /* ---------- 大厅 ---------- */
+  function startHall() { stopHall(); loadHall(); hallT = setInterval(loadHall, 8000); }
+  function stopHall() { if (hallT) { clearInterval(hallT); hallT = 0; } }
+  async function loadHall() {
+    if (st.pane !== 'hall') return;
     var list = [];
     try { list = await window.XXLive.list(); } catch (e) { list = []; }
-    st.rooms = list;
-    if (!list.length) { render(null); renderPick([]); return; }
-    var cur = null;
-    if (st.sel) cur = list.filter(function (r) { return String(r.uid) === String(st.sel); })[0];
-    if (!cur) cur = list[0];
-    st.sel = String(cur.uid);
-    render(cur);
-    renderPick(list);
+    list = list || [];
+    cnt.textContent = list.length + ' 位主播';
+    none.hidden = !!list.length;
+    if (!list.length) { grid.innerHTML = ''; return; }
+    var h = '';
+    list.forEach(function (r) {
+      h += '<button class="ml-card" type="button" data-uid="' + esc(r.uid) + '">'
+        + '<span class="ml-cover"><i>LIVE</i><u>' + (r.n || 0) + ' 人</u></span>'
+        + '<span class="ml-ctext"><b>' + esc(r.title || '直播中') + '</b>'
+        + '<span>' + (r.cat ? esc(r.cat) + ' · ' : '') + esc(r.nick || '主播') + '</span></span>'
+        + '</button>';
+    });
+    grid.innerHTML = h;
   }
-  async function join() {
+  grid.addEventListener('click', function (e) {
+    var c = e.target.closest('.ml-card');
+    if (!c) return;
+    joinRoom(c.getAttribute('data-uid'));
+  });
+  reBtn.addEventListener('click', function () { loadHall(); toast('已刷新'); });
+
+  /* ---------- 看直播 ---------- */
+  async function joinRoom(uid) {
     var m = me();
-    var r = await window.XXLive.viewer.join({ uid: m.uid, nick: m.nick, roomUid: st.sel });
-    if (!r.ok) {
-      if (r.err === 'off') toast('主播还没开播');
-      else if (r.err === 'ban') toast('该直播间已被管理员封禁');
+    if (!m.uid) { toast('请先登录再进直播间'); return; }
+    pane('room');
+    st.roomUid = uid;
+    empty.hidden = false; empty.textContent = '连接中…';
+    var r = await window.XXLive.viewer.join({ uid: m.uid, nick: m.nick, roomUid: uid });
+    if (!r || !r.ok) {
+      if (r && r.err === 'off') toast('主播已经结束直播了');
+      else if (r && r.err === 'ban') toast('该直播间已被封禁');
       else toast('进入失败，稍后再试');
-      return;
+      leaveRoom(); return;
     }
-    st.on = true;
-    render(r.room);
-    pill.innerHTML = '<i>● 连接中</i>';
+    st.watching = true;
+    st.roomNick = (r.room && (r.room.nick || r.room.title)) || '主播';
+    nickEl.textContent = st.roomNick;
+    nEl.textContent = Math.max(1, (r.room && r.room.n) || 0) + ' 人';
+    if (r.room && r.room.q) st.q = r.room.q;
+    paintQ();
+    if (evBox) {
+      evBox.innerHTML = '<div class="ml-evph">还没有人说话，发一条弹幕吧</div>';
+      st.evN = 0; if (evCnt) evCnt.textContent = '0';
+    }
+    dmStart(uid);
+    paintStat();
   }
+  function leaveRoom() {
+    dmStop(); setMute(0);
+    try { window.XXLive.viewer.leave(); } catch (e) {}
+    try { if (window.XXLive.link.isOn()) window.XXLive.link.hang(); } catch (e) {}
+    st.watching = false; st.roomUid = '';
+    video.srcObject = null; empty.hidden = false; empty.textContent = '连接中…';
+    micBtn.classList.remove('on'); micBtn.textContent = '🎤';
+    if (!box.hidden) pane('hall');
+  }
+  outBtn.addEventListener('click', leaveRoom);
+
   window.XXLive.viewer.on('stream', function (ms) {
     video.muted = false; video.srcObject = ms; empty.hidden = true;
-    var p = video.play(); if (p && p.catch) p.catch(function () {});
-    pill.innerHTML = '<i>● LIVE 直连</i>';
+    var p = video.play(); if (p && p.catch) p.catch(function () { video.muted = true; video.play(); });
   });
   window.XXLive.viewer.on('state', function (s) {
-    if (!s.on) { st.on = false; video.srcObject = null; pill.innerHTML = ''; render(st.room); }
+    if (!s.on && st.watching) { toast('主播已结束直播'); leaveRoom(); }
   });
-  window.XXLive.viewer.on('error', function (m) { toast(m); });
-  window.XXLive.viewer.on('end', function () { toast('主播已结束直播'); st.on = false; video.srcObject = null; pill.innerHTML = ''; probe(); });
+  window.XXLive.viewer.on('end', function () { if (st.watching) { toast('主播已结束直播'); leaveRoom(); } });
   window.XXLive.viewer.on('ban', function (b) {
     toast('该直播间已被管理员封禁' + (b && b.reason ? '：' + b.reason : ''));
-    st.on = false; video.srcObject = null; pill.innerHTML = ''; probe();
+    if (st.watching) leaveRoom();
+  });
+  window.XXLive.viewer.on('error', function (m) { toast(m || '播放出错'); });
+  window.XXLive.viewer.on('mute', function (until) {
+    setMute(Number(until || 0));
+    if (st.mute > Date.now()) toast('你被主播禁言了，' + Math.ceil((st.mute - Date.now()) / 60000) + ' 分钟后可再发言');
+    else if (st.watching) toast('禁言已解除，可以继续发言了');
+  });
+  window.XXLive.viewer.on('kick', function () {
+    if (!st.watching) return;
+    toast('你已被主播移出直播间');
+    leaveRoom();
+  });
+  window.XXLive.viewer.on('role', function (adm) {
+    st.adm = !!adm;
+    if (st.watching) pushEv('sys', '系统', adm ? '你已成为本直播间管理员' : '你的管理员身份已被取消');
   });
 
-  btnJoin.addEventListener('click', function () { if (!st.on) join(); });
-  btnOut.addEventListener('click', function () { window.XXLive.viewer.leave(); st.on = false; probe(); });
-  $('mvlClose').addEventListener('click', close);
-  setInterval(function () { if (!box.hidden) probe(); }, 7000);
+  function setMute(until) {
+    st.mute = until;
+    var on = until > Date.now();
+    inEl.disabled = on; sendBtn.disabled = on;
+    inEl.placeholder = on ? ('已被禁言，' + Math.ceil((until - Date.now()) / 60000) + ' 分钟后可发言') : '说点什么…';
+  }
 
-  window.XXLiveMobile = { open: open, close: close };
-  var b = document.getElementById('liveBtnM');
-  if (b) b.addEventListener('click', open);
+  /* ---------- 画质 / 全屏 ---------- */
+  function paintQ() { qBtn.textContent = st.q; }
+  qBtn.addEventListener('click', function () {
+    if (!st.watching) return;
+    var i = (QLIST.indexOf(st.q) + 1) % QLIST.length;
+    st.q = QLIST[i]; paintQ();
+    try { window.XXLive.viewer.setQuality(st.q); } catch (e) {}
+    toast('画质：' + st.q);
+  });
+  fullBtn.addEventListener('click', function () {
+    var el = video.parentNode;
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (el.requestFullscreen) el.requestFullscreen().catch(function () { toast('这个浏览器不支持全屏'); });
+  });
+
+  /* ---------- 弹幕 ---------- */
+  var dmSeen = {}, lastSent = null;
+  function dmStart(uid) {
+    dmStop();
+    if (!window.XXLive.dm) return;
+    dmSeen = {}; lastSent = null;
+    try {
+      window.XXLive.dm.poll(uid, function (list) {
+        (list || []).forEach(function (it) {
+          if (!it || !it.t) return;
+          if (it.i && dmSeen[it.i]) return;
+          if (it.i) dmSeen[it.i] = 1;
+          flyDm(it); feedEv(it);
+        });
+      });
+    } catch (e) {}
+  }
+  function dmStop() {
+    if (dmTimer) { clearInterval(dmTimer); dmTimer = 0; }
+    try { window.XXLive.dm.stop(); } catch (e) {}
+    dmBox.innerHTML = '';
+    laneUse = []; dmSeen = {}; lastSent = null;
+  }
+  function flyDm(it) {
+    if (!dmOn || !it || !it.t || !dmBox) return;
+    var h = dmBox.clientHeight || 160, LH = 26;
+    var lanes = Math.max(1, Math.min(6, Math.floor(h / LH)));
+    var now = Date.now(), lane = -1, best = 1e15;
+    for (var i = 0; i < lanes; i++) {
+      var t = laneUse[i] || 0;
+      if (now - t < 900) continue;
+      if (t < best) { best = t; lane = i; }
+    }
+    if (lane < 0) return;
+    laneUse[lane] = now;
+    var m = me();
+    var el = document.createElement('div');
+    el.className = 'ml-dml' + (it.a ? ' adm' : '') + (it.u && it.u === m.uid ? ' mine' : '');
+    el.textContent = (it.n ? it.n + '：' : '') + it.t;
+    el.style.top = (lane * LH + 2) + 'px';
+    dmBox.appendChild(el);
+    var span = el.offsetWidth || 220;
+    var dist = (dmBox.clientWidth || 320) + span;
+    var dur = Math.min(13, Math.max(7, 7 + span / 110));
+    try {
+      var an = el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-' + dist + 'px)' }],
+        { duration: dur * 1000, easing: 'linear', fill: 'forwards' });
+      an.onfinish = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+    } catch (e) {
+      el.style.transform = 'translateX(-' + dist + 'px)';
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, dur * 1000);
+    }
+  }
+  function feedEv(it) {
+    if (!it || !it.t) return;
+    var m = me();
+    pushEv(it.a ? 'adm' : (it.u && it.u === m.uid ? 'mine' : ''), it.n || '观众', it.t);
+  }
+  function pushEv(kind, who, text) {
+    var ph = evBox.querySelector('.ml-evph'); if (ph) ph.parentNode.removeChild(ph);
+    var el = document.createElement('div');
+    el.className = 'ml-evi ' + (kind || '');
+    var av = document.createElement('span');
+    av.className = 'ml-av';
+    av.textContent = String(who || '观').slice(-1);
+    var b = document.createElement('b');
+    b.textContent = who || '系统';
+    var p = document.createElement('p');
+    p.textContent = text || '';
+    el.appendChild(av); el.appendChild(b); el.appendChild(p);
+    evBox.appendChild(el);
+    while (evBox.children.length > 80) evBox.removeChild(evBox.firstChild);
+    st.evN++;
+    evCnt.textContent = String(st.evN);
+    evBox.scrollTop = evBox.scrollHeight;
+  }
+  function badWord(t) {
+    var s = String(t || '').toLowerCase();
+    var BAD = ['加微信', '加vx', '微信号', '代练', '外挂', '辅助器', '出售', '私聊我', 'qq群', '开挂', '赌博', '色情', '约炮', '刷单'];
+    for (var i = 0; i < BAD.length; i++) { if (s.indexOf(String(BAD[i]).toLowerCase()) >= 0) return BAD[i]; }
+    return '';
+  }
+  function sendDm() {
+    var t = String(inEl.value || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 40);
+    if (!t) { inEl.focus(); return; }
+    if (st.mute > Date.now()) { toast('你被主播禁言了，暂时不能发言'); return; }
+    var bad = badWord(t);
+    if (bad) { toast('弹幕里有违规词「' + bad + '」，换一句吧'); return; }
+    var m = me();
+    if (!m.uid) { toast('请先登录再发弹幕'); return; }
+    inEl.value = '';
+    try {
+      /* dm.send 内部会先用本地回调把这条推上来（cb(list, mine)），这里不再重复渲染 */
+      window.XXLive.dm.send({ room: st.roomUid, uid: m.uid, nick: m.nick, text: t, color: 0, adm: st.adm ? 1 : 0 });
+    } catch (e) { toast('发送失败，稍后再试'); }
+  }
+  sendBtn.addEventListener('click', sendDm);
+  inEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendDm(); } });
+
+  /* ---------- 连麦（观众侧） ---------- */
+  micBtn.addEventListener('click', async function () {
+    if (!st.watching) { toast('先进直播间'); return; }
+    var m = me();
+    if (!m.uid) { toast('请先登录再申请连麦'); return; }
+    if (window.XXLive.link.isOn()) {
+      try { window.XXLive.link.hang(); } catch (e) {}
+      micBtn.classList.remove('on'); micBtn.textContent = '🎤';
+      toast('已断开连麦'); return;
+    }
+    micBtn.textContent = '…';
+    var r = await window.XXLive.link.ask({ roomUid: st.roomUid, uid: m.uid, nick: m.nick });
+    if (!r || !r.ok) { micBtn.textContent = '🎤'; toast('申请失败，稍后再试'); return; }
+    micBtn.textContent = '申请中';
+  });
+  window.XXLive.link.on('state', function (s) {
+    var ss = (s && s.st) || '';
+    if (!st.watching) return;
+    if (ss === 'req') { micBtn.textContent = '已发送'; }
+    else if (ss === 'accept' || ss === 'offer') { micBtn.textContent = '接通中'; }
+    else if (ss === 'live') {
+      micBtn.textContent = '断麦'; micBtn.classList.add('on');
+      pushEv('sys', '系统', '连麦已接通，你的麦克风会发给主播');
+    } else if (ss === 'end' || ss === 'no') {
+      micBtn.textContent = '🎤'; micBtn.classList.remove('on');
+    }
+  });
+
+  /* ---------- 开播（手机摄像头） ---------- */
+  var selfStream = null, camFacing = 'user';
+  async function selfPreviewOn() {
+    if (selfStream || st.hosting) return;
+    try {
+      selfStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      selfV.srcObject = selfStream; selfEmpty.hidden = true;
+      var p = selfV.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) {
+      selfEmpty.hidden = false;
+      selfEmpty.textContent = '拿不到摄像头权限，请在浏览器或系统设置里允许后再试';
+    }
+  }
+  function selfPreviewOff() {
+    if (selfStream) { selfStream.getTracks().forEach(function (t) { t.stop(); }); selfStream = null; }
+    selfV.srcObject = null;
+  }
+  catsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-c]');
+    if (!b) return;
+    st.cat = b.getAttribute('data-c');
+    var bs = catsEl.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i] === b);
+  });
+  startBtn.addEventListener('click', async function () {
+    var m = me();
+    if (!m.uid) { toast('请先登录再开播'); return; }
+    startBtn.disabled = true; startBtn.textContent = '正在开播…';
+    var r = await window.XXLive.host.start({
+      uid: m.uid, nick: m.nick, src: 'camera', facing: camFacing,
+      title: (titleIn.value || '').trim() || '直播中', cat: st.cat
+    });
+    startBtn.disabled = false; startBtn.textContent = '开始直播';
+    if (!r || !r.ok) {
+      if (r && r.err === 'login') toast('请先登录再开播');
+      else if (r && r.err === 'ban') toast('你的直播间已被管理员封禁' + ((r.ban && r.ban.reason) ? '：' + r.ban.reason : ''));
+      else if (r && r.err === 'denied') toast('需要摄像头和麦克风权限才能开播');
+      else toast('开播失败，稍后再试');
+      return;
+    }
+    selfPreviewOff();
+    st.hosting = true;
+    if (r.stream) { selfV.srcObject = r.stream; selfV.muted = true; var p = selfV.play(); if (p && p.catch) p.catch(function () {}); }
+    selfEmpty.hidden = true;
+    selfTag.textContent = '● 直播中';
+    startBtn.hidden = true; stopBtn.hidden = false;
+    try { window.XXLive.link.watch(m.uid, m.uid, m.nick); } catch (e) {}
+    paintStat();
+    liveT0 = Date.now();
+    if (liveTimer) clearInterval(liveTimer);
+    liveTimer = setInterval(paintLive, 1000); paintLive();
+    pushEv('sys', '系统', '直播已开始');
+  });
+  stopBtn.addEventListener('click', async function () {
+    try { await window.XXLive.host.stop(); } catch (e) {}
+    try { window.XXLive.link.unwatch(); } catch (e) {}
+    st.hosting = false;
+    startBtn.hidden = false; stopBtn.hidden = true;
+    selfTag.textContent = '未开播';
+    selfV.srcObject = null;
+    viewsEl.innerHTML = ''; viewCnt.textContent = '0';
+    selfPreviewOn();
+    liveT0 = 0; if (liveTimer) { clearInterval(liveTimer); liveTimer = 0; }
+    paintLive();
+    paintStat();
+    toast('直播已结束');
+  });
+
+  /* 开播工具条：麦克风 / 时长 / 房间号 / 同步观众 */
+  var tMic = $('mvlTMic'), tLive = $('mvlTLive'), tCopy = $('mvlTCopy'), tRef = $('mvlTRef');
+  var micMuted = false, liveT0 = 0, liveTimer = 0;
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function paintLive() {
+    if (!tLive) return;
+    if (!st.hosting || !liveT0) { tLive.textContent = '⏱ 未开播'; tLive.classList.remove('on'); return; }
+    var d = Math.max(0, Math.floor((Date.now() - liveT0) / 1000));
+    tLive.textContent = '⏱ ' + pad2(Math.floor(d / 3600)) + ':' + pad2(Math.floor(d / 60) % 60) + ':' + pad2(d % 60);
+    tLive.classList.add('on');
+  }
+  if (tMic) tMic.addEventListener('click', function () {
+    if (!st.hosting) { toast('开播后才能切麦克风'); return; }
+    micMuted = !micMuted;
+    try { window.XXLive.host.mute(micMuted); } catch (e) {}
+    tMic.textContent = micMuted ? '🔇 已静音' : '🎙 麦克风';
+    tMic.classList.toggle('off', micMuted);
+    toast(micMuted ? '麦克风已关闭，观众听不到你' : '麦克风已打开');
+  });
+  if (tCopy) tCopy.addEventListener('click', function () {
+    var m = me(), rid = m.uid ? '房间 ' + m.uid : '';
+    if (!rid) { toast('还没有房间号'); return; }
+    var txt = rid;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+      toast('已复制：' + txt);
+    } catch (e) { toast(txt); }
+  });
+  if (tRef) tRef.addEventListener('click', function () {
+    if (!st.hosting) { toast('开播后才能同步观众'); return; }
+    paintStat(); toast('已同步在线观众');
+  });
+
+  /* 在线观众 + 点城管人 */
+  window.XXLive.host.on('viewers', function (list) {
+    if (!st.hosting) return;
+    var arr = list || [];
+    viewCnt.textContent = String(arr.length);
+    if (!arr.length) { viewsEl.innerHTML = '<div style="padding:16px 6px;font-size:11.5px;color:#7d8aa8;text-align:center">还没有人进来</div>'; return; }
+    var h = '';
+    arr.forEach(function (p) {
+      var muted = Number(p.mute || 0) > Date.now();
+      h += '<div class="ml-vrow' + (p.adm ? ' adm' : '') + (muted ? ' muted' : '') + '" data-vid="' + esc(p.vid) + '">'
+        + '<i></i>' + esc(p.nick || '观众')
+        + (p.adm ? '<b>管理员</b>' : '') + (muted ? '<b class="mut">禁言中</b>' : '')
+        + '<em>管理 ›</em></div>';
+    });
+    viewsEl.innerHTML = h;
+  });
+  viewsEl.addEventListener('click', function (e) {
+    var r = e.target.closest('.ml-vrow');
+    if (!r) return;
+    var vid = r.getAttribute('data-vid');
+    var peers = window.XXLive.host.peers() || {};
+    var p = peers[vid];
+    if (!p) return;
+    opsVid = vid;
+    opsNick.textContent = p.nick || '观众';
+    var muted = Number(p.mute || 0) > Date.now();
+    var h = '';
+    h += p.adm
+      ? '<button type="button" data-act="adm" data-val="0">取消管理员</button>'
+      : '<button type="button" data-act="adm" data-val="1">设为管理员</button>';
+    h += muted
+      ? '<button type="button" data-act="mute" data-val="0">解除禁言</button>'
+      : '<button type="button" data-act="mute" data-val="10">禁言 10 分钟</button>';
+    h += '<button type="button" class="danger" data-act="kick" data-val="1">踢出直播间</button>';
+    opsList.innerHTML = h;
+    opsList.onclick = onOpsClick;
+    opsClose.onclick = closeOps;
+    ops.hidden = false;
+  });
+  function onOpsClick(e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b || !opsVid) return;
+    var act = b.getAttribute('data-act'), val = b.getAttribute('data-val');
+    try { window.XXLive.host.patrol(opsVid, act, val); } catch (err) { toast('操作失败：' + err.message); }
+    if (act === 'kick') toast('已把该观众移出直播间');
+    else if (act === 'adm') toast(val === '1' ? '已设为管理员' : '已取消管理员');
+    else if (act === 'mute') toast(val === '0' ? '已解除禁言' : '已禁言 ' + val + ' 分钟');
+    closeOps();
+  }
+  function closeOps() { ops.hidden = true; opsVid = ''; opsList.onclick = null; opsClose.onclick = closeOps; }
+  opsClose.addEventListener('click', closeOps);
+
+  /* 主播收到连麦申请 */
+  window.XXLive.link.on('req', function (o) {
+    if (!st.hosting || !o) return;
+    opsNick.textContent = (o.nick || '观众') + ' 申请连麦';
+    opsList.innerHTML = '<button type="button" data-lk="1">同意连麦</button>'
+      + '<button type="button" class="danger" data-lk="0">拒绝</button>';
+    opsList.onclick = function (e) {
+      var b = e.target.closest('button[data-lk]');
+      if (!b) return;
+      if (b.getAttribute('data-lk') === '1') {
+        try { window.XXLive.link.accept(o.key); } catch (err) {}
+        toast('已同意，正在接通');
+      } else {
+        try { window.XXLive.link.reject(o.key); } catch (err) {}
+        toast('已拒绝');
+      }
+      closeOps();
+    };
+    opsClose.onclick = closeOps;
+    ops.hidden = false;
+  });
+
+  /* ---------- 打开 / 关闭 ---------- */
+  function open() {
+    ['myGate', 'chatDock', 'asGate', 'appealGate', 'netModal'].forEach(function (id) {
+      var g = document.getElementById(id); if (g) g.hidden = true;
+    });
+    box.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    if (st.hosting) pane('host');
+    else if (st.watching) pane('room');
+    else pane('hall');
+  }
+  function close() {
+    if (st.watching) leaveRoom();
+    if (!st.hosting) selfPreviewOff();
+    box.hidden = true;
+    document.documentElement.style.overflow = '';
+    stopHall();
+  }
+  $('mvlClose').addEventListener('click', close);
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-seg]');
+    if (b) pane(b.getAttribute('data-seg'));
+  });
+
+  window.XXLiveMobile = { open: open, close: close, pane: pane, isHosting: function () { return !!st.hosting; }, isWatching: function () { return !!st.watching; } };
+  var lb = document.getElementById('liveBtnM');
+  if (lb) lb.addEventListener('click', open);
+  var tb = document.querySelector('#mTab [data-tab="live"]');
+  if (tb) tb.addEventListener('click', function () { setTimeout(open, 30); });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !box.hidden && st.pane === 'host' && !st.hosting) selfPreviewOn();
+  });
   if (/[?&]live=1/.test(location.search)) setTimeout(open, 700);
 })();
 
