@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1215a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1216a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2667,6 +2667,14 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 .lv-dmsay.locked input{opacity:.55;cursor:not-allowed}
 .lv-dmsay.locked::after{content:"";position:absolute;inset:0;border-radius:inherit}
 
+/* ================= 看直播（大厅）态 ================= */
+.lvg.is-hall .lv-left{display:none}
+.lvg.is-hall .lv-right{display:none}
+.lvg.is-hall .lv-stage{flex:1 1 auto}
+.lvg.is-hall .lv-stagebar{display:none}
+.lvg.is-hall .lv-hallgrid{grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:16px}
+.lvg.is-watch .lv-linkbox{display:none}
+
 </style>
 </head>
 <body>
@@ -2690,6 +2698,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   <button class="rail-item" type="button" data-rail="notice"><svg viewBox="0 0 24 24"><path d="M4 9.5v5a2 2 0 0 0 2 2h1.4L12 20V4L7.4 7.5H6a2 2 0 0 0-2 2Z"/><path d="M16 9c1.3 1 1.3 5 0 6"/></svg><span>公告</span></button>
   <button class="rail-item" type="button" data-rail="chat"><svg viewBox="0 0 24 24"><path d="M20.5 11.8c0 3.8-3.8 6.9-8.5 6.9-1 0-2-.1-2.9-.4L4.6 20l1.3-3.5C4.6 15 3.5 13.5 3.5 11.8 3.5 8 7.3 4.9 12 4.9s8.5 3.1 8.5 6.9Z"/></svg><span>聊天</span></button>
   <button class="rail-item" type="button" data-rail="live" id="railLive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M7.2 7.2a6.8 6.8 0 0 0 0 9.6M16.8 7.2a6.8 6.8 0 0 1 0 9.6"/></svg><span>直播</span><i class="rail-dot" id="railLiveDot" hidden aria-hidden="true"></i></button>
+  <button class="rail-item" type="button" data-rail="watch" id="railWatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.8" y="4.6" width="18.4" height="12.6" rx="2.6"/><path d="M8.4 20.2h7.2"/><path d="M10.8 8.6 15.2 11l-4.4 2.4z" fill="currentColor" stroke="none"/></svg><span>看直播</span><i class="rail-dot" id="railWatchDot" hidden aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="cs"><svg viewBox="0 0 24 24"><path d="M4.5 13v-1.5a7.5 7.5 0 0 1 15 0V13"/><rect x="2.8" y="12.6" width="4.4" height="6.4" rx="2.2"/><rect x="16.8" y="12.6" width="4.4" height="6.4" rx="2.2"/><path d="M19 19v.6a2.4 2.4 0 0 1-2.4 2.4H13"/></svg><span>客服</span><i class="rail-dot" id="csDot" aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="after"><svg viewBox="0 0 24 24"><path d="M4.5 12.5v-1A7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 7.5 7.5v1"/><rect x="2.6" y="12.4" width="4.2" height="6.2" rx="2.1"/><rect x="17.2" y="12.4" width="4.2" height="6.2" rx="2.1"/><path d="M19.3 18.6v.5a2.3 2.3 0 0 1-2.3 2.3H13"/></svg><span>售后</span><i class="rail-dot" id="asDot" hidden aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="appeal"><svg viewBox="0 0 24 24"><path d="M12 3.5 5 6.4v5.2c0 4.4 2.9 8 7 9.4 4.1-1.4 7-5 7-9.4V6.4L12 3.5Z"/><path d="M12 8.6v4.2"/><path d="M12 15.8h.01"/></svg><span>申诉</span></button>
@@ -7105,7 +7114,8 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       if (card) card.scrollIntoView({behavior:'smooth', block:'center'});
     },
     chat: function(){ hideOverlays(); click('pubBtn'); },
-    live: function(){ hideOverlays(); var b=document.getElementById('liveBtn'); if (b) b.click(); },
+    live: function(){ hideOverlays(); if (window.XXLivePanel && XXLivePanel.openCast) XXLivePanel.openCast(); else { var b=document.getElementById('liveBtn'); if (b) b.click(); } },
+    watch: function(){ hideOverlays(); if (window.XXLivePanel && XXLivePanel.openWatch) XXLivePanel.openWatch(); else { var b=document.getElementById('liveBtn'); if (b) b.click(); } },
     cs: function(){ click('chatFab'); },
     appeal: function(){
       hideOverlays(); click('myBtn');
@@ -9413,6 +9423,9 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 </div>
 </div>
 </div>
+</div>
+</div>
+</div>
 
 <script id="xxLiveJs">
 /* 小修科技 · 自建直播（WebRTC 点对点 · 无媒体服务器 · 多主播）
@@ -9748,6 +9761,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     var pc = new RTCPeerConnection(ICE);
     view.pc = pc; view.vid = vid; view.uid = opt.uid || ''; view.nick = opt.nick || '观众';
     view.room = room; view.roomUid = roomUid; view.ans = null;
+    view.isAdm = !!opt.adm; view.muteUntil = 0;      /* 初始就按真实身份，避免进房弹「管理员被取消」 */
     pc.addTransceiver('video', { direction: 'recvonly' });
     pc.addTransceiver('audio', { direction: 'recvonly' });
     pc.ontrack = function (ev) {
@@ -10481,7 +10495,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     btnStop.hidden = !hosting;
     if (btnLeave) btnLeave.hidden = !watching;
     if (askMic) askMic.hidden = !watching || st.hosting;
-    pill.textContent = hosting ? '直播中' : (watching ? '观看中' : '未开播');
+    pill.textContent = hosting ? '直播中' : (watching ? '观看中' : (st.view === 'watch' ? '看直播' : '未开播'));
     pill.className = 'lv-pill' + (hosting ? ' on' : (watching ? ' ok' : ''));
     fab.hidden = !hosting;
     if (btnMic) btnMic.classList.toggle('off', hosting && !st.mic);
@@ -11370,7 +11384,18 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   var navBtn = document.getElementById('liveBtn');
   if (navBtn) navBtn.addEventListener('click', open);
 
-  window.XXLivePanel = { open: open, close: close, isHosting: function () { return st.hosting; },
+  function openView(v) {
+    open();
+    var b = nav.querySelector('[data-view="' + v + '"]');
+    if (b) b.click(); else setView(v);
+  }
+  window.XXLivePanel = { open: open, close: close, openView: openView,
+    openWatch: function () {
+      if (st.hosting) { toast('你正在直播，结束直播后才能看别人的直播'); return; }
+      openView('watch');
+    },
+    openCast: function () { openView('cast'); },
+    isHosting: function () { return st.hosting; },
     quality: function (n) { if (n) setQuality(n); return st.quality; }, applyQ: function () { applyQuality(true); } };
 })();
 

@@ -572,6 +572,7 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
     var pc = new RTCPeerConnection(ICE);
     view.pc = pc; view.vid = vid; view.uid = opt.uid || ''; view.nick = opt.nick || '观众';
     view.room = room; view.roomUid = roomUid; view.ans = null;
+    view.isAdm = !!opt.adm; view.muteUntil = 0;      /* 初始就按真实身份，避免进房弹「管理员被取消」 */
     pc.addTransceiver('video', { direction: 'recvonly' });
     pc.addTransceiver('audio', { direction: 'recvonly' });
     pc.ontrack = function (ev) {
