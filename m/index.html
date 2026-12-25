@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1183a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1184a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2132,6 +2132,10 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 }
 
 .ml-evph{padding:18px 6px;text-align:center;font-size:11.5px;color:#7d8aa8}
+
+/* 直播间声音开关 */
+#mvlSnd{max-width:46vw}
+#mvlSnd.on{background:linear-gradient(135deg,#2f5bd7,#6f7bff);border-color:transparent;color:#fff}
 
 </style>
 </head>
@@ -8283,6 +8287,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
       <div class="ml-ov">
         <span class="ml-nick" id="mvlNick">主播</span>
         <span class="ml-people" id="mvlN">0 人</span>
+        <button class="ml-chip" id="mvlSnd" type="button" title="声音开关">🔇 点击开声音</button>
         <button class="ml-chip" id="mvlQ" type="button">蓝光</button>
         <button class="ml-chip" id="mvlFull" type="button">全屏</button>
       </div>
@@ -8475,6 +8480,32 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     catch (e) { return await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1280, height: 720 } }); }
   }
 
+  /* 麦克风人声 + 系统/游戏声音混成一条音轨：观众一条 audio 轨就能全听到 */
+  async function mixHostAudio(pairs) {
+    var AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+    if (!AC) return null;
+    var ac = null, dest = null;
+    try { ac = new AC(); dest = ac.createMediaStreamDestination(); } catch (e) { try { ac && ac.close(); } catch (x) {} return null; }
+    var used = 0;
+    (pairs || []).forEach(function (pair) {
+      var st = pair && pair.stream;
+      if (!st) return;
+      var has = 0;
+      try { has = st.getAudioTracks().length; } catch (e) { has = 0; }
+      if (!has) return;
+      try {
+        var src = ac.createMediaStreamSource(st);
+        var g = ac.createGain();
+        g.gain.value = pair.gain == null ? 1 : pair.gain;
+        src.connect(g); g.connect(dest);
+        used++;
+      } catch (e) {}
+    });
+    if (!used) { try { ac.close(); } catch (e) {} return null; }
+    try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+    return { ac: ac, stream: dest.stream };
+  }
+
   async function startHost(opt) {
     opt = opt || {};
     if (host.on) return { ok: true };
@@ -8492,10 +8523,34 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     }
     var tracks = [];
     screen.getVideoTracks().forEach(function (t) { tracks.push(t); });
-    if (mic) mic.getAudioTracks().forEach(function (t) { tracks.push(t); });
-    else screen.getAudioTracks().forEach(function (t) { tracks.push(t); });
+
+    /* 音源：麦克风（人声）+ 屏幕/系统声音（游戏声）。共享整屏通常拿不到系统声，再试一次桌面 loopback */
+    var sys = null;
+    try { if (screen.getAudioTracks().length) sys = screen; } catch (e) { sys = null; }
+    if (!sys && !(opt && opt.noSys)) {
+      try {
+        sys = await navigator.mediaDevices.getUserMedia({ video: false, audio: { mandatory: { chromeMediaSource: 'desktop' } } });
+      } catch (e) { sys = null; }
+    }
+    var pairs = [];
+    if (mic && mic.getAudioTracks().length) pairs.push({ stream: mic, gain: 1 });
+    if (sys && sys.getAudioTracks().length && sys !== mic) pairs.push({ stream: sys, gain: 0.85 });
+
+    var mixed = await mixHostAudio(pairs);
+    if (mixed && mixed.stream.getAudioTracks().length) {
+      mixed.stream.getAudioTracks().forEach(function (t) { tracks.push(t); });
+      host.ac = mixed.ac;
+      host.mixStream = mixed.stream;
+    } else if (mic && mic.getAudioTracks().length) {
+      mic.getAudioTracks().forEach(function (t) { tracks.push(t); });
+      host.ac = null; host.mixStream = null;
+    }
 
     host.stream = new MediaStream(tracks); host.mic = mic;
+    host.sys = (sys && sys !== screen && sys !== mic) ? sys : null;
+    host.micOn = !!(mic && mic.getAudioTracks().length);
+    host.sysOn = !!(sys && sys.getAudioTracks().length);
+    host.audioOn = host.micOn || host.sysOn;
     host.uid = uid; host.nick = opt.nick || '主播';
     host.title = opt.title || '直播中'; host.cat = opt.cat || '自动摸金';
     host.startAt = Date.now(); host.on = true; host.pc = {};
@@ -8650,14 +8705,18 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     Object.keys(host.pc).forEach(closePeer);
     try { host.stream && host.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     try { host.mic && host.mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-    host.stream = null; host.mic = null;
+    try { host.sys && host.sys.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { host.ac && host.ac.close(); } catch (e) {}
+    host.stream = null; host.mic = null; host.sys = null; host.ac = null; host.mixStream = null;
     if (host.rid) { try { await put(host.rid, roomPayload({ on: 0, endedAt: Date.now() })); } catch (e) {} }
     if (wasOn) hostEmit('state', { on: false, byCapture: !!byCapture, banned: !!banned });
   }
 
   function hostMute(kind, mute) {
+    if (typeof mute === 'undefined') { mute = !!kind; kind = 'audio'; }   /* mute(true) = 静音人声 */
     if (!host.stream) return;
     host.stream.getTracks().forEach(function (t) { if (t.kind === kind) t.enabled = !mute; });
+    if (kind === 'audio') host.audioOn = !mute; else host.videoOn = !mute;
   }
 
   /* ============================ 观众端 ============================ */
@@ -9107,6 +9166,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
       streamOut: function () { return host.stream; },
       roomId: function () { return host.rid; },
       patrol: hostPatrol,
+      audio: function () { return { on: host.audioOn !== false, mic: !!host.micOn, sys: !!host.sysOn }; },
       on: function (k, fn) { host.cbs[k] = fn; return this; }
     },
     viewer: {
@@ -9156,6 +9216,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   var hostPane = $('mvlHostPane'), selfV = $('mvlSelf'), selfEmpty = $('mvlSelfEmpty'), selfTag = $('mvlSelfTag');
   var titleIn = $('mvlTitleIn'), catsEl = $('mvlCats'), startBtn = $('mvlStart'), stopBtn = $('mvlStop'), viewCnt = $('mvlViewCnt'), viewsEl = $('mvlViewers');
   var ops = $('mvlOps'), opsNick = $('mvlOpsNick'), opsList = $('mvlOpsList'), opsClose = $('mvlOpsClose');
+  var sndBtn = $('mvlSnd');
 
   var st = { pane: 'hall', watching: false, hosting: false, roomUid: '', roomNick: '', q: '蓝光', mute: 0, adm: false, evN: 0, cat: '自动摸金' };
   var QLIST = ['蓝光', '超清', '流畅', '省流'];
@@ -9270,15 +9331,41 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     try { window.XXLive.viewer.leave(); } catch (e) {}
     try { if (window.XXLive.link.isOn()) window.XXLive.link.hang(); } catch (e) {}
     st.watching = false; st.roomUid = '';
-    video.srcObject = null; empty.hidden = false; empty.textContent = '连接中…';
+    video.srcObject = null; video.muted = true; paintSnd();
+    empty.hidden = false; empty.textContent = '连接中…';
     micBtn.classList.remove('on'); micBtn.textContent = '🎤';
     if (!box.hidden) pane('hall');
   }
   outBtn.addEventListener('click', leaveRoom);
 
+  /* 声音：跟着主播麦克风/游戏声一起播，浏览器拦自动播放就先静音再等用户点 */
+  function paintSnd() {
+    if (!sndBtn) return;
+    var on = !video.muted;
+    sndBtn.classList.toggle('on', on);
+    sndBtn.textContent = on ? '🔊 有声' : '🔇 点击开声音';
+  }
+  function trySnd() {
+    video.muted = false; video.volume = 1;
+    var p = video.play();
+    if (p && p.catch) {
+      p.catch(function () { video.muted = true; video.play().catch(function () {}); paintSnd(); });
+      p.then(function () { paintSnd(); }).catch(function () {});
+    } else paintSnd();
+  }
+  function toggleSnd() {
+    if (!st.watching) return;
+    video.muted = !video.muted;
+    if (!video.muted) { var p = video.play(); if (p && p.catch) p.catch(function () {}); toast('声音已开启'); }
+    else toast('已静音');
+    paintSnd();
+  }
+  if (sndBtn) sndBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleSnd(); });
+  video.addEventListener('click', function () { if (st.watching) toggleSnd(); });
+
   window.XXLive.viewer.on('stream', function (ms) {
-    video.muted = false; video.srcObject = ms; empty.hidden = true;
-    var p = video.play(); if (p && p.catch) p.catch(function () { video.muted = true; video.play(); });
+    video.srcObject = ms; empty.hidden = true;
+    trySnd();
   });
   window.XXLive.viewer.on('state', function (s) {
     if (!s.on && st.watching) { toast('主播已结束直播'); leaveRoom(); }
@@ -9501,6 +9588,14 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     startBtn.hidden = true; stopBtn.hidden = false;
     try { window.XXLive.link.watch(m.uid, m.uid, m.nick); } catch (e) {}
     paintStat();
+    try {
+      var au = window.XXLive.host.audio ? window.XXLive.host.audio() : null;
+      if (au) {
+        pushEv('sys', '系统', au.mic && au.sys ? '音源已接入：麦克风 + 游戏声音'
+          : (au.mic ? '音源已接入：麦克风（没有抓到游戏声音）' : '没采到声音，观众听不到你'));
+        if (au.mic) { micMuted = false; if (tMic) { tMic.textContent = '🎙 麦克风'; tMic.classList.remove('off'); } }
+      }
+    } catch (e) {}
     liveT0 = Date.now();
     if (liveTimer) clearInterval(liveTimer);
     liveTimer = setInterval(paintLive, 1000); paintLive();
@@ -9535,7 +9630,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   if (tMic) tMic.addEventListener('click', function () {
     if (!st.hosting) { toast('开播后才能切麦克风'); return; }
     micMuted = !micMuted;
-    try { window.XXLive.host.mute(micMuted); } catch (e) {}
+    try { window.XXLive.host.mute('audio', micMuted); } catch (e) {}
     tMic.textContent = micMuted ? '🔇 已静音' : '🎙 麦克风';
     tMic.classList.toggle('off', micMuted);
     toast(micMuted ? '麦克风已关闭，观众听不到你' : '麦克风已打开');
