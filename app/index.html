@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1218a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1219a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2674,6 +2674,88 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 .lvg.is-hall .lv-stagebar{display:none}
 .lvg.is-hall .lv-hallgrid{grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:16px}
 .lvg.is-watch .lv-linkbox{display:none}
+
+/* ══════════ 礼物 ══════════ */
+.lv-gamtt{font-size:11px;font-weight:900;color:#ffb84d;background:rgba(255,160,60,.12);
+  border:1px solid rgba(255,160,60,.28);border-radius:999px;padding:2px 9px;margin-right:6px}
+.lv-dmgift{width:38px;height:38px;flex:0 0 auto;border-radius:11px;border:1px solid rgba(255,140,70,.35);
+  background:linear-gradient(160deg,rgba(255,138,60,.22),rgba(255,90,120,.16));font-size:17px;line-height:1;
+  font-family:inherit;cursor:pointer;transition:transform .12s,box-shadow .18s}
+.lv-dmgift:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(255,120,80,.9)}
+
+.lv-giftmask{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;
+  background:rgba(8,12,22,.55);backdrop-filter:blur(3px)}
+.lv-giftbox{width:min(760px,92vw);max-height:82vh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(20,26,42,.98),rgba(13,17,29,.99));
+  border:1px solid rgba(255,255,255,.14);border-radius:16px;overflow:hidden;
+  box-shadow:0 40px 90px -40px #000,0 0 0 1px rgba(255,255,255,.04) inset}
+.lv-gifthd{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.lv-gifthd b{font-size:15px;font-weight:900;color:#eef3ff;letter-spacing:.3px}
+.lv-gifthd span{flex:1;font-size:11.5px;color:#8b9ab8;font-weight:600}
+.lv-gifthd .lv-giftclose{flex:0 0 auto;width:28px;height:28px;line-height:26px;text-align:center;border-radius:8px;
+  cursor:pointer;color:#c3cee4;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.lv-gifthd .lv-giftclose:hover{background:rgba(255,80,100,.22);color:#fff}
+.lv-gifttabs{display:flex;gap:7px;padding:0 16px 10px;overflow:auto;scrollbar-width:thin}
+.lv-gifttabs button{flex:0 0 auto;height:29px;padding:0 14px;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:12.5px;font-weight:800;color:#adbcd8;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);transition:.15s}
+.lv-gifttabs button:hover{color:#fff;background:rgba(255,255,255,.12)}
+.lv-gifttabs button.on{color:#fff;background:linear-gradient(135deg,#2f5bd7,#6f7bff);border-color:transparent;
+  box-shadow:0 8px 18px -10px #2f5bd7}
+.lv-giftgrid{flex:1;min-height:0;overflow:auto;padding:2px 16px 14px;
+  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.lv-giftgrid::-webkit-scrollbar{width:8px}
+.lv-giftgrid{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.lv-giftgrid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
+.lv-giftgrid::-webkit-scrollbar-track{background:transparent}
+.lv-giftgrid::-webkit-scrollbar-button{display:none;width:0;height:0}
+.lv-giftgrid::-webkit-scrollbar-corner{background:transparent}
+.lv-gifti{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 7px;
+  border-radius:11px;cursor:pointer;font-family:inherit;color:#e6edfb;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);transition:.14s}
+.lv-gifti:hover{transform:translateY(-2px);background:rgba(255,255,255,.09);border-color:rgba(120,140,255,.5)}
+.lv-gifti em{font-size:23px;line-height:1.05;font-style:normal}
+.lv-gifti b{font-size:11px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-gifti span{font-size:10.5px;font-weight:900;color:#ffce6b}
+.lv-gifti.on{border-color:#7b86ff;background:rgba(111,123,255,.16);
+  box-shadow:0 0 0 1px rgba(123,134,255,.55) inset,0 10px 22px -14px #6f7bff}
+.lv-gifti.t5 em{filter:drop-shadow(0 0 8px rgba(255,190,70,.55))}
+.lv-gifti.t6{background:linear-gradient(165deg,rgba(255,176,52,.2),rgba(255,255,255,.04));
+  border-color:rgba(255,180,70,.35)}
+.lv-gifti.t6 em{filter:drop-shadow(0 0 10px rgba(255,200,80,.8))}
+.lv-giftft{display:flex;align-items:center;gap:10px;padding:11px 16px 14px;
+  border-top:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)}
+.lv-giftsel{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lv-giftsel b{font-size:13px;color:#eef3ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-giftsel em{font-style:normal;font-size:11.5px;font-weight:900;color:#ffce6b}
+.lv-giftnums{display:flex;gap:5px}
+.lv-giftnums button{height:30px;min-width:36px;padding:0 9px;border-radius:9px;cursor:pointer;font-family:inherit;
+  font-size:12px;font-weight:800;color:#c6d1e8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.lv-giftnums button:hover{color:#fff;background:rgba(255,255,255,.13)}
+.lv-giftnums button.on{color:#fff;background:linear-gradient(135deg,#2f5bd7,#6f7bff);border-color:transparent}
+.lv-giftgo{height:38px;padding:0 22px;border-radius:10px;border:0;cursor:pointer;font-family:inherit;
+  font-size:13.5px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff7a3d,#ff456b);
+  box-shadow:0 12px 26px -14px #ff456b;transition:.15s}
+.lv-giftgo:hover{filter:brightness(1.07)}
+.lv-giftgo:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+
+/* 礼物飘屏（舞台内，右 → 左） */
+.lv-gfly{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.lv-gf{position:absolute;right:10px;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;
+  color:#fff;font-size:12px;font-weight:800;white-space:nowrap;max-width:82%;
+  background:linear-gradient(90deg,rgba(255,122,61,.94),rgba(255,77,109,.86));
+  box-shadow:0 12px 26px -14px rgba(255,77,109,.95)}
+.lv-gf em{font-size:18px;font-style:normal}
+.lv-gf b{font-weight:900}
+.lv-gf i{font-style:normal;font-size:11px;opacity:.92}
+.lv-gf.big{font-size:13.5px;padding:8px 16px 8px 10px;
+  background:linear-gradient(90deg,rgba(255,186,57,.96),rgba(255,86,130,.92))}
+.lv-gf.big em{font-size:26px}
+.lv-gf.top{font-size:15px;padding:9px 18px 9px 11px;color:#2a1500;
+  background:linear-gradient(90deg,rgba(255,222,120,.99),rgba(255,64,129,.95));
+  box-shadow:0 16px 34px -14px rgba(255,170,60,.95)}
+.lv-gf.top em{font-size:32px}
+@media (max-width:1100px){.lv-giftgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
 </style>
 </head>
@@ -9140,6 +9222,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
             <video id="lvVideo" playsinline autoplay muted></video>
             <div class="lv-badges" id="lvBadges"></div>
             <div class="lv-dmbox" id="lvDmBox"></div>
+            <div class="lv-gfly" id="lvGFly"></div>
 
             <div class="lv-ratio" id="lvRatio">
               <button class="on" type="button" data-r="16">横屏</button><button type="button" data-r="9">竖屏</button>
@@ -9178,6 +9261,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
                 <button type="button" data-c="4" title="绿色"></button>
                 <button type="button" data-c="5" title="橙色"></button>
               </div>
+              <button class="lv-dmgift" id="lvDmGift" type="button" title="送礼物">🎁</button>
               <input id="lvDmIn" maxlength="40" placeholder="发条弹幕，和大家一起看…">
               <button id="lvDmGo" type="button">发送</button>
             </div>
@@ -9233,6 +9317,9 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
             </button>
             <button class="lv-tic" id="lvTbarData" type="button" title="数据">
               <svg viewBox="0 0 24 24"><path d="M5 19V9M12 19V5M19 19v-7"/></svg>
+            </button>
+            <button class="lv-tic" id="lvTbarGift" type="button" title="送礼物">
+              <svg viewBox="0 0 24 24"><rect x="3.6" y="8.6" width="16.8" height="12" rx="1.6"/><path d="M2.8 8.6h18.4v4.2H2.8zM12 8.6v12"/><path d="M12 8.6S10.4 4 8.4 4A2 2 0 0 0 8.4 8c2 0 3.6.6 3.6.6ZM12 8.6S13.6 4 15.6 4a2 2 0 0 1 0 4c-2 0-3.6.6-3.6.6Z"/></svg>
             </button>
             <i class="lv-sp2"></i>
             <span class="lv-snd">音效</span>
@@ -9341,7 +9428,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
         </div>
 
         <div class="lv-panel lv-interbox">
-          <div class="lv-panelhd"><b>互动消息</b><span class="lv-num" id="lvInterCnt">0</span></div>
+          <div class="lv-panelhd"><b>互动消息</b><span class="lv-gamtt" id="lvGiftAmt">礼物 ¥0</span><span class="lv-num" id="lvInterCnt">0</span></div>
           <div class="lv-ev-empty" id="lvEvEmpty">开播后这里会显示观众进入、管理员介入、系统提示等实时事件。</div>
           <div class="lv-evlist" id="lvEvList"></div>
         </div>
@@ -9377,9 +9464,33 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     </div>
   </div>
 
+  <!-- 礼物面板 -->
+  <div class="lv-giftmask" id="lvGiftMask" hidden>
+    <div class="lv-giftbox">
+      <div class="lv-gifthd">
+        <b>送礼物</b>
+        <span id="lvGiftCntTip">100 种礼物 · 1 元 ~ 1 万元</span>
+        <span class="lv-giftclose" id="lvGiftClose">✕</span>
+      </div>
+      <div class="lv-gifttabs" id="lvGiftTabs"></div>
+      <div class="lv-giftgrid" id="lvGiftGrid"></div>
+      <div class="lv-giftft">
+        <div class="lv-giftsel"><b id="lvGiftName">点一个礼物</b><em id="lvGiftPrice">—</em></div>
+        <div class="lv-giftnums" id="lvGiftNums"></div>
+        <button class="lv-giftgo" id="lvGiftGo" type="button">赠送</button>
+      </div>
+    </div>
+  </div>
+
   <button class="chat-fab lv-fab" id="liveFab" hidden>
     <span class="dot"></span><b id="liveFabT">00:00</b><em>直播中</em>
   </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -10186,6 +10297,189 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     window.addEventListener('beforeunload', bye);
   }
 
+
+  /* ============================ 礼物 ============================ */
+  /* 一间房一行流水：SITE-LIVE-G-<roomUid> = { seq, list:[最近60], total(分), cnt } */
+  var GR = 'SITE-LIVE-G-';
+  /* [id, 名称, 图标, 单价(元), 档位 1心意 2日常 3进阶 4高级 5豪华 6至尊] 共 100 种，1 元 ~ 1 万元 */
+  var GRAW = [
+    ['g001','小心心','❤️',1,1],
+    ['g002','点赞','👍',2,1],
+    ['g003','星星','⭐',3,1],
+    ['g004','玫瑰','🌹',5,1],
+    ['g005','鼓掌','👏',5,1],
+    ['g006','幸运草','🍀',6,1],
+    ['g007','小爱心','💗',7,1],
+    ['g008','糖果','🍬',8,1],
+    ['g009','棒棒糖','🍭',8,1],
+    ['g010','气球','🎈',9,1],
+    ['g011','小月亮','🌙',9,1],
+    ['g012','萤火','✨',9,1],
+    ['g013','奶茶','🧋',10,2],
+    ['g014','冰淇淋','🍦',12,2],
+    ['g015','咖啡','☕',13,2],
+    ['g016','甜甜圈','🍩',14,2],
+    ['g017','蛋糕','🎂',15,2],
+    ['g018','汉堡','🍔',16,2],
+    ['g019','啤酒','🍺',18,2],
+    ['g020','麦克风','🎤',19,2],
+    ['g021','吉他','🎸',20,2],
+    ['g022','鲜花','💐',22,2],
+    ['g023','巧克力','🍫',24,2],
+    ['g024','加油棒','📣',25,2],
+    ['g025','幸运星','🌟',26,2],
+    ['g026','香水','🧴',28,2],
+    ['g027','手办','🧸',30,2],
+    ['g028','烟花','🎆',38,3],
+    ['g029','风车','🎡',40,3],
+    ['g030','漩涡','🌀',42,3],
+    ['g031','灯泡','💡',45,3],
+    ['g032','相框','🖼',48,3],
+    ['g033','手表','⌚',50,3],
+    ['g034','香槟','🍾',55,3],
+    ['g035','皇冠','👑',60,3],
+    ['g036','礼盒','🎁',66,3],
+    ['g037','蜡烛','🕯',68,3],
+    ['g038','彩虹','🌈',70,3],
+    ['g039','火烈鸟','🦩',72,3],
+    ['g040','滑板','🛹',75,3],
+    ['g041','涂鸦','🎨',78,3],
+    ['g042','星辰','💫',88,3],
+    ['g043','爆米花','🍿',90,3],
+    ['g044','望远镜','🔭',95,3],
+    ['g045','水晶球','🔮',99,3],
+    ['g046','摩托','🏍️',100,4],
+    ['g047','小汽车','🚗',128,4],
+    ['g048','热气球','🪂',168,4],
+    ['g049','跑车','🏎️',188,4],
+    ['g050','钢琴','🎹',200,4],
+    ['g051','摄像机','🎥',260,4],
+    ['g052','游艇','🛥️',288,4],
+    ['g053','飞机','✈️',300,4],
+    ['g054','录音麦','🎙️',350,4],
+    ['g055','金牌','🥇',388,4],
+    ['g056','乐谱','🎼',450,4],
+    ['g057','城堡','🏰',520,4],
+    ['g058','烟花秀','🎇',520,4],
+    ['g059','钻石','💎',666,4],
+    ['g060','龙','🐉',688,4],
+    ['g061','头等舱','🛫',780,4],
+    ['g062','火箭','🚀',800,4],
+    ['g063','飞船','🛸',888,4],
+    ['g064','星球','🪐',900,4],
+    ['g065','奖杯','🏆',999,4],
+    ['g066','直升机','🚁',1314,5],
+    ['g067','流星雨','🌠',1500,5],
+    ['g068','满月','🌕',1888,5],
+    ['g069','卫星','🛰️',2000,5],
+    ['g070','山峰','⛰️',2222,5],
+    ['g071','星空塔','🌃',2666,5],
+    ['g072','礼炮','🧨',2888,5],
+    ['g073','恐龙','🦖',3000,5],
+    ['g074','银河球','🪩',3500,5],
+    ['g075','金龙','🐲',3666,5],
+    ['g076','舞台','🎪',3888,5],
+    ['g077','蓝钻','💠',3999,5],
+    ['g078','星舰护盾','🛡️',4200,5],
+    ['g079','城市之光','🏙️',4500,5],
+    ['g080','过山车','🎢',4800,5],
+    ['g081','金色城堡','🏯',4999,5],
+    ['g082','星际之眼','🧿',5200,6],
+    ['g083','银河号','🛳️',6000,6],
+    ['g084','星际之门','🔱',6666,6],
+    ['g085','宇宙大爆炸','💥',7777,6],
+    ['g086','太阳','☀️',8000,6],
+    ['g087','黑洞','⚫',8500,6],
+    ['g088','至尊皇冠','👑',9999,6],
+    ['g089','陨星来袭','☄️',9800,6],
+    ['g090','星云','🌫',5500,6],
+    ['g091','银河列车','🚄',5800,6],
+    ['g092','光年','🌌',6200,6],
+    ['g093','天空之城','☁️',6500,6],
+    ['g094','神话之翼','🕊️',7000,6],
+    ['g095','独角兽','🦄',7200,6],
+    ['g096','极光之桥','🌉',7500,6],
+    ['g097','星河瀑布','🌊',7600,6],
+    ['g098','王座','🪑',8200,6],
+    ['g099','银河之心','💖',8800,6],
+    ['g100','创世之光','🔆',10000,6],
+  ];
+  var GIFTS = GRAW.map(function (a) { return { id: a[0], name: a[1], ico: a[2], price: a[3], tier: a[4] }; });
+  var TIERS = [{ k: 1, name: '心意' }, { k: 2, name: '日常' }, { k: 3, name: '进阶' }, { k: 4, name: '高级' }, { k: 5, name: '豪华' }, { k: 6, name: '至尊' }];
+  var gift = { room: '', cb: null, timer: 0, seen: {}, boot: true, busy: false };
+  function giftById(gid) { for (var i = 0; i < GIFTS.length; i++) { if (GIFTS[i].id === gid) return GIFTS[i]; } return null; }
+  function giftRoomKey(ru) {
+    return safeUid(String(ru == null ? '' : ru).replace(/^SITE-LIVE-R-/, '').replace(/^SITE-LIVE-G-/, ''));
+  }
+  function giftRowId(ru) { return GR + giftRoomKey(ru); }
+
+  function giftSend(opt) {
+    opt = opt || {};
+    var g = giftById(opt.gid);
+    if (!g || !opt.room) return Promise.resolve(false);
+    var c = Math.max(1, Math.min(999, Number(opt.count) || 1));
+    var it = {
+      i: Date.now().toString(36) + rid(), u: safeUid(opt.uid), n: String(opt.nick || '').slice(0, 20),
+      g: g.id, nm: g.name, ic: g.ico, pr: g.price, c: c, amt: g.price * 100 * c, at: Date.now()
+    };
+    gift.seen[it.i] = 1;
+    if (typeof gift.cb === 'function') { try { gift.cb([it], true); } catch (e) {} }
+    var id = giftRowId(opt.room);
+    return read(id).catch(function () { return null; }).then(function (cur) {
+      var d = { seq: 0, list: [], total: 0, cnt: 0 };
+      if (cur && typeof cur === 'object') {
+        if (cur.seq) d.seq = cur.seq;
+        if (cur.list && cur.list.length) d.list = cur.list.slice(-60);
+        if (cur.total) d.total = cur.total;
+        if (cur.cnt) d.cnt = cur.cnt;
+      }
+      d.seq += 1; it.q = d.seq;
+      d.list.push(it);
+      if (d.list.length > 60) d.list = d.list.slice(-60);
+      d.total = Number(d.total || 0) + it.amt;
+      d.cnt = Number(d.cnt || 0) + 1;
+      d.at = Date.now();
+      return put(id, d).then(function () { return true; }).catch(function () { return false; });
+    });
+  }
+
+  function giftPull() {
+    if (!gift.room || gift.busy) return;
+    gift.busy = true;
+    read(giftRowId(gift.room)).then(function (d) {
+      gift.busy = false;
+      var first = gift.boot;
+      gift.boot = false;
+      if (!d || !d.list || !d.list.length) return;
+      var out = [];
+      for (var i = 0; i < d.list.length; i++) {
+        var it = d.list[i];
+        if (!it || !it.i || gift.seen[it.i]) continue;
+        gift.seen[it.i] = 1;
+        out.push(it);
+      }
+      if (first) return;
+      if (out.length && typeof gift.cb === 'function') {
+        try { gift.cb(out, false, { total: Number(d.total || 0), cnt: Number(d.cnt || 0) }); } catch (e) {}
+      }
+    }).catch(function () { gift.busy = false; });
+  }
+
+  function giftPoll(roomUid, cb) {
+    gift.room = giftRoomKey(roomUid);
+    gift.cb = cb;
+    gift.seen = {}; gift.boot = true;
+    clearInterval(gift.timer);
+    giftPull();
+    gift.timer = setInterval(giftPull, 1600);
+  }
+  function giftStop() { clearInterval(gift.timer); gift.timer = 0; gift.room = ''; gift.cb = null; }
+  function giftStat(roomUid) {
+    return read(giftRowId(roomUid)).then(function (d) {
+      return { total: Number((d && d.total) || 0), cnt: Number((d && d.cnt) || 0) };
+    }).catch(function () { return { total: 0, cnt: 0 }; });
+  }
+
   /* ============================ 弹幕 ============================ */
   /* 一条房间行存最近 80 条弹幕，前端增量拉取；发送先本地上屏再落云端 */
   var dm = { room: '', cb: null, timer: 0, seen: {}, boot: true, busy: false, lastAt: 0 };
@@ -10291,6 +10585,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       on: function (k, fn) { link.cbs[k] = fn; return this; }
     },
     dm: { send: dmSend, poll: dmPoll, stop: dmStop, clear: dmClear, rowId: dmRowId, D: DM },
+    gift: { send: giftSend, poll: giftPoll, stop: giftStop, stat: giftStat, byId: giftById, list: GIFTS, tiers: TIERS, G: GR },
     _db: { read: read, put: put, patch: patch, del: del, pmerge: pmerge, RS: RS, SS: SS }
   };
 })(typeof window !== 'undefined' ? window : this);
@@ -10513,6 +10808,138 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     return true;
   }
 
+
+  /* ---------- 礼物 ---------- */
+  var gMask = $('lvGiftMask'), gBoxEl = $('lvGiftGrid'), gTabsEl = $('lvGiftTabs');
+  var gNameEl = $('lvGiftName'), gPriceEl = $('lvGiftPrice'), gNumsEl = $('lvGiftNums'), gGoEl = $('lvGiftGo');
+  var gFlyEl = $('lvGFly'), gAmtEl = $('lvGiftAmt');
+  var gTier = 0, gSel = null, gCount = 1, gSeen = {}, gSum = 0;
+
+  function yuanTxt(v) { return v >= 10000 ? '1万元' : v + '元'; }
+  function fenTxt(fen) { return '¥' + (fen / 100).toFixed(fen % 100 ? 2 : 0); }
+
+  function paintGiftTabs() {
+    if (!gTabsEl) return;
+    var defs = [{ k: 0, name: '全部' }].concat(window.XXLive.gift.tiers || []);
+    gTabsEl.innerHTML = defs.map(function (t) {
+      return '<button type="button" data-tier="' + t.k + '"' + (t.k === gTier ? ' class="on"' : '') + '>' + t.name + '</button>';
+    }).join('');
+  }
+  function paintGiftGrid() {
+    if (!gBoxEl) return;
+    var all = window.XXLive.gift.list || [];
+    gBoxEl.innerHTML = all.filter(function (g) { return !gTier || g.tier === gTier; }).map(function (g) {
+      return '<button type="button" class="lv-gifti t' + g.tier + (gSel && gSel.id === g.id ? ' on' : '') + '" data-gid="' + g.id + '">'
+        + '<em>' + g.ico + '</em><b>' + esc(g.name) + '</b><span>' + yuanTxt(g.price) + '</span></button>';
+    }).join('');
+  }
+  function paintGiftSel() {
+    if (gNameEl) gNameEl.textContent = gSel ? gSel.ico + ' ' + gSel.name : '点一个礼物';
+    if (gPriceEl) gPriceEl.textContent = gSel
+      ? yuanTxt(gSel.price) + ' × ' + gCount + ' = ' + fenTxt(gSel.price * 100 * gCount) : '—';
+    if (gGoEl) gGoEl.disabled = !gSel;
+    if (gNumsEl) {
+      var bs = gNumsEl.querySelectorAll('button');
+      for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', Number(bs[i].getAttribute('data-n')) === gCount);
+    }
+  }
+  function openGift() {
+    if (!gMask) return;
+    /* 允许先浏览礼物目录，真正赠送时才校验是否在房间内 */
+    if (!gSel) { var l = window.XXLive.gift.list || []; gSel = l[0] || null; }
+    gMask.hidden = false;
+    paintGiftTabs(); paintGiftGrid(); paintGiftSel();
+  }
+  function closeGift() { if (gMask) gMask.hidden = true; }
+
+  if (gNumsEl && !gNumsEl.children.length) {
+    gNumsEl.innerHTML = [1, 5, 10, 99].map(function (n) {
+      return '<button type="button" data-n="' + n + '"' + (n === 1 ? ' class="on"' : '') + '>' + n + '</button>';
+    }).join('');
+  }
+  if (gTabsEl) gTabsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-tier]'); if (!b) return;
+    gTier = Number(b.getAttribute('data-tier')) || 0; paintGiftTabs(); paintGiftGrid();
+  });
+  if (gBoxEl) gBoxEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-gid]'); if (!b) return;
+    var g = window.XXLive.gift.byId(b.getAttribute('data-gid')); if (!g) return;
+    gSel = g; paintGiftGrid(); paintGiftSel();
+  });
+  if (gNumsEl) gNumsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-n]'); if (!b) return;
+    gCount = Number(b.getAttribute('data-n')) || 1; paintGiftSel();
+  });
+  if (gGoEl) gGoEl.addEventListener('click', async function () {
+    if (!gSel) { toast('先选一个礼物'); return; }
+    var m = me();
+    if (!m.logged) { toast('请先登录再送礼物'); return; }
+    var room = st.watching ? st.roomUid
+      : (st.hosting && window.XXLive.host.roomId ? String(window.XXLive.host.roomId()).replace('SITE-LIVE-R-', '') : '');
+    if (!room) { toast('先进入直播间'); return; }
+    gGoEl.disabled = true;
+    var ok = await window.XXLive.gift.send({ room: room, uid: m.uid, nick: m.nick, gid: gSel.id, count: gCount });
+    gGoEl.disabled = false;
+    if (ok) { closeGift(); toast('已送出 ' + gSel.name + ' ×' + gCount); }
+    else toast('送礼失败，稍后再试');
+  });
+  (function () {
+    var t = $('lvTbarGift'), d = $('lvDmGift'), c = $('lvGiftClose');
+    if (t) t.addEventListener('click', function () { if (gMask && !gMask.hidden) closeGift(); else openGift(); });
+    if (d) d.addEventListener('click', function () { if (gMask && !gMask.hidden) closeGift(); else openGift(); });
+    if (c) c.addEventListener('click', closeGift);
+    if (gMask) gMask.addEventListener('click', function (e) { if (e.target === gMask) closeGift(); });
+  })();
+
+  function giftFly(it) {
+    if (!gFlyEl || !it) return;
+    var tier = 0;
+    try { var g = window.XXLive.gift.byId(it.g); tier = g ? g.tier : 0; } catch (e) {}
+    var el = document.createElement('div');
+    el.className = 'lv-gf' + (tier >= 6 ? ' top' : (tier >= 4 ? ' big' : ''));
+    el.innerHTML = '<em>' + (it.ic || '🎁') + '</em><b>' + esc(it.n || '观众') + '</b>'
+      + '<i>送出 ' + esc(it.nm || '礼物') + ' ×' + it.c + ' · ' + fenTxt(it.amt) + '</i>';
+    var h = gFlyEl.clientHeight || 300;
+    el.style.top = Math.round(14 + Math.random() * Math.max(12, h * 0.42)) + 'px';
+    gFlyEl.appendChild(el);
+    var dist = (gFlyEl.clientWidth || 600) + 80;
+    var dur = tier >= 5 ? 5600 : (tier >= 4 ? 4800 : 4000);
+    try {
+      var an = el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-' + dist + 'px)' }],
+        { duration: dur, easing: 'linear', fill: 'forwards' });
+      an.onfinish = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+    } catch (e) {
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, dur);
+    }
+  }
+  function giftFeed(list, stat) {
+    (list || []).forEach(function (it) {
+      if (!it || !it.i || gSeen[it.i]) return;
+      gSeen[it.i] = 1;
+      giftFly(it);
+      pushEv('gift', it.n || '观众', '送出 ' + (it.nm || '礼物') + ' ×' + it.c + '（' + fenTxt(it.amt) + '）');
+      gSum += Number(it.amt || 0);
+    });
+    if (stat && typeof stat.total === 'number' && stat.total > 0) gSum = stat.total;
+    if (gAmtEl) gAmtEl.textContent = '礼物 ' + fenTxt(gSum);
+  }
+  function giftStart(room) {
+    if (!room || !window.XXLive || !window.XXLive.gift) return;
+    gSeen = {}; gSum = 0;
+    if (gAmtEl) gAmtEl.textContent = '礼物 ¥0';
+    try {
+      window.XXLive.gift.poll(room, function (list, mine, stat) { giftFeed(list, stat); });
+      window.XXLive.gift.stat(room).then(function (s2) {
+        gSum = s2.total; if (gAmtEl) gAmtEl.textContent = '礼物 ' + fenTxt(gSum);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function giftStopAll() {
+    try { if (window.XXLive && window.XXLive.gift) window.XXLive.gift.stop(); } catch (e) {}
+    if (gFlyEl) gFlyEl.innerHTML = '';
+    gSeen = {};
+  }
+
   /* ---------- 事件流 ---------- */
   function pushEv(kind, who, text) {
     st.events.push({ kind: kind || '', who: who || '', text: text || '', t: clock() });
@@ -10641,6 +11068,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
         }
       } catch (e) {}
       dmStart(window.XXLive.host.roomId());
+      giftStart(String(window.XXLive.host.roomId()).replace('SITE-LIVE-R-', ''));
       setView('cast'); refresh(); toast('已开播');
     } catch (e) {
       var nm = String((e && e.name) || '');
@@ -10664,6 +11092,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     if (window.XXLive && window.XXLive.link) window.XXLive.link.unwatch();
     linkReset();
     dmStopDm();
+    giftStopAll();
     pushEv('', '', '直播已结束 · 本场时长 ' + dur);
     refresh(); toast('直播已结束');
   }
@@ -10692,6 +11121,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       setView('watch');
       refresh();
       dmStart(st.roomUid);
+      giftStart(st.roomUid);
       try { if (window.XXLive.viewer.setQuality) window.XXLive.viewer.setQuality(st.quality); } catch (e) {}
       pushEv('', '', '进入直播间：' + ((r.room && r.room.title) || '直播中'));
       watchGuard = setTimeout(function () {
@@ -10710,6 +11140,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     if (!st.watching) return;
     st.watching = false;
     dmStopDm();
+    giftStopAll();
     try { await window.XXLive.viewer.leave(); } catch (e) {}
     video.srcObject = null;
     admBar.hidden = true;

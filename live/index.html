@@ -159,6 +159,68 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
   .pv{border-radius:12px}
   main{padding:18px 0 40px}
 }
+
+/* ══ 礼物 ══ */
+.gfly{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.gf{position:absolute;right:8px;display:flex;align-items:center;gap:7px;padding:5px 12px 5px 7px;border-radius:999px;
+  color:#fff;font-size:11.5px;font-weight:800;white-space:nowrap;max-width:86%;
+  background:linear-gradient(90deg,rgba(255,122,61,.94),rgba(255,77,109,.86));
+  box-shadow:0 10px 24px -12px rgba(255,77,109,.9)}
+.gf em{font-size:17px;font-style:normal}
+.gf i{font-style:normal;font-size:11px;opacity:.92}
+.gf.big{font-size:13px;padding:7px 14px 7px 9px;background:linear-gradient(90deg,rgba(255,186,57,.96),rgba(255,86,130,.92))}
+.gf.big em{font-size:24px}
+.gf.top{font-size:14px;color:#2a1500;background:linear-gradient(90deg,rgba(255,222,120,.99),rgba(255,64,129,.95))}
+.gf.top em{font-size:28px}
+.giftbtn{border-color:rgba(255,140,70,.45)!important;color:#ffd9b8!important;background:rgba(255,120,60,.12)!important}
+.gamt{font-size:11px;font-weight:900;color:#ffce6b;background:rgba(255,180,60,.1);
+  border:1px solid rgba(255,180,60,.25);border-radius:999px;padding:3px 9px}
+.cmtgift{width:38px;flex:0 0 auto;border-radius:9px;cursor:pointer;border:1px solid rgba(255,140,70,.35);
+  background:linear-gradient(160deg,rgba(255,138,60,.2),rgba(255,90,120,.14));font-size:16px;line-height:1;font-family:inherit}
+.gmask{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;
+  background:rgba(6,10,18,.62);backdrop-filter:blur(3px)}
+.gbox{width:min(720px,92vw);max-height:84vh;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(19,25,40,.99),rgba(12,16,27,.99));
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px -40px #000}
+.ghd{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.ghd b{font-size:15px;font-weight:900;color:#eaf1ff}
+.ghd span{flex:1;font-size:11.5px;color:#8b9ab8}
+.ghd .gclose{width:28px;height:28px;line-height:26px;text-align:center;border-radius:8px;cursor:pointer;font-style:normal;
+  color:#c3cee4;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.ghd .gclose:hover{background:rgba(255,80,100,.22);color:#fff}
+.gtabs{display:flex;gap:7px;padding:0 16px 10px;overflow:auto}
+.gtabs button{flex:0 0 auto;height:29px;padding:0 14px;border-radius:999px;cursor:pointer;font-family:inherit;
+  font-size:12.5px;font-weight:800;color:#adbcd8;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.gtabs button.on{color:#fff;background:linear-gradient(135deg,#2f5bd7,#6f7bff);border-color:transparent}
+.ggrid{flex:1;min-height:0;overflow:auto;padding:2px 16px 14px;display:grid;
+  grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.ggrid{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.ggrid::-webkit-scrollbar{width:8px}
+.ggrid::-webkit-scrollbar-track{background:transparent}
+.ggrid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
+.ggrid::-webkit-scrollbar-corner{background:transparent}
+.ggrid::-webkit-scrollbar-button{display:none;width:0;height:0}
+.gi{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 7px;border-radius:11px;cursor:pointer;
+  font-family:inherit;color:#e6edfb;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);transition:.14s}
+.gi:hover{transform:translateY(-2px);background:rgba(255,255,255,.09);border-color:rgba(120,140,255,.5)}
+.gi em{font-size:23px;line-height:1.05;font-style:normal}
+.gi b{font-size:11px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gi span{font-size:10.5px;font-weight:900;color:#ffce6b}
+.gi.on{border-color:#7b86ff;background:rgba(111,123,255,.16);box-shadow:0 0 0 1px rgba(123,134,255,.55) inset}
+.gi.t5 em{filter:drop-shadow(0 0 8px rgba(255,190,70,.55))}
+.gi.t6{background:linear-gradient(165deg,rgba(255,176,52,.2),rgba(255,255,255,.04));border-color:rgba(255,180,70,.35)}
+.gft{display:flex;align-items:center;gap:10px;padding:11px 16px 14px;border-top:1px solid rgba(255,255,255,.08)}
+.gsel{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gsel b{font-size:13px;color:#eaf1ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsel em{font-style:normal;font-size:11.5px;font-weight:900;color:#ffce6b}
+.gnums{display:flex;gap:5px}
+.gnums button{height:30px;min-width:36px;padding:0 9px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:12px;
+  font-weight:800;color:#c6d1e8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.gnums button.on{color:#fff;background:linear-gradient(135deg,#2f5bd7,#6f7bff);border-color:transparent}
+.ggo{height:38px;padding:0 22px;border-radius:10px;border:0;cursor:pointer;font-family:inherit;font-size:13.5px;
+  font-weight:900;color:#fff;background:linear-gradient(135deg,#ff7a3d,#ff456b);box-shadow:0 12px 26px -14px #ff456b}
+.ggo:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+@media (max-width:820px){.ggrid{grid-template-columns:repeat(5,minmax(0,1fr))}.gamt{display:none}}
 </style>
 </head>
 <body>
@@ -195,6 +257,7 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
       <video id="video" playsinline autoplay></video>
       <div class="pmsg" id="pmsg"><div><b>正在进入直播间…</b>稍等一两秒就能看到画面</div></div>
       <div class="ptip"><i class="lv" id="pLive">● LIVE</i><i id="pAud">0 人在看</i></div>
+      <div class="gfly" id="gfly"></div>
     </div>
     <div class="pbar">
       <span class="pill on" id="pPill">观看中</span>
@@ -210,6 +273,8 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
         </div>
       </div>
       <button class="btn mini" id="btnMute" type="button">🔊 有声</button>
+      <button class="btn mini giftbtn" id="btnGift" type="button">🎁 送礼物</button>
+      <span class="gamt" id="gamt">礼物 ¥0</span>
       <button class="btn mini" id="btnWFull" type="button">网页全屏</button>
       <button class="btn mini" id="btnFull" type="button">全屏</button>
       <button class="btn mini" id="btnLeave" type="button">退出观看</button>
@@ -221,12 +286,27 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
       </div>
       <div class="cmt-list" id="cmtList"></div>
       <div class="cmt-say">
+        <button class="cmtgift" id="cmtGift" type="button" title="送礼物">🎁</button>
         <input id="cmtIn" maxlength="60" placeholder="发条评论，主播和其他观众都能看到…">
         <button id="cmtGo" type="button">发送</button>
       </div>
     </div>
     <div class="hint">点画面可切换声音 · 主播下播会自动返回列表</div>
   </section>
+
+  <!-- 礼物面板 -->
+  <div class="gmask" id="giftMask" hidden>
+    <div class="gbox">
+      <div class="ghd"><b>送礼物</b><span>100 种礼物 · 1 元 ~ 1 万元</span><i class="gclose" id="gclose">✕</i></div>
+      <div class="gtabs" id="gtabs"></div>
+      <div class="ggrid" id="ggrid"></div>
+      <div class="gft">
+        <div class="gsel"><b id="gname">点一个礼物</b><em id="gprice">—</em></div>
+        <div class="gnums" id="gnums"></div>
+        <button class="ggo" id="ggo" type="button">赠送</button>
+      </div>
+    </div>
+  </div>
 
   <div class="foot">
     <span>小修科技 联动 宣夜电竞</span>
@@ -984,6 +1064,189 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
     window.addEventListener('beforeunload', bye);
   }
 
+
+  /* ============================ 礼物 ============================ */
+  /* 一间房一行流水：SITE-LIVE-G-<roomUid> = { seq, list:[最近60], total(分), cnt } */
+  var GR = 'SITE-LIVE-G-';
+  /* [id, 名称, 图标, 单价(元), 档位 1心意 2日常 3进阶 4高级 5豪华 6至尊] 共 100 种，1 元 ~ 1 万元 */
+  var GRAW = [
+    ['g001','小心心','❤️',1,1],
+    ['g002','点赞','👍',2,1],
+    ['g003','星星','⭐',3,1],
+    ['g004','玫瑰','🌹',5,1],
+    ['g005','鼓掌','👏',5,1],
+    ['g006','幸运草','🍀',6,1],
+    ['g007','小爱心','💗',7,1],
+    ['g008','糖果','🍬',8,1],
+    ['g009','棒棒糖','🍭',8,1],
+    ['g010','气球','🎈',9,1],
+    ['g011','小月亮','🌙',9,1],
+    ['g012','萤火','✨',9,1],
+    ['g013','奶茶','🧋',10,2],
+    ['g014','冰淇淋','🍦',12,2],
+    ['g015','咖啡','☕',13,2],
+    ['g016','甜甜圈','🍩',14,2],
+    ['g017','蛋糕','🎂',15,2],
+    ['g018','汉堡','🍔',16,2],
+    ['g019','啤酒','🍺',18,2],
+    ['g020','麦克风','🎤',19,2],
+    ['g021','吉他','🎸',20,2],
+    ['g022','鲜花','💐',22,2],
+    ['g023','巧克力','🍫',24,2],
+    ['g024','加油棒','📣',25,2],
+    ['g025','幸运星','🌟',26,2],
+    ['g026','香水','🧴',28,2],
+    ['g027','手办','🧸',30,2],
+    ['g028','烟花','🎆',38,3],
+    ['g029','风车','🎡',40,3],
+    ['g030','漩涡','🌀',42,3],
+    ['g031','灯泡','💡',45,3],
+    ['g032','相框','🖼',48,3],
+    ['g033','手表','⌚',50,3],
+    ['g034','香槟','🍾',55,3],
+    ['g035','皇冠','👑',60,3],
+    ['g036','礼盒','🎁',66,3],
+    ['g037','蜡烛','🕯',68,3],
+    ['g038','彩虹','🌈',70,3],
+    ['g039','火烈鸟','🦩',72,3],
+    ['g040','滑板','🛹',75,3],
+    ['g041','涂鸦','🎨',78,3],
+    ['g042','星辰','💫',88,3],
+    ['g043','爆米花','🍿',90,3],
+    ['g044','望远镜','🔭',95,3],
+    ['g045','水晶球','🔮',99,3],
+    ['g046','摩托','🏍️',100,4],
+    ['g047','小汽车','🚗',128,4],
+    ['g048','热气球','🪂',168,4],
+    ['g049','跑车','🏎️',188,4],
+    ['g050','钢琴','🎹',200,4],
+    ['g051','摄像机','🎥',260,4],
+    ['g052','游艇','🛥️',288,4],
+    ['g053','飞机','✈️',300,4],
+    ['g054','录音麦','🎙️',350,4],
+    ['g055','金牌','🥇',388,4],
+    ['g056','乐谱','🎼',450,4],
+    ['g057','城堡','🏰',520,4],
+    ['g058','烟花秀','🎇',520,4],
+    ['g059','钻石','💎',666,4],
+    ['g060','龙','🐉',688,4],
+    ['g061','头等舱','🛫',780,4],
+    ['g062','火箭','🚀',800,4],
+    ['g063','飞船','🛸',888,4],
+    ['g064','星球','🪐',900,4],
+    ['g065','奖杯','🏆',999,4],
+    ['g066','直升机','🚁',1314,5],
+    ['g067','流星雨','🌠',1500,5],
+    ['g068','满月','🌕',1888,5],
+    ['g069','卫星','🛰️',2000,5],
+    ['g070','山峰','⛰️',2222,5],
+    ['g071','星空塔','🌃',2666,5],
+    ['g072','礼炮','🧨',2888,5],
+    ['g073','恐龙','🦖',3000,5],
+    ['g074','银河球','🪩',3500,5],
+    ['g075','金龙','🐲',3666,5],
+    ['g076','舞台','🎪',3888,5],
+    ['g077','蓝钻','💠',3999,5],
+    ['g078','星舰护盾','🛡️',4200,5],
+    ['g079','城市之光','🏙️',4500,5],
+    ['g080','过山车','🎢',4800,5],
+    ['g081','金色城堡','🏯',4999,5],
+    ['g082','星际之眼','🧿',5200,6],
+    ['g083','银河号','🛳️',6000,6],
+    ['g084','星际之门','🔱',6666,6],
+    ['g085','宇宙大爆炸','💥',7777,6],
+    ['g086','太阳','☀️',8000,6],
+    ['g087','黑洞','⚫',8500,6],
+    ['g088','至尊皇冠','👑',9999,6],
+    ['g089','陨星来袭','☄️',9800,6],
+    ['g090','星云','🌫',5500,6],
+    ['g091','银河列车','🚄',5800,6],
+    ['g092','光年','🌌',6200,6],
+    ['g093','天空之城','☁️',6500,6],
+    ['g094','神话之翼','🕊️',7000,6],
+    ['g095','独角兽','🦄',7200,6],
+    ['g096','极光之桥','🌉',7500,6],
+    ['g097','星河瀑布','🌊',7600,6],
+    ['g098','王座','🪑',8200,6],
+    ['g099','银河之心','💖',8800,6],
+    ['g100','创世之光','🔆',10000,6],
+  ];
+  var GIFTS = GRAW.map(function (a) { return { id: a[0], name: a[1], ico: a[2], price: a[3], tier: a[4] }; });
+  var TIERS = [{ k: 1, name: '心意' }, { k: 2, name: '日常' }, { k: 3, name: '进阶' }, { k: 4, name: '高级' }, { k: 5, name: '豪华' }, { k: 6, name: '至尊' }];
+  var gift = { room: '', cb: null, timer: 0, seen: {}, boot: true, busy: false };
+  function giftById(gid) { for (var i = 0; i < GIFTS.length; i++) { if (GIFTS[i].id === gid) return GIFTS[i]; } return null; }
+  function giftRoomKey(ru) {
+    return safeUid(String(ru == null ? '' : ru).replace(/^SITE-LIVE-R-/, '').replace(/^SITE-LIVE-G-/, ''));
+  }
+  function giftRowId(ru) { return GR + giftRoomKey(ru); }
+
+  function giftSend(opt) {
+    opt = opt || {};
+    var g = giftById(opt.gid);
+    if (!g || !opt.room) return Promise.resolve(false);
+    var c = Math.max(1, Math.min(999, Number(opt.count) || 1));
+    var it = {
+      i: Date.now().toString(36) + rid(), u: safeUid(opt.uid), n: String(opt.nick || '').slice(0, 20),
+      g: g.id, nm: g.name, ic: g.ico, pr: g.price, c: c, amt: g.price * 100 * c, at: Date.now()
+    };
+    gift.seen[it.i] = 1;
+    if (typeof gift.cb === 'function') { try { gift.cb([it], true); } catch (e) {} }
+    var id = giftRowId(opt.room);
+    return read(id).catch(function () { return null; }).then(function (cur) {
+      var d = { seq: 0, list: [], total: 0, cnt: 0 };
+      if (cur && typeof cur === 'object') {
+        if (cur.seq) d.seq = cur.seq;
+        if (cur.list && cur.list.length) d.list = cur.list.slice(-60);
+        if (cur.total) d.total = cur.total;
+        if (cur.cnt) d.cnt = cur.cnt;
+      }
+      d.seq += 1; it.q = d.seq;
+      d.list.push(it);
+      if (d.list.length > 60) d.list = d.list.slice(-60);
+      d.total = Number(d.total || 0) + it.amt;
+      d.cnt = Number(d.cnt || 0) + 1;
+      d.at = Date.now();
+      return put(id, d).then(function () { return true; }).catch(function () { return false; });
+    });
+  }
+
+  function giftPull() {
+    if (!gift.room || gift.busy) return;
+    gift.busy = true;
+    read(giftRowId(gift.room)).then(function (d) {
+      gift.busy = false;
+      var first = gift.boot;
+      gift.boot = false;
+      if (!d || !d.list || !d.list.length) return;
+      var out = [];
+      for (var i = 0; i < d.list.length; i++) {
+        var it = d.list[i];
+        if (!it || !it.i || gift.seen[it.i]) continue;
+        gift.seen[it.i] = 1;
+        out.push(it);
+      }
+      if (first) return;
+      if (out.length && typeof gift.cb === 'function') {
+        try { gift.cb(out, false, { total: Number(d.total || 0), cnt: Number(d.cnt || 0) }); } catch (e) {}
+      }
+    }).catch(function () { gift.busy = false; });
+  }
+
+  function giftPoll(roomUid, cb) {
+    gift.room = giftRoomKey(roomUid);
+    gift.cb = cb;
+    gift.seen = {}; gift.boot = true;
+    clearInterval(gift.timer);
+    giftPull();
+    gift.timer = setInterval(giftPull, 1600);
+  }
+  function giftStop() { clearInterval(gift.timer); gift.timer = 0; gift.room = ''; gift.cb = null; }
+  function giftStat(roomUid) {
+    return read(giftRowId(roomUid)).then(function (d) {
+      return { total: Number((d && d.total) || 0), cnt: Number((d && d.cnt) || 0) };
+    }).catch(function () { return { total: 0, cnt: 0 }; });
+  }
+
   /* ============================ 弹幕 ============================ */
   /* 一条房间行存最近 80 条弹幕，前端增量拉取；发送先本地上屏再落云端 */
   var dm = { room: '', cb: null, timer: 0, seen: {}, boot: true, busy: false, lastAt: 0 };
@@ -1089,6 +1352,7 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
       on: function (k, fn) { link.cbs[k] = fn; return this; }
     },
     dm: { send: dmSend, poll: dmPoll, stop: dmStop, clear: dmClear, rowId: dmRowId, D: DM },
+    gift: { send: giftSend, poll: giftPoll, stop: giftStop, stat: giftStat, byId: giftById, list: GIFTS, tiers: TIERS, G: GR },
     _db: { read: read, put: put, patch: patch, del: del, pmerge: pmerge, RS: RS, SS: SS }
   };
 })(typeof window !== 'undefined' ? window : this);
@@ -1180,6 +1444,7 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
     },10000);
     try{ history.replaceState(null,'','?r='+encodeURIComponent(uid)); }catch(e){}
     cmtStart(uid);
+    gStart(uid);
     if(window.XXLive && window.XXLive.viewer.setQuality) window.XXLive.viewer.setQuality(curQ);
   }
 
@@ -1193,6 +1458,7 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
   }
   function backHall(){
     watching=false;
+    gStop(); closeGift();
     cmtClear();
     player.classList.remove('on'); hall.style.display='';
     try{ history.replaceState(null,'',location.pathname); }catch(e){}
@@ -1281,6 +1547,123 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
   },6000);
 
 
+
+
+  /* ===================== 礼物 ===================== */
+  var gmask=$('giftMask'), ggrid=$('ggrid'), gtabs=$('gtabs');
+  var gname=$('gname'), gprice=$('gprice'), gnums=$('gnums'), ggo=$('ggo');
+  var gflyEl=$('gfly'), gamtEl=$('gamt');
+  var gTier=0, gSel=null, gCount=1, gSeen={}, gSum=0;
+  var webUid='';
+  try{ webUid=localStorage.getItem('xx-web-uid')||''; }catch(e){}
+  if(!webUid){ webUid='web'+Math.random().toString(36).slice(2,9);
+    try{ localStorage.setItem('xx-web-uid',webUid); }catch(e){} }
+  function yTxt(v){ return v>=10000?'1万元':v+'元'; }
+  function fTxt(f){ return '¥'+(f/100).toFixed(f%100?2:0); }
+
+  function gTabs(){
+    if(!gtabs) return;
+    var defs=[{k:0,name:'全部'}].concat(window.XXLive.gift.tiers||[]);
+    gtabs.innerHTML=defs.map(function(t){
+      return '<button type="button" data-tier="'+t.k+'"'+(t.k===gTier?' class="on"':'')+'>'+t.name+'</button>';
+    }).join('');
+  }
+  function gGrid(){
+    if(!ggrid) return;
+    var all=window.XXLive.gift.list||[];
+    ggrid.innerHTML=all.filter(function(g){return !gTier||g.tier===gTier;}).map(function(g){
+      return '<button type="button" class="gi t'+g.tier+(gSel&&gSel.id===g.id?' on':'')+'" data-gid="'+g.id+'">'
+        +'<em>'+g.ico+'</em><b>'+esc(g.name)+'</b><span>'+yTxt(g.price)+'</span></button>';
+    }).join('');
+  }
+  function gSelPaint(){
+    if(gname) gname.textContent=gSel?(gSel.ico+' '+gSel.name):'点一个礼物';
+    if(gprice) gprice.textContent=gSel?(yTxt(gSel.price)+' × '+gCount+' = '+fTxt(gSel.price*100*gCount)):'—';
+    if(ggo) ggo.disabled=!gSel;
+    if(gnums) [].forEach.call(gnums.querySelectorAll('button'),function(b){
+      b.classList.toggle('on',Number(b.getAttribute('data-n'))===gCount); });
+  }
+  function openGift(){
+    /* 大厅也能先看礼物目录，真正赠送时才要求进房 */
+    if(!gSel){ var l=window.XXLive.gift.list||[]; gSel=l[0]||null; }
+    gmask.hidden=false; gTabs(); gGrid(); gSelPaint();
+  }
+  function closeGift(){ if(gmask) gmask.hidden=true; }
+  if(gnums&&!gnums.children.length){
+    gnums.innerHTML=[1,5,10,99].map(function(n){
+      return '<button type="button" data-n="'+n+'"'+(n===1?' class="on"':'')+'>'+n+'</button>'; }).join('');
+  }
+  if(gtabs) gtabs.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-tier]'); if(!b) return;
+    gTier=Number(b.getAttribute('data-tier'))||0; gTabs(); gGrid();
+  });
+  if(ggrid) ggrid.addEventListener('click',function(e){
+    var b=e.target.closest('[data-gid]'); if(!b) return;
+    var g=window.XXLive.gift.byId(b.getAttribute('data-gid')); if(!g) return;
+    gSel=g; gGrid(); gSelPaint();
+  });
+  if(gnums) gnums.addEventListener('click',function(e){
+    var b=e.target.closest('[data-n]'); if(!b) return;
+    gCount=Number(b.getAttribute('data-n'))||1; gSelPaint();
+  });
+  if(ggo) ggo.addEventListener('click',async function(){
+    if(!gSel){ toast('先选一个礼物'); return; }
+    if(!watching||!cur){ toast('先进直播间再送礼物'); return; }
+    ggo.disabled=true;
+    var ok=await window.XXLive.gift.send({room:cur, uid:webUid, nick:'网页观众', gid:gSel.id, count:gCount});
+    ggo.disabled=false;
+    if(ok){ closeGift(); toast('已送出 '+gSel.name+' ×'+gCount); }
+    else toast('送礼失败，稍后再试');
+  });
+  (function(){
+    var a=$('btnGift'), b=$('cmtGift'), c=$('gclose');
+    if(a) a.addEventListener('click',function(){ if(gmask&&!gmask.hidden) closeGift(); else openGift(); });
+    if(b) b.addEventListener('click',function(){ if(gmask&&!gmask.hidden) closeGift(); else openGift(); });
+    if(c) c.addEventListener('click',closeGift);
+    if(gmask) gmask.addEventListener('click',function(e){ if(e.target===gmask) closeGift(); });
+  })();
+
+  function gFly(it){
+    if(!gflyEl||!it) return;
+    var tier=0;
+    try{ var g=window.XXLive.gift.byId(it.g); tier=g?g.tier:0; }catch(e){}
+    var el=document.createElement('div');
+    el.className='gf'+(tier>=6?' top':(tier>=4?' big':''));
+    el.innerHTML='<em>'+(it.ic||'🎁')+'</em><b>'+esc(it.n||'观众')+'</b>'
+      +'<i>送出 '+esc(it.nm||'礼物')+' ×'+it.c+' · '+fTxt(it.amt)+'</i>';
+    var h=gflyEl.clientHeight||280;
+    el.style.top=Math.round(12+Math.random()*Math.max(10,h*0.44))+'px';
+    gflyEl.appendChild(el);
+    var dist=(gflyEl.clientWidth||500)+80, dur=tier>=5?5600:(tier>=4?4800:4000);
+    try{
+      var an=el.animate([{transform:'translateX(0)'},{transform:'translateX(-'+dist+'px)'}],
+        {duration:dur,easing:'linear',fill:'forwards'});
+      an.onfinish=function(){ if(el.parentNode) el.parentNode.removeChild(el); };
+    }catch(e){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },dur); }
+  }
+  function gFeed(list,stat){
+    (list||[]).forEach(function(it){
+      if(!it||!it.i||gSeen[it.i]) return;
+      gSeen[it.i]=1; gFly(it);
+      try{ cmtAdd({ n: it.n||'观众', t: '送出 '+(it.nm||'礼物')+' ×'+it.c+'（'+fTxt(it.amt)+'）', at: it.at, a: 1 }, false); }catch(e){}
+      gSum+=Number(it.amt||0);
+    });
+    if(stat&&typeof stat.total==='number'&&stat.total>0) gSum=stat.total;
+    if(gamtEl) gamtEl.textContent='礼物 '+fTxt(gSum);
+  }
+  function gStart(room){
+    if(!room||!window.XXLive||!window.XXLive.gift) return;
+    gSeen={}; gSum=0;
+    if(gamtEl) gamtEl.textContent='礼物 ¥0';
+    try{
+      window.XXLive.gift.poll(room,function(list,mine,stat){ gFeed(list,stat); });
+      window.XXLive.gift.stat(room).then(function(s2){ gSum=s2.total; if(gamtEl) gamtEl.textContent='礼物 '+fTxt(gSum); }).catch(function(){});
+    }catch(e){}
+  }
+  function gStop(){
+    try{ if(window.XXLive&&window.XXLive.gift) window.XXLive.gift.stop(); }catch(e){}
+    if(gflyEl) gflyEl.innerHTML=''; gSeen={};
+  }
 
   /* ===================== 画质 ===================== */
   var btnQ=$('btnQ'), qMenu=$('qMenu');
