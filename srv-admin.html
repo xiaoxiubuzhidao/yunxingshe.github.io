@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小修科技 · 服务器后台</title>
+<style>
+:root{--glass:rgba(255,255,255,.62);--line:rgba(255,255,255,.75);--ink:#12303a;--sub:#5b7a86;--acc:#0fb9a8;--acc2:#3aa5ff;--danger:#e5484d}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI",sans-serif;color:var(--ink);background:linear-gradient(135deg,#dff5f0 0%,#e8f1fb 45%,#f3eefb 100%);padding:28px 16px 60px}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(600px 300px at 15% 0%,rgba(15,185,168,.18),transparent 60%),radial-gradient(700px 340px at 90% 20%,rgba(58,165,255,.16),transparent 60%);pointer-events:none}
+.wrap{max-width:960px;margin:0 auto;position:relative}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:22px;font-weight:700;letter-spacing:.5px}
+.pill{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);color:var(--sub)}
+.pill.on{color:#0a7f72;background:rgba(15,185,168,.16);border-color:rgba(15,185,168,.35)}
+.pill.off{color:#b3261e;background:rgba(229,72,77,.12);border-color:rgba(229,72,77,.3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 8px 28px rgba(20,60,80,.10);padding:18px}
+.card h3{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:10px}
+.big{font-size:26px;font-weight:700}
+.small{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.6}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;backdrop-filter:blur(10px);transition:transform .12s,box-shadow .12s}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(20,60,80,.14)}
+button:active{transform:scale(.97)}
+button.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:none}
+button.warn{color:#b3261e;border-color:rgba(229,72,77,.4);background:rgba(229,72,77,.08)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.sec{margin-top:16px}
+.log{list-style:none;font-size:12px;color:var(--sub);max-height:180px;overflow:auto}
+.log li{padding:7px 2px;border-bottom:1px dashed rgba(90,120,130,.2);display:flex;gap:8px;align-items:center}
+.log .ok{color:#0a7f72;font-weight:700}.log .no{color:#b3261e;font-weight:700}
+code{background:rgba(20,60,80,.08);border-radius:6px;padding:2px 6px;font-size:12px;word-break:break-all}
+#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(230,244,242,.7);backdrop-filter:blur(20px);z-index:9}
+#gate .card{width:min(360px,90vw);text-align:center}
+#gate input{width:100%;margin:14px 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.8);font-size:15px;text-align:center;letter-spacing:2px}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(18,48,58,.9);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .25s;z-index:10;max-width:86vw;text-align:center}
+#toast.show{opacity:1}
+.switch{display:inline-flex;align-items:center;gap:10px}
+.sw{width:52px;height:30px;border-radius:999px;background:rgba(90,120,130,.25);position:relative;transition:background .2s;border:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:left .2s}
+.sw.on{background:var(--acc)}.sw.on::after{left:25px}
+</style>
+</head>
+<body>
+<div id="gate"><div class="card">
+  <h3>小修科技 · 服务器后台</h3>
+  <div class="small">远程电源 / 维护 / 同步控制</div>
+  <input id="pwd" type="password" placeholder="后台密码" autocomplete="current-password">
+  <button class="pri" style="width:100%" onclick="login()">进入后台</button>
+  <div class="small" id="gateMsg"></div>
+</div></div>
+<div class="wrap">
+<header>
+  <h1>小修科技 · 服务器后台</h1>
+  <span class="pill" id="stPill">检测中…</span>
+  <span class="pill" id="maintPill">维护：关</span>
+  <span class="pill">192.168.1.106</span>
+</header>
+<div class="grid">
+  <div class="card"><h3>在线数据</h3><div class="big" id="vRows">-</div><div class="small">行 · 每 5 分钟与云端双向备份</div></div>
+  <div class="card"><h3>已运行</h3><div class="big" id="vUp">-</div><div class="small" id="vVer">版本 -</div></div>
+  <div class="card"><h3>心跳</h3><div class="big" id="vHb">-</div><div class="small">服务器每 30 秒向云端报活；超过 90 秒视为离线</div></div>
+  <div class="card"><h3>维护模式</h3>
+    <div class="switch"><button class="sw" id="swMaint" onclick="toggleMaint()"></button><span class="small" id="maintTxt">关闭中</span></div>
+    <div class="small">开启后所有客户端自动回退云端，关闭后 60 秒内切回</div>
+  </div>
+</div>
+<div class="card sec">
+  <h3>远程控制</h3>
+  <div class="row">
+    <button class="pri" onclick="send('sync')">立即同步云端</button>
+    <button onclick="send('reboot',1)">重启服务器</button>
+    <button class="warn" onclick="send('shutdown',2)">远程关机</button>
+    <button class="warn" onclick="send('svc-stop',1)">停止服务</button>
+  </div>
+  <div class="small">指令经云端通道下发，服务器每 5 秒领取执行；外网手机 / 电脑均可操作。关机后需局域网 Wake-on-LAN 或手动按电源键开机。</div>
+</div>
+<div class="card sec">
+  <h3>远程开机（Wake-on-LAN · 需与服务器同局域网）</h3>
+  <div class="small">服务器网卡 MAC：<code id="vMac">-</code></div>
+  <div class="row">
+    <button onclick="copyWol()">复制一键开机命令</button>
+    <button onclick="dlWol()">下载 一键开机.bat</button>
+  </div>
+  <div class="small">在局域网内的电脑（如你的笔记本）运行即可唤醒关机的服务器；若无效需在服务器 BIOS 开启 Wake on LAN / PCI-E 唤醒。</div>
+</div>
+<div class="card sec">
+  <h3>指令日志</h3>
+  <ul class="log" id="log"><li>暂无</li></ul>
+</div>
+<div class="small sec" style="text-align:center">局域网入口 http://192.168.1.106/srv-admin.html · 外网入口 https://xiaoxiubuzhidao.github.io/yunxingshe.github.io/srv-admin.html</div>
+</div>
+<div id="toast"></div>
+<script>
+/* compact sha256 (works on http non-secure contexts) */
+function sha256(ascii){function rr(v,n){return(v>>>n)|(v<<(32-n))}var mathPow=Math.pow,maxWord=mathPow(2,32),result='',words=[],asciiBitLength=ascii.length*8,hash=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[],primeCounter=k.length,isComposite={};for(var candidate=2;primeCounter<64;candidate++){if(!isComposite[candidate]){for(var i=0;i<313;i+=candidate)isComposite[i]=candidate;hash[primeCounter]=(mathPow(candidate,.5)*maxWord)|0;k[primeCounter++]=(mathPow(candidate,1/3)*maxWord)|0}}ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';for(i=0;i<ascii.length;i++){var j=ascii.charCodeAt(i);if(j>>8)return;words[i>>2]|=j<<((3-i)%4)*8}words[words.length]=(asciiBitLength/maxWord)|0;words[words.length]=asciiBitLength;for(j=0;j<words.length;){var w=words.slice(j,j+=16),oldHash=hash;hash=hash.slice(0,8);for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4],temp1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=i<16?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0),temp2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));hash=[(temp1+temp2)|0].concat(hash);hash[4]=(hash[4]+temp1)|0}for(i=0;i<8;i++)hash[i]=(hash[i]+oldHash[i])|0}for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hash[i]>>j*8)&255;result+=((b<16)?'0':'')+b.toString(16)}return result}
+var SB='https://hqohhkfoonsczqrkrrxa.supabase.co',KEY='sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu',PWD='';
+function H(x){return{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}}
+function get(id){return fetch(SB+'/rest/v1/submissions?id=eq.'+id+'&select=data,at',{cache:'no-store',headers:{apikey:KEY}}).then(r=>r.json()).then(a=>(a&&a[0])||null).catch(()=>null)}
+function put(id,data){return fetch(SB+'/rest/v1/submissions?on_conflict=id',{method:'POST',headers:H(),body:JSON.stringify({id:id,at:Date.now(),data:data})})}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3200)}
+function login(){var p=document.getElementById('pwd').value.trim();if(!p){document.getElementById('gateMsg').textContent='请输入密码';return}PWD=p;sessionStorage.setItem('xx-srv-pwd',p);document.getElementById('gate').style.display='none';refresh();toast('已进入后台')}
+(function(){var p=sessionStorage.getItem('xx-srv-pwd');if(p){PWD=p;document.getElementById('gate').style.display='none'}})();
+document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+var MAC='',MAINT=false,busy=false;
+function fmtUp(s){if(s==null)return'-';var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h>0?h+' 小时 '+m+' 分':m+' 分 '+s%60+' 秒'}
+function refresh(){
+  get('SERVERS-SELF-HOST').then(r=>{
+    var d=r&&r.data||{},online=d.ts&&(Date.now()-d.ts<90000);
+    var p=document.getElementById('stPill');p.textContent=online?'运行中':'离线（关机/断网）';p.className='pill '+(online?'on':'off');
+    document.getElementById('vRows').textContent=d.rows!=null?d.rows:'-';
+    document.getElementById('vUp').textContent=online?fmtUp(d.up):'-';
+    document.getElementById('vVer').textContent='版本 '+(d.ver||'-');
+    document.getElementById('vHb').textContent=d.ts?Math.max(0,Math.round((Date.now()-d.ts)/1000))+' 秒前':'-';
+    MAINT=!!d.maint;MAC=d.mac||'';
+    document.getElementById('vMac').textContent=MAC||'-';
+    var mp=document.getElementById('maintPill');mp.textContent='维护：'+(MAINT?'开':'关');mp.className='pill '+(MAINT?'off':'on');
+    document.getElementById('swMaint').className='sw'+(MAINT?' on':'');
+    document.getElementById('maintTxt').textContent=MAINT?'开启中（客户端走云端）':'关闭中';
+  });
+  get('SERVERS-SELF-CMD').then(r=>{
+    var log=(r&&r.data&&r.data.log)||[],ul=document.getElementById('log');
+    ul.innerHTML=log.length?log.map(x=>'<li><span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+'</span><b>'+x.cmd+'</b><span>'+x.msg+'</span><span style="margin-left:auto">'+new Date(x.at).toLocaleTimeString()+'</span></li>').join(''):'<li>暂无</li>';
+  });
+}
+setInterval(refresh,5000);
+function toggleMaint(){send(MAINT?'maint-off':'maint-on')}
+function send(cmd,confirmLevel){
+  if(!PWD){toast('请先登录');return}
+  if(busy){toast('上一条指令还在执行');return}
+  if(confirmLevel===1&&!confirm('确认执行「'+cmd+'」？'))return;
+  if(confirmLevel===2&&!confirm('确认远程关机？关机后需局域网唤醒或手动开机。'))return;
+  if(confirmLevel===2&&!confirm('再次确认：服务器将在 8 秒后关机。'))return;
+  busy=true;
+  var at=Date.now(),seq=at;
+  get('SERVERS-SELF-CMD').then(old=>{
+    var log=(old&&old.data&&old.data.log)||[];
+    return put('SERVERS-SELF-CMD',{seq:seq,cmd:cmd,at:at,hash:sha256(PWD+cmd+at),ack:null,log:log});
+  }).then(()=>{
+    toast('指令已下发：'+cmd);
+    var n=0,t=setInterval(()=>{
+      n++;get('SERVERS-SELF-CMD').then(r=>{
+        var a=r&&r.data&&r.data.ack;
+        if(a&&a.cmd===cmd&&a.at>=at){clearInterval(t);busy=false;toast((a.ok?'✓ ':'✗ ')+a.msg);refresh();}
+        else if(n>16){clearInterval(t);busy=false;toast('服务器未回执（可能已离线）');refresh();}
+      });
+    },1500);
+  }).catch(e=>{busy=false;toast('下发失败：'+e.message)});
+}
+function wolPs(){var hex=MAC.replace(/:/g,'');return "$m='"+hex+"';$mac=[byte[]]::new(6);for($j=0;$j -lt 6;$j++){$mac[$j]=[Convert]::ToByte($m.Substring($j*2,2),16)};$b=[byte[]]@(255,255,255,255,255,255)+($mac*16);$u=New-Object Net.Sockets.UdpClient;$u.Connect([Net.IPAddress]::Broadcast,9);$u.Send($b,$b.Length)|Out-Null;$u.Connect([Net.IPAddress]::Parse('192.168.1.255'),9);$u.Send($b,$b.Length)|Out-Null;$u.Close();Write-Host '魔术包已发送 "+MAC+"'"}
+function wolCmd(){return 'powershell -NoProfile -Command "'+wolPs()+'"'}
+function copyWol(){if(!MAC){toast('服务器离线过久或未上报 MAC');return}navigator.clipboard&&navigator.clipboard.writeText(wolCmd()).then(()=>toast('已复制，到局域网电脑上粘贴运行')).catch(()=>prompt('复制以下命令：',wolCmd()))}
+function dlWol(){if(!MAC){toast('无 MAC');return}var bat='@echo off\r\n'+wolCmd()+'\r\npause';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bat],{type:'application/octet-stream'}));a.download='一键开机.bat';a.click();toast('已下载，在局域网电脑上运行')}
+refresh();
+</script>
+</body>
+</html>
