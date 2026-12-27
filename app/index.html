@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1225a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1226a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3435,15 +3435,32 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   <div class="notice-foot"><button class="notice-close" id="noticeClose" type="button">知道了</button></div>
 </div>
 
-<script>/* __XX_DUAL_CHANNEL__ v1 */
+<script>/* __XX_DUAL_CHANNEL__ v2 */
 (function(){
   if (window.__xxDual) return; window.__xxDual = true;
   var CLOUD = 'https://hqohhkfoonsczqrkrrxa.supabase.co';
   var KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
-  var st = { base: CLOUD, elected: false, electing: null, cfg: null, cfgTs: 0 };
+  var st = { base: CLOUD, elected: false, electing: null, cfg: null, cfgTs: 0, down: 0, lost: false };
   function sig(ms){ var c = new AbortController(); setTimeout(function(){ c.abort(); }, ms); return c.signal; }
   var native = window.fetch;
   function raw(u, o){ return native.call(window, u, o); }
+  function toast(msg){
+    try{
+      var t = document.getElementById('xx-chan-toast');
+      if (!t){
+        t = document.createElement('div'); t.id = 'xx-chan-toast';
+        t.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:14px;background:rgba(30,41,59,.82);color:#fff;font-size:13px;line-height:1.5;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .4s;pointer-events:none;max-width:86vw;text-align:center';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg; t.style.opacity = '1';
+      clearTimeout(t.__h); t.__h = setTimeout(function(){ t.style.opacity = '0'; }, 6000);
+    }catch(e){}
+  }
+  function goCloud(why){
+    var was = st.base;
+    st.base = CLOUD; st.elected = true; st.lost = true; st.down = 2;
+    if (was !== CLOUD) toast(why === 'maint' ? '自建服务器维护中，已自动切换云端通道' : '自建服务器已离线，已自动切换云端通道（恢复后自动切回）');
+  }
   function getCfg(){
     if (st.cfg && Date.now() - st.cfgTs < 60000) return Promise.resolve(st.cfg);
     return raw(CLOUD + '/rest/v1/submissions?id=eq.SERVERS-SELF-HOST&select=data', { cache: 'no-store', signal: sig(5000), headers: { apikey: KEY } })
@@ -3463,7 +3480,13 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
         var c = cands[i++];
         return raw(c[0] + '/health', { cache: 'no-store', signal: sig(c[1]) })
           .then(function(r){ if (!r.ok) throw 0; return r.json(); })
-          .then(function(j){ if (j && j.ok === false) throw 0; st.base = c[0]; st.elected = true; return st.base; })
+          .then(function(j){
+            if (j && j.ok === false) throw 0;
+            var back = st.lost;
+            st.base = c[0]; st.elected = true; st.lost = false; st.down = 0;
+            if (back) toast('自建服务器已恢复，已切回本地通道');
+            return st.base;
+          })
           .catch(next);
       }
       return next();
@@ -3474,7 +3497,16 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     if (!st.electing) st.electing = elect().then(function(b){ st.electing = null; return b; }, function(e){ st.electing = null; st.elected = true; st.base = CLOUD; return CLOUD; });
     return st.electing;
   }
-  setInterval(function(){ elect(); }, 60000);
+  /* 离线探针：即使软件空闲不发请求，也保证宕机后最迟约33秒切云端（远小于2分钟） */
+  function probe(){
+    if (!st.elected || st.base === CLOUD) return;
+    raw(st.base + '/health', { cache: 'no-store', signal: sig(2500) })
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(j){ if (j && j.ok === false) { goCloud('maint'); return; } st.down = 0; })
+      .catch(function(){ st.down++; if (st.down >= 2) goCloud('offline'); });
+  }
+  setInterval(probe, 15000);
+  setInterval(function(){ elect(); }, 30000);
   window.fetch = function(input, init){
     var url = typeof input === 'string' ? input : (input && input.url) || '';
     if (url.indexOf(CLOUD) !== 0) return raw(input, init);
@@ -3495,14 +3527,14 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
           if (r.ok || r.status < 500) return r;
           throw new Error('HTTP ' + r.status);
         }).catch(function(e){
-          if (!retry && b !== CLOUD) { st.base = CLOUD; return attempt(CLOUD, true); }
+          if (!retry && b !== CLOUD) { goCloud('offline'); return attempt(CLOUD, true); }
           throw e;
         });
       }
       return attempt(base, false);
     });
   };
-  window.__xxInfo = function(){ return { base: st.base, elected: st.elected, cfg: st.cfg }; };
+  window.__xxInfo = function(){ return { base: st.base, elected: st.elected, down: st.down, lost: st.lost, cfg: st.cfg }; };
   window.__xxReelect = function(){ st.elected = false; return ensure(); };
 })();
 </script>
