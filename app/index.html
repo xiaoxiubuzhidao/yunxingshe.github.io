@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1223a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1224a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7324,10 +7324,28 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     updFab.hidden = true;
     updFabOn = false;
   }
+  var updWatch = 0;
+  if (N && N.onUpdProgress) N.onUpdProgress(function(p){
+    if (!updBusy || !p) return;
+    var mb = (p.got/1048576).toFixed(1), tt = p.total ? (p.total/1048576).toFixed(1) : '?';
+    if (updState) updState.textContent = p.done ? (p.file + ' 下载完成，校验中…') : ('正在下载 ' + p.file + '（' + mb + ' / ' + tt + ' MB）…');
+    if (updProg && p.total){ var bar = updProg.querySelector('i'); if (bar) bar.style.width = Math.min(100, Math.round(p.got/p.total*100)) + '%'; }
+  });
+  function updFail(msg){
+    updBusy = false; clearTimeout(updWatch);
+    if (updFabS) updFabS.textContent = '更新失败，点击重试';
+    if (updFabT) updFabT.textContent = '没更新成功（' + String(msg).slice(0, 18) + '）';
+    if (updGo){ updGo.disabled = false; updGo.textContent = '重试更新'; }
+    if (updLater) updLater.disabled = false;
+    if (updProg) updProg.classList.remove('on');
+    if (updState) updState.textContent = '更新失败：' + msg + '，请稍后再试';
+  }
   function updRun(){
     updEls();
     if (updBusy || !N || !N.applyUpdate) return;
     updBusy = true;
+    clearTimeout(updWatch);
+    updWatch = setTimeout(function(){ if (updBusy) updFail('下载超时（网络不通），点击重试'); }, 120000);
     if (updFabS) updFabS.textContent = '正在下载…';
     if (updFabT) updFabT.textContent = '更新中，请稍候';
     if (updGo){
@@ -7335,22 +7353,17 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       if (updLater) updLater.disabled = true;
       updGo.textContent = '正在下载…';
       updProg.classList.add('on');
+      var bar0 = updProg.querySelector('i'); if (bar0) bar0.style.width = '3%';
       updState.classList.add('on');
       updState.textContent = '正在从云端拉取新版前台文件…';
     }
     N.applyUpdate().then(function(r){
+      clearTimeout(updWatch);
       if (updFabS) updFabS.textContent = '更新完成，正在重启…';
       if (updState) updState.textContent = '更新完成（v' + (r && r.ver || '') + '），正在重启…';
       if (updGo) updGo.textContent = '正在重启…';
     }).catch(function(err){
-      updBusy = false;
-      var msg = err && err.message ? err.message : '网络异常';
-      if (updFabS) updFabS.textContent = '更新失败，点击重试';
-      if (updFabT) updFabT.textContent = '没更新成功（' + msg.slice(0, 18) + '）';
-      if (updGo){ updGo.disabled = false; updGo.textContent = '重试更新'; }
-      if (updLater) updLater.disabled = false;
-      if (updProg) updProg.classList.remove('on');
-      if (updState) updState.textContent = '更新失败：' + msg + '，请稍后再试';
+      updFail(err && err.message ? err.message : '网络异常');
     });
   }
   window.__updFabShow = updFabShow;
