@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1224a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1225a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3435,6 +3435,77 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   <div class="notice-foot"><button class="notice-close" id="noticeClose" type="button">知道了</button></div>
 </div>
 
+<script>/* __XX_DUAL_CHANNEL__ v1 */
+(function(){
+  if (window.__xxDual) return; window.__xxDual = true;
+  var CLOUD = 'https://hqohhkfoonsczqrkrrxa.supabase.co';
+  var KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
+  var st = { base: CLOUD, elected: false, electing: null, cfg: null, cfgTs: 0 };
+  function sig(ms){ var c = new AbortController(); setTimeout(function(){ c.abort(); }, ms); return c.signal; }
+  var native = window.fetch;
+  function raw(u, o){ return native.call(window, u, o); }
+  function getCfg(){
+    if (st.cfg && Date.now() - st.cfgTs < 60000) return Promise.resolve(st.cfg);
+    return raw(CLOUD + '/rest/v1/submissions?id=eq.SERVERS-SELF-HOST&select=data', { cache: 'no-store', signal: sig(5000), headers: { apikey: KEY } })
+      .then(function(r){ return r.json(); })
+      .then(function(a){ st.cfg = (a && a[0] && a[0].data) || {}; })
+      .catch(function(){ st.cfg = st.cfg || {}; })
+      .then(function(){ st.cfgTs = Date.now(); return st.cfg; });
+  }
+  function elect(){
+    return getCfg().then(function(cfg){
+      var cands = [];
+      if (cfg.url) cands.push([cfg.url, 3000]);
+      if (cfg.lan) cands.push([cfg.lan, 1500]);
+      var i = 0;
+      function next(){
+        if (i >= cands.length) { st.base = CLOUD; st.elected = true; return st.base; }
+        var c = cands[i++];
+        return raw(c[0] + '/health', { cache: 'no-store', signal: sig(c[1]) })
+          .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+          .then(function(j){ if (j && j.ok === false) throw 0; st.base = c[0]; st.elected = true; return st.base; })
+          .catch(next);
+      }
+      return next();
+    });
+  }
+  function ensure(){
+    if (st.elected) return Promise.resolve(st.base);
+    if (!st.electing) st.electing = elect().then(function(b){ st.electing = null; return b; }, function(e){ st.electing = null; st.elected = true; st.base = CLOUD; return CLOUD; });
+    return st.electing;
+  }
+  setInterval(function(){ elect(); }, 60000);
+  window.fetch = function(input, init){
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.indexOf(CLOUD) !== 0) return raw(input, init);
+    var rel = url.slice(CLOUD.length);
+    var pre = Promise.resolve();
+    if (typeof input !== 'string' && input && input.url) {
+      pre = Promise.resolve().then(function(){
+        var o = { method: input.method, headers: input.headers };
+        if (input.body) return input.clone().text().then(function(t){ o.body = t; return o; });
+        return o;
+      }).then(function(o){ init = Object.assign(o, init || {}); });
+    }
+    return pre.then(function(){ return ensure(); }).then(function(base){
+      function attempt(b, retry){
+        var o = Object.assign({}, init || {});
+        if (b !== CLOUD && !o.signal) o.signal = sig(8000);
+        return raw(b + rel, o).then(function(r){
+          if (r.ok || r.status < 500) return r;
+          throw new Error('HTTP ' + r.status);
+        }).catch(function(e){
+          if (!retry && b !== CLOUD) { st.base = CLOUD; return attempt(CLOUD, true); }
+          throw e;
+        });
+      }
+      return attempt(base, false);
+    });
+  };
+  window.__xxInfo = function(){ return { base: st.base, elected: st.elected, cfg: st.cfg }; };
+  window.__xxReelect = function(){ st.elected = false; return ensure(); };
+})();
+</script>
 <script>
 (function(){
   window.addEventListener("error", function(e){
