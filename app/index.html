@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1219a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1220a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2781,6 +2781,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   <button class="rail-item" type="button" data-rail="chat"><svg viewBox="0 0 24 24"><path d="M20.5 11.8c0 3.8-3.8 6.9-8.5 6.9-1 0-2-.1-2.9-.4L4.6 20l1.3-3.5C4.6 15 3.5 13.5 3.5 11.8 3.5 8 7.3 4.9 12 4.9s8.5 3.1 8.5 6.9Z"/></svg><span>聊天</span></button>
   <button class="rail-item" type="button" data-rail="live" id="railLive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M7.2 7.2a6.8 6.8 0 0 0 0 9.6M16.8 7.2a6.8 6.8 0 0 1 0 9.6"/></svg><span>直播</span><i class="rail-dot" id="railLiveDot" hidden aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="watch" id="railWatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.8" y="4.6" width="18.4" height="12.6" rx="2.6"/><path d="M8.4 20.2h7.2"/><path d="M10.8 8.6 15.2 11l-4.4 2.4z" fill="currentColor" stroke="none"/></svg><span>看直播</span><i class="rail-dot" id="railWatchDot" hidden aria-hidden="true"></i></button>
+  <button class="rail-item" type="button" data-rail="pet" id="railPet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.2" cy="8.6" r="1.9"/><circle cx="15.8" cy="8.6" r="1.9"/><circle cx="5.4" cy="13.4" r="1.6"/><circle cx="18.6" cy="13.4" r="1.6"/><path d="M12 12.6c2.5 0 4.6 2 4.6 4.3 0 1.5-1.1 2.5-2.5 2.5-1 0-1.5-.5-2.1-.5s-1.1.5-2.1.5c-1.4 0-2.5-1-2.5-2.5 0-2.3 2.1-4.3 4.6-4.3z"/></svg><span>桌宠</span></button>
   <button class="rail-item" type="button" data-rail="cs"><svg viewBox="0 0 24 24"><path d="M4.5 13v-1.5a7.5 7.5 0 0 1 15 0V13"/><rect x="2.8" y="12.6" width="4.4" height="6.4" rx="2.2"/><rect x="16.8" y="12.6" width="4.4" height="6.4" rx="2.2"/><path d="M19 19v.6a2.4 2.4 0 0 1-2.4 2.4H13"/></svg><span>客服</span><i class="rail-dot" id="csDot" aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="after"><svg viewBox="0 0 24 24"><path d="M4.5 12.5v-1A7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 7.5 7.5v1"/><rect x="2.6" y="12.4" width="4.2" height="6.2" rx="2.1"/><rect x="17.2" y="12.4" width="4.2" height="6.2" rx="2.1"/><path d="M19.3 18.6v.5a2.3 2.3 0 0 1-2.3 2.3H13"/></svg><span>售后</span><i class="rail-dot" id="asDot" hidden aria-hidden="true"></i></button>
   <button class="rail-item" type="button" data-rail="appeal"><svg viewBox="0 0 24 24"><path d="M12 3.5 5 6.4v5.2c0 4.4 2.9 8 7 9.4 4.1-1.4 7-5 7-9.4V6.4L12 3.5Z"/><path d="M12 8.6v4.2"/><path d="M12 15.8h.01"/></svg><span>申诉</span></button>
@@ -4037,6 +4038,17 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     if (secs >= 86400) return "天卡 · " + Math.round(secs / 86400) + " 天";
     return (secs / 3600) + " 小时卡";
   }
+  /* 桌宠问卡密：主进程会来调这个函数拿真实剩余时间 */
+  window.__xxPetCard = function(){
+    try{
+      if (!activeCard) return { ok:false };
+      var ms = cardRemainMs();
+      return { ok:true, code:activeCard.code||"", label:cardLabel(activeCard.secs),
+        secs:activeCard.secs||0, frozen:!!activeCard.frozen,
+        remainMs:isFinite(ms)?ms:-1, exp:activeCard.exp||0,
+        expText:activeCard.exp?fmtExpire(activeCard.exp):"" };
+    }catch(e){ return { ok:false }; }
+  };
   function cardSync(code, hours, remainMin, bound){
     try{
       if (typeof CLOUD === "undefined" || !CLOUD || !CLOUD.url) return;
@@ -7198,6 +7210,11 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     chat: function(){ hideOverlays(); click('pubBtn'); },
     live: function(){ hideOverlays(); if (window.XXLivePanel && XXLivePanel.openCast) XXLivePanel.openCast(); else { var b=document.getElementById('liveBtn'); if (b) b.click(); } },
     watch: function(){ hideOverlays(); if (window.XXLivePanel && XXLivePanel.openWatch) XXLivePanel.openWatch(); else { var b=document.getElementById('liveBtn'); if (b) b.click(); } },
+    pet: function(){
+      hideOverlays();
+      if (window.NATIVE && NATIVE.petToggle) { NATIVE.petToggle(); toast('桌宠开/关 · 缩小软件时它也会自己跑出来'); }
+      else toast('桌宠要装进电脑客户端才能跑到桌面上哦');
+    },
     cs: function(){ click('chatFab'); },
     appeal: function(){
       hideOverlays(); click('myBtn');
