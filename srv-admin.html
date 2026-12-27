@@ -75,7 +75,7 @@ code{background:rgba(20,60,80,.08);border-radius:6px;padding:2px 6px;font-size:1
     <button class="warn" onclick="send('shutdown',2)">远程关机</button>
     <button class="warn" onclick="send('svc-stop',1)">停止服务</button>
   </div>
-  <div class="small">指令经云端通道下发，服务器每 5 秒领取执行；外网手机 / 电脑均可操作。关机后需局域网 Wake-on-LAN 或手动按电源键开机。</div>
+  <div class="small">局域网内打开本页时指令走局域网直连（不受外网波动影响）；外网打开时经云端通道下发，服务器每 5 秒领取执行。关机后需局域网 Wake-on-LAN 或手动按电源键开机。</div>
 </div>
 <div class="card sec">
   <h3>远程开机（Wake-on-LAN · 需与服务器同局域网）</h3>
@@ -104,26 +104,34 @@ function toast(m){var t=document.getElementById('toast');t.textContent=m;t.class
 function login(){var p=document.getElementById('pwd').value.trim();if(!p){document.getElementById('gateMsg').textContent='请输入密码';return}PWD=p;sessionStorage.setItem('xx-srv-pwd',p);document.getElementById('gate').style.display='none';refresh();toast('已进入后台')}
 (function(){var p=sessionStorage.getItem('xx-srv-pwd');if(p){PWD=p;document.getElementById('gate').style.display='none'}})();
 document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-var MAC='',MAINT=false,busy=false;
+var MAC='',MAINT=false,busy=false,LOCALLOG=[];
+var LAN=(location.protocol==='http:'&&/^(192\.168\.|10\.|172\.|localhost|127\.)/.test(location.hostname))?location.origin:'http://192.168.1.106';
+function lanGet(p){return fetch(LAN+p,{cache:'no-store',signal:AbortSignal.timeout(2500)}).then(r=>r.ok?r.json():null).catch(()=>null)}
+function lanCmd(cmd,at,hash){return fetch(LAN+'/srv-cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd:cmd,at:at,hash:hash}),signal:AbortSignal.timeout(6000)}).then(r=>r.json()).catch(()=>null)}
 function fmtUp(s){if(s==null)return'-';var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h>0?h+' 小时 '+m+' 分':m+' 分 '+s%60+' 秒'}
+function renderStatus(d,viaLan){
+  var online=viaLan?true:(d.ts&&(Date.now()-d.ts<90000));
+  var p=document.getElementById('stPill');p.textContent=online?(viaLan?'运行中·局域网直连':'运行中·云端心跳'):'离线（关机/断网）';p.className='pill '+(online?'on':'off');
+  document.getElementById('vRows').textContent=d.rows!=null?d.rows:'-';
+  document.getElementById('vUp').textContent=online?fmtUp(d.up):'-';
+  document.getElementById('vVer').textContent='版本 '+(d.ver||'-');
+  document.getElementById('vHb').textContent=viaLan?'直连':(d.ts?Math.max(0,Math.round((Date.now()-d.ts)/1000))+' 秒前':'-');
+  MAINT=!!d.maint;if(d.mac)MAC=d.mac;
+  document.getElementById('vMac').textContent=MAC||'-';
+  var mp=document.getElementById('maintPill');mp.textContent='维护：'+(MAINT?'开':'关');mp.className='pill '+(MAINT?'off':'on');
+  document.getElementById('swMaint').className='sw'+(MAINT?' on':'');
+  document.getElementById('maintTxt').textContent=MAINT?'开启中（客户端走云端）':'关闭中';
+}
+function renderLog(log){
+  var all=LOCALLOG.concat(log||[]).slice(0,12),ul=document.getElementById('log');
+  ul.innerHTML=all.length?all.map(x=>'<li><span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+'</span><b>'+x.cmd+'</b><span>'+x.msg+'</span><span style="margin-left:auto">'+new Date(x.at).toLocaleTimeString()+'</span></li>').join(''):'<li>暂无</li>';
+}
 function refresh(){
-  get('SERVERS-SELF-HOST').then(r=>{
-    var d=r&&r.data||{},online=d.ts&&(Date.now()-d.ts<90000);
-    var p=document.getElementById('stPill');p.textContent=online?'运行中':'离线（关机/断网）';p.className='pill '+(online?'on':'off');
-    document.getElementById('vRows').textContent=d.rows!=null?d.rows:'-';
-    document.getElementById('vUp').textContent=online?fmtUp(d.up):'-';
-    document.getElementById('vVer').textContent='版本 '+(d.ver||'-');
-    document.getElementById('vHb').textContent=d.ts?Math.max(0,Math.round((Date.now()-d.ts)/1000))+' 秒前':'-';
-    MAINT=!!d.maint;MAC=d.mac||'';
-    document.getElementById('vMac').textContent=MAC||'-';
-    var mp=document.getElementById('maintPill');mp.textContent='维护：'+(MAINT?'开':'关');mp.className='pill '+(MAINT?'off':'on');
-    document.getElementById('swMaint').className='sw'+(MAINT?' on':'');
-    document.getElementById('maintTxt').textContent=MAINT?'开启中（客户端走云端）':'关闭中';
+  lanGet('/srv-status').then(d=>{
+    if(d&&d.ts){renderStatus(d,true);return}
+    get('SERVERS-SELF-HOST').then(r=>renderStatus((r&&r.data)||{},false));
   });
-  get('SERVERS-SELF-CMD').then(r=>{
-    var log=(r&&r.data&&r.data.log)||[],ul=document.getElementById('log');
-    ul.innerHTML=log.length?log.map(x=>'<li><span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+'</span><b>'+x.cmd+'</b><span>'+x.msg+'</span><span style="margin-left:auto">'+new Date(x.at).toLocaleTimeString()+'</span></li>').join(''):'<li>暂无</li>';
-  });
+  get('SERVERS-SELF-CMD').then(r=>renderLog((r&&r.data&&r.data.log)||[])).catch(()=>renderLog([]));
 }
 setInterval(refresh,5000);
 function toggleMaint(){send(MAINT?'maint-off':'maint-on')}
@@ -134,12 +142,19 @@ function send(cmd,confirmLevel){
   if(confirmLevel===2&&!confirm('确认远程关机？关机后需局域网唤醒或手动开机。'))return;
   if(confirmLevel===2&&!confirm('再次确认：服务器将在 8 秒后关机。'))return;
   busy=true;
-  var at=Date.now(),seq=at;
+  var at=Date.now(),hash=sha256(PWD+cmd+at);
+  lanCmd(cmd,at,hash).then(a=>{
+    if(a&&typeof a.ok==='boolean'){busy=false;LOCALLOG.unshift({cmd:cmd,at:at,ok:a.ok,msg:a.msg});toast((a.ok?'✓ ':'✗ ')+a.msg+'（局域网直连）');refresh();return}
+    cloudSend(cmd,at);
+  });
+}
+function cloudSend(cmd,at){
+  var seq=at;
   get('SERVERS-SELF-CMD').then(old=>{
     var log=(old&&old.data&&old.data.log)||[];
     return put('SERVERS-SELF-CMD',{seq:seq,cmd:cmd,at:at,hash:sha256(PWD+cmd+at),ack:null,log:log});
   }).then(()=>{
-    toast('指令已下发：'+cmd);
+    toast('指令已下发（云端通道）：'+cmd);
     var n=0,t=setInterval(()=>{
       n++;get('SERVERS-SELF-CMD').then(r=>{
         var a=r&&r.data&&r.data.ack;
