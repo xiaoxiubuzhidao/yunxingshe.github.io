@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-ver="1224a">
+<html lang="zh-CN" data-ver="1228a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -56,6 +56,32 @@ body.demo::before{content:"演示桌面";position:fixed;left:18px;top:14px;color
 #peek.on{opacity:1;transform:translateX(-50%) scale(1)}
 #peek::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;
   border-top-color:#fff;border-bottom:0}
+
+/* ── 剩余时间玻璃卡 ── */
+#timeCard{position:absolute;right:14px;bottom:238px;width:302px;z-index:8;padding:13px 16px 12px;border-radius:18px;
+ background:rgba(255,255,255,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+ border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 40px -18px rgba(15,23,42,.45);color:#1f2937;
+ opacity:0;transform:scale(.86) translateY(8px);transform-origin:80% 100%;pointer-events:none;transition:.28s cubic-bezier(.34,1.56,.64,1)}
+#timeCard.on{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}
+.tc-hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#475569}
+.tc-hd button{border:0;background:rgba(148,163,184,.18);color:#64748b;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:11px;line-height:1}
+.tc-num{font-size:34px;font-weight:900;letter-spacing:1px;color:#0f766e;font-variant-numeric:tabular-nums;margin:4px 0 2px;font-family:ui-monospace,Consolas,monospace}
+.tc-sub{font-size:12px;color:#334155;font-weight:600}
+.tc-bar{height:6px;border-radius:999px;background:rgba(148,163,184,.25);margin:8px 0 6px;overflow:hidden}
+.tc-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#2dd4bf,#0ea5e9);transition:width .6s}
+.tc-ft{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#64748b}
+.tc-ft button{border:0;border-radius:999px;background:#0ea5e9;color:#fff;font-size:10.5px;padding:3px 10px;cursor:pointer}
+/* ── 更新自动提醒泡 ── */
+#updBox{position:absolute;left:12px;top:12px;width:252px;z-index:9;padding:12px 14px;border-radius:16px;
+ background:rgba(255,255,255,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(59,130,246,.35);
+ box-shadow:0 16px 36px -16px rgba(15,23,42,.5);color:#1e293b;opacity:0;transform:translateY(-10px) scale(.92);pointer-events:none;transition:.3s cubic-bezier(.34,1.56,.64,1)}
+#updBox.on{opacity:1;transform:none;pointer-events:auto}
+.ub-t{font-size:13.5px;font-weight:900;color:#1d4ed8}
+.ub-n{font-size:11.5px;color:#475569;line-height:1.55;margin:5px 0 9px}
+.ub-b{display:flex;gap:8px}
+.ub-b button{flex:1;border:0;border-radius:999px;padding:6px 0;font-size:12px;font-weight:700;cursor:pointer}
+#updGo{background:linear-gradient(90deg,#2563eb,#0ea5e9);color:#fff}
+#updLater{background:rgba(148,163,184,.2);color:#475569}
 
 /* ── 对话面板 ── */
 #chat{position:absolute;right:14px;bottom:212px;width:362px;max-height:316px;display:none;flex-direction:column;
@@ -122,6 +148,18 @@ body.demo::before{content:"演示桌面";position:fixed;left:18px;top:14px;color
 </head>
 <body>
 <div id="stage">
+  <div id="timeCard">
+    <div class="tc-hd"><span>卡密剩余时间</span><button type="button" id="tcClose">✕</button></div>
+    <div class="tc-num" id="tcNum">--:--:--</div>
+    <div class="tc-sub" id="tcSub">…</div>
+    <div class="tc-bar"><i id="tcBar"></i></div>
+    <div class="tc-ft"><span id="tcFt">云端数据 · 每10秒自动刷新</span><button type="button" id="tcGo" style="display:none">去验证</button></div>
+  </div>
+  <div id="updBox">
+    <div class="ub-t" id="updVer">发现新版本</div>
+    <div class="ub-n" id="updNote"></div>
+    <div class="ub-b"><button type="button" id="updGo">立即更新</button><button type="button" id="updLater">稍后</button></div>
+  </div>
   <div id="peek"></div>
   <div id="chat">
     <div class="ch-hd">
@@ -347,6 +385,80 @@ function askCard(){
   });
 }
 
+/* ── 剩余时间卡：问卡密/点桌宠自动变身 ── */
+var TC={on:false,until:0,tick:0,ref:0,c:null,hover:false};
+function tcLabel(secs){ if(!secs) return '永久卡'; if(secs%86400===0) return (secs/86400)+'天卡'; if(secs%3600===0) return (secs/3600)+'小时卡'; return '时长卡'; }
+function tcData(){
+  var p=(N&&N.petCard)?N.petCard().catch(function(){return null;}):Promise.resolve(null);
+  return p.then(function(r){
+    if(r&&r.ok) return r;
+    var c=cardLocal(); if(!c) return {ok:false};
+    return {ok:true,code:c.code,secs:c.secs,frozen:c.frozen,remainMs:c.remainMs,exp:c.exp,label:tcLabel(c.secs),expText:''};
+  });
+}
+function p2(n){return n<10?'0'+n:''+n;}
+function tcFmt(ms){ if(ms<0) return '永久'; var s=Math.max(0,Math.floor(ms/1000)); var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60; return (d?d+'天 ':'')+p2(h)+':'+p2(m)+':'+p2(ss); }
+function tcRender(){
+  var c=TC.c; if(!c) return;
+  var num=$('tcNum'),sub=$('tcSub'),ft=$('tcFt'),bar=$('tcBar'),go=$('tcGo');
+  if(!c.ok){ num.textContent='--:--:--'; sub.textContent='还没有绑定卡密'; ft.textContent='验证一张卡，我就帮你计时'; bar.style.width='0%'; go.style.display='inline-block'; return; }
+  go.style.display='none';
+  if(!c.secs){ num.textContent='永久有效'; sub.textContent=(c.label||'永久卡')+' · 不限时长'; ft.textContent='云端数据 · 每10秒自动刷新'; bar.style.width='100%'; return; }
+  num.textContent=tcFmt(c.remainMs);
+  var ex=c.expText||(c.exp?(function(d){return (d.getMonth()+1)+'月'+d.getDate()+'日 '+p2(d.getHours())+':'+p2(d.getMinutes());})(new Date(c.exp)):'');
+  sub.textContent=(c.label||tcLabel(c.secs))+(ex?' · 到期 '+ex:'');
+  bar.style.width=Math.max(0,Math.min(100,c.remainMs/(c.secs*1000)*100))+'%';
+  ft.textContent=c.frozen?'封禁冻结中 · 停表，解封后继续':'云端数据 · 每10秒自动刷新';
+}
+function showTimeCard(){
+  tcData().then(function(c){
+    TC.c=c; TC.on=true; TC.until=Date.now()+8000;
+    $('timeCard').classList.add('on'); tcRender();
+    clearInterval(TC.tick); clearInterval(TC.ref);
+    TC.tick=setInterval(function(){
+      if(TC.c&&TC.c.ok&&TC.c.secs&&!TC.c.frozen) TC.c.remainMs=Math.max(0,TC.c.remainMs-1000);
+      tcRender();
+      if(!TC.hover&&Date.now()>TC.until) hideTimeCard(true);
+    },1000);
+    TC.ref=setInterval(function(){ tcData().then(function(c2){ TC.c=c2; tcRender(); }); },10000);
+  });
+}
+function hideTimeCard(wave){
+  if(!TC.on) return;
+  TC.on=false; $('timeCard').classList.remove('on');
+  clearInterval(TC.tick); clearInterval(TC.ref);
+  if(wave) act('wave');
+}
+$('tcClose').addEventListener('click',function(){ hideTimeCard(false); });
+$('tcGo').addEventListener('click',function(){ hideTimeCard(false); openApp(); });
+$('timeCard').addEventListener('mouseenter',function(){ TC.hover=true; });
+$('timeCard').addEventListener('mouseleave',function(){ TC.hover=false; TC.until=Date.now()+8000; });
+
+/* ── 更新自动提醒 ── */
+var PET_VER=document.documentElement.getAttribute('data-ver')||'0';
+var PSB='https://hqohhkfoonsczqrkrrxa.supabase.co', PKEY='sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
+function showUpdate(d){
+  $('updVer').textContent='发现新版本 v'+d.ver;
+  $('updNote').textContent=String(d.note||'修复与体验优化').slice(0,90);
+  $('updBox').__ver=d.ver;
+  $('updBox').classList.add('on');
+  act('happy');
+}
+function checkUpdate(){
+  fetch(PSB+'/rest/v1/submissions?id=eq.UPDATE-LATEST&select=data',{cache:'no-store',headers:{apikey:PKEY}})
+    .then(function(r){return r.json();})
+    .then(function(a){
+      var d=a&&a[0]&&a[0].data; if(!d||!d.ver||d.ver===PET_VER) return;
+      var dis=null; try{dis=JSON.parse(localStorage.getItem('xiaoxiu-pet-upd-dismiss')||'null');}catch(e){}
+      if(dis&&dis.ver===d.ver&&Date.now()-dis.at<6*3600000) return;
+      showUpdate(d);
+    }).catch(function(){});
+}
+$('updGo').addEventListener('click',function(){ $('updBox').classList.remove('on'); say('我去把软件叫出来更新，更新完自动重启～',2600); openApp(); });
+$('updLater').addEventListener('click',function(){ var v=$('updBox').__ver||''; try{localStorage.setItem('xiaoxiu-pet-upd-dismiss',JSON.stringify({ver:v,at:Date.now()}));}catch(e){} $('updBox').classList.remove('on'); });
+setTimeout(checkUpdate,4000);
+setInterval(checkUpdate,600000);
+
 /* ── 走路 ── */
 var strideT=0, strideOn=false;
 function walk(dir){
@@ -425,7 +537,7 @@ $('chClose').addEventListener('click',closeChat);
 var SMALLTALK=['收到！不过这个我还在学习中，先试试「查卡密」「去右边」「换皮肤」吧～','嘿嘿，我挠了挠头…要不让我表演个翻跟头？','这句话我记下啦！现在我最拿手的是查卡密和跑腿哦','主人说的都对！要不要顺便看看卡密还剩多久？'];
 function answer(q){
   var t=String(q||'').trim();
-  if(/卡密|剩余|剩多少|到期|时长|还有多久/.test(t)) return askCard();
+  if(/卡密|剩余|剩多少|到期|时长|还有多久/.test(t)){ showTimeCard(); return Promise.resolve('看我头顶！剩余时间卡片弹出啦，8 秒后我自动变回来～'); }
   if(/打开|启动|开一下|运行/.test(t)&&/软件|小修|客户端|主界面|程序/.test(t)) return openApp();
   if(/(去|走|跑|挪|移).*(右|左|上|下)|到.*(右|左|上|下)边?/.test(t)){
     var dir=/右/.test(t)?'right':/左/.test(t)?'left':/上/.test(t)?'up':'down';
@@ -509,14 +621,14 @@ window.addEventListener('mouseup',function(){
   if(down&&!down.moved){
     if(sleeping){ setSleep(false); }
     else if(chat.classList.contains('on')) closeChat();
-    else { act('happy',700); openChat(); }
+    else { act('happy',700); showTimeCard(); openChat(); }
   }
   down=null;
   setTimeout(function(){moved=false;},50);
 });
 
 /* ── 主进程打招呼 ── */
-if(N&&N.onPetHello){ N.onPetHello(function(){ act('happy'); say('主人缩小了软件，我来陪你啦～'); }); }
+if(N&&N.onPetHello){ N.onPetHello(function(){ act('happy'); say('主人缩小了软件，我来陪你啦～'); checkUpdate(); }); }
 if(N&&N.petHide){
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') N.petHide(); });
 }
@@ -524,7 +636,7 @@ if(N&&N.petHide){
 setTimeout(function(){ act('happy'); say('我是'+skin(cur).n+'，点我聊天！'); },600);
 window.__petAsk=ask; window.__petSkin=setSkin; window.__petWalk=walk;
 /* 调试钩子（自动化测试用） */
-window.__petDebug={blink:doBlink,sleep:setSleep,skin:setSkin,walk:walk,wave:function(){act('wave');},cur:function(){return cur;},isBlink:function(){return img.src===BLINK[cur];},isWalk:function(){return img.src===WALKFR[cur];},isWave:function(){return img.src===WAVEFR[cur];},hasBlink:function(){return Object.keys(BLINK).length;},hasWalk:function(){return Object.keys(WALKFR).length;},hasWave:function(){return Object.keys(WAVEFR).length;}};
+window.__petDebug={blink:doBlink,sleep:setSleep,skin:setSkin,walk:walk,wave:function(){act('wave');},cur:function(){return cur;},isBlink:function(){return img.src===BLINK[cur];},isWalk:function(){return img.src===WALKFR[cur];},isWave:function(){return img.src===WAVEFR[cur];},hasBlink:function(){return Object.keys(BLINK).length;},hasWalk:function(){return Object.keys(WALKFR).length;},hasWave:function(){return Object.keys(WAVEFR).length;},showCard:showTimeCard,hideCard:hideTimeCard,showUpdate:showUpdate,checkUpdate:checkUpdate};
 })();
 </script>
 </body>
