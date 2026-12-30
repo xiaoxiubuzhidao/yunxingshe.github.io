@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1228a" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1229a" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4196,8 +4196,10 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     if (!activeCard){
       cardLive.hidden = true;
       var _pd = (typeof promoDay === "function") ? promoDay() : null;
-      cardState.textContent = (_pd && _pd.phase === "on") ? "免卡密" : "未填写";
-      cardInput.disabled = !!(_pd && _pd.phase === "on");
+      var _ny = false; try { _ny = !!(window.__nyFree && window.__nyFree()); } catch (e) {}
+      var _free = !!(_pd && _pd.phase === "on") || _ny;
+      cardState.textContent = _free ? "免卡密" : "未填写";
+      cardInput.disabled = _free;
       cardInput.value = "";
       return;
     }
@@ -4486,6 +4488,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     var d = promoDay();
     var on = !!(d && d.phase === "on");
     var pre = !!(d && d.phase === "pre");
+    var nyOn = false; try{ nyOn = !!(window.__nyFree && window.__nyFree()); }catch(e){}
     if (promoStrip){
       if (on || pre){
         promoStrip.hidden = false;
@@ -4520,20 +4523,23 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     }
     /* 活动期：输入框与按钮禁用，已绑定卡自动冻结 */
     if (!activeCard){
-      cardInput.disabled = on;
-      cardInput.placeholder = on ? "超六活动免卡密 · 本次无需填写" : "XXXX-XXXX-XXXX";
+      cardInput.disabled = on || nyOn;
+      cardInput.placeholder = nyOn ? "跨年免卡密 · 本次无需填写" : (on ? "超六活动免卡密 · 本次无需填写" : "XXXX-XXXX-XXXX");
     }
     var noteEl = $("#cardNote");
     if (noteEl){
-      if (on) noteEl.textContent = "超六活动期间免卡密，无需填写";
+      if (nyOn) noteEl.textContent = "跨年活动期间免卡密，无需填写（1月1日–1月3日）";
+      else if (on) noteEl.textContent = "超六活动期间免卡密，无需填写";
       else if (d && d.eve) noteEl.textContent = "超六限时预告 · 明早 07:00 起免卡密，现在仍可正常用卡";
       else if (pre) noteEl.textContent = "超六限时预告 · 今日 07:00 起免卡密，现在仍可正常用卡";
       else noteEl.textContent = "提交前必须填写，填写后立即开始计时";
     }
-    cardBindBtn.disabled = on;
-    cardBindBtn.textContent = on ? "活动期间免卡密" : "验证并启用";
-    cardBindBtn.classList.toggle("promo-lock", on);
-    if (on){
+    var csEl = $("#cardState");
+    if (!activeCard && csEl) csEl.textContent = (on || nyOn) ? "免卡密" : "未填写";
+    cardBindBtn.disabled = on || nyOn;
+    cardBindBtn.textContent = nyOn ? "跨年免卡密" : (on ? "活动期间免卡密" : "验证并启用");
+    cardBindBtn.classList.toggle("promo-lock", on || nyOn);
+    if (on || nyOn){
       promoFreeze();
       cardUnbind.disabled = true;
     } else {
@@ -4840,7 +4846,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       toast("请先选择场景或地图");
       return;
     }
-    var promoFree = !!(window.__promoOn && window.__promoOn());
+    var promoFree = !!(window.__promoOn && window.__promoOn()) || !!(window.__nyFree && window.__nyFree());
     if (!promoFree){
       if (!activeCard || cardRemainMs() <= 0){
         toast(activeCard ? "卡密时间已用完，请解绑后换一张" : "请先填写卡密，提交需要卡密");
@@ -7939,7 +7945,13 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     }
     return null;
   }
-  window.__nyFree = function(){ try{ return !!freeWindow(); }catch(e){ return false; } };
+  window.__nyFree = function(){
+    try{
+      if (FORCE === '2') return true;                                   /* 预览模式：?ny=2 视为免卡密窗口内 */
+      if (fakeShut && nowMs() < fakeShut) return true;                  /* 预览跨年后接的 3 天窗口 */
+      return !!freeWindow();
+    }catch(e){ return false; }
+  };
 
   var FORCE = (function(){
     try{
@@ -7964,8 +7976,10 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
     document.documentElement.style.overflow = '';
   }
   okEl.addEventListener('click', function(){
+    var wasFree = (mode === 'free');
+    mode = 'dismissed';                    /* 关掉后不再自动重弹，直到窗口结束 */
     closeGate();
-    if (mode === 'free'){
+    if (wasFree){
       try{
         var fw = freeWindow();
         if (fw) localStorage.setItem('xx-ny-seen-' + fw.year, '1');
@@ -8006,9 +8020,16 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 
   function tick(){
     if (FORCE === '2'){
-      mode = 'free';
-      paintFree(fakeShut, new Date(fakeShut).getFullYear() - 1 + 1);
+      if (mode !== 'dismissed'){
+        mode = 'free';
+        paintFree(fakeShut, new Date(fakeShut).getFullYear() - 1 + 1);
+      }
       return;
+    }
+    if (mode === 'dismissed'){
+      var fwKeep = fakeShut ? { shut: fakeShut } : freeWindow();
+      if (!fwKeep){ mode = ''; return; }        /* 窗口结束，恢复常态 */
+      return;                                   /* 用户已关闭，窗口内不再自动重弹 */
     }
     if (mode === 'free'){
       var fw = fakeShut ? { shut: fakeShut } : freeWindow();
