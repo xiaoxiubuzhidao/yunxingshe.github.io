@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-ver="1230b">
+<html lang="zh-CN" data-ver="1230c">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -58,7 +58,7 @@ body.demo::before{content:"演示桌面";position:fixed;left:18px;top:14px;color
   border-top-color:#fff;border-bottom:0}
 
 /* ── 剩余时间玻璃卡 ── */
-#timeCard{position:absolute;right:14px;bottom:238px;width:302px;z-index:8;padding:13px 16px 12px;border-radius:18px;
+#timeCard{position:absolute;right:14px;bottom:238px;width:302px;z-index:12;padding:13px 16px 12px;border-radius:18px;
  background:rgba(255,255,255,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
  border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 40px -18px rgba(15,23,42,.45);color:#1f2937;
  opacity:0;transform:scale(.86) translateY(8px);transform-origin:80% 100%;pointer-events:none;transition:.28s cubic-bezier(.34,1.56,.64,1)}
@@ -153,7 +153,7 @@ body.demo::before{content:"演示桌面";position:fixed;left:18px;top:14px;color
     <div class="tc-num" id="tcNum">--:--:--</div>
     <div class="tc-sub" id="tcSub">…</div>
     <div class="tc-bar"><i id="tcBar"></i></div>
-    <div class="tc-ft"><span id="tcFt">云端数据 · 每10秒自动刷新</span><button type="button" id="tcGo" style="display:none">去验证</button></div>
+    <div class="tc-ft"><span id="tcFt">云端实时 · 8 秒后自动收回</span><button type="button" id="tcGo" style="display:none">去验证</button></div>
   </div>
   <div id="updBox">
     <div class="ub-t" id="updVer">发现新版本</div>
@@ -287,6 +287,7 @@ function act(name,ms){
 }
 var peekT=0;
 function say(t,ms){
+  if(typeof TC!=='undefined'&&TC.on) return;   /* 剩余时间卡开着时不弹气泡，避免压住卡片 */
   peek.textContent=t; peek.classList.add('on');
   clearTimeout(peekT);
   peekT=setTimeout(function(){peek.classList.remove('on');}, ms||3200);
@@ -408,13 +409,16 @@ function tcRender(){
   var ex=c.expText||(c.exp?(function(d){return (d.getMonth()+1)+'月'+d.getDate()+'日 '+p2(d.getHours())+':'+p2(d.getMinutes());})(new Date(c.exp)):'');
   sub.textContent=(c.label||tcLabel(c.secs))+(ex?' · 到期 '+ex:'');
   bar.style.width=Math.max(0,Math.min(100,c.remainMs/(c.secs*1000)*100))+'%';
-  ft.textContent=c.frozen?'封禁冻结中 · 停表，解封后继续':'云端数据 · 每10秒自动刷新';
+  ft.textContent=c.frozen?'封禁冻结中 · 停表，解封后继续':'云端实时 · 8 秒后自动收回';
 }
 function showTimeCard(){
   tcData().then(function(c){
     TC.c=c; TC.on=true; TC.until=Date.now()+8000;
     $('timeCard').classList.add('on'); tcRender();
+    try{ $('peek').classList.remove('on'); }catch(e){}
     clearInterval(TC.tick); clearInterval(TC.ref);
+    /* 窗口只有 400×560，对话面板正好压在卡片位置上 —— 卡片弹出后收起面板，保证看得见头顶卡片 */
+    setTimeout(function(){ if(TC.on && chat.classList.contains('on')) closeChat(); }, 1400);
     TC.tick=setInterval(function(){
       if(TC.c&&TC.c.ok&&TC.c.secs&&!TC.c.frozen) TC.c.remainMs=Math.max(0,TC.c.remainMs-1000);
       tcRender();
@@ -621,7 +625,9 @@ window.addEventListener('mouseup',function(){
   if(down&&!down.moved){
     if(sleeping){ setSleep(false); }
     else if(chat.classList.contains('on')) closeChat();
-    else { act('happy',700); showTimeCard(); openChat(); }
+    else if(!greeted) { act('happy',700); openChat(); }
+    else if(TC.on){ hideTimeCard(false); act('happy',700); openChat(); }
+    else { act('happy',700); showTimeCard(); }
   }
   down=null;
   setTimeout(function(){moved=false;},50);
