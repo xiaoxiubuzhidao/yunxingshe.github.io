@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1188a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1189a">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1864,6 +1864,27 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 .ny-lan.l{left:6%}
 .ny-lan.r{right:6%;animation-delay:-2.4s}
 @keyframes nySwing{0%,100%{transform:rotate(-3.6deg)}50%{transform:rotate(3.6deg)}}
+/* ---------- 跨年桌宠 ---------- */
+.ny-pet-wrap{position:absolute;right:calc(-1 * clamp(62px,12vw,192px));bottom:-16px;width:clamp(100px,14vw,182px);
+  pointer-events:none;z-index:4;animation:nyPetIn .5s cubic-bezier(.2,.9,.3,1) both}
+@keyframes nyPetIn{from{opacity:0;transform:translateY(16px) scale(.86)}to{opacity:1;transform:none}}
+.ny-pet{position:relative;z-index:1;display:block;width:100%;height:auto;filter:drop-shadow(0 14px 24px rgba(120,20,10,.45));
+  animation:nyPetBob 2.8s ease-in-out infinite}
+@keyframes nyPetBob{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-9px) rotate(1.2deg)}}
+.ny-pet-shadow{display:block;width:56%;height:9px;margin:-6px auto 0;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,190,120,.34),transparent 70%);animation:nyPetSh 2.8s ease-in-out infinite}
+@keyframes nyPetSh{0%,100%{opacity:.85;transform:scaleX(1)}50%{opacity:.4;transform:scaleX(.78)}}
+.ny-bubble{position:absolute;z-index:3;left:50%;top:-56px;transform:translateX(-50%);padding:8px 13px;border-radius:14px 14px 14px 4px;
+  font-size:12.5px;font-weight:900;line-height:1.3;color:#4a0d06;white-space:nowrap;
+  background:linear-gradient(135deg,#ffeec4,#ffd98d 62%,#f6bd63);border:1px solid rgba(255,232,180,.9);
+  box-shadow:0 14px 28px -14px #000,0 0 20px -6px rgba(255,150,60,.65);animation:nyBub .3s ease both}
+@keyframes nyBub{from{opacity:0;transform:translateX(-50%) translateY(6px) scale(.92)}to{opacity:1;transform:translateX(-50%)}}
+.ny-bubble.hot{animation:nyBub .3s ease both,nyBubPulse .9s ease-in-out infinite}
+@keyframes nyBubPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+@media (max-width:880px){
+  .ny-pet-wrap{right:calc(-1 * clamp(20px,5vw,64px));width:clamp(82px,15vw,118px);bottom:-10px}
+  .ny-bubble{font-size:11px;padding:6px 9px;top:-46px}
+}
 .ny-card{position:relative;z-index:3;width:min(560px,89vw);padding:28px 26px 22px;border-radius:26px;text-align:center;
   background:linear-gradient(166deg,rgba(104,12,22,.88),rgba(40,4,10,.93));
   border:1px solid rgba(255,206,130,.5);
@@ -7132,6 +7153,11 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     </div>
     <div class="ny-free" id="nyFree">1月1日 00:00 起 · 全站免卡密 3 天（每年一次）</div>
     <button class="ny-ok" id="nyOk" type="button" hidden>我知道了 · 进入</button>
+    <div class="ny-pet-wrap" id="nyPetWrap" aria-hidden="true">
+      <div class="ny-bubble" id="nyBubble">还有 10 秒就跨年啦！</div>
+      <img class="ny-pet" id="nyPet" src="ny-pet.png" alt="" draggable="false">
+      <span class="ny-pet-shadow"></span>
+    </div>
   </div>
 </div>
 <script id="ny-js">
@@ -7148,7 +7174,8 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
       okEl = document.getElementById('nyOk'), badgeEl = document.getElementById('nyBadge'),
       titleEl = document.getElementById('nyTitle'),
       dEl = document.getElementById('nyD'), hEl = document.getElementById('nyH'),
-      mEl = document.getElementById('nyM'), sEl = document.getElementById('nyS');
+      mEl = document.getElementById('nyM'), sEl = document.getElementById('nyS'),
+      petEl = document.getElementById('nyPet'), bubEl = document.getElementById('nyBubble');
   var DAY = 86400000, SHOW_BEFORE = 10000;
   var mode = '', bootAt = Date.now(), fakeTarget = null, fakeShut = null, flashing = false, NY_OFFSET = 0;
   function nowMs(){ return Date.now() + NY_OFFSET; }
@@ -7173,7 +7200,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
       return localStorage.getItem('xx-ny-force') || '';
     }catch(e){ return ''; }
   })();
-  if (FORCE === '1') fakeTarget = bootAt + 8000;
+  if (FORCE === '1') fakeTarget = bootAt + 10000;   /* 预览：从 10 秒开始 */
   if (FORCE === '2'){
     NY_OFFSET = jan1(new Date().getFullYear() + 1) - bootAt;   /* 预览：假装此刻正是 1 月 1 日 00:00 */
     fakeShut = jan1(new Date().getFullYear() + 1) + 3 * DAY;
@@ -7198,9 +7225,15 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     }
   });
 
+  function say(txt, hot){
+    if (!bubEl) return;
+    if (bubEl.textContent !== txt){ bubEl.textContent = txt; }
+    bubEl.classList.toggle('hot', !!hot);
+  }
   function paintCount(msLeft){
     var win = new Date(jan1(new Date().getFullYear() + 1));
     var sec = Math.max(0, Math.ceil(msLeft / 1000));
+    say(sec > 3 ? ('还有 ' + sec + ' 秒就跨年啦！') : '马上就到 · 盯紧屏幕！', sec <= 3);
     var txt = String(sec);
     if (numEl.textContent !== txt){
       numEl.textContent = txt;
@@ -7220,6 +7253,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     hEl.textContent = pad(Math.floor(left % DAY / 3600e3));
     mEl.textContent = pad(Math.floor(left % 3600e3 / 60000));
     sEl.textContent = pad(Math.floor(left % 60000 / 1000));
+    say('新年快乐！2027 万事顺遂', false);
     badgeEl.textContent = startYear + ' · 元旦活动';
     titleEl.textContent = '新年快乐 · 免卡密进行中';
     subEl.textContent = '全站无需卡密 · 卡密计时已暂停';
@@ -7268,6 +7302,10 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
       if (window.__nyFree && window.__nyFree() && window.__promoFreeze) window.__promoFreeze();
     }catch(e){}
   }
+
+  if (petEl) petEl.addEventListener('error', function(){
+    var w = document.getElementById('nyPetWrap'); if (w) w.style.display = 'none';
+  });
 
   function start(){
     var fw = freeWindow();
