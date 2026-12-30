@@ -630,6 +630,12 @@ body.dark #timeCard,body.dark #noticeCard{background:rgba(32,32,32,.8);border-co
 #desktopIcons{scrollbar-width:none}
 #desktopIcons::-webkit-scrollbar{display:none}
 @media (max-width:640px){#startMenu{width:92vw}#startMenu .grid{grid-template-columns:repeat(4,1fr)}}
+/* ===== 小修科技应用 ===== */
+.xx-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:none;margin-bottom:8px}
+.xx-btn{font-size:11.5px;padding:5px 11px;border-radius:6px;border:1px solid var(--glass-border);background:var(--hover);color:var(--text);cursor:pointer;transition:background .2s}
+.xx-btn:hover{background:var(--glass-strong)}
+.xx-btn.ghost{color:var(--text-sub)}
+.xx-frame{flex:1;min-height:0;width:100%;border:1px solid var(--glass-border);border-radius:8px;background:#fff}
 </style>
 </head>
 <body class="stage-login">
@@ -772,7 +778,7 @@ body.dark #timeCard,body.dark #noticeCard{background:rgba(32,32,32,.8);border-co
 const SB = 'https://hqohhkfoonsczqrkrrxa.supabase.co';
 const KEY = 'sb_publishable_MoKTU1kxS2K0dd8CU9jO3w_ltqNerKu';
 const API = SB + '/rest/v1/submissions';
-const APP_VER = '1.4.0';
+const APP_VER = '1.5.0';
 function sbFetch(path, opt){
   return fetch(SB + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'apikey=' + encodeURIComponent(KEY),
     Object.assign({ cache: 'no-store' }, opt || {}));
@@ -1178,6 +1184,7 @@ const APPS = {
   video:   { name:'视频',     icon:'📺', w:640, h:480, render: renderVideo },
   bilibili:{ name:'哔哩哔哩', icon:'🅱️', w:660, h:500, render: renderBilibili },
   download:{ name:'下载中心', icon:'📥', w:680, h:520, render: renderDownload },
+  xiaoxiu: { name:'小修科技', icon:'🛠️', w:980, h:680, render: renderXiaoXiu },
   store:   { name:'应用中心', icon:'🧩', w:500, h:430, render: renderStore },
   settings:{ name:'设置',     icon:'⚙️', w:430, h:420, render: renderSettings },
   chat:    { name:'客服',     icon:'💬', w:400, h:440, render: renderChat },
@@ -1185,8 +1192,8 @@ const APPS = {
   mine:    { name:'我的',     icon:'👤', w:430, h:440, render: renderMine },
   perf:    { name:'性能监控', icon:'📊', w:560, h:300, render: renderPerf },
 };
-const DESKTOP_ORDER = ['servers','games','pc','drive','browser','video','bilibili','download','store','mine','settings'];
-const DOCK_ORDER = ['start','servers','games','browser','video','bilibili','chat','mine','store'];
+const DESKTOP_ORDER = ['servers','xiaoxiu','games','pc','drive','browser','video','bilibili','download','store','mine','settings'];
+const DOCK_ORDER = ['start','servers','xiaoxiu','games','browser','video','bilibili','chat','mine','store'];
 function openApp(id){
   closeStartMenu();
   if(!S.powered) return;
@@ -1467,7 +1474,14 @@ function renderBilibili(body){
   body.querySelector('#biliCur').onclick = () => { if(curBvid) window.open('https://www.bilibili.com/video/' + curBvid, '_blank', 'noopener'); };
 }
 /* ================= 下载中心 ================= */
+const XS_SITE = 'https://xiaoxiubuzhidao.github.io/yunxingshe.github.io';
+const XS_PC_ZIP = 'https://github.com/xiaoxiubuzhidao/yunxingshe.github.io/releases/download/v1201a/xiaoxiu-pc-1201a-win64.zip';
+const XS_APK = 'https://github.com/xiaoxiubuzhidao/yunxingshe.github.io/releases/download/v1201a/xiaoxiu-android-1179a.apk';
 const SOFTWARE = [
+  {id:'xs-pc',   name:'小修科技 电脑端',icon:'🛠️',cat:'小修科技',desc:'自动摸金托管 · Windows 免安装',size:'约124MB · zip',url:XS_PC_ZIP,app:'xiaoxiu'},
+  {id:'xs-apk',  name:'小修科技 安卓端',icon:'📱',cat:'小修科技',desc:'安卓手机客户端 · APK',        size:'约25KB · apk',url:XS_APK,app:'xiaoxiu'},
+  {id:'xs-cloud',name:'云端电脑网页版', icon:'☁️',cat:'小修科技',desc:'免下载 · 浏览器直接开机',     size:'无需安装',    url:XS_SITE + '/cloudpc/index.html',app:'xiaoxiu'},
+  {id:'xs-client',name:'小修云电脑 客户端',icon:'💻',cat:'小修科技',desc:'Windows 免安装 exe · Win11 云桌面',size:'约115MB · zip',url:'https://aka.doubaocdn.com/s/2TQHpuTYUl',app:'xiaoxiu'},
   {id:'steam',   name:'Steam',     icon:'🎮', cat:'游戏平台', desc:'全球最大PC游戏平台', size:'安装器约3MB', url:'https://store.steampowered.com/about/'},
   {id:'epic',    name:'Epic Games',icon:'🛒', cat:'游戏平台', desc:'每周免费游戏领取',   size:'约30MB',     url:'https://store.epicgames.com/zh-CN/'},
   {id:'wegame',  name:'WeGame',    icon:'🐧', cat:'游戏平台', desc:'腾讯游戏平台',       size:'约80MB',     url:'https://www.wegame.com.cn/'},
@@ -1493,7 +1507,7 @@ const SOFTWARE = [
   {id:'txdocs',  name:'腾讯文档',  icon:'📝', cat:'办公开发', desc:'在线协作文档',       size:'约80MB',     url:'https://docs.qq.com/'},
   {id:'notion',  name:'Notion',    icon:'🗒️', cat:'办公开发', desc:'笔记与协作',         size:'约100MB',    url:'https://www.notion.so/'},
 ];
-const SW_CATS = ['全部','游戏平台','社交通讯','浏览器','实用工具','影音娱乐','办公开发'];
+const SW_CATS = ['全部','小修科技','游戏平台','社交通讯','浏览器','实用工具','影音娱乐','办公开发'];
 let swCat = '全部';
 let installed = [];
 try{ installed = JSON.parse(localStorage.getItem('xxc-installed') || '[]'); }catch(e){ installed = []; }
@@ -1514,17 +1528,21 @@ function renderDownload(body){
           (inst
             ? '<button class="dl-btn" data-open="' + s.id + '">打开</button><button class="dl-btn ghost" data-uninstall="' + s.id + '">卸载</button>'
             : '<button class="dl-btn" data-dl="' + s.id + '">下载</button>') +
-          '<a class="dl-official" href="' + s.url + '" target="_blank" rel="noopener">官网↗</a>' +
+          '<a class="dl-official" href="' + s.url + '" target="_blank" rel="noopener">' + (s.cat === '小修科技' ? '下载↗' : '官网↗') + '</a>' +
         '</div>' +
         '<div class="dl-prog" hidden><i></i></div>' +
       '</div>';
     }).join('') + '</div>' +
-    '<div class="dl-note">云桌面内「下载 / 安装」为演示效果，安装后会在桌面生成图标；真实安装包请点「官网↗」前往官方下载。</div>';
+    '<div class="dl-note">云桌面内「下载 / 安装」为演示效果，安装后会在桌面生成图标；真实安装包请点「下载↗ / 官网↗」前往官方下载。小修科技自家软件安装后点图标即可在云桌面内打开。</div>';
   bindDownload(body);
 }
 function bindDownload(body){
   body.querySelectorAll('.dl-cat').forEach(b => b.onclick = () => { swCat = b.dataset.cat; renderDownload(body); });
-  body.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const s = swById(b.dataset.open); window.open(s.url, '_blank', 'noopener'); toast('已在新标签页打开 ' + s.name); });
+  body.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
+    const s = swById(b.dataset.open);
+    if(s.app){ openApp(s.app); toast('已在云桌面打开 ' + s.name); }
+    else { window.open(s.url, '_blank', 'noopener'); toast('已在新标签页打开 ' + s.name); }
+  });
   body.querySelectorAll('[data-uninstall]').forEach(b => b.onclick = () => { installed = installed.filter(x => x !== b.dataset.uninstall); saveInstalled(); buildDesktop(); renderDownload(body); toast('已卸载'); });
   body.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => startDownload(body, b.dataset.dl, b));
 }
@@ -1544,8 +1562,32 @@ function startDownload(body, id, btn){
     }
   }, 120);
 }
+function renderXiaoXiu(body){
+  body.classList.add('flush');
+  body.innerHTML =
+    '<div class="xx-tools">' +
+      '<button class="xx-btn" data-x="home">🏠 官网首页</button>' +
+      '<button class="xx-btn" data-x="pcdl">⬇ 电脑端下载</button>' +
+      '<button class="xx-btn" data-x="apkdl">⬇ 安卓端下载</button>' +
+      '<button class="xx-btn" data-x="cloud">☁ 云端电脑</button>' +
+      '<button class="xx-btn ghost" data-x="reload">⟳ 刷新</button>' +
+      '<button class="xx-btn ghost" data-x="ext">↗ 浏览器打开</button>' +
+    '</div>' +
+    '<iframe class="xx-frame" id="xxFrame" src="' + XS_SITE + '/index.html" referrerpolicy="no-referrer"></iframe>';
+  const fr = body.querySelector('#xxFrame');
+  body.querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
+    const a = b.dataset.x;
+    if(a === 'home') fr.src = XS_SITE + '/index.html';
+    else if(a === 'cloud') { window.open(XS_SITE + '/cloudpc/index.html', '_blank', 'noopener'); toast('已在新标签页打开云端电脑'); }
+    else if(a === 'reload') fr.src = fr.src;
+    else if(a === 'ext') window.open(fr.src, '_blank', 'noopener');
+    else if(a === 'pcdl') { window.open(XS_PC_ZIP, '_blank', 'noopener'); toast('开始下载小修科技电脑端'); }
+    else if(a === 'apkdl') { window.open(XS_APK, '_blank', 'noopener'); toast('开始下载小修科技安卓端'); }
+  });
+}
 function renderStore(body){
   const apps = [
+    ['🛠️','小修科技','官方软件 · 浏览下载','app:xiaoxiu'],
     ['📥','下载中心','软件 · 下载安装','app:download'],
     ['🅱️','哔哩哔哩','视频 · 内嵌播放','app:bilibili'],
     ['📺','视频','影视 · 播放器','app:video'],
@@ -1691,7 +1733,7 @@ function buildDesktop(){
     '<button class="dicon" data-app="' + id + '"><div class="ic">' + APPS[id].icon + '</div><span>' + APPS[id].name + '</span></button>'
   ).join('') + installed.map(id => { const s = swById(id); return s ? '<button class="dicon" data-sw="' + id + '"><div class="ic">' + s.icon + '</div><span>' + s.name + '</span></button>' : ''; }).join('');
   document.querySelectorAll('.dicon[data-app]').forEach(el => el.onclick = () => openApp(el.dataset.app));
-  document.querySelectorAll('.dicon[data-sw]').forEach(el => el.onclick = () => { const s = swById(el.dataset.sw); if(s){ window.open(s.url, '_blank', 'noopener'); toast('已在新标签页打开 ' + s.name); } });
+  document.querySelectorAll('.dicon[data-sw]').forEach(el => el.onclick = () => { const s = swById(el.dataset.sw); if(!s) return; if(s.app){ openApp(s.app); toast('已在云桌面打开 ' + s.name); } else { window.open(s.url, '_blank', 'noopener'); toast('已在新标签页打开 ' + s.name); } });
   $('#dock').innerHTML = DOCK_ORDER.map(id => {
     if(id === 'start') return '<button class="dock-item" id="startBtn" aria-label="开始菜单"><svg width="20" height="20" viewBox="0 0 88 88" aria-hidden="true"><rect x="2" y="2" width="40" height="40" fill="#0078d4"/><rect x="46" y="2" width="40" height="40" fill="#0078d4"/><rect x="2" y="46" width="40" height="40" fill="#0078d4"/><rect x="46" y="46" width="40" height="40" fill="#0078d4"/></svg><span class="tip">开始</span></button>';
     return '<button class="dock-item" data-app="' + id + '" aria-label="' + APPS[id].name + '">' + APPS[id].icon + '<span class="tip">' + APPS[id].name + '</span><span class="run-dot"></span></button>';
