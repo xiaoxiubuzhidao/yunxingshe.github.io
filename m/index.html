@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1191d">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1191e">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1793,6 +1793,28 @@ a.dl-entry:active{transform:translateY(0)}
 .ml-note{margin:12px 0 0;font-size:11px;color:var(--text-faint,#7a8092);line-height:1.8;text-align:center}
 .ml-note a{color:var(--cyan,#63f1ee);text-decoration:none}
 </style>
+<style id="isl-bar-css">
+/* 网页兜底：顶部常驻「灵动胶囊」条（系统级岛上不了，这是站内版） */
+#islBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));
+  z-index:58;display:flex;align-items:center;gap:8px;max-width:92vw;padding:7px 13px 9px 9px;border-radius:99px;
+  background:rgba(11,14,22,.93);color:#fff;border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 14px 30px -18px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.08) inset;
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  font:700 11.5px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;cursor:pointer;
+  transition:opacity .25s,transform .25s}
+#islBar[hidden]{display:none}
+#islBar:active{transform:translateX(-50%) scale(.98)}
+#islBar .logo{width:20px;height:20px;border-radius:7px;display:grid;place-items:center;font-size:9px;font-weight:800;flex:0 0 auto;
+  background:linear-gradient(140deg,#7d6cf0,#3fc9d6)}
+#islBar .dot{width:6px;height:6px;border-radius:50%;background:#7ee0b0;box-shadow:0 0 0 3px rgba(126,224,176,.16);flex:0 0 auto}
+#islBar b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px;letter-spacing:.2px}
+#islBar em{font-style:normal;color:#7ee0b0;font-variant-numeric:tabular-nums;white-space:nowrap}
+#islBar .p{position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+#islBar .p i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7ee0b0,#3fc9d6);transition:width .6s}
+#islBar.flash{animation:islFlash 1s ease-out}
+@keyframes islFlash{0%{box-shadow:0 0 0 0 rgba(126,224,176,.55)}100%{box-shadow:0 0 0 12px rgba(126,224,176,0)}}
+@media (max-width:430px){#islBar{font-size:11px;gap:6px}}
+</style>
 <style id="device-adapt">
 /* ===== 手机 / 平板 全设备适配 ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -3446,6 +3468,11 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     if (activeCard.exp) return Math.max(0, activeCard.exp - Date.now());
     return Math.max(0, activeCard.baseMs - (Date.now() - activeCard.startAt));
   }
+  /* 给「顶部常驻胶囊」读状态用：只读，不改计时 */
+  window.__xxCardState = function(){
+    if (!activeCard) return null;
+    return { code: activeCard.code || "", secs: activeCard.secs || 0, left: cardRemainMs() };
+  };
   /* 封禁期间暂停计时：把剩余毫秒冻结下来，解封时按剩余重新起算 */
   function freezeCard(){
     if (!activeCard || !activeCard.secs || activeCard.frozen) return false;
@@ -10356,6 +10383,73 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   if (/[?&]live=1/.test(location.search)) setTimeout(open, 700);
 })();
 
+</script>
+<script>
+/* ===== 网页兜底：顶部卡密胶囊 + 标签页标题倒计时 ===== */
+(function(){
+  var bar = null, baseTitle = document.title, lastCode = "";
+  function fmtLeft(ms){
+    var t = Math.floor(Math.max(0, ms) / 1000);
+    var d = Math.floor(t / 86400), h = Math.floor((t % 86400) / 3600), m = Math.floor((t % 3600) / 60);
+    if (d > 0) return d + " 天 " + h + " 小时";
+    if (h > 0) return h + " 小时 " + m + " 分";
+    return m + " 分";
+  }
+  function tail(code){
+    var c = String(code || "").replace(/[^A-Za-z0-9]/g, "");
+    return c.length > 4 ? "…" + c.slice(-4) : (c || "卡密");
+  }
+  /* 推给 APK 原生壳：通知栏计时（华为实况窗 / 荣耀胶囊读这条通知） */
+  function pushNative(st){
+    try{
+      if (!window.XiuNative || !window.XiuNative.update) return;
+      if (!st){ window.XiuNative.update(JSON.stringify({code:"", left:0, total:0, forever:false})); return; }
+      window.XiuNative.update(JSON.stringify({
+        code: st.code || "",
+        left: st.secs ? Math.max(0, st.left) : 0,
+        total: st.secs ? st.secs * 1000 : 0,
+        forever: !st.secs
+      }));
+    }catch(e){}
+  }
+  function render(st){
+    pushNative(st);
+    if (!st || (!st.secs && !st.left)) { if (bar){ bar.hidden = true; } document.title = baseTitle; return; }
+    if (!bar){
+      bar = document.createElement("div");
+      bar.id = "islBar";
+      bar.innerHTML = '<span class="logo">修</span><span class="dot"></span><b id="islCode">卡密</b><em id="islNum">—</em><span class="p"><i id="islPct" style="width:0%"></i></span>';
+      bar.style.minWidth = "150px";
+      bar.addEventListener("click", function(){
+        var t = document.getElementById("profCardTime");
+        if (t){ var sec = t.closest("section") || t; sec.scrollIntoView({behavior:"smooth", block:"center"}); bar.classList.add("flash"); setTimeout(function(){ bar.classList.remove("flash"); }, 1100); }
+        if (window.toast) toast("卡密剩余时间在这里");
+      });
+      document.body.appendChild(bar);
+    }
+    bar.hidden = false;
+    var codeEl = document.getElementById("islCode"), numEl = document.getElementById("islNum"), pctEl = document.getElementById("islPct");
+    var left = st.secs ? Math.max(0, st.left) : Infinity;
+    if (codeEl) codeEl.textContent = "卡密 " + tail(st.code);
+    if (numEl) numEl.textContent = (left === Infinity) ? "永久有效" : ("剩 " + fmtLeft(left));
+    if (pctEl){
+      var total = st.secs ? st.secs * 1000 : 0;
+      var pct = total > 0 ? Math.max(0, Math.min(100, left / total * 100)) : 100;
+      pctEl.style.width = pct.toFixed(1) + "%";
+    }
+    /* 标签页标题也走一遍，切回浏览器一眼能看到剩多少 */
+    document.title = (left === Infinity) ? ("永久卡 · 小修科技") : (fmtLeft(left) + " · 小修科技");
+    lastCode = st.code || "";
+  }
+  window.__xxIslRender = render;
+  function tick(){
+    try{ render(window.__xxCardState ? window.__xxCardState() : null); }catch(e){}
+  }
+  setTimeout(tick, 1500);
+  setInterval(tick, 30000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) tick(); });
+  window.addEventListener("pagehide", function(){ document.title = baseTitle; });
+})();
 </script>
 </body>
 </html>
