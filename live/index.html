@@ -177,7 +177,8 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
   border:1px solid rgba(255,180,60,.25);border-radius:999px;padding:3px 9px}
 .cmtgift{width:38px;flex:0 0 auto;border-radius:9px;cursor:pointer;border:1px solid rgba(255,140,70,.35);
   background:linear-gradient(160deg,rgba(255,138,60,.2),rgba(255,90,120,.14));font-size:16px;line-height:1;font-family:inherit}
-.gmask{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;
+.gmask[hidden]{display:none!important}
+  .gmask{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;
   background:rgba(6,10,18,.62);backdrop-filter:blur(3px)}
 .gbox{width:min(720px,92vw);max-height:84vh;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
   background:linear-gradient(180deg,rgba(19,25,40,.99),rgba(12,16,27,.99));
@@ -312,7 +313,7 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
     <span>小修科技 联动 宣夜电竞</span>
     <a href="../index.html">首页</a>
     <a href="../index.html#download">下载客户端</a>
-    <span id="ftVer">网页版看直播</span>
+    <span id="ftVer">网页版看直播 · 1231d</span>
   </div>
 
 </main>
@@ -1585,10 +1586,30 @@ body.wf #video{width:100%;height:100%;object-fit:contain;max-height:none}
   }
   function openGift(){
     /* 大厅也能先看礼物目录，真正赠送时才要求进房 */
-    if(!gSel){ var l=window.XXLive.gift.list||[]; gSel=l[0]||null; }
-    gmask.hidden=false; gTabs(); gGrid(); gSelPaint();
+    try{
+      if(!gSel){
+        var l=(window.XXLive&&window.XXLive.gift&&window.XXLive.gift.list)||[];
+        gSel=l[0]||null;
+      }
+    }catch(e){ gSel=gSel||null; }
+    if(gmask){ gmask.hidden=false; gmask.style.display='flex'; }
+    try{ gTabs(); }catch(e){}
+    try{ gGrid(); }catch(e){}
+    try{ gSelPaint(); }catch(e){}
   }
-  function closeGift(){ if(gmask) gmask.hidden=true; }
+  function closeGift(){
+    if(!gmask) return;
+    gmask.hidden=true;
+    gmask.style.display='none';   /* 双保险：不依赖 hidden 属性被 CSS 覆盖 */
+  }
+  /* 首屏先把目录渲染好，避免第一次打开是空壳 */
+  try{ gTabs(); gGrid(); gSelPaint(); }catch(e){}
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&gmask&&!gmask.hidden) closeGift(); });
+  /* 关闭用事件委托，元素被重绘也不会丢绑定 */
+  document.addEventListener('click',function(e){
+    var x=e.target.closest?e.target.closest('#gclose'):null;
+    if(x){ e.preventDefault(); closeGift(); }
+  },true);
   if(gnums&&!gnums.children.length){
     gnums.innerHTML=[1,5,10,99].map(function(n){
       return '<button type="button" data-n="'+n+'"'+(n===1?' class="on"':'')+'>'+n+'</button>'; }).join('');
