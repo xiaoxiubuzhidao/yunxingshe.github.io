@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1230c" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1231e" data-app="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2036,6 +2036,27 @@ body:before{opacity:.13!important}
 .ny-gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;overflow:hidden;
   background:radial-gradient(120% 92% at 50% 0%,#8d1119 0%,#560a12 42%,#1b0306 100%)}
 .ny-gate[hidden]{display:none}
+/* ===== 跨年前置倒计时条（每年 12-31 22:40 自动出现） ===== */
+.ny-bar{position:fixed;right:18px;bottom:18px;z-index:99500;display:flex;align-items:center;gap:11px;
+  padding:9px 11px 9px 13px;border-radius:14px;color:#ffe7c8;letter-spacing:.3px;
+  background:linear-gradient(135deg,#3a0b10,#7a1418 55%,#9c2410);border:1px solid rgba(255,178,90,.55);
+  box-shadow:0 18px 44px -22px rgba(140,20,10,.95);animation:nyBarIn .38s ease}
+.ny-bar[hidden]{display:none}
+.ny-bar-fw{font-size:18px;line-height:1}
+.ny-bar-txt b{display:block;font-size:12.5px;color:#ffd9a2;font-weight:900}
+.ny-bar-txt em{font-style:normal;font-size:10.5px;color:rgba(255,214,170,.74);font-weight:600}
+.ny-bar-num{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:19px;letter-spacing:1.4px;
+  color:#fff3d6;text-shadow:0 0 14px rgba(255,150,60,.85);min-width:96px;text-align:right;font-weight:900}
+.ny-bar-x{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-size:11px;color:rgba(255,220,180,.7);cursor:pointer;background:rgba(255,255,255,.09)}
+.ny-bar-x:hover{background:rgba(255,255,255,.22);color:#fff}
+@keyframes nyBarIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width:700px){
+  .ny-bar{right:10px;bottom:calc(env(safe-area-inset-bottom) + 70px);padding:8px 9px 8px 11px;gap:8px}
+  .ny-bar-txt b{font-size:11.5px}.ny-bar-txt em{font-size:9.5px}
+  .ny-bar-num{font-size:16px;min-width:84px}
+}
+
 .ny-gate::before{content:"";position:absolute;inset:-30%;pointer-events:none;
   background-image:radial-gradient(circle,rgba(255,220,150,.55) 0 1.1px,transparent 1.6px),radial-gradient(circle,rgba(255,190,90,.32) 0 1.6px,transparent 2.1px);
   background-size:190px 190px,290px 290px;background-position:0 0,90px 130px;opacity:.55;animation:nyDrift 28s linear infinite}
@@ -2996,6 +3017,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
         </div>
       </div>
       <div class="cl-list" id="clList" data-open="0">
+        <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1231e</b><span class="cl-dot"></span><span class="cl-date">12-31</span></div><p class="cl-note">跨年倒计时提前：12月31日 22:40 起右下角自动出现倒计时条，倒数到 23:59:50 后交给 10 秒跨年大倒数；点条上的 ✕ 可收起本次</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1192a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">邮箱改为常驻同步：后台发信后最多 30 秒自动出现在邮箱里，不用重开软件；打开邮箱也会立刻拉一次</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1191a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">修复 Lv10 专属开屏询问不弹：验证永久卡或累计到 Lv10 的当下立刻弹窗询问，启动检测改为常驻；选过的不会再问</p></div>
         <div class="cl-item"><div class="cl-top"><b class="cl-ver">v1190a</b><span class="cl-dot"></span><span class="cl-date">12-21</span></div><p class="cl-note">每周邮箱福利改为 Lv5 专属：Lv5 及以上才每周一 00:00 发 1 张天卡，Lv1–Lv4 邮箱顶部显示还差几级；后台群发邮件不受等级限制</p></div>
@@ -7894,6 +7916,14 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 </button>
 
 
+
+<!-- 跨年前置倒计时条（22:40 起显示） -->
+<div class="ny-bar" id="nyBar" hidden>
+  <span class="ny-bar-fw">🧧</span>
+  <div class="ny-bar-txt"><b>跨年倒计时</b><em id="nyBarSub">22:40 起 · 到 23:59:50 进 10 秒倒数</em></div>
+  <strong class="ny-bar-num" id="nyBarNum">00:00:00</strong>
+  <i class="ny-bar-x" id="nyBarX" title="收起本次">✕</i>
+</div>
 <div class="ny-gate" id="nyGate" hidden>
   <div class="ny-fu">福</div>
   <svg class="ny-lan l" viewBox="0 0 60 140" aria-hidden="true">
@@ -7958,6 +7988,41 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
       mEl = document.getElementById('nyM'), sEl = document.getElementById('nyS'),
       petEl = document.getElementById('nyPet'), bubEl = document.getElementById('nyBubble');
   var DAY = 86400000, SHOW_BEFORE = 10000;
+  /* ---- 22:40 起前置倒计时（每年 12-31，倒数到 23:59:50 交给 10 秒大倒数） ---- */
+  var barEl = document.getElementById('nyBar'), barNumEl = document.getElementById('nyBarNum'),
+      barSubEl = document.getElementById('nyBarSub'), barXEl = document.getElementById('nyBarX');
+  var BAR_LEAD = 80 * 60000, BAR_DEMO = 0;   /* 22:40 → 23:59:50 共 79 分 50 秒 */
+  function barTarget(){
+    if (FORCE === '3'){ if (!BAR_DEMO) BAR_DEMO = bootAt + 90000; return BAR_DEMO; }
+    return new Date(new Date().getFullYear(), 11, 31, 23, 59, 50, 0).getTime();
+  }
+  function barOffKey(){ return 'xx-ny-bar-off-' + new Date().getFullYear(); }
+  function barHiddenManually(){ try{ return localStorage.getItem(barOffKey()) === '1'; }catch(e){ return false; } }
+  function hideBar(){ if (barEl && !barEl.hidden) barEl.hidden = true; }
+  function paintBar(left){
+    var sec = Math.max(0, Math.ceil(left / 1000));
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    var txt = pad(h) + ':' + pad(m) + ':' + pad(s);
+    if (barNumEl && barNumEl.textContent !== txt) barNumEl.textContent = txt;
+    if (barSubEl){
+      var t2 = '距离跨年倒数还有 ' + h + ' 小时 ' + m + ' 分 ' + s + ' 秒';
+      if (barSubEl.textContent !== t2) barSubEl.textContent = t2;
+    }
+    if (barEl && barEl.hidden) barEl.hidden = false;
+  }
+  function barTick(){
+    if (!barEl) return;
+    if (mode === 'free' || mode === 'count' || mode === 'dismissed' || FORCE === '2'){ hideBar(); return; }
+    if (FORCE !== '3' && barHiddenManually()){ hideBar(); return; }
+    var left = barTarget() - nowMs();
+    if (left <= 0 || left > BAR_LEAD){ hideBar(); return; }
+    paintBar(left);
+  }
+  if (barXEl) barXEl.addEventListener('click', function(){
+    try{ localStorage.setItem(barOffKey(), '1'); }catch(e){}
+    hideBar();
+  });
+
   var mode = '', bootAt = Date.now(), fakeTarget = null, fakeShut = null, flashing = false, NY_OFFSET = 0;
   function nowMs(){ return Date.now() + NY_OFFSET; }
 
@@ -8053,6 +8118,7 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
   }
 
   function tick(){
+    barTick();
     if (FORCE === '2'){
       if (mode !== 'dismissed'){
         mode = 'free';
