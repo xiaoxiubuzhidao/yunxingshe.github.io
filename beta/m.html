@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1191a">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1191b">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1633,13 +1633,6 @@ body.pub-open{overflow:hidden}
 
 /* 直播入口统一走底部 tab，顶部小按钮隐藏，避免头部溢出 */
 #liveBtnM{display:none!important}
-
-/* ===== 内测服角标 ===== */
-.beta-tag{position:fixed;left:106px;bottom:14px;z-index:99400;padding:5px 10px;border-radius:999px;
-  font-size:11px;font-weight:800;letter-spacing:.2px;color:#7a4a00;
-  background:linear-gradient(135deg,#ffe6b8,#ffcf7d);border:1px solid #f0c069;
-  box-shadow:0 10px 24px -12px rgba(200,140,20,.85);pointer-events:none}
-@media (max-width:700px){ .beta-tag{left:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:10px} }
 </style>
 <style id="dl-entry-css">
 a.dl-entry{display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer}
@@ -8204,6 +8197,12 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
 .srv-item b{font-size:12.5px;color:#22314f}
 .srv-item small{font-size:10.5px;color:#7b86a3;font-weight:700}
 .srv-item .srv-dot{position:absolute;right:9px;top:10px;width:7px;height:7px;box-shadow:none}
+/* ===== 内测服角标 ===== */
+.beta-tag{position:fixed;left:106px;bottom:14px;z-index:99400;padding:5px 10px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:.2px;color:#7a4a00;
+  background:linear-gradient(135deg,#ffe6b8,#ffcf7d);border:1px solid #f0c069;
+  box-shadow:0 10px 24px -12px rgba(200,140,20,.85);pointer-events:none}
+@media (max-width:700px){ .beta-tag{left:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:10px} }
 </style>
 
 
@@ -8281,7 +8280,11 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   }
   function paintGeo(){
     var g = el("srvGeo"); if (!g) return;
-    g.innerHTML = (S.geo ? "定位地区：<em>" + S.geo + "</em>" : "未定位到地区") + (S.geoNote ? " · " + S.geoNote : "");
+    var t;
+    if (S.geo) t = "定位地区：<em>" + S.geo + "</em>";
+    else if (S.loadErr) t = "服务器列表读取失败，请检查网络后点「更换服务器」重试";
+    else t = "正在定位所在地区…";
+    g.innerHTML = t + (S.geoNote ? " · " + S.geoNote : "");
   }
   function inlineProv(){
     var p = provOf(S.sel);
@@ -8297,6 +8300,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     var okN = arr.filter(function(x){ return x.st === "ok"; }).length;
     var sum = el("srvInlineSum"); if (sum) sum.textContent = "可用 " + okN + "/" + arr.length;
     box.innerHTML = "";
+    if (!arr.length){ box.innerHTML = '<div class="srv-empty">线路还没加载出来，点「更换服务器」重试</div>'; return; }
     arr.forEach(function(it){
       var st = ST[it.st] || ST.ok;
       var b = document.createElement("button");
@@ -8359,6 +8363,17 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     for (var i = 0; i < PROVS.length; i++) if (t.indexOf(PROVS[i]) === 0) return PROVS[i];
     return "";
   }
+  /* 带超时的服务器列表请求：网络被丢包时不再无限等，7~8 秒内给出结果 */
+  function srvFetchSrv(ms){
+    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var opt = { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" };
+    if (ctl) opt.signal = ctl.signal;
+    var tid = setTimeout(function(){ try{ if (ctl) ctl.abort(); }catch(e){} }, ms || 7000);
+    return fetch(API + "?id=eq.SITE-SRV1&select=data", opt).then(
+      function(r){ clearTimeout(tid); return r; },
+      function(e){ clearTimeout(tid); throw e; }
+    );
+  }
   function locate(){
     var done = false;
     function apply(p, note){
@@ -8389,7 +8404,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   }
 
   function sync(){
-    return fetch(API + "?id=eq.SITE-SRV1&select=data", { headers:{ apikey:KEY, Authorization:"Bearer "+KEY }, cache:"no-store" })
+    return srvFetchSrv(8000)
       .then(function(r){ return r.json(); })
       .then(function(a){
         var d = Array.isArray(a) && a.length ? (a[0].data || {}) : null;
@@ -8397,14 +8412,16 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
         paintCur(); paintInline();
         if (el("srvSheet") && !el("srvSheet").hidden){ paintProv(); paintGrid(); }
       })
-      .catch(function(){});
+      .catch(function(){ S.loadErr = true; });
   }
 
   S.all = norm(null);
+  locate();                       /* 定位独立跑，不再等服务器列表回来 */
   sync().then(function(){
     S.sel = loadSel() || "";
     if (S.sel && !findSrv(S.sel)) S.sel = "";
-    locate(); paintInline();
+    if (!S.sel && S.geo && S.all[S.geo]){ var autoSrv = recSrv(); if (autoSrv){ S.sel = autoSrv; saveSel(); } }
+    paintInline();
     var pick = el("srvPick"); if (pick) pick.addEventListener("click", openSheet);
     var ip = el("srvInlinePick"); if (ip) ip.addEventListener("click", openSheet);
     var x = el("srvSheetX"); if (x) x.addEventListener("click", closeSheet);
