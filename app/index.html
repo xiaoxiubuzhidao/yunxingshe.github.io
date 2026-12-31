@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1231f" data-app="1">
+<html lang="zh-CN" class="app" data-theme="light" data-glass="on" data-scene="shu" data-ver="1231h" data-app="1">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>小修科技 × 宣夜电竞 · 前台提交</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0e17'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%239d8cfa' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2373e6ff'/%3E%3C/svg%3E">
 <style>
@@ -2802,6 +2802,47 @@ html.lv-noscroll,html.lv-noscroll body,.lv-noscroll{overflow:hidden!important;he
 .lv-gf.top em{font-size:32px}
 @media (max-width:1100px){.lv-giftgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
+</style>
+<style id="device-adapt">
+/* ===== 手机 / 平板 全设备适配 ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{min-height:100dvh}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* 平板（≥561px）：留白更足、触摸目标 44px、浮层抬高 */
+@media (min-width:561px){
+  .shell{padding:0 24px}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .srv-cell,.srv-mini,.srv-pick,.chip,.gate-submit,.submit-btn{min-height:44px}
+  .gate-card{max-width:min(460px,calc(100vw - 32px))}
+  .chat-dock{width:min(420px,calc(100vw - 40px));height:min(520px,62dvh)}
+}
+/* 平板（561~1024）：三列卡片退两列，避免挤压 */
+@media (min-width:561px) and (max-width:900px){
+  .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:10px 14px}
+  .nav::-webkit-scrollbar{display:none}
+  .nav>*{flex:0 0 auto}
+}
+@media (min-width:561px) and (max-width:1024px){
+  .scenes{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .ny-card{width:min(620px,84vw)}
+  .gate-card{max-height:86dvh;overflow:auto}
+}
+/* 平板横屏 / 矮屏：压缩纵向间距 */
+@media (min-width:900px) and (max-height:840px){
+  .ny-card{padding:24px 26px 18px}
+  .ny-num{font-size:clamp(80px,14vh,150px)}
+  .gate-card{max-height:calc(100dvh - 40px);overflow:auto}
+}
+/* 手机横屏：顶栏收窄，倒计时条贴底 */
+@media (max-height:500px) and (orientation:landscape){
+  .nav{top:4px;padding:6px 10px}
+  .ny-bar{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+}
+/* 触摸设备：小图标按钮 44×44 */
+@media (hover:none) and (pointer:coarse){
+  .acct,.pub-entry{min-width:44px;min-height:44px}
+  .ny-x{width:28px;height:28px}
+}
 </style>
 </head>
 <body>

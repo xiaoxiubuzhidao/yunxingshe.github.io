@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1191b">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1191d">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>[内测服] 小修科技 × 宣夜电竞 · 前台提交</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0e17'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%239d8cfa' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2373e6ff'/%3E%3C/svg%3E">
 <style>
@@ -1792,6 +1792,76 @@ a.dl-entry:active{transform:translateY(0)}
 .ml-go:disabled{opacity:.6}
 .ml-note{margin:12px 0 0;font-size:11px;color:var(--text-faint,#7a8092);line-height:1.8;text-align:center}
 .ml-note a{color:var(--cyan,#63f1ee);text-decoration:none}
+</style>
+<style id="device-adapt">
+/* ===== 手机 / 平板 全设备适配 ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{min-height:100dvh}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* 横屏/矮屏：登录门从顶部开始并可滚动，不再上下被裁 */
+@media (max-height:560px){
+  #mLogin{place-items:start center;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #mLogin .ml-card{margin:8px auto 28px}
+}
+@media (max-height:430px){
+  #mLogin{padding:8px 12px}
+  #mLogin .ml-card{margin:6px auto 20px}
+  .ml-logo{width:32px;height:32px;font-size:13px;margin-bottom:6px}
+  .ml-card h2{font-size:15px}
+  .ml-card .ml-sub{display:none}
+  .gate-submit{padding:10px}
+}
+/* 矮屏/横屏：登录门内容压缩，保证「登录并进入」露出来 */
+@media (max-height:520px){
+  #mLogin{padding:10px 14px}
+  .ml-card{width:min(560px,100%);padding:16px 16px 14px;border-radius:18px}
+  .ml-logo{width:40px;height:40px;font-size:16px;margin-bottom:8px}
+  .ml-card h2{font-size:16px}
+  .ml-card .ml-sub{display:none}
+  .gate-note{margin-top:8px}
+}
+/* 浅色主题：登录门标题原先是白字压浅底，补成深色可读 */
+[data-theme="light"] #mLogin h2,[data-theme="light"] #mLogin .ml-card h2{color:#151a24!important}
+/* 平板（≥561px）：留白、触摸目标、浮层位置 */
+@media (min-width:561px){
+  .shell{padding:0 24px}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .srv-cell,.srv-mini,.srv-pick,.m-tab,.chip{min-height:44px}
+  .ml-card{width:min(460px,100%);padding:28px 26px 22px}
+  #mLogin{padding:26px}
+  .nav{width:min(1080px,calc(100% - 40px));padding:12px 18px}
+  .chat-dock{width:min(420px,calc(100vw - 40px));height:min(520px,62dvh)}
+}
+/* 平板（561~1024，含竖屏/横屏）：三列卡片退两列，避免挤成一坨 */
+@media (min-width:561px) and (max-width:900px){
+  .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:10px 14px}
+  .nav::-webkit-scrollbar{display:none}
+  .nav>*{flex:0 0 auto}
+}
+@media (min-width:561px) and (max-width:1024px){
+  .scenes{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .ny-card{width:min(620px,84vw)}
+}
+/* 平板横屏：纵向空间紧，压缩间距让完整内容露出 */
+@media (min-width:900px) and (max-height:840px){
+  .nav-space{height:78px}
+  .ny-card{padding:24px 26px 18px}
+  .ny-num{font-size:clamp(80px,14vh,150px)}
+}
+/* 手机横屏：顶栏收窄、倒计时条贴底，别把内容挤出屏幕 */
+@media (max-height:500px) and (orientation:landscape){
+  .nav-space{height:56px}
+  .nav{top:4px;padding:6px 10px;border-radius:16px}
+  .nav-veil{height:64px}
+  .logo{width:26px;height:26px;font-size:12px}
+  .brand-sub{display:none}
+  .ny-bar{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+}
+/* 触摸设备：小图标按钮给足 44×44，减少误触 */
+@media (hover:none) and (pointer:coarse){
+  .acct,.pub-entry,.tools>button{min-width:44px;min-height:44px}
+  .ny-x{width:28px;height:28px}
+}
 </style>
 <style id="m-perf-css">
 /* 移动端：动效默认开启，只把最吃性能的大图模糊收掉；关掉动效时用 html.fx-off 兜底 */
@@ -6582,7 +6652,12 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     if (bar) return;
     bar = document.createElement('div');
     bar.id = 'mUpdBar';
-    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;'
+    var __g = document.getElementById('mLogin');
+    var __login = (__g && !__g.hidden);
+    var __wide = window.innerWidth >= 561;
+    var __x = __wide ? 'left:auto;right:20px;max-width:520px;' : 'left:12px;right:12px;';
+    var __y = __login ? 'top:calc(12px + env(safe-area-inset-top))' : 'bottom:calc(84px + env(safe-area-inset-bottom))';
+    bar.style.cssText = 'position:fixed;' + __x + __y + ';z-index:9999;display:flex;align-items:center;gap:10px;'
       + 'padding:11px 12px 11px 15px;border-radius:16px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);'
       + 'box-shadow:0 20px 46px -22px rgba(30,40,90,.5),0 1px 0 rgba(255,255,255,.9) inset;border:1px solid rgba(120,150,230,.28);'
       + 'font:600 12.5px/1.35 inherit;color:#2b3446;opacity:0;transform:translateY(12px);transition:all .34s cubic-bezier(.34,1.6,.46,1)';
