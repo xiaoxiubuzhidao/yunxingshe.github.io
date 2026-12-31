@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<script>var XY_VER='1.6.8';</script>
-<meta name="xy-ver" content="1.6.8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>宣夜电竞 · 超自然行动组陪玩接单</title>
@@ -255,7 +253,7 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.6.8';
+const APP_VER = '1.6.9';
 const PLATFORM_RATE = 0.15;      // 平台抽成 15%（按金额结算）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
@@ -265,7 +263,7 @@ const DEFAULT_COIN = 99;         // 默认单局价：99 星币 ≈ 9.9 元
 const DB_KEY = 'xydb_v3';
 const SKEY = 'xy_uid';
 const AKEY = 'xy_admin';
-const ADMIN_PWD = 'ab47030641585af92109533019119273';
+const ADMIN_PWD = '98f7c9f1b539d76f65430b1bb5317f9f';
 const AVATARS = [
   'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VoetbdmdJoP1Rzxri50caRlXn7i',
   'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R5V7b54uGo3xmwxwv2UcB23On9d',
@@ -397,6 +395,7 @@ function pad(n){ return n < 10 ? '0' + n : '' + n; }
 function fmt(t){ const d = new Date(t); return `${d.getMonth()+1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function fmtFull(t){ const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
 function hours(sec){ const h = (sec || 0) / 3600; return h < 0.1 ? '0.0' : h.toFixed(1); }
+function maskPhone(p){ p=String(p||''); return p.length>=7 ? p.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2') : p; }
 function todayStart(){ const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
 function monthStart(){ const d = new Date(); d.setDate(1); d.setHours(0,0,0,0); return d.getTime(); }
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.className = 'toast'; clearTimeout(t._t); t._t = setTimeout(()=>t.className='', 2000); }
@@ -548,7 +547,9 @@ async function pullCloud(){
       else if (id === CP + 'MISC-AFT') nd.afters = d.list || [];
       else if (id.indexOf(CP + 'TOPUP-') === 0) nd.topups.push(d);
     });
-    nd.users.forEach(u => { const p = pres[u.id]; if (!p) return; u.online = !!p.online; u.lastSeen = p.lastSeen||0; u.onlineSec = p.onlineSec||0; u.todaySec = p.todaySec||0; u.dayKey = p.dayKey||''; });
+    const needUid = [];
+    nd.users.forEach(u => { if (!u.uid) needUid.push(u.id); ensureUID(u); const p = pres[u.id]; if (!p) return; u.online = !!p.online; u.lastSeen = p.lastSeen||0; u.onlineSec = p.onlineSec||0; u.todaySec = p.todaySec||0; u.dayKey = p.dayKey||''; });
+    if (needUid.length) setTimeout(() => { try { pushCloud(); } catch(e){} }, 400);
     if (!nd.invites.length){ nd.invites = blankDB().invites; }
     if (!nd.cats || !nd.cats.length){ nd.cats = DEFAULT_CATS.slice(); }
     nd.world.sort((a,b) => (a.at||0) - (b.at||0));
@@ -583,6 +584,35 @@ function isOnline(u){
   return !!u.online && (now() - (u.lastSeen || 0) < 30000);
 }
 function peers(){ return DB.users.filter(u => u.role === 'peer'); }
+
+/* ---------- UID / 昵称（唯一 + 每月改名 3 次） ---------- */
+const NICK_LIMIT = 3;
+function genUID(){
+  const used = new Set(DB.users.map(u => String(u.uid || '')));
+  for (let i = 0; i < 500; i++){
+    const n = String(Math.floor(100000 + Math.random() * 900000));
+    if (!used.has(n)) return n;
+  }
+  return String(now()).slice(-6);
+}
+function ensureUID(u){ if (u && !u.uid) u.uid = genUID(); return u; }
+function nickTaken(nick, exceptId){
+  const n = String(nick || '').trim().toLowerCase();
+  if (!n) return false;
+  return DB.users.some(u => u.id !== exceptId && String(u.nick || '').trim().toLowerCase() === n);
+}
+function monthKeyOf(t){ const d = new Date(t || now()); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+function nickChgCount(u){ return (u && u.nickChanges || []).filter(t => monthKeyOf(t) === monthKeyOf(now())).length; }
+function nickLeft(u){ return Math.max(0, NICK_LIMIT - nickChgCount(u)); }
+const NICK_A = ['摸金','开棺','撤离','爆装','夜魇','小黑','琥珀','霓虹','沉默','落地','摸鱼','开黑','玄夜','星野','冷月','锈刀','金条','暗巷'];
+const NICK_B = ['小队长','拌饭酱','大魔王','不迷路','摸金侠','冲锋号','老六','带飞','指挥官','小猎手','幻想家','运输车','守夜人','收容员'];
+function genNick(){
+  for (let i = 0; i < 120; i++){
+    const n = NICK_A[Math.floor(Math.random()*NICK_A.length)] + NICK_B[Math.floor(Math.random()*NICK_B.length)] + Math.floor(Math.random()*99 + 1);
+    if (!nickTaken(n)) return n;
+  }
+  return '玩家' + String(now()).slice(-5);
+}
 function activePeers(){ return peers().filter(u => !isBanned(u)); }
 
 /* 心跳：在线状态 & 在线时长，每 5 秒一次 */
@@ -602,7 +632,7 @@ function logout(){ localStorage.removeItem(SKEY); go('#/login'); }
 /* ---------- 路由 ---------- */
 let route = '#/home';
 function go(hash){ if (location.hash === hash) { route = hash; render(); } else location.hash = hash; }
-window.addEventListener('hashchange', () => { route = location.hash || '#/home'; S.typed = ''; render(); });
+window.addEventListener('hashchange', () => { route = location.hash || '#/home'; S.typed = ''; if (S.sheet) S.sheet = null; render(); });
 
 const S = { auth: { step:'phone', phone:'', code:'' }, search:'', tab:0, shopCat:'all', adminTab:'dash', orderTab:'all',
             hotSearch:'', typing:false, setup:{}, aform:{}, form:{} };
@@ -664,7 +694,22 @@ view_login = function(){
       ${a.step === 'register' ? `
         <div class="fld">
           <label>昵称</label>
-          <input class="inp" maxlength="12" placeholder="给自己取个名字" value="${esc(a.nick||'')}" data-model="nick">
+          <div class="row" style="gap:8px">
+            <input class="inp" maxlength="12" placeholder="给自己取个名字" value="${esc(a.nick||'')}" data-model="nick" style="flex:1">
+            <button class="btn sm ghost" data-act="diceNick" title="随机生成一个没人用的名字" style="width:auto;padding:0 12px">🎲</button>
+          </div>
+          <div class="tiny" style="margin-top:4px">名字不能和已有账号重复，想不出来就点骰子</div>
+        </div>
+        <div class="fld">
+          <label>头像</label>
+          <div class="row" style="flex-wrap:wrap;gap:8px">
+            ${AVATARS.map((p2,i)=>`<img src="${p2}" class="av" data-act="regAvatar" data-i="${i}"
+              style="width:46px;height:46px;cursor:pointer;border:3px solid ${(a.avatar||AVATARS[0])===p2?'#FF7A18':'transparent'};border-radius:50%">`).join('')}
+          </div>
+        </div>
+        <div class="fld">
+          <label>年龄（选填）</label>
+          <input class="inp" type="number" min="10" max="80" placeholder="例如 16" value="${esc(a.age||'')}" data-model="age">
         </div>
         <div class="fld">
           <label>邀请码（选填）</label>
@@ -1144,10 +1189,13 @@ view_me = function(){
         <div style="flex:1;min-width:0">
           <div class="row"><b style="font-size:17px">${esc(u.nick)}</b>
             ${u.role==='peer'?'<span class="tag g">陪玩</span>':'<span class="tag">用户</span>'}</div>
-          <div class="tiny" style="margin-top:4px">${esc(u.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'))}</div>
-          <div class="tiny" style="margin-top:3px">${u.role==='peer'?(isBanned(u)?'封禁中':'在线接单中'):'普通用户'}</div>
+          <div class="tiny" style="margin-top:4px">UID ${esc(u.uid||'—')} · ${esc(u.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'))}${u.age?' · '+esc(u.age)+' 岁':''}</div>
+          <div class="tiny" style="margin-top:3px">${u.role==='peer'?(isBanned(u)?'封禁中':'在线接单中'):'普通用户'} · 本月还能改名 ${nickLeft(u)} 次</div>
         </div>
-        ${u.role==='peer'?`<button class="btn xs ghost" data-act="go" data-to="#/setup">编辑资料</button>`:''}
+        <button class="btn xs ghost" data-act="openProfile">编辑资料</button>
+      </div>
+      <div class="row" style="gap:8px;margin-top:10px">
+        <button class="btn sm ghost" data-act="go" data-to="#/recharge" style="flex:1">🪙 星币 ${Number(u.coins||0).toLocaleString('en-US')} · 去充值</button>
       </div>
       ${u.role==='peer'?`<div class="grid3" style="margin-top:12px">
         <div class="kpi" style="padding:9px"><div class="k">本月收入</div><div class="v" style="font-size:16px">${money0(monthIncome)}</div></div>
@@ -1401,11 +1449,11 @@ S.form = {};
 const MODEL_MAP = {
   phone:['auth','phone'], code:['auth','code'], nick:['auth','nick'], invite:['auth','invite'],
   sNick:['setup','nick'], sBio:['setup','bio'], sPrice:['setup','price'], sShown:['setup','shown'],
-  search:['','search'], rQuery:['','rQuery'], chatInput:['','chatInput'], worldInput:['','worldInput'],
+  search:['','search'], rQuery:['','rQuery'], age:['auth','age'], pNick:['prof','nick'], pAge:['prof','age'], chatInput:['','chatInput'], worldInput:['','worldInput'],
   relTarget:['','relTarget'], relType:['','relType'],
   oDetail:['form','oDetail'], wAmt:['form','wAmt'], afterReason:['form','afterReason'],
   aTitle:['aform','title'], aPrice:['aform','price'], aImage:['aform','image'], aDetail:['aform','detail'],
-  aBanDays:['aform','banDays'], aBanHours:['aform','banHours'], aBanWeeks:['aform','banWeeks'],
+  aBanDays:['aform','banDays'], aBanHours:['aform','banHours'], aBanWeeks:['aform','banWeeks'], aBanReason:['aform','banReason'], uSearch:['','uSearch'],
   aFine:['aform','fine'], aFineReason:['aform','fineReason'], aFinePeer:['aform','finePeer'], aPwd:['form','pwd'],
   aNoticeT:['aform','nt'], aNoticeX:['aform','nx'], aNoticeV:['aform','nv'], aNoticeUrl:['aform','nu'],
   aClubName:['aform','clubName'], aClubDesc:['aform','clubDesc'],
@@ -1460,6 +1508,23 @@ function mountNotice(){
   </div>`);
 }
 
+function banScreen(u){
+  const left = Math.max(0, (u.bannedUntil || 0) - now());
+  const h = Math.floor(left / 3600e3), m = Math.floor(left % 3600e3 / 60e3);
+  return `<div class="page" style="padding-top:60px">
+    <div class="card" style="text-align:center;background:linear-gradient(150deg,#FFF3F3,#FFE8E8);border-color:#FFCFCF">
+      <div style="font-size:44px">🚫</div>
+      <div style="font-size:18px;font-weight:900;margin-top:8px">账号已被封禁</div>
+      <div class="tiny" style="margin-top:8px;line-height:1.9">
+        账号：${esc(u.nick)} · UID ${esc(u.uid || '—')}<br>
+        原因：${esc(u.banReason || '违规使用')}<br>
+        解封时间：${fmtFull(u.bannedUntil)}<br>
+        剩余：${h > 0 ? h + ' 小时 ' : ''}${m} 分钟</div>
+      <div class="tiny" style="margin-top:10px">有异议可联系客服申诉，解封后所有数据（星币 / 订单 / 收益）都还在。</div>
+      <button class="btn ghost" data-act="logout" style="margin-top:16px">退出登录</button>
+    </div>
+  </div>`;
+}
 function render(){
   const y = window.scrollY;
   loadDB();
@@ -1470,6 +1535,11 @@ function render(){
   const arg = seg[1] ? decodeURIComponent(seg[1]) : '';
   const app = $('#app');
   if (page === 'admin'){ app.className = 'admin'; app.innerHTML = view_admin(arg); renderSheet(); return; }
+  if (u && isBanned(u) && !(u.role === 'admin')){
+    app.className = window.innerWidth >= 1024 ? 'pc' : '';
+    app.innerHTML = banScreen(u);
+    return;
+  }
   const wide = window.innerWidth >= 1024;
   window.__pcMode = wide;
   app.className = wide ? 'pc' : '';
@@ -1537,6 +1607,26 @@ function renderSheet(){
       </div>
       <div class="btns"><button class="btn ghost" data-act="closeSheet">取消</button>
         <button class="btn" data-act="placeOrder" data-peer="${p?p.id:''}" data-price="${price}">确认下单</button></div>
+    </div>`;
+  } else if (s.type === 'profile'){
+    const uu = me() || {}; const pf = S.prof || { nick: uu.nick, age: uu.age || '', avatar: uu.avatar };
+    inner = `<div class="sheet">
+      <h3>编辑资料<span class="cls" data-act="closeSheet">✕</span></h3>
+      <div class="fld"><label>头像</label>
+        <div class="row" style="flex-wrap:wrap;gap:8px">
+          ${AVATARS.map((p2,i)=>`<img src="${p2}" class="av" data-act="profAvatar" data-i="${i}"
+            style="width:48px;height:48px;border-radius:50%;cursor:pointer;border:3px solid ${(pf.avatar||AVATARS[0])===p2?'#FF7A18':'transparent'}">`).join('')}
+        </div></div>
+      <div class="fld"><label>昵称（本月还能改 ${nickLeft(uu)} 次，不能重名）</label>
+        <div class="row" style="gap:8px">
+          <input class="inp" maxlength="12" data-model="pNick" value="${esc(pf.nick||'')}" style="flex:1">
+          <button class="btn sm ghost" data-act="diceNick" title="随机生成一个没人用的名字" style="width:auto;padding:0 12px">🎲</button>
+        </div></div>
+      <div class="fld"><label>年龄（选填）</label>
+        <input class="inp" type="number" min="10" max="80" data-model="pAge" value="${esc(pf.age||'')}" placeholder="例如 16"></div>
+      <div class="card flat tiny" style="line-height:1.8">UID <b>${esc(uu.uid||'—')}</b>（充值时用它更准）· 名字每月最多改 3 次 · 重名会直接拦下</div>
+      <div class="btns"><button class="btn ghost" data-act="closeSheet">取消</button>
+        <button class="btn" data-act="saveProfile">保存</button></div>
     </div>`;
   } else if (s.type === 'nocoins'){
     const uu = me() || {}; const need = Math.round(Number(s.need || 0));
@@ -1702,7 +1792,10 @@ const acts = {
   register(){
     const ph = (S.auth.phone || '').trim();
     if (!/^1\d{10}$/.test(ph)) return toast('手机号格式不正确');
-    const nick = (S.auth.nick || '').trim() || ('玩家' + ph.slice(-4));
+    let nick = (S.auth.nick || '').trim() || ('玩家' + ph.slice(-4));
+    if (nickTaken(nick)) return toast('昵称「' + nick + '」已经有人用了，点骰子换一个');
+    const age0 = Number(String(S.auth.age || '').replace(/[^0-9]/g, ''));
+    const age = (age0 >= 10 && age0 <= 80) ? age0 : null;
     const inv = (S.auth.invite || '').trim().toUpperCase();
     let role = 'user', inviteCode = null;
     if (inv){
@@ -1711,18 +1804,51 @@ const acts = {
       if (rec.used) return toast('该邀请码已被使用');
       role = 'peer'; inviteCode = rec.code;
     }
-    const u = { id: uid(), phone: ph, nick, avatar: AVATARS[Math.floor(Math.random()*AVATARS.length)],
+    const u = { id: uid(), uid: genUID(), phone: ph, nick, age: age,
+      avatar: S.auth.avatar || AVATARS[Math.floor(Math.random()*AVATARS.length)],
       role, inviteCode, bio: '', price: DEFAULT_COIN, shownOrders: 0, balance: 0, coins: 0, orderCount: 0, onlineSec: 0,
-      following: [], online: true, lastSeen: now(), createdAt: now() };
+      nickChanges: [], following: [], online: true, lastSeen: now(), createdAt: now() };
     DB.users.push(u);
     if (inviteCode){ const rec = DB.invites.find(i => i.code === inviteCode); rec.used = true; rec.usedBy = u.id; rec.usedAt = now(); }
     DB.logs.push({ at: now(), text: `${nick}（${ph}）注册，身份：${role === 'peer' ? '陪玩·' + inviteCode : '普通用户'}` });
     save(); loginAs(u.id);
-    S.auth = { step:'phone', phone:'', code:'' };
+    S.auth = { step:'phone', phone:'', code:'', avatar:null, age:'' };
     if (role === 'peer') { S.setup = { avatar: u.avatar, nick: nick, bio: '', price: 9.9, shown: 0 }; toast('邀请码有效，你已成为陪玩'); go('#/setup'); }
     else { toast('注册成功'); go('#/home'); }
   },
   pickAvatar(el){ S.setup = S.setup || {}; S.setup.avatar = AVATARS[Number(el.dataset.i)]; render(); },
+  regAvatar(el){ S.auth.avatar = AVATARS[Number(el.dataset.i)]; render(); },
+  diceNick(){
+    const n = genNick();
+    if (S.sheet && S.sheet.type === 'profile'){ S.prof = S.prof || {}; S.prof.nick = n; renderSheet(); toast('换了个名字：' + n); }
+    else { S.auth.nick = n; render(); toast('换了个名字：' + n); }
+  },
+  openProfile(){
+    const u = me(); if (!u) return;
+    S.prof = { nick: u.nick, age: u.age || '', avatar: u.avatar };
+    S.sheet = { type:'profile' }; renderSheet();
+  },
+  profAvatar(el){ S.prof = S.prof || {}; S.prof.avatar = AVATARS[Number(el.dataset.i)]; renderSheet(); },
+  async saveProfile(){
+    const u = me(); if (!u) return;
+    const pf = S.prof || {};
+    const nn = String(pf.nick || '').trim();
+    if (nn !== u.nick){
+      if (!nn) return toast('名字不能为空');
+      if (nn.length > 12) return toast('名字最多 12 个字');
+      if (nickTaken(nn, u.id)) return toast('「' + nn + '」已经有人用了，点骰子换一个');
+      if (nickLeft(u) <= 0) return toast('本月改名次数用完了（每月 3 次），下个月再改');
+      u.nickChanges = (u.nickChanges || []).concat([now()]);
+      DB.logs.push({ at: now(), text: `改名 ${u.nick} → ${nn}（本月第 ${nickChgCount(u)} 次）` });
+      u.nick = nn;
+      if (u.role === 'peer'){ /* 陪玩同步展示名 */ }
+    }
+    if (pf.avatar) u.avatar = pf.avatar;
+    const age0 = Number(String(pf.age || '').replace(/[^0-9]/g, ''));
+    u.age = (age0 >= 10 && age0 <= 80) ? age0 : null;
+    S.sheet = null; S.prof = null;
+    save(); render(); toast('资料已保存 · 本月还能改名 ' + nickLeft(u) + ' 次');
+  },
   saveSetup(){
     const u = me(); if (!u) return;
     const s = S.setup || {};
@@ -1847,7 +1973,7 @@ function attachLive(){
 /* ================= 事件绑定 ================= */
 const FRESH_ACTS = new Set(['verifyCode','register','placeOrder','takeOrder','submitOrder',
   'confirmOrder','submitAfter','cancelOrder','doWithdraw','follow','bindRelation','sendWorld','checkUpdate',
-  'sendChat','createRoom','joinGroup','saveSetup','aLogin','aBan','aUnban','aFine','aShopAdd','aShopDel',
+  'sendChat','createRoom','joinGroup','saveSetup','aLogin','aBan','aUnban','aFine','aShopAdd','aShopDel','saveProfile',
   'aNotice','aGroupAdd','aClubAdd','aClubDel','aGroupDel','aHot','aAfterSearch','aAfterResolve']);
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-act]');
@@ -2243,7 +2369,19 @@ function pcLogin(){
           <input class="inp" type="tel" maxlength="6" placeholder="6 位验证码" value="${esc(a.code||'')}" data-model="code"></div>
           <button class="btn" data-act="verifyCode">${known?'登录':'下一步：注册账号'}</button>` : ''}
         ${a.step==='register' ? `
-          <div class="fld"><label>昵称</label><input class="inp" maxlength="12" placeholder="给自己取个名字" value="${esc(a.nick||'')}" data-model="nick"></div>
+          <div class="fld"><label>昵称（不能重名，每月可改 3 次）</label>
+            <div class="row" style="gap:8px">
+              <input class="inp" maxlength="12" placeholder="给自己取个名字" value="${esc(a.nick||'')}" data-model="nick" style="flex:1">
+              <button class="btn sm ghost" data-act="diceNick" title="随机生成一个没人用的名字" style="width:auto;padding:0 12px">🎲</button>
+            </div>
+            <div class="hint">想不出来就点骰子，自动生成一个没被占用的名字</div></div>
+          <div class="fld"><label>头像</label>
+            <div class="row" style="flex-wrap:wrap;gap:8px">
+              ${AVATARS.map((p2,i)=>`<img src="${p2}" class="av" data-act="regAvatar" data-i="${i}"
+                style="width:44px;height:44px;border-radius:50%;cursor:pointer;border:3px solid ${(a.avatar||AVATARS[0])===p2?'#FF7A18':'transparent'}">`).join('')}
+            </div></div>
+          <div class="fld"><label>年龄（选填）</label>
+            <input class="inp" type="number" min="10" max="80" placeholder="例如 16" value="${esc(a.age||'')}" data-model="age"></div>
           <div class="fld"><label>邀请码（选填）</label><input class="inp" maxlength="10" placeholder="填写后自动成为陪玩" value="${esc(a.invite||'')}" data-model="invite">
             <div class="hint">邀请码仅发给陪玩，共 100 个；陪玩无需填写真实姓名</div></div>
           <button class="btn" data-act="register">注册账号</button>` : ''}
@@ -2705,7 +2843,11 @@ function pc_me(){
         <span class="tag ${u.role==='peer'?'g':''}">${u.role==='peer'?'陪玩':'普通用户'}</span>
         <span class="tag">${esc(GAME)}</span>
       </div>
-      <div class="tiny" style="margin-top:8px">${esc(u.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'))}</div>
+      <div class="tiny" style="margin-top:8px">UID ${esc(u.uid||'—')} · ${esc(u.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'))}${u.age?' · '+esc(u.age)+' 岁':''}</div>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:10px">
+        <button class="btn sm ghost" style="width:auto;padding:0 14px" data-act="openProfile">编辑头像 / 名字</button>
+        <span class="tiny">本月还能改名 ${nickLeft(u)} 次</span>
+      </div>
       ${u.role==='peer'?`<div class="pc-kpis" style="grid-template-columns:repeat(3,1fr);margin-top:16px">
         <div class="pc-kpi" style="padding:10px"><div class="k">本月</div><div class="v" style="font-size:16px">${money0(monthIncome)}</div></div>
         <div class="pc-kpi" style="padding:10px"><div class="k">接单</div><div class="v" style="font-size:16px">${u.orderCount||0}</div></div>
@@ -3043,7 +3185,7 @@ function adminLogin(){
 function view_admin(tab){
   if (localStorage.getItem(AKEY) !== '1') return adminLogin();
   tab = tab || S.adminTab || 'dash';
-  const items = [['dash','📊','数据看板'], ['orders','🧾','订单 / 上架'], ['recharge','💳','充值 / 星币'], ['peers','🎧','陪玩管理'],
+  const items = [['dash','📊','数据看板'], ['orders','🧾','订单 / 上架'], ['recharge','💳','充值 / 星币'], ['users','👥','用户管理'], ['peers','🎧','陪玩管理'],
     ['invites','🎫','邀请码'], ['after','🛡','售后服务'], ['content','🎨','内容运营'], ['data','🗄','数据管理']];
   const u = me();
   return `<div class="admin-wrap">
@@ -3073,6 +3215,7 @@ function adminBody(tab){
   if (tab === 'orders') return adminOrders();
   if (tab === 'recharge') return adminRecharge();
   if (tab === 'peers') return adminPeers();
+  if (tab === 'users') return adminUsers();
   if (tab === 'invites') return adminInvites();
   if (tab === 'after') return adminAfter();
   if (tab === 'content') return adminContent();
@@ -3183,6 +3326,63 @@ function adminOrders(){
     </div>`;
 }
 
+
+function adminUsers(){
+  const kw = String(S.uSearch || '').trim().toLowerCase();
+  let list = DB.users.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if (kw) list = list.filter(u => String(u.nick||'').toLowerCase().indexOf(kw) >= 0
+    || String(u.phone||'').indexOf(kw) >= 0 || String(u.uid||'').indexOf(kw) >= 0);
+  const bans = DB.users.filter(u => isBanned(u)).length;
+  const peersN = DB.users.filter(u => u.role === 'peer').length;
+  return `<div class="ahead"><h2>用户管理</h2><span class="abadge">全部注册用户 · 可封禁 / 解封</span></div>
+  <div class="agrid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi"><div class="k">注册用户</div><div class="v">${DB.users.length}</div><div class="d">全部真实账号</div></div>
+    <div class="kpi"><div class="k">陪玩</div><div class="v">${peersN}</div><div class="d">有邀请码</div></div>
+    <div class="kpi"><div class="k">封禁中</div><div class="v" style="color:#E23F4E">${bans}</div><div class="d">需人工解封</div></div>
+    <div class="kpi"><div class="k">今日新增</div><div class="v">${DB.users.filter(u=>(u.createdAt||0)>=todayStart()).length}</div><div class="d">${fmtFull(now()).slice(0,10)}</div></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t"><span class="bar"></span>封禁用户（几小时 / 几天 / 几周）<span class="more">封禁后该账号无法登录使用</span></div>
+    <div class="aform" style="margin-top:10px">
+      <div class="fld" style="flex:1 1 220px"><label>选择用户</label>
+        <select class="inp" data-model="aPeerName">
+          <option value="">选择用户（昵称 · UID · 手机尾号）</option>
+          ${DB.users.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(u=>`<option value="${u.id}" ${mv('aPeerName')===u.id?'selected':''}>${esc(u.nick)} · UID ${esc(u.uid||'-')} · ${String(u.phone||'').slice(-4)}${isBanned(u)?'（封禁中）':''}</option>`).join('')}
+        </select></div>
+      <div class="fld" style="flex:0 0 80px"><label>小时</label><input class="inp" type="number" data-model="aBanHours" placeholder="0" value="${esc(mv('aBanHours'))}"></div>
+      <div class="fld" style="flex:0 0 80px"><label>天</label><input class="inp" type="number" data-model="aBanDays" placeholder="0" value="${esc(mv('aBanDays'))}"></div>
+      <div class="fld" style="flex:0 0 80px"><label>周</label><input class="inp" type="number" data-model="aBanWeeks" placeholder="0" value="${esc(mv('aBanWeeks'))}"></div>
+      <div class="fld" style="flex:1 1 160px"><label>原因（选填）</label><input class="inp" data-model="aBanReason" placeholder="辱骂 / 违规接单 / 刷单" value="${esc(mv('aBanReason'))}"></div>
+      <button class="btn" data-act="aBan">封禁</button>
+    </div>
+    <div class="tiny" style="margin-top:8px">封禁期间：前台直接显示「账号已被封禁 + 解封时间」，无法下单、接单、充值；解封后数据全在。</div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t"><span class="bar"></span>全部用户<span class="more">共 ${list.length} 个</span></div>
+    <div class="aform" style="margin-top:10px;align-items:flex-end">
+      <div class="fld" style="flex:1 1 260px"><label>搜索（昵称 / UID / 手机）</label>
+        <input class="inp" data-model="uSearch" value="${esc(S.uSearch||'')}" placeholder="输入昵称、UID 或手机号"></div>
+      <button class="btn sm ghost" data-act="uSearchGo" style="height:34px">搜索</button>
+    </div>
+    <div class="atbl-wrap" style="margin-top:10px;max-height:520px">
+    <table class="atbl"><thead><tr><th>头像 / 昵称</th><th>UID</th><th>手机号</th><th>身份</th><th>星币</th><th>余额</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead><tbody>
+      ${list.length ? list.map(u=>`<tr>
+        <td><div class="row" style="gap:8px"><img src="${esc(u.avatar||'')}" style="width:26px;height:26px;border-radius:8px;object-fit:cover">
+          <b>${esc(u.nick)}</b></div></td>
+        <td><b style="color:#E2570E">${esc(u.uid||'-')}</b></td>
+        <td>${esc(maskPhone(u.phone||''))}</td>
+        <td>${u.role==='peer'?'<span class="abadge" style="background:#EAF8F1;color:#12A377">陪玩</span>':'普通用户'}</td>
+        <td>${Number(u.coins||0).toLocaleString('en-US')}</td>
+        <td>${money(u.balance||0)}</td>
+        <td>${u.createdAt?fmt(u.createdAt):'—'}</td>
+        <td>${isBanned(u)?'<span class="abadge" style="background:#FDECEC;color:#E23F4E">封禁至 '+fmt(u.bannedUntil)+'</span>':(isOnline(u)?'在线':'离线')}</td>
+        <td>${isBanned(u)?`<span class="abadge" style="cursor:pointer" data-act="aUnban" data-id="${u.id}">解封</span>`:`<span class="abadge" style="cursor:pointer" data-act="uPreBan" data-id="${u.id}">封禁</span>`}</td></tr>`).join('')
+        : `<tr><td colspan="9">还没有用户注册</td></tr>`}
+    </tbody></table></div>
+  </div>`;
+}
 function adminPeers(){
   const list = peers();
   return `<div class="ahead"><h2>陪玩管理</h2><span class="abadge">接单数 / 在线时长 / 收入 / 封禁 / 罚款</span></div>
@@ -3644,14 +3844,16 @@ Object.assign(acts, {
     const ms = (Number(S.aform.banHours||0) * 3600e3) + (Number(S.aform.banDays||0) * 86400e3) + (Number(S.aform.banWeeks||0) * 604800e3);
     if (!(ms > 0)) return toast('请填写封禁时长（小时 / 天 / 周）');
     p.bannedUntil = now() + ms;
-    p.banReason = '运营封禁';
-    DB.logs.push({ at: now(), text: `封禁陪玩 ${p.nick}｜${(ms/3600e3).toFixed(1)} 小时` });
-    S.aform = {}; save(); toast('已封禁 ' + p.nick); render();
+    p.banReason = (S.aform.banReason || '运营封禁').trim() || '运营封禁';
+    DB.logs.push({ at: now(), text: `封禁 ${p.nick}（UID ${p.uid||'-'}）｜${(ms/3600e3).toFixed(1)} 小时｜${p.banReason}` });
+    S.aform = {}; save(); toast('已封禁 ' + p.nick + '，解封时间 ' + fmtFull(p.bannedUntil)); render();
   },
+  uPreBan(el){ S.aform = Object.assign({}, S.aform, { peerName: el.dataset.id }); render(); toast('已选中该用户，填时长后点「封禁」'); },
+  uSearchGo(){ render(); },
   aUnban(el){
     const p = userById(el.dataset.id); if (!p) return;
     p.bannedUntil = 0; p.banReason = '';
-    DB.logs.push({ at: now(), text: `解封陪玩 ${p.nick}` });
+    DB.logs.push({ at: now(), text: `解封 ${p.nick}（UID ${p.uid||'-'}）` });
     save(); toast('已解封'); render();
   },
   aFine(){

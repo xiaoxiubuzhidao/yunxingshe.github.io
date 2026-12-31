@@ -72,13 +72,13 @@ input.inp:focus{border-color:#FF9A2E;box-shadow:0 0 0 3px rgba(255,140,40,.14)}
   </div>
 
   <div class="card">
-    <div class="sec"><i></i>① 搜索我要充值的账号<em>手机号 / 账号ID</em></div>
+    <div class="sec"><i></i>① 搜索我要充值的账号<em>UID / 手机号</em></div>
     <div class="row">
-      <input class="inp" id="q" placeholder="输入手机号或账号ID" inputmode="text">
+      <input class="inp" id="q" placeholder="输入 UID（软件「我的」里那串数字）或手机号" inputmode="text">
       <button class="btn" id="btnSearch">搜索</button>
     </div>
     <div id="acctBox"></div>
-    <div class="tiny" style="margin-top:10px">· 平台只做《超自然行动组》一个游戏 · 充值 1 元 = 10 星币<br>· 星币只能用于平台下单，不退现；充错账号不支持退款</div>
+    <div class="tiny" style="margin-top:10px">· 平台只做《超自然行动组》一个游戏 · 充值 1 元 = 10 星币<br>· UID 在软件「我的」页面头像下方，6 位数字，一个账号一个 UID<br>· 星币只能用于平台下单，不退现；充错账号不支持退款</div>
   </div>
 
   <div class="card">
@@ -165,13 +165,13 @@ function paint(){
     <div class="h">
       <img class="av" src="${esc(S.acct.avatar||'')}" onerror="this.style.display='none'">
       <div style="flex:1"><b>${esc(S.acct.nick)}</b>
-        <div class="id">账号 ID ${esc(S.acct.id)} · 尾号 ${String(S.acct.phone||'').slice(-4)}</div></div>
+        <div class="id">UID ${esc(S.acct.uid||'—')} · 尾号 ${String(S.acct.phone||'').slice(-4)}</div></div>
       ${S.ok?'<span class="tag g">✓ 已确认</span>':'<span class="tag">待确认</span>'}
     </div>
     ${S.ok?'':`<div class="q">这个账号是你的吗？</div>
     <div class="row"><button class="btn" id="btnYes" style="flex:1">是我的，继续充值</button>
       <button class="btn ghost" id="btnNo" style="width:88px">不是</button></div>`}
-    <div class="tiny" style="margin-top:8px">为防止充错号，必须先核对昵称和账号尾号；充错不支持退款。</div>
+    <div class="tiny" style="margin-top:8px">为防止充错号，请核对头像、昵称、UID 和手机尾号；充错不支持退款。</div>
   </div>` : '';
   if (S.acct && !S.ok){
     $('btnYes').onclick = () => { S.ok = true; paint(); };
@@ -194,13 +194,15 @@ function paint(){
 
 async function search(){
   const q = $('q').value.trim();
-  if (!q) return alertMsg('请输入手机号或账号ID');
+  if (!q) return alertMsg('请输入 UID 或手机号');
   const digits = q.replace(/[^0-9]/g,'');
   const rows = await userRows();
   const users = rows.map(r => Object.assign({}, r.data||{}, { _id: r.id })).filter(u => u.nick);
-  const hit = users.find(u => u.id === q) || (digits.length>=5 ? users.find(u => String(u.phone||'').replace(/[^0-9]/g,'') === digits) : null)
+  const hit = (digits ? users.find(u => String(u.uid||'') === digits) : null)
+    || users.find(u => u.id === q)
+    || (digits.length>=5 ? users.find(u => String(u.phone||'').replace(/[^0-9]/g,'') === digits) : null)
     || (digits.length>=4 ? users.find(u => String(u.phone||'').endsWith(digits)) : null);
-  if (!hit){ S.acct = null; S.ok = false; paint(); return alertMsg('没搜到这个账号，检查一下手机号或 ID'); }
+  if (!hit){ S.acct = null; S.ok = false; paint(); return alertMsg('没搜到这个 UID / 手机号，先在软件「我的」里确认一下 UID'); }
   S.acct = hit; S.ok = false; S.tops = [];
   paint();
   loadTops(hit.id);
