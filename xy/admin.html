@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<script>var XY_VER='1.6.7';</script>
-<meta name="xy-ver" content="1.6.7">
+<script>var XY_VER='1.6.8';</script>
+<meta name="xy-ver" content="1.6.8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>宣夜后台 · 独立运营端</title>
@@ -250,9 +250,11 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.6.7';
+const APP_VER = '1.6.8';
 const PLATFORM_RATE = 0.15;      // 平台抽成 15%（按金额结算）
 const COIN_RATE = 10;            // 1 元 = 10 星币
+// 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
+const PAY_URL = 'https://xiaoxiubuzhidao.github.io/yunxingshe.github.io/xy/pay.html';
 const DEFAULT_TIERS = [1, 6, 18, 30, 98, 328, 349, 648];   // 充值档位（元）
 const DEFAULT_COIN = 99;         // 默认单局价：99 星币 ≈ 9.9 元
 const DB_KEY = 'xydb_v3';
@@ -385,6 +387,7 @@ const yuanCoin = n => Math.round(Number(n || 0) * COIN_RATE);      // 元 → �
 function coinBal(u){ return Number((u || {}).coins || 0); }
 function tiers(){ return (DB.tiers && DB.tiers.length) ? DB.tiers.slice() : DEFAULT_TIERS.slice(); }
 function payQr(){ return DB.payQr || ''; }
+function payUrl(){ return String((DB.payUrl || '') || PAY_URL).trim(); }
 function pad(n){ return n < 10 ? '0' + n : '' + n; }
 function fmt(t){ const d = new Date(t); return `${d.getMonth()+1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function fmtFull(t){ const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
@@ -409,7 +412,7 @@ function afOpenOf(userId){ return DB.afters.filter(a => a.status === AF.WAIT && 
 function emptyDB(){
   return { v:4, users:[], invites:[], orders:[], shop:[], world:[], chats:[], rooms:[], relations:[],
            notices:[], hot:[], clubs:[], groups:[], withdraws:[], fines:[], logs:[], cats:[], afters:[], dl:'',
-           topups:[], tiers:[], payQr:'' };
+           topups:[], tiers:[], payQr:'', payUrl:'' };
 }
 function blankDB(){
   const invites = [];
@@ -466,7 +469,7 @@ function dbRows(){
   DB.chats.forEach(m => put('MSG-C-' + m.id, Object.assign({ sc:'c' }, m)));
   put('INVITES', { list: DB.invites });
   put('CFG', { clubs: DB.clubs, groups: DB.groups, notices: DB.notices, hot: DB.hot, cats: DB.cats, dl: DB.dl || '',
-    tiers: DB.tiers || [], payQr: DB.payQr || '', coinRate: COIN_RATE });
+    tiers: DB.tiers || [], payQr: DB.payQr || '', coinRate: COIN_RATE, payUrl: DB.payUrl || '' });
   DB.topups.forEach(tp => put('TOPUP-' + tp.no, tp));
   put('MISC-REL', { list: DB.relations });
   put('MISC-FINE', { list: DB.fines });
@@ -532,7 +535,7 @@ async function pullCloud(){
       else if (id.indexOf(CP + 'MSG-C-') === 0){ const m = Object.assign({}, d); delete m.sc; nd.chats.push(m); }
       else if (id.indexOf(CP + 'PRES-') === 0){ if (d.uid) pres[d.uid] = d; }
       else if (id === CP + 'INVITES') nd.invites = d.list || [];
-      else if (id === CP + 'CFG'){ nd.clubs = d.clubs||[]; nd.groups = d.groups||[]; nd.notices = d.notices||[]; nd.hot = d.hot||[]; nd.cats = d.cats||[]; nd.dl = d.dl||''; nd.tiers = d.tiers||[]; nd.payQr = d.payQr||''; }
+      else if (id === CP + 'CFG'){ nd.clubs = d.clubs||[]; nd.groups = d.groups||[]; nd.notices = d.notices||[]; nd.hot = d.hot||[]; nd.cats = d.cats||[]; nd.dl = d.dl||''; nd.tiers = d.tiers||[]; nd.payQr = d.payQr||''; nd.payUrl = d.payUrl||''; }
       else if (id === CP + 'MISC-REL') nd.relations = d.list || [];
       else if (id === CP + 'MISC-FINE') nd.fines = d.list || [];
       else if (id === CP + 'MISC-WD') nd.withdraws = d.list || [];
@@ -1351,75 +1354,30 @@ function findAcct(q){
 }
 view_recharge = function(){
   const u = me(); if (!u) return '';
-  const acct = S.rAcct ? userById(S.rAcct) : null;
-  const tlist = tiers(); const tier = Number(S.rTier || tlist[tlist.length-2] || tlist[0]);
-  const coinsGet = yuanCoin(tier);
-  const my = topupsOf(u.id); const pend = my.filter(t => t.status === '待支付');
-  const qr = payQr();
-  return `${topbar('安全充值中心','1 元 = 10 星币', `<div class="iconbtn" data-act="go" data-to="#/me">👤</div>`)}
+  const my = topupsOf(u.id);
+  const url = payUrl();
+  const pend = my.filter(t => t.status === '待支付');
+  return `${topbar('安全充值中心','网页版 · 1 元 = 10 星币', `<div class="iconbtn" data-act="go" data-to="#/me">👤</div>`)}
   <div class="page">
     <div class="card" style="background:linear-gradient(135deg,#FF8A24,#F04A18);border:0;color:#fff">
       <div class="tiny" style="opacity:.92">我的星币余额</div>
       <div style="font-size:32px;font-weight:900;letter-spacing:-1px">${Number(u.coins||0).toLocaleString('en-US')}</div>
       <div class="tiny" style="opacity:.92;margin-top:2px">≈ ${money(coinYuan(u.coins||0))} · 下单按星币扣，余额不足会拦截</div>
     </div>
-
     <div class="card flat">
-      <div class="sec-t"><span class="bar"></span>① 搜索我要充值的账号<span class="more">手机号 / 账号ID</span></div>
-      <div class="row" style="gap:8px;margin-top:8px">
-        <input class="inp" data-model="rQuery" placeholder="输入手机号或账号ID" value="${esc(mv('rQuery')||(acct?u.phone:''))}" style="flex:1">
-        <button class="btn sm" data-act="rSearch" style="width:auto;padding:0 16px">搜索</button>
-      </div>
-      ${acct ? `<div class="card flat" style="margin-top:10px;background:#FFF8F1;border:1px solid #FFD9C2">
-        <div class="row" style="gap:10px">${av(acct,'sm')}
-          <div style="flex:1"><b style="font-size:13.5px">${esc(acct.nick)}</b>
-            <div class="tiny">账号 ID ${esc(acct.id)} · 尾号 ${String(acct.phone||'').slice(-4)}</div></div>
-          ${S.rOk?'<span class="tag g">已确认</span>':'<span class="tag" style="background:#FFF0E6;color:#E2570E">待确认</span>'}</div>
-        <div style="margin-top:8px;font-size:13px">这个账号是你的吗？</div>
-        <div class="row" style="gap:8px;margin-top:8px">
-          <button class="btn sm" data-act="rYes" style="flex:1">是我的，继续充值</button>
-          <button class="btn sm ghost" data-act="rNo" style="width:88px">不是</button>
-        </div>
-        <div class="tiny" style="margin-top:6px">为防止充错号，必须先核对昵称和账号尾号；充错不支持退款。</div>
-      </div>` : ''}
+      <div class="sec-t"><span class="bar"></span>去网页版充值<span class="more">不在客户端内，防反编译</span></div>
+      <div class="tiny" style="margin-top:8px;line-height:1.9">
+        充值中心已改成独立网页：搜索账号 → 核对昵称尾号 → 选金额 → 生成充值单 → 客服/收款码付款 → 后台确认到账 → 星币立即到账。<br>
+        充值完成后回到软件，5 秒内自动同步余额。</div>
+      <button class="btn" data-act="openPay" style="margin-top:12px">在浏览器打开充值中心</button>
+      <div class="tiny" style="margin-top:8px;text-align:center">🔒 官方直充 · 无第三方代充 · 页面地址 ${esc(url)}</div>
     </div>
-
-    <div class="card flat">
-      <div class="sec-t"><span class="bar"></span>② 选择充值金额<span class="more">1 元 ~ 648 元</span></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">
-        ${tlist.map(y => { const on = Number(y) === tier; return `<div data-act="rTier" data-v="${y}"
-          style="border:${on?'2px solid #F04A18':'1px solid #F1E4D9'};background:${on?'#FFF3EA':'#fff'};border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer">
-          <div style="font-size:15px;font-weight:900;color:${on?'#F04A18':'#3A2A20'}">${y} 元</div>
-          <div class="tiny" style="margin-top:2px">${yuanCoin(y)} 星币</div></div>`; }).join('')}
-      </div>
-    </div>
-
-    <div class="card flat">
-      <div class="sec-t"><span class="bar"></span>③ 确认并提交充值单</div>
-      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="muted">充值账号</span>
-        <b>${acct?esc(acct.nick):'未选择'}</b></div>
-      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted">应付金额</span>
-        <b style="color:#F04A18;font-size:16px">${money(tier)}</b></div>
-      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted">到账星币</span>
-        <b>${coinTxt(coinsGet)}</b></div>
-      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted">充值后余额</span>
-        <b>${coinTxt(Number(u.coins||0) + coinsGet)}</b></div>
-      <button class="btn" data-act="rSubmit" style="margin-top:12px" ${(!acct||!S.rOk)?'disabled':''}>提交充值单 ¥${tier}</button>
-      <div class="tiny" style="margin-top:8px;line-height:1.8">
-        ${qr?'付款方式：扫码支付下方二维码，到账后后台确认即加星币。':'付款方式：联系客服转账，报充值单号；后台确认到账后自动加星币。'}
-        <br>🔒 官方直充 · 无第三方代充 · 未到账点「联系客服」查单号</div>
-      ${qr?`<div style="text-align:center;margin-top:10px"><img src="${esc(qr)}" style="width:150px;height:150px;border-radius:10px;border:1px solid #F1E4D9;object-fit:contain"></div>`:''}
-    </div>
-
     ${pend.length?`<div class="card flat" style="border:1px solid #FFD9C2;background:#FFF8F1">
       <div class="sec-t"><span class="bar"></span>待支付充值单<span class="more">付款后等后台确认</span></div>
-      ${pend.map(t=>`<div class="row" style="margin-top:8px;justify-content:space-between;align-items:flex-start">
-        <div><b style="font-size:13px">充值单号 ${esc(t.no)}</b>
-        <div class="tiny">${money(t.yuan)} → ${coinTxt(t.coins)} · ${fmt(t.at)}</div></div>
+      ${pend.map(t=>`<div class="row" style="margin-top:8px;justify-content:space-between">
+        <div><b style="font-size:12.5px">${esc(t.no)}</b><div class="tiny">${money(t.yuan)} → ${coinTxt(t.coins)} · ${fmt(t.at)}</div></div>
         <span class="tag" style="background:#FFF0E6;color:#E2570E">待支付</span></div>`).join('')}
-      <div class="tiny" style="margin-top:8px">付款时备注充值单号，或把转账截图发给客服；后台点「确认到账」后星币立即到账。</div>
     </div>`:''}
-
     <div class="card flat">
       <div class="sec-t"><span class="bar"></span>我的充值记录<span class="more">累计 ${money(totalPaidOf(u.id))}</span></div>
       ${my.length?my.slice(0,20).map(t=>`<div class="row" style="margin-top:8px;justify-content:space-between">
@@ -1428,7 +1386,6 @@ view_recharge = function(){
           <div class="tiny">${t.status==='已到账'?'<span class="tag g">已到账</span>':(t.status==='待支付'?'<span class="tag">待支付</span>':'<span class="tag gray">已取消</span>')}</div></div>
       </div>`).join(''):`<div class="tiny" style="margin-top:8px">还没有充值记录</div>`}
     </div>
-    <div class="tiny" style="text-align:center;padding:6px 0 16px">宣夜电竞安全充值中心 · 1 元 = 10 星币 · 星币仅用于平台下单，不退现</div>
   </div>`;
 };
 
@@ -1450,7 +1407,7 @@ const MODEL_MAP = {
   aGroupTitle:['aform','gTitle'], aGroupPrice:['aform','gPrice'],
   aAfterNo:['form','afterNo'], aShopDel:['aform','shopDel'], aPeerName:['aform','peerName'],
   aCat:['aform','cat'], aNewCat:['aform','newCat'],
-  aDl:['aform','dl'], aTiers:['aform','tiers'], afRefund:['aform','refund'], afDeduct:['aform','deduct'], afFine:['aform','fineAmt'], afNote:['aform','afNote']
+  aDl:['aform','dl'], aTiers:['aform','tiers'], aPayUrl:['aform','payUrl'], afRefund:['aform','refund'], afDeduct:['aform','deduct'], afFine:['aform','fineAmt'], afNote:['aform','afNote']
 };
 function setModel(k, v){
   const m = MODEL_MAP[k]; if (!m) { S.form[k] = v; return; }
@@ -1592,7 +1549,7 @@ function renderSheet(){
         </div>
       </div>
       <div class="btns"><button class="btn ghost" data-act="closeSheet">取消</button>
-        <button class="btn" data-act="goRecharge">前往充值中心</button></div>
+        <button class="btn" data-act="openPay">前往充值中心</button></div>
       <div class="tiny" style="text-align:center;margin-top:8px">1 元 = 10 星币 · 充 ${Math.ceil(lack / 10)} 元即可补齐</div>
     </div>`;
   } else if (s.type === 'withdraw'){
@@ -1792,216 +1749,15 @@ const acts = {
   buyShop(el){ S.form.oDetail = ''; S.sheet = { type:'order', peerId:null, shopId: el.dataset.id }; renderSheet(); },
   shopCat(el){ S.shopCat = el.dataset.v || 'all'; render(); },
   goRecharge(){ S.sheet = null; renderSheet(); go('#/recharge'); },
-  /* --- 充值中心 --- */
-  rSearch(){
-    const q = String(S.rQuery || (S.form && S.form.rQuery) || '').trim();
-    if (!q) return toast('请输入手机号或账号ID');
-    const ac = findAcct(q);
-    if (!ac) return toast('没搜到这个账号，检查一下手机号或 ID');
-    S.rAcct = ac.id; S.rOk = false; render();
+  /* --- 充值中心（已改为独立网页，客户端只负责跳转） --- */
+  openPay(){
+    const url = payUrl();
+    try {
+      const w = window.open(url, '_blank', 'noopener');
+      if (!w) { location.href = url; }
+    } catch(e){ location.href = url; }
+    toast('已在浏览器打开充值中心');
   },
-  rYes(){ if (!S.rAcct) return; S.rOk = true; render(); toast('账号已确认，可以选金额了'); },
-  rNo(){ S.rAcct = null; S.rOk = false; render(); },
-  rTier(el){ S.rTier = Number(el.dataset.v) || tiers()[0]; render(); },
-  async rSubmit(){
-    const u = me(); if (!u) return;
-    const ac = S.rAcct ? userById(S.rAcct) : null;
-    if (!ac) return toast('请先搜索并确认账号');
-    if (!S.rOk) return toast('请先确认这个账号是你自己的');
-    const tlist = tiers(); const yuan = Number(S.rTier || tlist[tlist.length-2] || tlist[0]) || 1;
-    if (DB.topups.some(t => t.uid === ac.id && t.status === '待支付' && (now() - t.at) < 30*60*1000))
-      return toast('你已有待支付充值单，等后台确认或稍后再提交');
-    const tp = { id: uid(), no: topupNo(), uid: ac.id, nick: ac.nick, phone: ac.phone || '',
-      yuan, coins: yuanCoin(yuan), at: now(), status: '待支付', by: u.id };
-    DB.topups.unshift(tp); save();
-    await sbUpsertRow(CP + 'TOPUP-' + tp.no, tp);
-    DB.logs.push({ at: now(), text: `充值单 ${tp.no}｜${ac.nick}｜${money(yuan)}→${coinTxt(tp.coins)}｜待支付` });
-    save(); render();
-    toast('充值单已生成：' + tp.no);
-  },
-
-  async placeOrder(el){
-    const u = me(); if (!u) return;
-    const peerId = el.dataset.peer || null;
-    const shopId = S.sheet && S.sheet.shopId;
-    const p = peerId ? userById(peerId) : null;
-    const sk = shopId ? DB.shop.find(s => s.id === shopId) : null;
-    const price = Math.round(sk ? Number(sk.price) : Number(el.dataset.price || (p ? p.price : DEFAULT_COIN)) || DEFAULT_COIN);
-    if (coinBal(u) < price){ S.sheet = { type:'nocoins', need: price }; renderSheet(); return; }
-    const title = sk ? sk.title : `${GAME} · 陪玩 1 局` + (p ? ' · ' + p.nick : '');
-    const o = { id: uid(), no: 'XY' + String(now()).slice(-9) + String(Math.floor(Math.random()*90+10)),
-      buyerId: u.id, takerId: null, peerPref: peerId, shopId: shopId || null, price, title,
-      detail: (S.form.oDetail || '').trim() || (sk ? sk.detail : ''), image: sk ? sk.image : '',
-      status: ST.POOL, createdAt: now() };
-    u.coins = coinBal(u) - price;      // 下单即扣星币（取消单退回）
-    DB.orders.push(o);
-    DB.logs.push({ at: now(), text: `新订单 ${o.no}｜${title}｜${coinTxt(price)}｜${u.nick}` });
-    await sbUpsertRow(CP + 'USER-' + u.id, stripPresence(u));
-    const ok = await sbUpsertRow(CP + 'ORDER-' + o.no, o);
-    if (ok) PUSHED[CP + 'ORDER-' + o.no] = JSON.stringify(o);
-    save(); S.sheet = null; renderSheet();
-    toast(ok ? '下单成功，单号 ' + o.no : '已下单（云端写入稍后重试）单号 ' + o.no);
-    go('#/orders');
-  },
-  orderTab(el){ S.orderTab = el.dataset.v; render(); },
-  orderSide(el){ S.orderSide = el.dataset.v; render(); },
-  orderDetail(el){ go('#/order/' + el.dataset.no); },
-  cancelOrder(el){
-    const o = DB.orders.find(x => x.no === el.dataset.no); if (!o) return;
-    o.status = ST.CANCEL;
-    if (o.buyerId){ const b = userById(o.buyerId); if (b){ b.coins = coinBal(b) + Math.round(Number(o.price) || 0); sbUpsertRow(CP + 'USER-' + b.id, stripPresence(b)); } }
-    save(); toast('订单已取消，星币已退回'); render();
-  },
-  async takeOrder(el){
-    const u = me(); if (!u) return;
-    if (isBanned(u)) return toast('你已被封禁，无法接单');
-    const no = el.dataset.no;
-    const o = DB.orders.find(x => x.no === no);
-    if (!o) { await syncNow(); return toast('这单已不在了，刷新看看'); }
-    if (o.status !== ST.POOL) return toast('手慢了，这单已被接走');
-    const takenAt = now();
-    const next = Object.assign({}, o, { takerId: u.id, takerNick: u.nick, status: ST.WORK, takenAt });
-    // 云端加条件：只有仍是「待接单」才能写成功，避免两个人同时抢到同一单
-    const hit = await sbPatchRow(CP + 'ORDER-' + no, next,
-      '&data->>status=eq.' + encodeURIComponent(ST.POOL));
-    if (!hit || !hit.length){
-      toast('手慢了，这单刚被别人接走');
-      await syncNow(); render(); return;
-    }
-    Object.assign(o, { takerId: u.id, takerNick: u.nick, status: ST.WORK, takenAt });
-    u.orderCount = (u.orderCount || 0) + 1;
-    DB.logs.push({ at: now(), text: `接单 ${no}｜陪玩 ${u.nick}｜${fmtFull(now())}` });
-    PUSHED[CP + 'ORDER-' + no] = JSON.stringify(next);
-    save(); toast('接单成功，单号 ' + no); render();
-  },
-  async submitOrder(el){
-    const u = me(); if (!u) return;
-    const no = el.dataset.no;
-    const o = DB.orders.find(x => x.no === no); if (!o) return;
-    const next = Object.assign({}, o, { status: ST.CHECK, submitAt: now() });
-    const hit = await sbPatchRow(CP + 'ORDER-' + no, next,
-      '&data->>status=eq.' + encodeURIComponent(ST.WORK) + '&data->>takerId=eq.' + encodeURIComponent(u.id));
-    if (!hit || !hit.length){ toast('状态已变化，请刷新'); await syncNow(); render(); return; }
-    Object.assign(o, { status: ST.CHECK, submitAt: next.submitAt });
-    PUSHED[CP + 'ORDER-' + no] = JSON.stringify(next);
-    save(); toast('已提交，等待买家验收'); render();
-  },
-  async confirmOrder(el){
-    const u = me(); if (!u) return;
-    const no = el.dataset.no;
-    const o = DB.orders.find(x => x.no === no); if (!o) return;
-    const doneAt = now();
-    const next = Object.assign({}, o, { status: ST.DONE, doneAt });
-    const hit = await sbPatchRow(CP + 'ORDER-' + no, next,
-      '&data->>status=eq.' + encodeURIComponent(ST.CHECK));
-    if (!hit || !hit.length){ toast('状态已变化，请刷新'); await syncNow(); render(); return; }
-    Object.assign(o, { status: ST.DONE, doneAt });
-    PUSHED[CP + 'ORDER-' + no] = JSON.stringify(next);
-    const t = userById(o.takerId);
-    if (t){
-      t.balance = +((t.balance || 0) + incomeOf(o)).toFixed(2);
-      PUSHED[CP + 'USER-' + t.id] = JSON.stringify(stripPresence(t));
-      await sbUpsertRow(CP + 'USER-' + t.id, stripPresence(t));
-    }
-    DB.logs.push({ at: now(), text: `订单完成 ${no}｜陪玩 ${t ? t.nick : '-'} 入账 ${money(incomeOf(o))}｜平台抽成 ${money(feeOf(o))}` });
-    save(); toast('已验收，' + money(incomeOf(o)) + ' 已进入陪玩余额'); render();
-  },
-  applyAfter(el){
-    const o = DB.orders.find(x => x.no === el.dataset.no); if (!o) return;
-    if (o.buyerId !== (me()||{}).id) return toast('只有下单本人能申请售后');
-    S.form.afterReason = ''; S.afterCat = AF_CATS[0]; S.afterImg = '';
-    S.sheet = { type:'after', no: el.dataset.no }; renderSheet();
-  },
-  afCat(el){ S.afterCat = el.dataset.v; renderSheet(); },
-  afPickImg(){
-    const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = 'image/*';
-    inp.onchange = () => {
-      const f = inp.files && inp.files[0]; if (!f) return;
-      if (f.size > 8 * 1024 * 1024) return toast('图片太大了，换一张小于 8MB 的');
-      const rd = new FileReader();
-      rd.onload = () => {
-        const im = new Image();
-        im.onload = () => {
-          const MAX = 620;
-          let w = im.width, h = im.height;
-          if (Math.max(w, h) > MAX){ const k = MAX / Math.max(w, h); w = Math.round(w*k); h = Math.round(h*k); }
-          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-          cv.getContext('2d').drawImage(im, 0, 0, w, h);
-          S.afterImg = cv.toDataURL('image/jpeg', 0.8);
-          renderSheet();
-        };
-        im.onerror = () => toast('这张图读不出来，换一张');
-        im.src = rd.result;
-      };
-      rd.readAsDataURL(f);
-    };
-    inp.click();
-  },
-  afClearImg(){ S.afterImg = ''; renderSheet(); },
-  async submitAfter(el){
-    const o = DB.orders.find(x => x.no === el.dataset.no); if (!o) return;
-    const u = me(); if (!u || o.buyerId !== u.id) return toast('只有下单本人能申请售后');
-    const r = (S.form.afterReason || '').trim();
-    if (r.length < 4) return toast('请把问题说明写清楚（至少 4 个字）');
-    if (afByOrder(o.no) && afByOrder(o.no).status === AF.WAIT) return toast('这张单已经在处理售后');
-    await syncNow();
-    // syncNow 会把 DB 整体换新，必须重新拿一遍订单对象，否则改的是旧对象
-    const no = o.no;
-    const od = DB.orders.find(x => x.no === no); if (!od) return toast('订单不见了，刷新再来一次');
-    const a = { id: uid(), no: afNo(), orderNo: no, title: od.title, price: Number(od.price)||0,
-      buyerId: od.buyerId, takerId: od.takerId || null,
-      cat: S.afterCat || AF_CATS[0], reason: r, img: S.afterImg ? 1 : 0, image: '',
-      at: now(), status: AF.WAIT, refund: 0, deduct: 0, fine: 0, note: '', handledAt: 0 };
-    if (S.afterImg) imgRemember('AF-' + a.id, S.afterImg);
-    DB.afters.unshift(a);
-    od.status = ST.AFTER;
-    od.after = { afId: a.id, afNo: a.no, cat: a.cat, reason: r, at: a.at };
-    DB.logs.push({ at: now(), text: `售后申请 ${a.no}｜订单 ${no}｜${a.cat}｜${r}` });
-    save();
-    // 立即把售后行和订单行写到云端，避免 5 秒轮询抢在推送前把本地的售后记录冲掉
-    const aftRow = { list: DB.afters };
-    if (await sbUpsertRow(CP + 'MISC-AFT', aftRow)) PUSHED[CP + 'MISC-AFT'] = JSON.stringify(aftRow);
-    const ordRow = Object.assign({}, od);
-    if (await sbUpsertRow(CP + 'ORDER-' + no, ordRow)) PUSHED[CP + 'ORDER-' + no] = JSON.stringify(ordRow);
-    S.sheet = null; S.form.afterReason = ''; S.afterImg = '';
-    renderSheet(); toast('售后已提交，单号 ' + a.no); go('#/afters');
-  },
-  afCancel(el){
-    const a = DB.afters.find(x => x.id === el.dataset.id); if (!a) return;
-    if (a.status !== AF.WAIT) return toast('这条售后已经处理过了');
-    a.status = AF.CANCEL; a.handledAt = now(); a.note = '买家主动撤回';
-    const o = DB.orders.find(x => x.no === a.orderNo);
-    if (o && o.status === ST.AFTER){ o.status = ST.CHECK; o.afterResult = '撤回'; }
-    DB.logs.push({ at: now(), text: `售后撤回 ${a.no}｜订单 ${a.orderNo}` });
-    save(); S.sheet = null; renderSheet(); toast('已撤销，订单回到待验收'); render();
-  },
-  afTab(el){ S.afTab = el.dataset.v; render(); },
-  afSide(el){ S.afSide = el.dataset.v; render(); },
-
-  /* --- 社交 --- */
-  follow(el){
-    const u = me(), id = el.dataset.id; if (!u) return;
-    u.following = u.following || [];
-    const i = u.following.indexOf(id);
-    if (i >= 0) { u.following.splice(i,1); toast('已取消关注'); }
-    else { u.following.push(id); toast('已关注'); }
-    save(); render();
-  },
-  sendChat(el){
-    const u = me(), to = el.dataset.id;
-    const text = (S.chatInput || '').trim(); if (!text) return;
-    DB.chats.push({ id: uid(), from: u.id, to, text, at: now() });
-    S.chatInput = ''; save(); render();
-    const l = $('#chatlist'); if (l) l.scrollTop = l.scrollHeight;
-  },
-  sendWorld(){
-    const u = me(); const text = (S.worldInput || '').trim(); if (!text) return;
-    if (text.length > 80) return toast('消息太长了');
-    DB.world.push({ id: uid(), uid: u.id, nick: u.nick, avatar: u.avatar, text, at: now() });
-    S.worldInput = ''; save(); render();
-  },
-
   /* --- 钱包 --- */
   withdraw(){ S.form.wAmt = ''; S.sheet = { type:'withdraw' }; renderSheet(); },
   allWithdraw(){ const u = me(); S.form.wAmt = String((u.balance || 0).toFixed(2)); renderSheet(); },
@@ -3140,86 +2896,49 @@ function pc_group(){
   </div>`;
 }
 
-/* ---------- 安全充值中心（PC） ---------- */
+/* ---------- 安全充值中心（PC）：改走独立网页，客户端内不含充值逻辑 ---------- */
 function pc_recharge(){
   const u = me(); if (!u) return '';
-  const acct = S.rAcct ? userById(S.rAcct) : null;
-  const tlist = tiers(); const tier = Number(S.rTier || tlist[tlist.length-2] || tlist[0]);
-  const coinsGet = yuanCoin(tier);
-  const my = topupsOf(u.id); const pend = my.filter(t => t.status === '待支付');
-  const qr = payQr();
-  const tagOf = y => (y >= 648 ? '最划算' : (y === Number(tlist[tlist.length-2]) ? '推荐' : (y === 18 ? '热门' : '')));
-  return `<div class="pc-grid" style="grid-template-columns:340px 1fr;align-items:start;gap:16px">
-    <div>
-      <div class="pc-card">
-        <div class="sec-t"><span class="bar"></span>搜索我的账号<span class="more">手机号 / 账号ID</span></div>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <input class="inp" data-model="rQuery" placeholder="输入手机号或账号ID" value="${esc(mv('rQuery')||(acct?acct.phone:''))}" style="flex:1">
-          <button class="btn" style="width:auto;padding:0 16px;height:36px" data-act="rSearch">搜索</button>
-        </div>
-        ${acct?`<div style="margin-top:12px;border:1px solid #FFD9C2;background:#FFF8F1;border-radius:14px;padding:12px">
-          <div class="row" style="gap:10px">${av(acct,'sm')}
-            <div style="flex:1"><b style="font-size:13.5px">${esc(acct.nick)}</b>
-              <div class="tiny">账号 ID ${esc(acct.id)} · 尾号 ${String(acct.phone||'').slice(-4)}</div></div>
-            ${S.rOk?'<span class="tag g">✓ 已确认</span>':'<span class="tag" style="background:#FFF0E6;color:#E2570E">待确认</span>'}</div>
-          <div style="margin-top:10px;font-size:13px;font-weight:700">这个账号是你的吗？</div>
-          <div class="row" style="gap:8px;margin-top:8px">
-            <button class="btn sm" data-act="rYes" style="flex:1">是我的，继续充值</button>
-            <button class="btn sm ghost" data-act="rNo" style="width:80px">不是</button>
-          </div>
-          <div class="tiny" style="margin-top:6px">为防止充错号，必须先核对昵称和账号尾号；充错不支持退款。</div>
-        </div>`:''}
-        <div class="tiny" style="margin-top:12px;line-height:1.9">· 1 元 = <b style="color:#E2570E">10 星币</b>，充 ${tier} 元到账 ${coinsGet} 星币<br>· 单子价格按星币算，星币不足会提示去充值</div>
+  const my = topupsOf(u.id);
+  const pend = my.filter(t => t.status === '待支付');
+  const url = payUrl();
+  return `<div class="pc-grid" style="grid-template-columns:1fr 1fr;align-items:start;gap:16px">
+    <div class="pc-card" style="background:linear-gradient(135deg,#FF8A24,#F04A18);border:0;color:#fff">
+      <div style="font-size:12px;opacity:.92">我的星币余额</div>
+      <div style="font-size:44px;font-weight:900;letter-spacing:-1.5px;margin-top:2px">${Number(u.coins||0).toLocaleString('en-US')}</div>
+      <div style="font-size:12px;opacity:.92;margin-top:4px">≈ ${money(coinYuan(u.coins||0))} · 1 元 = 10 星币</div>
+      <div class="row" style="gap:10px;margin-top:16px">
+        <button class="btn" style="width:auto;background:#fff;color:#E2570E;box-shadow:none;height:40px;padding:0 22px" data-act="openPay">打开充值中心</button>
+        <span style="font-size:11.5px;opacity:.92">网页版 · 浏览器内完成支付</span>
       </div>
-      ${pend.length?`<div class="pc-card" style="border-color:#FFD9C2;background:#FFF8F1">
-        <div class="sec-t"><span class="bar"></span>待支付充值单</div>
-        ${pend.map(t=>`<div style="margin-top:8px"><b style="font-size:12.5px">${esc(t.no)}</b>
-          <div class="tiny">${money(t.yuan)} → ${coinTxt(t.coins)} · ${fmt(t.at)} · 等后台确认</div></div>`).join('')}
-        <div class="tiny" style="margin-top:8px">付款时备注充值单号，或把转账截图发给客服。</div>
-      </div>`:''}
     </div>
-
-    <div>
-      <div class="pc-card">
-        <div class="sec-t"><span class="bar"></span>选择充值金额<span class="more">1 元 ~ 648 元 · 官方直充</span></div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px">
-          ${tlist.map(y => { const on = Number(y) === tier; const tg = tagOf(y);
-            return `<div data-act="rTier" data-v="${y}" style="position:relative;cursor:pointer;border-radius:14px;padding:14px 6px;text-align:center;
-              border:${on?'2px solid #F04A18':'1px solid #F1E4D9'};background:${on?'#FFF3EA':'#fff'}">
-              ${tg?`<span style="position:absolute;top:-8px;right:8px;background:#F04A18;color:#fff;font-size:10.5px;padding:2px 8px;border-radius:999px">${tg}</span>`:''}
-              <div style="font-size:17px;font-weight:900;color:${on?'#F04A18':'#3A2A20'}">${y} 元</div>
-              <div class="tiny" style="margin-top:4px">${yuanCoin(y)} 星币</div></div>`; }).join('')}
-        </div>
-        <div style="margin-top:16px;border:1px dashed #FFD2B4;background:#FFFDF9;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:14px">
-          <span style="color:#8A7361">应付金额</span><b style="color:#F04A18;font-size:22px">${money(tier)}</b>
-          <span style="color:#9C8678">实得</span><b style="font-size:18px">${coinTxt(coinsGet)}</b>
-          <span style="margin-left:auto;font-size:12px;color:#1B8A5A">充值后余额 ${coinTxt(Number(u.coins||0)+coinsGet)}</span>
-        </div>
-        <div class="row" style="gap:12px;margin-top:14px;align-items:center">
-          <div style="flex:1">
-            <div style="font-size:13px;font-weight:800">付款方式</div>
-            <div class="tiny" style="margin-top:4px;line-height:1.8">${qr?'扫描右侧收款码付款，付款后把充值单号发给客服或等后台确认。':'联系客服转账，报充值单号；后台确认到账后自动加星币。'}<br>
-              未到账点「联系客服」，后台可按单号查充值记录。</div>
-          </div>
-          ${qr?`<img src="${esc(qr)}" style="width:96px;height:96px;border-radius:10px;border:1px solid #F1E4D9;object-fit:contain">`:''}
-        </div>
-        <button class="btn" data-act="rSubmit" style="margin-top:14px;height:46px" ${(!acct||!S.rOk)?'disabled':''}>立即充值 ¥${tier} → 到账 ${coinsGet} 星币</button>
-        <div class="tiny" style="text-align:center;margin-top:8px">🔒 官方直充 · 无第三方代充 · 星币仅用于平台下单，不退现</div>
+    <div class="pc-card">
+      <div class="sec-t"><span class="bar"></span>充值流程<span class="more">独立网页，防反编译</span></div>
+      <div class="tiny" style="margin-top:10px;line-height:2.1">
+        ① 点右上按钮，在浏览器打开「宣夜电竞安全充值中心」<br>
+        ② 搜索你的账号 → 核对昵称 + 手机尾号，点「是我的，继续充值」<br>
+        ③ 选 1 ~ 648 元档位 → 生成充值单（RC 开头单号）<br>
+        ④ 扫收款码 / 联系客服转账，付款时备注充值单号<br>
+        ⑤ 后台点「确认到账」→ 星币立即到账，回到软件 5 秒内同步
       </div>
-
-      <div class="pc-card">
-        <div class="sec-t"><span class="bar"></span>我的充值记录<span class="more">累计 ${money(totalPaidOf(u.id))}</span></div>
-        <table class="pc-tbl" style="margin-top:10px"><thead><tr><th>充值单号</th><th>金额</th><th>星币</th><th>时间</th><th>状态</th></tr></thead><tbody>
-          ${my.length?my.slice(0,15).map(t=>`<tr><td><b>${esc(t.no)}</b></td><td>${money(t.yuan)}</td>
-            <td style="color:#12A377;font-weight:800">+${Number(t.coins||0).toLocaleString('en-US')}</td>
-            <td>${fmt(t.at)}</td><td>${t.status==='已到账'?'<span class="tag g">已到账</span>':(t.status==='待支付'?'<span class="tag">待支付</span>':'<span class="tag gray">已取消</span>')}</td></tr>`).join('')
-            :`<tr><td colspan="5" style="color:#B7A79B">还没有充值记录</td></tr>`}
-        </tbody></table>
-      </div>
+      <div class="tiny" style="margin-top:10px">充值中心地址：<span style="color:#E2570E;word-break:break-all">${esc(url)}</span></div>
+    </div>
+    ${pend.length?`<div class="pc-card" style="border-color:#FFD9C2;background:#FFF8F1">
+      <div class="sec-t"><span class="bar"></span>待支付充值单</div>
+      ${pend.map(t=>`<div style="margin-top:8px"><b style="font-size:12.5px">${esc(t.no)}</b>
+        <div class="tiny">${money(t.yuan)} → ${coinTxt(t.coins)} · ${fmt(t.at)} · 等后台确认</div></div>`).join('')}
+    </div>`:''}
+    <div class="pc-card">
+      <div class="sec-t"><span class="bar"></span>我的充值记录<span class="more">累计 ${money(totalPaidOf(u.id))}</span></div>
+      <table class="pc-tbl" style="margin-top:10px"><thead><tr><th>充值单号</th><th>金额</th><th>星币</th><th>时间</th><th>状态</th></tr></thead><tbody>
+        ${my.length?my.slice(0,15).map(t=>`<tr><td><b>${esc(t.no)}</b></td><td>${money(t.yuan)}</td>
+          <td style="color:#12A377;font-weight:800">+${Number(t.coins||0).toLocaleString('en-US')}</td>
+          <td>${fmt(t.at)}</td><td>${t.status==='已到账'?'<span class="tag g">已到账</span>':(t.status==='待支付'?'<span class="tag">待支付</span>':'<span class="tag gray">已取消</span>')}</td></tr>`).join('')
+          :`<tr><td colspan="5" style="color:#B7A79B">还没有充值记录</td></tr>`}
+      </tbody></table>
     </div>
   </div>`;
 }
-
 </script>
 <style>
 .chip{height:32px;padding:0 12px;border-radius:10px;display:inline-flex;align-items:center;gap:4px;font-size:12px;
@@ -3562,8 +3281,11 @@ function adminRecharge(){
       <div class="sec-t"><span class="bar"></span>充值档位（元）<span class="more">前台直接读这里</span></div>
       <div class="fld" style="margin-top:10px"><label>档位金额，用逗号隔开</label>
         <input class="inp" data-model="aTiers" value="${esc((DB.tiers&&DB.tiers.length?DB.tiers:tiers()).join(','))}" placeholder="1,6,18,30,98,328,349,648"></div>
+      <div class="fld" style="margin-top:12px"><label>充值中心网页地址（前台按钮跳这里）</label>
+        <input class="inp" data-model="aPayUrl" value="${esc(DB.payUrl||PAY_URL)}" placeholder="${PAY_URL}"></div>
       <div class="row" style="gap:8px;margin-top:8px">
-        <button class="btn sm" style="width:auto;padding:0 16px" data-act="aTierSave">保存档位</button>
+        <button class="btn sm" style="width:auto;padding:0 16px" data-act="aPayUrlSave">保存地址</button>
+        <button class="btn sm ghost" style="width:auto;padding:0 16px" data-act="aPayOpen">打开看看</button>
         <span class="tiny">换算固定 1 元 = ${COIN_RATE} 星币；单子价格在「订单 / 上架」里按星币填</span>
       </div>
     </div>
@@ -3803,6 +3525,12 @@ Object.assign(acts, {
     inp.click();
   },
   aQrClear(){ DB.payQr = ''; save(); render(); toast('已清除收款码'); },
+  aPayUrlSave(){
+    const v = String((S.aform && S.aform.payUrl) || '').trim();
+    if (v && !/^https?:\/\//i.test(v)) return toast('地址要以 http(s):// 开头');
+    DB.payUrl = v; save(); render(); toast(v ? '充值中心地址已更新' : '已恢复默认充值中心地址');
+  },
+  aPayOpen(){ try { window.open(payUrl(), '_blank', 'noopener'); } catch(e){} },
   aTierSave(){
     const raw = String((S.aform && S.aform.tiers) || '');
     const list = raw.split(/[,，\s]+/).map(x => Number(x)).filter(x => x > 0 && x <= 100000);
