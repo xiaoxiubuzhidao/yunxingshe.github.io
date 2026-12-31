@@ -265,7 +265,7 @@ const DEFAULT_COIN = 99;         // 默认单局价：99 星币 ≈ 9.9 元
 const DB_KEY = 'xydb_v3';
 const SKEY = 'xy_uid';
 const AKEY = 'xy_admin';
-const ADMIN_PWD = 'c311f985b6b6fc5a1e885fcc51811927';
+const ADMIN_PWD = 'ab47030641585af92109533019119273';
 const AVATARS = [
   'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VoetbdmdJoP1Rzxri50caRlXn7i',
   'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R5V7b54uGo3xmwxwv2UcB23On9d',
@@ -1757,11 +1757,16 @@ const acts = {
   /* --- 充值中心（已改为独立网页，客户端只负责跳转） --- */
   openPay(){
     const url = payUrl();
+    const isApp = !!(window.xyAdmin || (window.process && window.process.versions && window.process.versions.electron));
+    if (isApp){                       // Electron：主进程会把外链交给系统浏览器打开
+      try { window.open(url, '_blank'); } catch(e){}
+      return toast('已在浏览器打开充值中心');
+    }
     try {
-      const w = window.open(url, '_blank', 'noopener');
-      if (!w) { location.href = url; }
+      const w = window.open(url, '_blank');
+      if (w) return toast('已在新标签打开充值中心');
+      location.href = url;            // 弹窗被拦时直接跳转
     } catch(e){ location.href = url; }
-    toast('已在浏览器打开充值中心');
   },
   /* --- 钱包 --- */
   withdraw(){ S.form.wAmt = ''; S.sheet = { type:'withdraw' }; renderSheet(); },
