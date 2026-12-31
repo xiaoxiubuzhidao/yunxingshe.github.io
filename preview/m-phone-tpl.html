@@ -154,6 +154,59 @@ body{margin:0;font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","
 .tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:700;color:var(--faint);padding:4px 14px;border-radius:12px}
 .tabbar div.on{color:#4a3bb0;background:rgba(125,108,240,.12)}
 .tabbar div i{font-size:15px;line-height:1}
+
+/* ===== 选择服务器（与电脑端同款） ===== */
+.srv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.srv-head b{font-size:14px;letter-spacing:.01em}
+.srv-geo{display:block;font-size:10px;color:var(--faint);margin-top:3px;font-weight:600;line-height:1.5}
+.srv-geo em{font-style:normal;color:#3d6bff;font-weight:800}
+.srv-pick{flex:0 0 auto;border:1px solid rgba(120,135,170,.32);background:#fff;border-radius:999px;padding:6px 11px;
+  font-size:11px;font-weight:700;color:#3d4a6b;cursor:pointer}
+.srv-cur{display:flex;align-items:center;gap:7px;margin-top:10px;padding:10px 11px;border-radius:13px;
+  border:1px solid rgba(120,135,170,.2);background:linear-gradient(180deg,#f8faff,#eef2ff);flex-wrap:wrap}
+.srv-dot{width:8px;height:8px;border-radius:50%;background:#2bc48a;box-shadow:0 0 0 3px rgba(43,196,138,.14);flex:0 0 auto}
+.srv-dot.maint{background:#f0a63a;box-shadow:0 0 0 3px rgba(240,166,58,.16)}
+.srv-dot.full{background:#e0563f;box-shadow:0 0 0 3px rgba(224,86,63,.16)}
+.srv-dot.closed{background:#9aa4bd;box-shadow:0 0 0 3px rgba(154,164,189,.16)}
+.srv-nm{font-size:13px;font-weight:800;color:#22314f}
+.srv-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(43,196,138,.14);color:#12855c}
+.srv-tag.maint{background:rgba(240,166,58,.18);color:#9a6512}
+.srv-tag.full{background:rgba(224,86,63,.16);color:#a8321f}
+.srv-tag.closed{background:rgba(154,164,189,.22);color:#5d6883}
+.srv-tag.rec{background:linear-gradient(135deg,#3d6bff,#8a6bff);color:#fff}
+.srv-hint{font-size:10px;color:#7b86a3;margin-left:auto}
+.srv-inline-h{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#7b86a3;font-weight:700;margin:10px 0 7px}
+.srv-inline-h em{font-style:normal;color:#22314f;font-weight:800}
+.srv-inline-h .srv-mini{margin-left:auto;border:1px solid rgba(120,135,170,.3);background:#fff;border-radius:999px;
+  padding:3px 9px;font-size:10.5px;font-weight:700;color:#3d4a6b}
+.srv-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.srv-cell{display:flex;flex-direction:column;gap:2px;padding:8px 9px;border-radius:11px;
+  border:1px solid rgba(120,135,170,.24);background:#fbfcff;text-align:left;cursor:pointer;min-width:0}
+.srv-cell b{font-size:11.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srv-cell small{font-size:9px;color:var(--faint)}
+.srv-cell.on{border-color:#3d6bff;background:linear-gradient(180deg,#f2f6ff,#e8efff);
+  box-shadow:0 8px 18px -14px rgba(61,107,255,.9)}
+.srv-cell.bad{opacity:.6}
+/* 更换服务器弹层 */
+.srv-mask{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;
+  background:rgba(17,22,38,.32);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.srv-card{width:100%;max-height:82%;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:14px 14px 18px;
+  box-shadow:0 -22px 54px -22px rgba(20,30,60,.55)}
+.srv-card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.srv-card-h b{font-size:15px}
+.srv-card-h small{display:block;font-size:10px;color:var(--faint);margin-top:2px;line-height:1.5}
+.srv-close{flex:0 0 auto;width:30px;height:30px;border-radius:10px;border:1px solid rgba(20,26,50,.12);
+  background:#fff;font-size:15px;color:#3d475c;cursor:pointer}
+.srv-find input{width:100%;height:38px;margin-top:10px;border-radius:11px;border:1px solid rgba(20,26,50,.12);
+  padding:0 11px;font-size:16px;color:var(--text);outline:none}
+.srv-prov{display:flex;gap:6px;overflow-x:auto;margin-top:9px;padding-bottom:3px;scrollbar-width:none}
+.srv-prov::-webkit-scrollbar{display:none}
+.srv-pchip{flex:0 0 auto;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;
+  border:1px solid rgba(120,135,170,.28);background:#fff;color:#3d4a6b;cursor:pointer}
+.srv-pchip.on{background:linear-gradient(135deg,#3d6bff,#4fc3f7);color:#fff;border-color:transparent}
+.srv-pchip i{font-style:normal;opacity:.65;font-size:9.5px;margin-left:3px}
+.srv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.vague{filter:blur(1.2px);opacity:.5}
 .note{margin-top:12px;font-size:11.5px;color:#6b7488;text-align:center;line-height:1.7}
 </style>
 </head>
@@ -346,9 +399,119 @@ body{margin:0;font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","
       </div></div>
     </div>
 
+
+    <!-- 屏4：选择服务器（内联） -->
+    <div class="unit">
+      <b>④ 选择服务器（定位 + 当前线路 + 本省 10 台）</b>
+      <div class="phone"><div class="screen">
+        <div class="notch"></div>
+        <div class="nav">
+          <div class="logo">修</div>
+          <div class="brand"><b>小修科技<i>联动</i><s>宣夜电竞</s></b><u>前台提交</u></div>
+          <div class="icons"><button class="ic">聊</button><button class="ic">播</button><button class="ic on">我</button></div>
+        </div>
+        <div class="body" style="padding-top:14px">
+          <section class="panel" id="srvBox">
+            <div class="srv-head">
+              <div>
+                <b>选择服务器</b>
+                <span class="srv-geo">定位地区：<em>河北</em> · 已按 IP 推荐最近线路</span>
+              </div>
+              <button class="srv-pick">更换服务器</button>
+            </div>
+            <div class="srv-cur">
+              <span class="srv-dot"></span>
+              <b class="srv-nm">河北-03</b>
+              <span class="srv-tag">正常</span>
+              <span class="srv-tag rec">推荐</span>
+              <span class="srv-hint">已选择，可以提交</span>
+            </div>
+            <div class="srv-inline">
+              <div class="srv-inline-h"><span>本省线路</span><em>河北</em><span>可用 7/10</span><button class="srv-mini">其它省份</button></div>
+              <div class="srv-cells">
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-01</b><small>正常</small></button>
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-02</b><small>正常</small></button>
+              <button class="srv-cell on"><span class="srv-dot"></span><b>河北-03</b><small>正常</small></button>
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-04</b><small>正常</small></button>
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-05</b><small>正常</small></button>
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-06</b><small>正常</small></button>
+              <button class="srv-cell bad"><span class="srv-dot maint"></span><b>河北-07</b><small>维护中</small></button>
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-08</b><small>正常</small></button>
+              <button class="srv-cell bad"><span class="srv-dot full"></span><b>河北-09</b><small>爆满</small></button>
+              <button class="srv-cell bad"><span class="srv-dot closed"></span><b>河北-10</b><small>已关闭</small></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="pidx">06</span>
+              <div><h3 class="ptitle">服务器状态说明</h3><p class="pnote">维护 / 爆满 / 关闭的线路点不动</p></div>
+            </div>
+            <div class="rows">
+              <div class="row"><span class="radio" style="background:#2bc48a;border-color:#2bc48a;box-shadow:inset 0 0 0 3px #fff"></span><b>正常</b><span class="chip ok">可提交</span></div>
+              <div class="row"><span class="radio" style="background:#f0a63a;border-color:#f0a63a;box-shadow:inset 0 0 0 3px #fff"></span><b>维护中</b><span class="chip warn">不可提交</span></div>
+              <div class="row"><span class="radio" style="background:#e0563f;border-color:#e0563f;box-shadow:inset 0 0 0 3px #fff"></span><b>爆满 / 已关闭</b><span class="chip warn">不可提交</span></div>
+            </div>
+          </section>
+        </div>
+        <div class="bar">
+          <div class="sum"><b>河北-03 · 正常</b><span>后台一改状态，这里 10 秒内自动刷新</span></div>
+          <button>提交</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 屏5：更换服务器 弹层 -->
+    <div class="unit">
+      <b>⑤ 更换服务器（省份 + 每省 10 台）</b>
+      <div class="phone"><div class="screen">
+        <div class="notch"></div>
+        <div class="nav">
+          <div class="logo">修</div>
+          <div class="brand"><b>小修科技<i>联动</i><s>宣夜电竞</s></b><u>前台提交</u></div>
+          <div class="icons"><button class="ic">聊</button><button class="ic">播</button><button class="ic on">我</button></div>
+        </div>
+        <div class="body vague" style="padding-top:14px">
+          <section class="panel">
+            <div class="srv-head"><div><b>选择服务器</b><span class="srv-geo">定位地区：<em>河北</em></span></div></div>
+            <div class="srv-cur"><span class="srv-dot"></span><b class="srv-nm">河北-03</b><span class="srv-tag">正常</span></div>
+          </section>
+        </div>
+        <div class="srv-mask">
+          <div class="srv-card">
+            <div class="srv-card-h">
+              <div><b>选择服务器</b><small>每个省 10 台；维护 / 爆满 / 关闭的线路不能提交</small></div>
+              <button class="srv-close">×</button>
+            </div>
+            <div class="srv-find"><input type="text" placeholder="搜索省份，例如 河北、广东" readonly></div>
+            <div class="srv-prov">
+              <button class="srv-pchip on">河北<i>7/10</i></button>
+              <button class="srv-pchip">北京<i>10/10</i></button>
+              <button class="srv-pchip">天津<i>9/10</i></button>
+              <button class="srv-pchip">山西<i>10/10</i></button>
+              <button class="srv-pchip">山东<i>8/10</i></button>
+            </div>
+            <div class="srv-grid">
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-01</b><small>正常</small></button>
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-02</b><small>正常</small></button>
+              <button class="srv-cell on"><span class="srv-dot"></span><b>河北-03</b><small>正常</small></button>
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-04</b><small>正常</small></button>
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-05</b><small>正常</small></button>
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-06</b><small>正常</small></button>
+              <button class="srv-cell bad"><span class="srv-dot maint"></span><b>河北-07</b><small>维护中</small></button>
+              <button class="srv-cell"><span class="srv-dot"></span><b>河北-08</b><small>正常</small></button>
+              <button class="srv-cell bad"><span class="srv-dot full"></span><b>河北-09</b><small>爆满</small></button>
+              <button class="srv-cell bad"><span class="srv-dot closed"></span><b>河北-10</b><small>已关闭</small></button>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
   </div>
 
-  <p class="note">点场景 / 地图 / 模型可切换选中态 · 顶栏图标位置与电脑端工具区一致，只是折叠成方形图标 · 面板编号 01→07 与电脑端完全相同</p>
+  <p class="note">点场景 / 地图 / 模型 / 服务器可切换选中态 · 顶栏图标位置与电脑端工具区一致，只是折叠成方形图标 · 面板编号 01→07 与电脑端完全相同</p>
 </div>
 
 <script>
