@@ -1,16 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#FF6A2B">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="icon-192.png">
-<script>
-if ('serviceWorker' in navigator) { addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
-</script>
-<meta name="xy-ver" content="1.6.6">
-<script>var XY_VER='1.6.6';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>宣夜电竞 · 超自然行动组陪玩接单</title>
@@ -263,12 +253,17 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.6.6';
-const PLATFORM_RATE = 0.15;      // 9.9 单抽 15%
+const APP_VER = '1.6.9';
+const PLATFORM_RATE = 0.15;      // 平台抽成 15%（按金额结算）
+const COIN_RATE = 10;            // 1 元 = 10 星币
+// 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
+const PAY_URL = 'https://xiaoxiubuzhidao.github.io/yunxingshe.github.io/xy/pay.html';
+const DEFAULT_TIERS = [1, 6, 18, 30, 98, 328, 349, 648];   // 充值档位（元）
+const DEFAULT_COIN = 99;         // 默认单局价：99 星币 ≈ 9.9 元
 const DB_KEY = 'xydb_v3';
 const SKEY = 'xy_uid';
 const AKEY = 'xy_admin';
-const ADMIN_PWD = 'c713d654fc65910ff2ca125d76576285';
+const ADMIN_PWD = '98f7c9f1b539d76f65430b1bb5317f9f';
 const AVATARS = [
   'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VoetbdmdJoP1Rzxri50caRlXn7i',
   'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R5V7b54uGo3xmwxwv2UcB23On9d',
@@ -389,10 +384,18 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const now = () => Date.now();
 const money = n => '¥' + Number(n || 0).toFixed(2);
 const money0 = n => '¥' + Number(n || 0).toFixed(0);
+const coinTxt = n => Number(n || 0).toLocaleString('en-US') + ' 星币';
+const coinYuan = n => +(Number(n || 0) / COIN_RATE).toFixed(2);   // 星币 → 元
+const yuanCoin = n => Math.round(Number(n || 0) * COIN_RATE);      // 元 → 星币
+function coinBal(u){ return Number((u || {}).coins || 0); }
+function tiers(){ return (DB.tiers && DB.tiers.length) ? DB.tiers.slice() : DEFAULT_TIERS.slice(); }
+function payQr(){ return DB.payQr || ''; }
+function payUrl(){ return String((DB.payUrl || '') || PAY_URL).trim(); }
 function pad(n){ return n < 10 ? '0' + n : '' + n; }
 function fmt(t){ const d = new Date(t); return `${d.getMonth()+1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function fmtFull(t){ const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
 function hours(sec){ const h = (sec || 0) / 3600; return h < 0.1 ? '0.0' : h.toFixed(1); }
+function maskPhone(p){ p=String(p||''); return p.length>=7 ? p.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2') : p; }
 function todayStart(){ const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
 function monthStart(){ const d = new Date(); d.setDate(1); d.setHours(0,0,0,0); return d.getTime(); }
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.className = 'toast'; clearTimeout(t._t); t._t = setTimeout(()=>t.className='', 2000); }
@@ -412,7 +415,8 @@ function afOpenOf(userId){ return DB.afters.filter(a => a.status === AF.WAIT && 
 /* ---------- 数据（云端为准，本机只做缓存） ---------- */
 function emptyDB(){
   return { v:4, users:[], invites:[], orders:[], shop:[], world:[], chats:[], rooms:[], relations:[],
-           notices:[], hot:[], clubs:[], groups:[], withdraws:[], fines:[], logs:[], cats:[], afters:[], dl:'' };
+           notices:[], hot:[], clubs:[], groups:[], withdraws:[], fines:[], logs:[], cats:[], afters:[], dl:'',
+           topups:[], tiers:[], payQr:'', payUrl:'' };
 }
 function blankDB(){
   const invites = [];
@@ -426,7 +430,7 @@ let PUSHING = false, PUSH_AGAIN = false, PULLING = false, PRES_AT = 0;
 function normDB(d){
   const base = emptyDB();
   const out = Object.assign(base, d || {});
-  ['users','invites','orders','shop','world','chats','rooms','relations','notices','hot','clubs','groups','withdraws','fines','logs','cats','afters']
+  ['users','invites','orders','shop','world','chats','rooms','relations','notices','hot','clubs','groups','withdraws','fines','logs','cats','afters','topups','tiers']
     .forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
   out.v = 4;
   return out;
@@ -468,7 +472,9 @@ function dbRows(){
   DB.world.forEach(m => put('MSG-W-' + m.id, Object.assign({ sc:'w' }, m)));
   DB.chats.forEach(m => put('MSG-C-' + m.id, Object.assign({ sc:'c' }, m)));
   put('INVITES', { list: DB.invites });
-  put('CFG', { clubs: DB.clubs, groups: DB.groups, notices: DB.notices, hot: DB.hot, cats: DB.cats, dl: DB.dl || '' });
+  put('CFG', { clubs: DB.clubs, groups: DB.groups, notices: DB.notices, hot: DB.hot, cats: DB.cats, dl: DB.dl || '',
+    tiers: DB.tiers || [], payQr: DB.payQr || '', coinRate: COIN_RATE, payUrl: DB.payUrl || '' });
+  DB.topups.forEach(tp => put('TOPUP-' + tp.no, tp));
   put('MISC-REL', { list: DB.relations });
   put('MISC-FINE', { list: DB.fines });
   put('MISC-WD', { list: DB.withdraws });
@@ -533,14 +539,17 @@ async function pullCloud(){
       else if (id.indexOf(CP + 'MSG-C-') === 0){ const m = Object.assign({}, d); delete m.sc; nd.chats.push(m); }
       else if (id.indexOf(CP + 'PRES-') === 0){ if (d.uid) pres[d.uid] = d; }
       else if (id === CP + 'INVITES') nd.invites = d.list || [];
-      else if (id === CP + 'CFG'){ nd.clubs = d.clubs||[]; nd.groups = d.groups||[]; nd.notices = d.notices||[]; nd.hot = d.hot||[]; nd.cats = d.cats||[]; nd.dl = d.dl||''; }
+      else if (id === CP + 'CFG'){ nd.clubs = d.clubs||[]; nd.groups = d.groups||[]; nd.notices = d.notices||[]; nd.hot = d.hot||[]; nd.cats = d.cats||[]; nd.dl = d.dl||''; nd.tiers = d.tiers||[]; nd.payQr = d.payQr||''; nd.payUrl = d.payUrl||''; }
       else if (id === CP + 'MISC-REL') nd.relations = d.list || [];
       else if (id === CP + 'MISC-FINE') nd.fines = d.list || [];
       else if (id === CP + 'MISC-WD') nd.withdraws = d.list || [];
       else if (id === CP + 'MISC-LOG') nd.logs = d.list || [];
       else if (id === CP + 'MISC-AFT') nd.afters = d.list || [];
+      else if (id.indexOf(CP + 'TOPUP-') === 0) nd.topups.push(d);
     });
-    nd.users.forEach(u => { const p = pres[u.id]; if (!p) return; u.online = !!p.online; u.lastSeen = p.lastSeen||0; u.onlineSec = p.onlineSec||0; u.todaySec = p.todaySec||0; u.dayKey = p.dayKey||''; });
+    const needUid = [];
+    nd.users.forEach(u => { if (!u.uid) needUid.push(u.id); ensureUID(u); const p = pres[u.id]; if (!p) return; u.online = !!p.online; u.lastSeen = p.lastSeen||0; u.onlineSec = p.onlineSec||0; u.todaySec = p.todaySec||0; u.dayKey = p.dayKey||''; });
+    if (needUid.length) setTimeout(() => { try { pushCloud(); } catch(e){} }, 400);
     if (!nd.invites.length){ nd.invites = blankDB().invites; }
     if (!nd.cats || !nd.cats.length){ nd.cats = DEFAULT_CATS.slice(); }
     nd.world.sort((a,b) => (a.at||0) - (b.at||0));
@@ -575,6 +584,35 @@ function isOnline(u){
   return !!u.online && (now() - (u.lastSeen || 0) < 30000);
 }
 function peers(){ return DB.users.filter(u => u.role === 'peer'); }
+
+/* ---------- UID / 昵称（唯一 + 每月改名 3 次） ---------- */
+const NICK_LIMIT = 3;
+function genUID(){
+  const used = new Set(DB.users.map(u => String(u.uid || '')));
+  for (let i = 0; i < 500; i++){
+    const n = String(Math.floor(100000 + Math.random() * 900000));
+    if (!used.has(n)) return n;
+  }
+  return String(now()).slice(-6);
+}
+function ensureUID(u){ if (u && !u.uid) u.uid = genUID(); return u; }
+function nickTaken(nick, exceptId){
+  const n = String(nick || '').trim().toLowerCase();
+  if (!n) return false;
+  return DB.users.some(u => u.id !== exceptId && String(u.nick || '').trim().toLowerCase() === n);
+}
+function monthKeyOf(t){ const d = new Date(t || now()); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+function nickChgCount(u){ return (u && u.nickChanges || []).filter(t => monthKeyOf(t) === monthKeyOf(now())).length; }
+function nickLeft(u){ return Math.max(0, NICK_LIMIT - nickChgCount(u)); }
+const NICK_A = ['摸金','开棺','撤离','爆装','夜魇','小黑','琥珀','霓虹','沉默','落地','摸鱼','开黑','玄夜','星野','冷月','锈刀','金条','暗巷'];
+const NICK_B = ['小队长','拌饭酱','大魔王','不迷路','摸金侠','冲锋号','老六','带飞','指挥官','小猎手','幻想家','运输车','守夜人','收容员'];
+function genNick(){
+  for (let i = 0; i < 120; i++){
+    const n = NICK_A[Math.floor(Math.random()*NICK_A.length)] + NICK_B[Math.floor(Math.random()*NICK_B.length)] + Math.floor(Math.random()*99 + 1);
+    if (!nickTaken(n)) return n;
+  }
+  return '玩家' + String(now()).slice(-5);
+}
 function activePeers(){ return peers().filter(u => !isBanned(u)); }
 
 /* 心跳：在线状态 & 在线时长，每 5 秒一次 */
@@ -594,7 +632,7 @@ function logout(){ localStorage.removeItem(SKEY); go('#/login'); }
 /* ---------- 路由 ---------- */
 let route = '#/home';
 function go(hash){ if (location.hash === hash) { route = hash; render(); } else location.hash = hash; }
-window.addEventListener('hashchange', () => { route = location.hash || '#/home'; S.typed = ''; render(); });
+window.addEventListener('hashchange', () => { route = location.hash || '#/home'; S.typed = ''; if (S.sheet) S.sheet = null; render(); });
 
 const S = { auth: { step:'phone', phone:'', code:'' }, search:'', tab:0, shopCat:'all', adminTab:'dash', orderTab:'all',
             hotSearch:'', typing:false, setup:{}, aform:{}, form:{} };
@@ -656,7 +694,22 @@ view_login = function(){
       ${a.step === 'register' ? `
         <div class="fld">
           <label>昵称</label>
-          <input class="inp" maxlength="12" placeholder="给自己取个名字" value="${esc(a.nick||'')}" data-model="nick">
+          <div class="row" style="gap:8px">
+            <input class="inp" maxlength="12" placeholder="给自己取个名字" value="${esc(a.nick||'')}" data-model="nick" style="flex:1">
+            <button class="btn sm ghost" data-act="diceNick" title="随机生成一个没人用的名字" style="width:auto;padding:0 12px">🎲</button>
+          </div>
+          <div class="tiny" style="margin-top:4px">名字不能和已有账号重复，想不出来就点骰子</div>
+        </div>
+        <div class="fld">
+          <label>头像</label>
+          <div class="row" style="flex-wrap:wrap;gap:8px">
+            ${AVATARS.map((p2,i)=>`<img src="${p2}" class="av" data-act="regAvatar" data-i="${i}"
+              style="width:46px;height:46px;cursor:pointer;border:3px solid ${(a.avatar||AVATARS[0])===p2?'#FF7A18':'transparent'};border-radius:50%">`).join('')}
+          </div>
+        </div>
+        <div class="fld">
+          <label>年龄（选填）</label>
+          <input class="inp" type="number" min="10" max="80" placeholder="例如 16" value="${esc(a.age||'')}" data-model="age">
         </div>
         <div class="fld">
           <label>邀请码（选填）</label>
@@ -678,7 +731,7 @@ view_login = function(){
 view_setup = function(){
   const u = me(); if (!u) return '';
   if (!S.setup || S.setup.__uid !== u.id){
-    S.setup = { __uid: u.id, avatar: u.avatar, nick: u.nick, bio: u.bio || '', price: u.price || 9.9, shown: u.shownOrders || 0 };
+    S.setup = { __uid: u.id, avatar: u.avatar, nick: u.nick, bio: u.bio || '', price: u.price || DEFAULT_COIN, shown: u.shownOrders || 0 };
   }
   const s = S.setup;
   return `${topbar('陪玩资料', '完善后即可接单')}
@@ -697,8 +750,8 @@ view_setup = function(){
       <div class="fld"><label>个人简介</label>
         <textarea class="inp" maxlength="60" placeholder="擅长什么、什么时间段在线" data-model="sBio">${esc(s.bio||'')}</textarea></div>
       <div class="grid2">
-        <div class="fld"><label>单局价格（元）</label>
-          <input class="inp" type="number" inputmode="decimal" placeholder="9.9" value="${esc(s.price||'9.9')}" data-model="sPrice"></div>
+        <div class="fld"><label>单局价格（星币）</label>
+          <input class="inp" type="number" inputmode="decimal" placeholder="99" value="${esc(s.price||99)}" data-model="sPrice"></div>
         <div class="fld"><label>展示接单数</label>
           <input class="inp" type="number" inputmode="numeric" placeholder="0" value="${esc(s.shown||0)}" data-model="sShown"></div>
       </div>
@@ -724,7 +777,7 @@ view_home = function(){
       <div class="ov"></div>
       <div class="cp">
         <div class="k">XUANYE ESPORTS</div>
-        <div class="h"><em>9.9</em> 起</div>
+        <div class="h"><em>99</em> 星币 起</div>
         <div class="b" data-act="quickOrder">超自然行动组 · 立即下单</div>
       </div>
     </div>
@@ -744,7 +797,7 @@ view_home = function(){
           <div class="muted" style="font-size:11px">仅此一个游戏 · 真人接单</div>
         </div>
         <div style="text-align:right">
-          <div class="price">9.9<small> 元/单</small></div>
+          <div class="price">99<small> 星币/单</small></div>
           <button class="btn sm" style="margin-top:6px" data-act="quickOrder">立即下单</button>
         </div>
       </div>
@@ -778,7 +831,7 @@ view_home = function(){
               <span class="tiny">已售 ${shopSold(s.id)} 单</span>
               ${s.hot?'<span class="tag r">热门</span>':''}
             </div>
-            <div class="row" style="margin-top:6px"><span style="color:#F04A18;font-weight:900;font-size:16px">${money(s.price)}</span>
+            <div class="row" style="margin-top:6px"><span style="color:#F04A18;font-weight:900;font-size:16px">${coinTxt(s.price)}</span>
               <button class="btn xs" style="margin-left:auto" data-act="buyShop" data-id="${s.id}">立即下单</button></div>
           </div>
         </div>
@@ -831,7 +884,7 @@ view_players = function(){
         ${av(p,'lg')}
         <div class="info">
           <div class="nm">${esc(p.nick)} ${banned?'<span class="tag r">封禁中</span>':(isOnline(p)?'<span class="tag g">在线</span>':'<span class="tag gray">离线</span>')}</div>
-          <div class="meta"><span>接单 ${p.orderCount||0} 单</span><span>${money(p.price||9.9)}/单</span></div>
+          <div class="meta"><span>接单 ${p.orderCount||0} 单</span><span>${coinTxt(p.price||DEFAULT_COIN)}/单</span></div>
           <div class="tiny">${esc(p.bio||'暂无简介')}</div>
         </div>
         <div class="acts">
@@ -861,7 +914,7 @@ view_playerDetail = function(id){
       </div>
       <div class="muted" style="margin-top:8px;line-height:1.6">${esc(p.bio||'这个人很神秘，还没写简介')}</div>
       <div class="row" style="justify-content:center;gap:18px;margin-top:12px">
-        <div><div style="font-size:16px;font-weight:900">${money(p.price||9.9)}</div><div class="tiny">单局价格</div></div>
+        <div><div style="font-size:16px;font-weight:900">${coinTxt(p.price||DEFAULT_COIN)}</div><div class="tiny">单局价格</div></div>
         <div><div style="font-size:16px;font-weight:900">${p.orderCount||0}</div><div class="tiny">累计接单</div></div>
         <div><div style="font-size:16px;font-weight:900">${hours(p.onlineSec)}h</div><div class="tiny">累计在线</div></div>
       </div>
@@ -870,7 +923,7 @@ view_playerDetail = function(id){
       <button class="btn ghost" data-act="follow" data-id="${p.id}">${followed?'取消关注':'＋ 关注'}</button>
       <button class="btn ghost" data-act="openChat" data-id="${p.id}">私聊</button>
     </div>
-    <button class="btn" data-act="quickOrderPeer" data-id="${p.id}" ${banned?'disabled':''}>立即下单 ${money(p.price||9.9)}</button>
+    <button class="btn" data-act="quickOrderPeer" data-id="${p.id}" ${banned?'disabled':''}>立即下单 ${coinTxt(p.price||DEFAULT_COIN)}</button>
     <div class="card flat">
       <div class="sec-t"><span class="bar"></span>接单说明</div>
       <div class="tiny" style="margin-top:8px;line-height:1.8">
@@ -937,8 +990,9 @@ view_world = function(){
 </script>
 <script>
 /* ================= 订单中心 ================= */
-function incomeOf(o){ return +(o.price * (1 - PLATFORM_RATE)).toFixed(2); }
-function feeOf(o){ return +(o.price * PLATFORM_RATE).toFixed(2); }
+/* 单子价格以星币计（o.price = 星币，20 星币 = 2 元），结算金额按元换算 */
+function incomeOf(o){ return +(coinYuan(o.price) * (1 - PLATFORM_RATE)).toFixed(2); }
+function feeOf(o){ return +(coinYuan(o.price) * PLATFORM_RATE).toFixed(2); }
 function stTag(o){
   if (o.refunded) return `<span class="tag g">已退款</span>`;
   const m = { [ST.POOL]:'tag', [ST.WORK]:'tag g', [ST.CHECK]:'tag b', [ST.DONE]:'tag gray', [ST.AFTER]:'tag r', [ST.CANCEL]:'tag gray' };
@@ -964,7 +1018,7 @@ view_orders = function(){
       <div class="row"><b style="font-size:13.5px;flex:1;min-width:0">${esc(o.title)}</b>${stTag(o)}</div>
       <div class="tiny" style="margin-top:4px">单号 ${o.no} · ${fmt(o.createdAt)}</div>
       <div class="row" style="margin-top:8px">
-        <span style="color:#F04A18;font-weight:900;font-size:17px">${money(o.price)}</span>
+        <span style="color:#F04A18;font-weight:900;font-size:17px">${coinTxt(o.price)}</span>
         <span class="tiny" style="margin-left:auto">${o.takerId ? '接单：' + esc((userById(o.takerId)||{}).nick||'-') : '等待陪玩接单'}</span>
       </div>
     </div>`).join('') : `<div class="card flat">${emptyState('🧾','这里还没有订单','下单后可在订单中心查看进度')}</div>`}
@@ -990,7 +1044,7 @@ view_orderDetail = function(no){
       </div>
     </div>
     <div class="card col" style="gap:7px">
-      <div class="row" style="justify-content:space-between"><span class="muted">订单金额</span><b style="color:#F04A18">${money(o.price)}</b></div>
+      <div class="row" style="justify-content:space-between"><span class="muted">本单价格</span><b style="color:#F04A18">${coinTxt(o.price)}</b></div>
       <div class="row" style="justify-content:space-between"><span class="muted">平台抽成（15%）</span><b>${money(feeOf(o))}</b></div>
       <div class="row" style="justify-content:space-between"><span class="muted">陪玩到手</span><b style="color:#12A377">${money(incomeOf(o))}</b></div>
       <div class="row" style="justify-content:space-between"><span class="muted">下单时间</span><b>${fmtFull(o.createdAt)}</b></div>
@@ -1102,7 +1156,7 @@ view_take = function(){
       <div class="row"><span class="tag">${GAME}</span><b style="font-size:13.5px;flex:1;min-width:0;margin-left:6px">${esc(o.title)}</b>${stTag(o)}</div>
       <div class="tiny" style="margin-top:5px">单号 ${o.no} · ${fmt(o.createdAt)} · ${esc((userById(o.buyerId)||{}).nick||'用户')} 下单</div>
       <div class="row" style="margin-top:8px">
-        <div><span style="color:#F04A18;font-weight:900;font-size:17px">${money(o.price)}</span>
+        <div><span style="color:#F04A18;font-weight:900;font-size:17px">${coinTxt(o.price)}</span>
           <span class="tiny">到手 ${money(incomeOf(o))}</span></div>
         <button class="btn sm" style="margin-left:auto" data-act="takeOrder" data-no="${o.no}" ${banned?'disabled':''}>
           ${banned?'封禁中':'立即接单'}</button>
@@ -1135,10 +1189,13 @@ view_me = function(){
         <div style="flex:1;min-width:0">
           <div class="row"><b style="font-size:17px">${esc(u.nick)}</b>
             ${u.role==='peer'?'<span class="tag g">陪玩</span>':'<span class="tag">用户</span>'}</div>
-          <div class="tiny" style="margin-top:4px">${esc(u.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'))}</div>
-          <div class="tiny" style="margin-top:3px">${u.role==='peer'?(isBanned(u)?'封禁中':'在线接单中'):'普通用户'}</div>
+          <div class="tiny" style="margin-top:4px">UID ${esc(u.uid||'—')} · ${esc(u.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'))}${u.age?' · '+esc(u.age)+' 岁':''}</div>
+          <div class="tiny" style="margin-top:3px">${u.role==='peer'?(isBanned(u)?'封禁中':'在线接单中'):'普通用户'} · 本月还能改名 ${nickLeft(u)} 次</div>
         </div>
-        ${u.role==='peer'?`<button class="btn xs ghost" data-act="go" data-to="#/setup">编辑资料</button>`:''}
+        <button class="btn xs ghost" data-act="openProfile">编辑资料</button>
+      </div>
+      <div class="row" style="gap:8px;margin-top:10px">
+        <button class="btn sm ghost" data-act="go" data-to="#/recharge" style="flex:1">🪙 星币 ${Number(u.coins||0).toLocaleString('en-US')} · 去充值</button>
       </div>
       ${u.role==='peer'?`<div class="grid3" style="margin-top:12px">
         <div class="kpi" style="padding:9px"><div class="k">本月收入</div><div class="v" style="font-size:16px">${money0(monthIncome)}</div></div>
@@ -1337,6 +1394,54 @@ view_group = function(){
     </div>`).join('') : `<div class="card flat">${emptyState('🎉','暂无拼团活动','运营后台可创建拼团')}</div>`}
   </div>`;
 };
+
+/* ================= 安全充值中心（星币） ================= */
+function topupNo(){ return 'RC' + String(now()).slice(-9) + String(Math.floor(Math.random()*90+10)); }
+function topupsOf(uid){ return DB.topups.filter(t => t.uid === uid).sort((a,b)=>(b.at||0)-(a.at||0)); }
+function totalPaidOf(uid){ return DB.topups.filter(t => t.uid===uid && t.status==='已到账').reduce((s,t)=>s+Number(t.yuan||0),0); }
+function findAcct(q){
+  q = String(q||'').trim(); if (!q) return null;
+  const digits = q.replace(/[^0-9]/g,'');
+  return DB.users.find(u => u.id === q) || (digits.length >= 5 ? DB.users.find(u => String(u.phone||'').replace(/[^0-9]/g,'') === digits) : null)
+      || (digits.length >= 4 ? DB.users.find(u => String(u.phone||'').endsWith(digits)) : null) || null;
+}
+view_recharge = function(){
+  const u = me(); if (!u) return '';
+  const my = topupsOf(u.id);
+  const url = payUrl();
+  const pend = my.filter(t => t.status === '待支付');
+  return `${topbar('安全充值中心','网页版 · 1 元 = 10 星币', `<div class="iconbtn" data-act="go" data-to="#/me">👤</div>`)}
+  <div class="page">
+    <div class="card" style="background:linear-gradient(135deg,#FF8A24,#F04A18);border:0;color:#fff">
+      <div class="tiny" style="opacity:.92">我的星币余额</div>
+      <div style="font-size:32px;font-weight:900;letter-spacing:-1px">${Number(u.coins||0).toLocaleString('en-US')}</div>
+      <div class="tiny" style="opacity:.92;margin-top:2px">≈ ${money(coinYuan(u.coins||0))} · 下单按星币扣，余额不足会拦截</div>
+    </div>
+    <div class="card flat">
+      <div class="sec-t"><span class="bar"></span>去网页版充值<span class="more">不在客户端内，防反编译</span></div>
+      <div class="tiny" style="margin-top:8px;line-height:1.9">
+        充值中心已改成独立网页：搜索账号 → 核对昵称尾号 → 选金额 → 生成充值单 → 客服/收款码付款 → 后台确认到账 → 星币立即到账。<br>
+        充值完成后回到软件，5 秒内自动同步余额。</div>
+      <button class="btn" data-act="openPay" style="margin-top:12px">在浏览器打开充值中心</button>
+      <div class="tiny" style="margin-top:8px;text-align:center">🔒 官方直充 · 无第三方代充 · 页面地址 ${esc(url)}</div>
+    </div>
+    ${pend.length?`<div class="card flat" style="border:1px solid #FFD9C2;background:#FFF8F1">
+      <div class="sec-t"><span class="bar"></span>待支付充值单<span class="more">付款后等后台确认</span></div>
+      ${pend.map(t=>`<div class="row" style="margin-top:8px;justify-content:space-between">
+        <div><b style="font-size:12.5px">${esc(t.no)}</b><div class="tiny">${money(t.yuan)} → ${coinTxt(t.coins)} · ${fmt(t.at)}</div></div>
+        <span class="tag" style="background:#FFF0E6;color:#E2570E">待支付</span></div>`).join('')}
+    </div>`:''}
+    <div class="card flat">
+      <div class="sec-t"><span class="bar"></span>我的充值记录<span class="more">累计 ${money(totalPaidOf(u.id))}</span></div>
+      ${my.length?my.slice(0,20).map(t=>`<div class="row" style="margin-top:8px;justify-content:space-between">
+        <div><b style="font-size:12.5px">${esc(t.no)}</b><div class="tiny">${fmtFull(t.at)} · ${money(t.yuan)}</div></div>
+        <div style="text-align:right"><b>+${Number(t.coins||0).toLocaleString('en-US')}</b>
+          <div class="tiny">${t.status==='已到账'?'<span class="tag g">已到账</span>':(t.status==='待支付'?'<span class="tag">待支付</span>':'<span class="tag gray">已取消</span>')}</div></div>
+      </div>`).join(''):`<div class="tiny" style="margin-top:8px">还没有充值记录</div>`}
+    </div>
+  </div>`;
+};
+
 </script>
 <script>
 /* ================= 状态映射 ================= */
@@ -1344,18 +1449,18 @@ S.form = {};
 const MODEL_MAP = {
   phone:['auth','phone'], code:['auth','code'], nick:['auth','nick'], invite:['auth','invite'],
   sNick:['setup','nick'], sBio:['setup','bio'], sPrice:['setup','price'], sShown:['setup','shown'],
-  search:['','search'], chatInput:['','chatInput'], worldInput:['','worldInput'],
+  search:['','search'], rQuery:['','rQuery'], age:['auth','age'], pNick:['prof','nick'], pAge:['prof','age'], chatInput:['','chatInput'], worldInput:['','worldInput'],
   relTarget:['','relTarget'], relType:['','relType'],
   oDetail:['form','oDetail'], wAmt:['form','wAmt'], afterReason:['form','afterReason'],
   aTitle:['aform','title'], aPrice:['aform','price'], aImage:['aform','image'], aDetail:['aform','detail'],
-  aBanDays:['aform','banDays'], aBanHours:['aform','banHours'], aBanWeeks:['aform','banWeeks'],
+  aBanDays:['aform','banDays'], aBanHours:['aform','banHours'], aBanWeeks:['aform','banWeeks'], aBanReason:['aform','banReason'], uSearch:['','uSearch'],
   aFine:['aform','fine'], aFineReason:['aform','fineReason'], aFinePeer:['aform','finePeer'], aPwd:['form','pwd'],
   aNoticeT:['aform','nt'], aNoticeX:['aform','nx'], aNoticeV:['aform','nv'], aNoticeUrl:['aform','nu'],
   aClubName:['aform','clubName'], aClubDesc:['aform','clubDesc'],
   aGroupTitle:['aform','gTitle'], aGroupPrice:['aform','gPrice'],
   aAfterNo:['form','afterNo'], aShopDel:['aform','shopDel'], aPeerName:['aform','peerName'],
   aCat:['aform','cat'], aNewCat:['aform','newCat'],
-  aDl:['aform','dl'], afRefund:['aform','refund'], afDeduct:['aform','deduct'], afFine:['aform','fineAmt'], afNote:['aform','afNote']
+  aDl:['aform','dl'], aTiers:['aform','tiers'], aPayUrl:['aform','payUrl'], afRefund:['aform','refund'], afDeduct:['aform','deduct'], afFine:['aform','fineAmt'], afNote:['aform','afNote']
 };
 function setModel(k, v){
   const m = MODEL_MAP[k]; if (!m) { S.form[k] = v; return; }
@@ -1403,6 +1508,23 @@ function mountNotice(){
   </div>`);
 }
 
+function banScreen(u){
+  const left = Math.max(0, (u.bannedUntil || 0) - now());
+  const h = Math.floor(left / 3600e3), m = Math.floor(left % 3600e3 / 60e3);
+  return `<div class="page" style="padding-top:60px">
+    <div class="card" style="text-align:center;background:linear-gradient(150deg,#FFF3F3,#FFE8E8);border-color:#FFCFCF">
+      <div style="font-size:44px">🚫</div>
+      <div style="font-size:18px;font-weight:900;margin-top:8px">账号已被封禁</div>
+      <div class="tiny" style="margin-top:8px;line-height:1.9">
+        账号：${esc(u.nick)} · UID ${esc(u.uid || '—')}<br>
+        原因：${esc(u.banReason || '违规使用')}<br>
+        解封时间：${fmtFull(u.bannedUntil)}<br>
+        剩余：${h > 0 ? h + ' 小时 ' : ''}${m} 分钟</div>
+      <div class="tiny" style="margin-top:10px">有异议可联系客服申诉，解封后所有数据（星币 / 订单 / 收益）都还在。</div>
+      <button class="btn ghost" data-act="logout" style="margin-top:16px">退出登录</button>
+    </div>
+  </div>`;
+}
 function render(){
   const y = window.scrollY;
   loadDB();
@@ -1413,6 +1535,11 @@ function render(){
   const arg = seg[1] ? decodeURIComponent(seg[1]) : '';
   const app = $('#app');
   if (page === 'admin'){ app.className = 'admin'; app.innerHTML = view_admin(arg); renderSheet(); return; }
+  if (u && isBanned(u) && !(u.role === 'admin')){
+    app.className = window.innerWidth >= 1024 ? 'pc' : '';
+    app.innerHTML = banScreen(u);
+    return;
+  }
   const wide = window.innerWidth >= 1024;
   window.__pcMode = wide;
   app.className = wide ? 'pc' : '';
@@ -1440,6 +1567,7 @@ function render(){
     case 'take': html = view_take(); break;
     case 'me': html = view_me(); break;
     case 'wallet': html = view_wallet(); break;
+    case 'recharge': html = view_recharge(); break;
     case 'room': html = view_room(); break;
     case 'relation': html = view_relation(); break;
     case 'live': html = view_live(); break;
@@ -1460,23 +1588,64 @@ function renderSheet(){
   let inner = '';
   if (s.type === 'order'){
     const p = s.peerId ? userById(s.peerId) : null;
-    const price = p ? (p.price || 9.9) : 9.9;
+    const sk0 = s.shopId ? DB.shop.find(x => x.id === s.shopId) : null;
+    const price = sk0 ? Math.round(Number(sk0.price) || DEFAULT_COIN) : (p ? Number(p.price || DEFAULT_COIN) : DEFAULT_COIN);
     inner = `<div class="sheet">
       <h3>确认下单<span class="cls" data-act="closeSheet">✕</span></h3>
       <div class="card flat row" style="margin-bottom:10px">
         <div class="quick"><div class="game">超自然<br>行动组</div></div>
-        <div style="flex:1"><b style="font-size:13.5px">${GAME} · 陪玩 1 局</b>
-          <div class="tiny">${p ? '指定陪玩：' + esc(p.nick) : '平台派单，陪玩抢单'}</div></div>
-        <div style="color:#F04A18;font-weight:900;font-size:18px">${money(price)}</div>
+        <div style="flex:1"><b style="font-size:13.5px">${sk0 ? esc(sk0.title) : GAME + ' · 陪玩 1 局'}</b>
+          <div class="tiny">${sk0 ? ('上架单 · ' + esc(sk0.cat || '') + ' · 下单后进抢单池') : (p ? '指定陪玩：' + esc(p.nick) : '平台派单，陪玩抢单')}</div></div>
+        <div style="color:#F04A18;font-weight:900;font-size:18px">${coinTxt(price)}</div>
       </div>
       <div class="fld"><label>需求说明（选填）</label>
         <textarea class="inp" data-model="oDetail" placeholder="比如：晚上 8 点，玩 3 局，要求开麦">${esc(mv('oDetail'))}</textarea></div>
       <div class="card flat tiny" style="margin-top:8px;line-height:1.7">
-        平台抽成 15%（${money(+(price*PLATFORM_RATE).toFixed(2))}），陪玩到手 ${money(+(price*(1-PLATFORM_RATE)).toFixed(2))}<br>
+        本单 ${coinTxt(price)}（≈ ${money(coinYuan(price))}）· 平台抽成 15%（${money(+(coinYuan(price)*PLATFORM_RATE).toFixed(2))}），陪玩到手 ${money(+(coinYuan(price)*(1-PLATFORM_RATE)).toFixed(2))}<br>
+        <b>我的星币余额：${coinTxt(coinBal(me()))}</b>（不足会提示去充值）<br>
         下单后进入抢单池，接单可在订单中心查看单号
       </div>
       <div class="btns"><button class="btn ghost" data-act="closeSheet">取消</button>
         <button class="btn" data-act="placeOrder" data-peer="${p?p.id:''}" data-price="${price}">确认下单</button></div>
+    </div>`;
+  } else if (s.type === 'profile'){
+    const uu = me() || {}; const pf = S.prof || { nick: uu.nick, age: uu.age || '', avatar: uu.avatar };
+    inner = `<div class="sheet">
+      <h3>编辑资料<span class="cls" data-act="closeSheet">✕</span></h3>
+      <div class="fld"><label>头像</label>
+        <div class="row" style="flex-wrap:wrap;gap:8px">
+          ${AVATARS.map((p2,i)=>`<img src="${p2}" class="av" data-act="profAvatar" data-i="${i}"
+            style="width:48px;height:48px;border-radius:50%;cursor:pointer;border:3px solid ${(pf.avatar||AVATARS[0])===p2?'#FF7A18':'transparent'}">`).join('')}
+        </div></div>
+      <div class="fld"><label>昵称（本月还能改 ${nickLeft(uu)} 次，不能重名）</label>
+        <div class="row" style="gap:8px">
+          <input class="inp" maxlength="12" data-model="pNick" value="${esc(pf.nick||'')}" style="flex:1">
+          <button class="btn sm ghost" data-act="diceNick" title="随机生成一个没人用的名字" style="width:auto;padding:0 12px">🎲</button>
+        </div></div>
+      <div class="fld"><label>年龄（选填）</label>
+        <input class="inp" type="number" min="10" max="80" data-model="pAge" value="${esc(pf.age||'')}" placeholder="例如 16"></div>
+      <div class="card flat tiny" style="line-height:1.8">UID <b>${esc(uu.uid||'—')}</b>（充值时用它更准）· 名字每月最多改 3 次 · 重名会直接拦下</div>
+      <div class="btns"><button class="btn ghost" data-act="closeSheet">取消</button>
+        <button class="btn" data-act="saveProfile">保存</button></div>
+    </div>`;
+  } else if (s.type === 'nocoins'){
+    const uu = me() || {}; const need = Math.round(Number(s.need || 0));
+    const has = coinBal(uu), lack = Math.max(need - has, 0);
+    inner = `<div class="sheet">
+      <h3>星币不足<span class="cls" data-act="closeSheet">✕</span></h3>
+      <div class="card flat" style="text-align:center">
+        <div style="font-size:30px">🪙</div>
+        <div style="font-size:15px;font-weight:900;margin-top:4px">星币不足，无法下单</div>
+        <div class="tiny" style="margin-top:6px;line-height:1.9">这单需要 ${coinTxt(need)}，你当前只有 ${coinTxt(has)}，还差 ${coinTxt(lack)}。<br>是否前往充值中心？</div>
+        <div class="row" style="justify-content:center;gap:20px;margin-top:12px">
+          <div><div class="tiny">本单价格</div><b>${coinTxt(need)}</b></div>
+          <div><div class="tiny">当前余额</div><b>${coinTxt(has)}</b></div>
+          <div><div class="tiny">还差</div><b style="color:#E23F4E">${coinTxt(lack)}</b></div>
+        </div>
+      </div>
+      <div class="btns"><button class="btn ghost" data-act="closeSheet">取消</button>
+        <button class="btn" data-act="openPay">前往充值中心</button></div>
+      <div class="tiny" style="text-align:center;margin-top:8px">1 元 = 10 星币 · 充 ${Math.ceil(lack / 10)} 元即可补齐</div>
     </div>`;
   } else if (s.type === 'withdraw'){
     const u = me() || {};
@@ -1623,7 +1792,10 @@ const acts = {
   register(){
     const ph = (S.auth.phone || '').trim();
     if (!/^1\d{10}$/.test(ph)) return toast('手机号格式不正确');
-    const nick = (S.auth.nick || '').trim() || ('玩家' + ph.slice(-4));
+    let nick = (S.auth.nick || '').trim() || ('玩家' + ph.slice(-4));
+    if (nickTaken(nick)) return toast('昵称「' + nick + '」已经有人用了，点骰子换一个');
+    const age0 = Number(String(S.auth.age || '').replace(/[^0-9]/g, ''));
+    const age = (age0 >= 10 && age0 <= 80) ? age0 : null;
     const inv = (S.auth.invite || '').trim().toUpperCase();
     let role = 'user', inviteCode = null;
     if (inv){
@@ -1632,18 +1804,51 @@ const acts = {
       if (rec.used) return toast('该邀请码已被使用');
       role = 'peer'; inviteCode = rec.code;
     }
-    const u = { id: uid(), phone: ph, nick, avatar: AVATARS[Math.floor(Math.random()*AVATARS.length)],
-      role, inviteCode, bio: '', price: 9.9, shownOrders: 0, balance: 0, orderCount: 0, onlineSec: 0,
-      following: [], online: true, lastSeen: now(), createdAt: now() };
+    const u = { id: uid(), uid: genUID(), phone: ph, nick, age: age,
+      avatar: S.auth.avatar || AVATARS[Math.floor(Math.random()*AVATARS.length)],
+      role, inviteCode, bio: '', price: DEFAULT_COIN, shownOrders: 0, balance: 0, coins: 0, orderCount: 0, onlineSec: 0,
+      nickChanges: [], following: [], online: true, lastSeen: now(), createdAt: now() };
     DB.users.push(u);
     if (inviteCode){ const rec = DB.invites.find(i => i.code === inviteCode); rec.used = true; rec.usedBy = u.id; rec.usedAt = now(); }
     DB.logs.push({ at: now(), text: `${nick}（${ph}）注册，身份：${role === 'peer' ? '陪玩·' + inviteCode : '普通用户'}` });
     save(); loginAs(u.id);
-    S.auth = { step:'phone', phone:'', code:'' };
+    S.auth = { step:'phone', phone:'', code:'', avatar:null, age:'' };
     if (role === 'peer') { S.setup = { avatar: u.avatar, nick: nick, bio: '', price: 9.9, shown: 0 }; toast('邀请码有效，你已成为陪玩'); go('#/setup'); }
     else { toast('注册成功'); go('#/home'); }
   },
   pickAvatar(el){ S.setup = S.setup || {}; S.setup.avatar = AVATARS[Number(el.dataset.i)]; render(); },
+  regAvatar(el){ S.auth.avatar = AVATARS[Number(el.dataset.i)]; render(); },
+  diceNick(){
+    const n = genNick();
+    if (S.sheet && S.sheet.type === 'profile'){ S.prof = S.prof || {}; S.prof.nick = n; renderSheet(); toast('换了个名字：' + n); }
+    else { S.auth.nick = n; render(); toast('换了个名字：' + n); }
+  },
+  openProfile(){
+    const u = me(); if (!u) return;
+    S.prof = { nick: u.nick, age: u.age || '', avatar: u.avatar };
+    S.sheet = { type:'profile' }; renderSheet();
+  },
+  profAvatar(el){ S.prof = S.prof || {}; S.prof.avatar = AVATARS[Number(el.dataset.i)]; renderSheet(); },
+  async saveProfile(){
+    const u = me(); if (!u) return;
+    const pf = S.prof || {};
+    const nn = String(pf.nick || '').trim();
+    if (nn !== u.nick){
+      if (!nn) return toast('名字不能为空');
+      if (nn.length > 12) return toast('名字最多 12 个字');
+      if (nickTaken(nn, u.id)) return toast('「' + nn + '」已经有人用了，点骰子换一个');
+      if (nickLeft(u) <= 0) return toast('本月改名次数用完了（每月 3 次），下个月再改');
+      u.nickChanges = (u.nickChanges || []).concat([now()]);
+      DB.logs.push({ at: now(), text: `改名 ${u.nick} → ${nn}（本月第 ${nickChgCount(u)} 次）` });
+      u.nick = nn;
+      if (u.role === 'peer'){ /* 陪玩同步展示名 */ }
+    }
+    if (pf.avatar) u.avatar = pf.avatar;
+    const age0 = Number(String(pf.age || '').replace(/[^0-9]/g, ''));
+    u.age = (age0 >= 10 && age0 <= 80) ? age0 : null;
+    S.sheet = null; S.prof = null;
+    save(); render(); toast('资料已保存 · 本月还能改名 ' + nickLeft(u) + ' 次');
+  },
   saveSetup(){
     const u = me(); if (!u) return;
     const s = S.setup || {};
@@ -1674,183 +1879,21 @@ const acts = {
   quickOrderPeer(el){ S.form.oDetail = ''; S.sheet = { type:'order', peerId: el.dataset.id }; renderSheet(); },
   buyShop(el){ S.form.oDetail = ''; S.sheet = { type:'order', peerId:null, shopId: el.dataset.id }; renderSheet(); },
   shopCat(el){ S.shopCat = el.dataset.v || 'all'; render(); },
-  async placeOrder(el){
-    const u = me(); if (!u) return;
-    const peerId = el.dataset.peer || null;
-    const shopId = S.sheet && S.sheet.shopId;
-    const p = peerId ? userById(peerId) : null;
-    const sk = shopId ? DB.shop.find(s => s.id === shopId) : null;
-    const price = sk ? Number(sk.price) : Number(el.dataset.price || (p ? p.price : 9.9)) || 9.9;
-    const title = sk ? sk.title : `${GAME} · 陪玩 1 局` + (p ? ' · ' + p.nick : '');
-    const o = { id: uid(), no: 'XY' + String(now()).slice(-9) + String(Math.floor(Math.random()*90+10)),
-      buyerId: u.id, takerId: null, peerPref: peerId, shopId: shopId || null, price, title,
-      detail: (S.form.oDetail || '').trim() || (sk ? sk.detail : ''), image: sk ? sk.image : '',
-      status: ST.POOL, createdAt: now() };
-    DB.orders.push(o);
-    DB.logs.push({ at: now(), text: `新订单 ${o.no}｜${title}｜${money(price)}｜${u.nick}` });
-    const ok = await sbUpsertRow(CP + 'ORDER-' + o.no, o);
-    if (ok) PUSHED[CP + 'ORDER-' + o.no] = JSON.stringify(o);
-    save(); S.sheet = null; renderSheet();
-    toast(ok ? '下单成功，单号 ' + o.no : '已下单（云端写入稍后重试）单号 ' + o.no);
-    go('#/orders');
-  },
-  orderTab(el){ S.orderTab = el.dataset.v; render(); },
-  orderSide(el){ S.orderSide = el.dataset.v; render(); },
-  orderDetail(el){ go('#/order/' + el.dataset.no); },
-  cancelOrder(el){
-    const o = DB.orders.find(x => x.no === el.dataset.no); if (!o) return;
-    o.status = ST.CANCEL; save(); toast('订单已取消'); render();
-  },
-  async takeOrder(el){
-    const u = me(); if (!u) return;
-    if (isBanned(u)) return toast('你已被封禁，无法接单');
-    const no = el.dataset.no;
-    const o = DB.orders.find(x => x.no === no);
-    if (!o) { await syncNow(); return toast('这单已不在了，刷新看看'); }
-    if (o.status !== ST.POOL) return toast('手慢了，这单已被接走');
-    const takenAt = now();
-    const next = Object.assign({}, o, { takerId: u.id, takerNick: u.nick, status: ST.WORK, takenAt });
-    // 云端加条件：只有仍是「待接单」才能写成功，避免两个人同时抢到同一单
-    const hit = await sbPatchRow(CP + 'ORDER-' + no, next,
-      '&data->>status=eq.' + encodeURIComponent(ST.POOL));
-    if (!hit || !hit.length){
-      toast('手慢了，这单刚被别人接走');
-      await syncNow(); render(); return;
+  goRecharge(){ S.sheet = null; renderSheet(); go('#/recharge'); },
+  /* --- 充值中心（已改为独立网页，客户端只负责跳转） --- */
+  openPay(){
+    const url = payUrl();
+    const isApp = !!(window.xyAdmin || (window.process && window.process.versions && window.process.versions.electron));
+    if (isApp){                       // Electron：主进程会把外链交给系统浏览器打开
+      try { window.open(url, '_blank'); } catch(e){}
+      return toast('已在浏览器打开充值中心');
     }
-    Object.assign(o, { takerId: u.id, takerNick: u.nick, status: ST.WORK, takenAt });
-    u.orderCount = (u.orderCount || 0) + 1;
-    DB.logs.push({ at: now(), text: `接单 ${no}｜陪玩 ${u.nick}｜${fmtFull(now())}` });
-    PUSHED[CP + 'ORDER-' + no] = JSON.stringify(next);
-    save(); toast('接单成功，单号 ' + no); render();
+    try {
+      const w = window.open(url, '_blank');
+      if (w) return toast('已在新标签打开充值中心');
+      location.href = url;            // 弹窗被拦时直接跳转
+    } catch(e){ location.href = url; }
   },
-  async submitOrder(el){
-    const u = me(); if (!u) return;
-    const no = el.dataset.no;
-    const o = DB.orders.find(x => x.no === no); if (!o) return;
-    const next = Object.assign({}, o, { status: ST.CHECK, submitAt: now() });
-    const hit = await sbPatchRow(CP + 'ORDER-' + no, next,
-      '&data->>status=eq.' + encodeURIComponent(ST.WORK) + '&data->>takerId=eq.' + encodeURIComponent(u.id));
-    if (!hit || !hit.length){ toast('状态已变化，请刷新'); await syncNow(); render(); return; }
-    Object.assign(o, { status: ST.CHECK, submitAt: next.submitAt });
-    PUSHED[CP + 'ORDER-' + no] = JSON.stringify(next);
-    save(); toast('已提交，等待买家验收'); render();
-  },
-  async confirmOrder(el){
-    const u = me(); if (!u) return;
-    const no = el.dataset.no;
-    const o = DB.orders.find(x => x.no === no); if (!o) return;
-    const doneAt = now();
-    const next = Object.assign({}, o, { status: ST.DONE, doneAt });
-    const hit = await sbPatchRow(CP + 'ORDER-' + no, next,
-      '&data->>status=eq.' + encodeURIComponent(ST.CHECK));
-    if (!hit || !hit.length){ toast('状态已变化，请刷新'); await syncNow(); render(); return; }
-    Object.assign(o, { status: ST.DONE, doneAt });
-    PUSHED[CP + 'ORDER-' + no] = JSON.stringify(next);
-    const t = userById(o.takerId);
-    if (t){
-      t.balance = +((t.balance || 0) + incomeOf(o)).toFixed(2);
-      PUSHED[CP + 'USER-' + t.id] = JSON.stringify(stripPresence(t));
-      await sbUpsertRow(CP + 'USER-' + t.id, stripPresence(t));
-    }
-    DB.logs.push({ at: now(), text: `订单完成 ${no}｜陪玩 ${t ? t.nick : '-'} 入账 ${money(incomeOf(o))}｜平台抽成 ${money(feeOf(o))}` });
-    save(); toast('已验收，' + money(incomeOf(o)) + ' 已进入陪玩余额'); render();
-  },
-  applyAfter(el){
-    const o = DB.orders.find(x => x.no === el.dataset.no); if (!o) return;
-    if (o.buyerId !== (me()||{}).id) return toast('只有下单本人能申请售后');
-    S.form.afterReason = ''; S.afterCat = AF_CATS[0]; S.afterImg = '';
-    S.sheet = { type:'after', no: el.dataset.no }; renderSheet();
-  },
-  afCat(el){ S.afterCat = el.dataset.v; renderSheet(); },
-  afPickImg(){
-    const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = 'image/*';
-    inp.onchange = () => {
-      const f = inp.files && inp.files[0]; if (!f) return;
-      if (f.size > 8 * 1024 * 1024) return toast('图片太大了，换一张小于 8MB 的');
-      const rd = new FileReader();
-      rd.onload = () => {
-        const im = new Image();
-        im.onload = () => {
-          const MAX = 620;
-          let w = im.width, h = im.height;
-          if (Math.max(w, h) > MAX){ const k = MAX / Math.max(w, h); w = Math.round(w*k); h = Math.round(h*k); }
-          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-          cv.getContext('2d').drawImage(im, 0, 0, w, h);
-          S.afterImg = cv.toDataURL('image/jpeg', 0.8);
-          renderSheet();
-        };
-        im.onerror = () => toast('这张图读不出来，换一张');
-        im.src = rd.result;
-      };
-      rd.readAsDataURL(f);
-    };
-    inp.click();
-  },
-  afClearImg(){ S.afterImg = ''; renderSheet(); },
-  async submitAfter(el){
-    const o = DB.orders.find(x => x.no === el.dataset.no); if (!o) return;
-    const u = me(); if (!u || o.buyerId !== u.id) return toast('只有下单本人能申请售后');
-    const r = (S.form.afterReason || '').trim();
-    if (r.length < 4) return toast('请把问题说明写清楚（至少 4 个字）');
-    if (afByOrder(o.no) && afByOrder(o.no).status === AF.WAIT) return toast('这张单已经在处理售后');
-    await syncNow();
-    // syncNow 会把 DB 整体换新，必须重新拿一遍订单对象，否则改的是旧对象
-    const no = o.no;
-    const od = DB.orders.find(x => x.no === no); if (!od) return toast('订单不见了，刷新再来一次');
-    const a = { id: uid(), no: afNo(), orderNo: no, title: od.title, price: Number(od.price)||0,
-      buyerId: od.buyerId, takerId: od.takerId || null,
-      cat: S.afterCat || AF_CATS[0], reason: r, img: S.afterImg ? 1 : 0, image: '',
-      at: now(), status: AF.WAIT, refund: 0, deduct: 0, fine: 0, note: '', handledAt: 0 };
-    if (S.afterImg) imgRemember('AF-' + a.id, S.afterImg);
-    DB.afters.unshift(a);
-    od.status = ST.AFTER;
-    od.after = { afId: a.id, afNo: a.no, cat: a.cat, reason: r, at: a.at };
-    DB.logs.push({ at: now(), text: `售后申请 ${a.no}｜订单 ${no}｜${a.cat}｜${r}` });
-    save();
-    // 立即把售后行和订单行写到云端，避免 5 秒轮询抢在推送前把本地的售后记录冲掉
-    const aftRow = { list: DB.afters };
-    if (await sbUpsertRow(CP + 'MISC-AFT', aftRow)) PUSHED[CP + 'MISC-AFT'] = JSON.stringify(aftRow);
-    const ordRow = Object.assign({}, od);
-    if (await sbUpsertRow(CP + 'ORDER-' + no, ordRow)) PUSHED[CP + 'ORDER-' + no] = JSON.stringify(ordRow);
-    S.sheet = null; S.form.afterReason = ''; S.afterImg = '';
-    renderSheet(); toast('售后已提交，单号 ' + a.no); go('#/afters');
-  },
-  afCancel(el){
-    const a = DB.afters.find(x => x.id === el.dataset.id); if (!a) return;
-    if (a.status !== AF.WAIT) return toast('这条售后已经处理过了');
-    a.status = AF.CANCEL; a.handledAt = now(); a.note = '买家主动撤回';
-    const o = DB.orders.find(x => x.no === a.orderNo);
-    if (o && o.status === ST.AFTER){ o.status = ST.CHECK; o.afterResult = '撤回'; }
-    DB.logs.push({ at: now(), text: `售后撤回 ${a.no}｜订单 ${a.orderNo}` });
-    save(); S.sheet = null; renderSheet(); toast('已撤销，订单回到待验收'); render();
-  },
-  afTab(el){ S.afTab = el.dataset.v; render(); },
-  afSide(el){ S.afSide = el.dataset.v; render(); },
-
-  /* --- 社交 --- */
-  follow(el){
-    const u = me(), id = el.dataset.id; if (!u) return;
-    u.following = u.following || [];
-    const i = u.following.indexOf(id);
-    if (i >= 0) { u.following.splice(i,1); toast('已取消关注'); }
-    else { u.following.push(id); toast('已关注'); }
-    save(); render();
-  },
-  sendChat(el){
-    const u = me(), to = el.dataset.id;
-    const text = (S.chatInput || '').trim(); if (!text) return;
-    DB.chats.push({ id: uid(), from: u.id, to, text, at: now() });
-    S.chatInput = ''; save(); render();
-    const l = $('#chatlist'); if (l) l.scrollTop = l.scrollHeight;
-  },
-  sendWorld(){
-    const u = me(); const text = (S.worldInput || '').trim(); if (!text) return;
-    if (text.length > 80) return toast('消息太长了');
-    DB.world.push({ id: uid(), uid: u.id, nick: u.nick, avatar: u.avatar, text, at: now() });
-    S.worldInput = ''; save(); render();
-  },
-
   /* --- 钱包 --- */
   withdraw(){ S.form.wAmt = ''; S.sheet = { type:'withdraw' }; renderSheet(); },
   allWithdraw(){ const u = me(); S.form.wAmt = String((u.balance || 0).toFixed(2)); renderSheet(); },
@@ -1930,7 +1973,7 @@ function attachLive(){
 /* ================= 事件绑定 ================= */
 const FRESH_ACTS = new Set(['verifyCode','register','placeOrder','takeOrder','submitOrder',
   'confirmOrder','submitAfter','cancelOrder','doWithdraw','follow','bindRelation','sendWorld','checkUpdate',
-  'sendChat','createRoom','joinGroup','saveSetup','aLogin','aBan','aUnban','aFine','aShopAdd','aShopDel',
+  'sendChat','createRoom','joinGroup','saveSetup','aLogin','aBan','aUnban','aFine','aShopAdd','aShopDel','saveProfile',
   'aNotice','aGroupAdd','aClubAdd','aClubDel','aGroupDel','aHot','aAfterSearch','aAfterResolve']);
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-act]');
@@ -2215,12 +2258,12 @@ window.addEventListener('resize', () => {
    ========================================================= */
 const PC_NAV = [
   ['home','🏠','大厅'], ['players','🎧','陪玩中心'], ['take','⚡','接单大厅',1],
-  ['orders','🧾','订单中心'], ['afters','🛡','售后服务'], ['world','🌍','世界聊天'], ['room','🎤','我的房间'],
+  ['orders','🧾','订单中心'], ['recharge','💳','星币充值'], ['afters','🛡','售后服务'], ['world','🌍','世界聊天'], ['room','🎤','我的房间'],
   ['relation','💞','绑定关系'], ['live','📺','我的直播'], ['wallet','💰','我的钱包',1],
   ['me','👤','个人中心'], ['settings','⚙','设置']
 ];
 const PC_TITLE = { home:['大厅', GAME], players:['陪玩中心','搜索 / 关注 / 私聊'], take:['接单大厅','5 秒刷新抢单池'],
-  orders:['订单中心','我下的单 / 我接到的单'], afters:['售后服务','申请进度 / 退款结果'], order:['订单详情','进度 / 结算 / 售后'], world:['世界聊天','全平台公开频道'],
+  orders:['订单中心','我下的单 / 我接到的单'], recharge:['安全充值中心','1 元 = 10 星币 / 官方直充'], afters:['售后服务','申请进度 / 退款结果'], order:['订单详情','进度 / 结算 / 售后'], world:['世界聊天','全平台公开频道'],
   room:['我的房间','邀请陪玩开麦'], relation:['绑定关系','CP / 师徒 / 搭子'], live:['我的直播','仅软件内直播'],
   wallet:['我的钱包','本月收益 / 罚款 / 提现'], me:['个人中心','账号与数据'], settings:['设置','账号安全'],
   player:['陪玩详情','资料 / 下单 / 关注'], chat:['私聊','与陪玩一对一沟通'], group:['拼团中心','三人成团 9.9'],
@@ -2264,6 +2307,8 @@ function pcShell(page, arg){
         </div>
         <div class="right">
           ${u ? `<span class="tag ${u.role==='peer'?'g':''}">${u.role==='peer'?'陪玩':'用户'} · ${esc(GAME)}</span>` : ''}
+          ${u ? `<div class="icn" title="安全充值中心" data-act="go" data-to="#/recharge"
+            style="width:auto;padding:0 12px;gap:6px;font-weight:800;color:#E2570E;background:#FFF3EA">🪙 ${Number(u.coins||0).toLocaleString('en-US')}</div>` : ''}
           <div class="icn" title="订单" data-act="go" data-to="#/orders">🧾</div>
           <div class="icn" title="世界聊天" data-act="go" data-to="#/world">💬</div>
           <div class="pcuserchip" style="padding:6px 10px" data-act="go" data-to="#/me">
@@ -2285,6 +2330,7 @@ function pcView(page, arg){
     case 'chat': return pc_chat(arg);
     case 'world': return pc_world();
     case 'orders': return pc_orders();
+    case 'recharge': return pc_recharge();
     case 'order': return pc_order(arg);
     case 'afters': return pc_afters();
     case 'take': return pc_take();
@@ -2307,7 +2353,7 @@ function pcLogin(){
       <div class="glow"></div>
       <div style="font-size:12px;letter-spacing:3px;opacity:.85">XUANYE ESPORTS</div>
       <h2 style="margin-top:14px">宣夜电竞</h2>
-      <p>${esc(GAME)} 真人陪玩接单平台<br>9.9 元起，接单、开麦、售后全流程</p>
+      <p>${esc(GAME)} 真人陪玩接单平台<br>99 星币起（≈9.9 元），接单、开麦、售后全流程</p>
       <div class="li">⚡ 抢单池 5 秒刷新，接单即锁单</div>
       <div class="li">🎧 陪玩在线状态实时可见</div>
       <div class="li">🛡 平台抽成 15%，余款验收后到账</div>
@@ -2323,7 +2369,19 @@ function pcLogin(){
           <input class="inp" type="tel" maxlength="6" placeholder="6 位验证码" value="${esc(a.code||'')}" data-model="code"></div>
           <button class="btn" data-act="verifyCode">${known?'登录':'下一步：注册账号'}</button>` : ''}
         ${a.step==='register' ? `
-          <div class="fld"><label>昵称</label><input class="inp" maxlength="12" placeholder="给自己取个名字" value="${esc(a.nick||'')}" data-model="nick"></div>
+          <div class="fld"><label>昵称（不能重名，每月可改 3 次）</label>
+            <div class="row" style="gap:8px">
+              <input class="inp" maxlength="12" placeholder="给自己取个名字" value="${esc(a.nick||'')}" data-model="nick" style="flex:1">
+              <button class="btn sm ghost" data-act="diceNick" title="随机生成一个没人用的名字" style="width:auto;padding:0 12px">🎲</button>
+            </div>
+            <div class="hint">想不出来就点骰子，自动生成一个没被占用的名字</div></div>
+          <div class="fld"><label>头像</label>
+            <div class="row" style="flex-wrap:wrap;gap:8px">
+              ${AVATARS.map((p2,i)=>`<img src="${p2}" class="av" data-act="regAvatar" data-i="${i}"
+                style="width:44px;height:44px;border-radius:50%;cursor:pointer;border:3px solid ${(a.avatar||AVATARS[0])===p2?'#FF7A18':'transparent'}">`).join('')}
+            </div></div>
+          <div class="fld"><label>年龄（选填）</label>
+            <input class="inp" type="number" min="10" max="80" placeholder="例如 16" value="${esc(a.age||'')}" data-model="age"></div>
           <div class="fld"><label>邀请码（选填）</label><input class="inp" maxlength="10" placeholder="填写后自动成为陪玩" value="${esc(a.invite||'')}" data-model="invite">
             <div class="hint">邀请码仅发给陪玩，共 100 个；陪玩无需填写真实姓名</div></div>
           <button class="btn" data-act="register">注册账号</button>` : ''}
@@ -2336,7 +2394,7 @@ function pcLogin(){
 function pc_setup(){
   const u = me(); if (!u) return '';
   if (!S.setup || S.setup.__uid !== u.id){
-    S.setup = { __uid:u.id, avatar:u.avatar, nick:u.nick, bio:u.bio||'', price:u.price||9.9, shown:u.shownOrders||0 };
+    S.setup = { __uid:u.id, avatar:u.avatar, nick:u.nick, bio:u.bio||'', price:u.price||DEFAULT_COIN, shown:u.shownOrders||0 };
   }
   const s = S.setup;
   return `<div class="pc-grid two" style="max-width:900px">
@@ -2351,7 +2409,7 @@ function pc_setup(){
       <div class="fld"><label>陪玩名字</label><input class="inp" maxlength="10" value="${esc(s.nick||u.nick||'')}" data-model="sNick"></div>
       <div class="fld"><label>个人简介</label><textarea class="inp" maxlength="60" data-model="sBio">${esc(s.bio||'')}</textarea></div>
       <div class="grid2">
-        <div class="fld"><label>单局价格（元）</label><input class="inp" type="number" value="${esc(s.price||'9.9')}" data-model="sPrice"></div>
+        <div class="fld"><label>单局价格（星币）</label><input class="inp" type="number" value="${esc(s.price||99)}" data-model="sPrice"></div>
         <div class="fld"><label>展示接单数</label><input class="inp" type="number" value="${esc(s.shown||0)}" data-model="sShown"></div>
       </div>
       <button class="btn" data-act="saveSetup">保存资料，开始接单</button>
@@ -2379,7 +2437,7 @@ function pc_home(){
         <div class="ov"></div>
         <div class="cp">
           <div class="k">XUANYE ESPORTS · ${esc(GAME)}</div>
-          <div class="h"><em>9.9</em> 起</div>
+          <div class="h"><em>99</em> 星币 起</div>
           <div class="p">真人陪玩接单 · 平台抽成 15% · 接单即锁单，单号可查售后</div>
           <div class="b" data-act="quickOrder">立即下单</div>
         </div>
@@ -2392,10 +2450,10 @@ function pc_home(){
             <div class="tiny" style="margin-top:3px">仅此一个游戏 · 真人接单</div>
           </div>
         </div>
-        <div class="moneyline"><b>9.9</b><span class="muted">元 / 单起</span></div>
+        <div class="moneyline"><b>99</b><span class="muted">星币 / 单起（≈9.9 元）</span></div>
         <div class="sw">🕒 下单后进入抢单池，陪玩 5 秒内可见</div>
         <button class="btn" data-act="quickOrder" style="margin-top:4px">立即下单</button>
-        <div class="tiny">平台抽成 ${money(+(9.9*PLATFORM_RATE).toFixed(2))}，陪玩到手 ${money(+(9.9*(1-PLATFORM_RATE)).toFixed(2))}</div>
+        <div class="tiny">平台抽成 15% 按金额算：99 星币=9.9 元，抽 ${money(+(9.9*PLATFORM_RATE).toFixed(2))}，陪玩到手 ${money(+(9.9*(1-PLATFORM_RATE)).toFixed(2))}</div>
       </div>
     </div>
 
@@ -2422,7 +2480,7 @@ function pc_home(){
             <span class="tiny">已售 ${shopSold(s.id)} 单</span>
             ${s.hot?'<span class="tag r">热门</span>':''}
           </div>
-          <div class="foot"><span class="price">${money(s.price)}</span>
+          <div class="foot"><span class="price">${coinTxt(s.price)}</span>
             <button class="btn sm" style="margin-left:auto" data-act="buyShop" data-id="${s.id}">立即下单</button></div>
         </div>
       </div>`).join('')
@@ -2458,7 +2516,7 @@ function pcPeerCard(p){
     ${av(p,'lg')}
     <div class="info">
       <div class="nm">${esc(p.nick)} ${banned?'<span class="tag r">封禁中</span>':(isOnline(p)?'<span class="tag g">在线</span>':'<span class="tag gray">离线</span>')}</div>
-      <div class="meta"><span>接单 ${p.orderCount||0} 单</span><span>${money(p.price||9.9)}/单</span><span>${esc(GAME)}</span></div>
+      <div class="meta"><span>接单 ${p.orderCount||0} 单</span><span>${coinTxt(p.price||DEFAULT_COIN)}/单</span><span>${esc(GAME)}</span></div>
       <div class="bio">${esc(p.bio||'暂无简介')}</div>
       <div class="btns">
         <button class="btn xs ${followed?'gray':'ghost'}" data-act="follow" data-id="${p.id}">${followed?'已关注':'关注'}</button>
@@ -2500,7 +2558,7 @@ function pc_playerDetail(id){
           </div>
         </div>
         <div style="margin-left:auto;text-align:right">
-          <div style="font-size:26px;font-weight:900;color:#F04A18">${money(p.price||9.9)}</div>
+          <div style="font-size:26px;font-weight:900;color:#F04A18">${coinTxt(p.price||DEFAULT_COIN)}</div>
           <div class="tiny">单局价格</div>
         </div>
       </div>
@@ -2513,7 +2571,7 @@ function pc_playerDetail(id){
     </div>
     <div class="col" style="gap:14px">
       <div class="pc-card col">
-        <button class="btn" data-act="quickOrderPeer" data-id="${p.id}" ${banned?'disabled':''}>立即下单 ${money(p.price||9.9)}</button>
+        <button class="btn" data-act="quickOrderPeer" data-id="${p.id}" ${banned?'disabled':''}>立即下单 ${coinTxt(p.price||DEFAULT_COIN)}</button>
         <div class="row" style="gap:10px">
           <button class="btn ghost" data-act="follow" data-id="${p.id}">${followed?'取消关注':'＋ 关注'}</button>
           <button class="btn ghost" data-act="openChat" data-id="${p.id}">私聊</button>
@@ -2558,7 +2616,7 @@ function pc_chat(id){
       <div style="text-align:center;padding:14px 0">
         ${av(p,'lg')}
         <div style="font-size:15px;font-weight:900;margin-top:8px">${esc(p.nick)}</div>
-        <div class="tiny" style="margin-top:4px">接单 ${p.orderCount||0} · ${money(p.price||9.9)}/单</div>
+        <div class="tiny" style="margin-top:4px">接单 ${p.orderCount||0} · ${coinTxt(p.price||DEFAULT_COIN)}/单</div>
       </div>
       <button class="btn" data-act="quickOrderPeer" data-id="${p.id}">立即下单</button>
     </div>
@@ -2617,7 +2675,7 @@ function pc_orders(){
     <div class="pc-card" style="padding:6px 8px">
       <table class="pc-tbl"><thead><tr><th>单号</th><th>标题</th><th>金额</th><th>抽成</th><th>状态</th><th>陪玩</th><th>下单时间</th><th>操作</th></tr></thead><tbody>
         ${list.length ? list.map(o=>`<tr>
-          <td><b>${o.no}</b></td><td>${esc(o.title)}</td><td style="color:#F04A18;font-weight:800">${money(o.price)}</td>
+          <td><b>${o.no}</b></td><td>${esc(o.title)}</td><td style="color:#F04A18;font-weight:800">${coinTxt(o.price)}</td>
           <td>${money(feeOf(o))}</td><td>${stTag(o)}</td>
           <td>${esc((userById(o.takerId)||{}).nick||'—')}</td><td>${fmt(o.createdAt)}</td>
           <td class="ops">
@@ -2647,7 +2705,7 @@ function pc_order(no){
       <div class="pc-card">
         <div class="sec-t"><span class="bar"></span>订单信息</div>
         <div style="margin-top:10px;font-size:12.5px">
-          ${[['订单金额',money(o.price)],['平台抽成（15%）',money(feeOf(o))],['陪玩到手',money(incomeOf(o))],
+          ${[['本单价格',coinTxt(o.price)+'（≈'+money(coinYuan(o.price))+'）'],['平台抽成（15%）',money(feeOf(o))],['陪玩到手',money(incomeOf(o))],
              ['下单用户',b?esc(b.nick):'—'],['接单陪玩',t?esc(t.nick)+'（'+t.phone+'）':'—'],
              ['下单时间',fmtFull(o.createdAt)],['接单时间',o.takenAt?fmtFull(o.takenAt):'—'],
              ['需求说明',esc(o.detail||'无')]].map(([k,v])=>`<div class="row" style="padding:8px 0;border-bottom:1px dashed #F7EEE5">
@@ -2715,7 +2773,7 @@ function pc_afters(){
           ${list.map(a=>{const other=asPeer?userById(a.buyerId):userById(a.takerId);
             return `<tr><td>${a.no}</td><td>${a.orderNo}</td><td>${esc(a.cat||'其他')}</td>
               <td style="max-width:260px">${esc(a.reason)}</td><td>${other?esc(other.nick):'—'}</td>
-              <td>${money(a.price)}</td><td>${afTag(a.status)}</td><td>${fmt(a.at)}</td>
+              <td>${coinTxt(a.price)}</td><td>${afTag(a.status)}</td><td>${fmt(a.at)}</td>
               <td><button class="btn xs ghost" data-act="orderDetail" data-no="${a.orderNo}">订单</button></td></tr>`;}).join('')}
         </tbody></table>` : `<div class="tiny">${emptyState('🛡', asPeer?'没有被投诉的订单':'还没有售后记录','订单详情里点「申请售后」即可提交')}</div>`}
       </div>
@@ -2743,7 +2801,7 @@ function pc_take(){
     ${mine.length?`<div class="pc-sec"><span class="bar"></span>进行中 ${mine.length} 单</div>
     <div class="pc-card" style="padding:6px 8px">
       <table class="pc-tbl"><thead><tr><th>单号</th><th>标题</th><th>金额</th><th>到手</th><th>状态</th><th>接单时间</th><th>操作</th></tr></thead><tbody>
-        ${mine.map(o=>`<tr><td><b>${o.no}</b></td><td>${esc(o.title)}</td><td>${money(o.price)}</td>
+        ${mine.map(o=>`<tr><td><b>${o.no}</b></td><td>${esc(o.title)}</td><td>${coinTxt(o.price)}</td>
           <td style="color:#12A377;font-weight:800">${money(incomeOf(o))}</td><td>${stTag(o)}</td><td>${fmt(o.takenAt)}</td>
           <td class="ops"><button class="btn xs ghost" data-act="orderDetail" data-no="${o.no}">详情</button>
           ${o.status===ST.WORK?`<button class="btn xs" data-act="submitOrder" data-no="${o.no}">提交完成</button>`:''}</td></tr>`).join('')}
@@ -2757,7 +2815,7 @@ function pc_take(){
         <div class="tiny" style="margin-top:4px">单号 ${o.no} · ${esc((userById(o.buyerId)||{}).nick||'用户')} 下单</div>
         <div class="tiny" style="margin-top:6px;line-height:1.5;min-height:32px">需求：${esc(o.detail||'无特殊要求')}</div>
         <div class="row" style="margin-top:10px">
-          <span style="color:#F04A18;font-weight:900;font-size:19px">${money(o.price)}</span>
+          <span style="color:#F04A18;font-weight:900;font-size:19px">${coinTxt(o.price)}</span>
           <span class="tiny" style="margin-left:6px">到手 ${money(incomeOf(o))}</span>
           <button class="btn sm" style="margin-left:auto" data-act="takeOrder" data-no="${o.no}" ${banned?'disabled':''}>${banned?'封禁中':'立即接单'}</button>
         </div>
@@ -2785,7 +2843,11 @@ function pc_me(){
         <span class="tag ${u.role==='peer'?'g':''}">${u.role==='peer'?'陪玩':'普通用户'}</span>
         <span class="tag">${esc(GAME)}</span>
       </div>
-      <div class="tiny" style="margin-top:8px">${esc(u.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'))}</div>
+      <div class="tiny" style="margin-top:8px">UID ${esc(u.uid||'—')} · ${esc(u.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'))}${u.age?' · '+esc(u.age)+' 岁':''}</div>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:10px">
+        <button class="btn sm ghost" style="width:auto;padding:0 14px" data-act="openProfile">编辑头像 / 名字</button>
+        <span class="tiny">本月还能改名 ${nickLeft(u)} 次</span>
+      </div>
       ${u.role==='peer'?`<div class="pc-kpis" style="grid-template-columns:repeat(3,1fr);margin-top:16px">
         <div class="pc-kpi" style="padding:10px"><div class="k">本月</div><div class="v" style="font-size:16px">${money0(monthIncome)}</div></div>
         <div class="pc-kpi" style="padding:10px"><div class="k">接单</div><div class="v" style="font-size:16px">${u.orderCount||0}</div></div>
@@ -2831,6 +2893,7 @@ function pc_wallet(){
       <div style="font-size:42px;font-weight:900;letter-spacing:-1.5px;margin-top:4px">${money(u.balance||0)}</div>
       <div class="row" style="gap:10px;margin-top:16px">
         <button class="btn" style="width:auto;background:#fff;color:#E2570E;box-shadow:none;height:40px;padding:0 22px" data-act="withdraw">立即提现</button>
+        <button class="btn" style="width:auto;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:none;height:40px;padding:0 18px" data-act="go" data-to="#/recharge">充值星币</button>
         <span style="font-size:11.5px;opacity:.9">T+0 到账 · 最低 1 元 · 累计收益 ${money(totalIncome)}</span>
       </div>
     </div>
@@ -2984,6 +3047,50 @@ function pc_group(){
       </div></div>`).join('') : `<div class="pc-card" style="grid-column:1/-1">${emptyState('🎉','暂无拼团活动','运营后台可创建拼团')}</div>`}
   </div>`;
 }
+
+/* ---------- 安全充值中心（PC）：改走独立网页，客户端内不含充值逻辑 ---------- */
+function pc_recharge(){
+  const u = me(); if (!u) return '';
+  const my = topupsOf(u.id);
+  const pend = my.filter(t => t.status === '待支付');
+  const url = payUrl();
+  return `<div class="pc-grid" style="grid-template-columns:1fr 1fr;align-items:start;gap:16px">
+    <div class="pc-card" style="background:linear-gradient(135deg,#FF8A24,#F04A18);border:0;color:#fff">
+      <div style="font-size:12px;opacity:.92">我的星币余额</div>
+      <div style="font-size:44px;font-weight:900;letter-spacing:-1.5px;margin-top:2px">${Number(u.coins||0).toLocaleString('en-US')}</div>
+      <div style="font-size:12px;opacity:.92;margin-top:4px">≈ ${money(coinYuan(u.coins||0))} · 1 元 = 10 星币</div>
+      <div class="row" style="gap:10px;margin-top:16px">
+        <button class="btn" style="width:auto;background:#fff;color:#E2570E;box-shadow:none;height:40px;padding:0 22px" data-act="openPay">打开充值中心</button>
+        <span style="font-size:11.5px;opacity:.92">网页版 · 浏览器内完成支付</span>
+      </div>
+    </div>
+    <div class="pc-card">
+      <div class="sec-t"><span class="bar"></span>充值流程<span class="more">独立网页，防反编译</span></div>
+      <div class="tiny" style="margin-top:10px;line-height:2.1">
+        ① 点右上按钮，在浏览器打开「宣夜电竞安全充值中心」<br>
+        ② 搜索你的账号 → 核对昵称 + 手机尾号，点「是我的，继续充值」<br>
+        ③ 选 1 ~ 648 元档位 → 生成充值单（RC 开头单号）<br>
+        ④ 扫收款码 / 联系客服转账，付款时备注充值单号<br>
+        ⑤ 后台点「确认到账」→ 星币立即到账，回到软件 5 秒内同步
+      </div>
+      <div class="tiny" style="margin-top:10px">充值中心地址：<span style="color:#E2570E;word-break:break-all">${esc(url)}</span></div>
+    </div>
+    ${pend.length?`<div class="pc-card" style="border-color:#FFD9C2;background:#FFF8F1">
+      <div class="sec-t"><span class="bar"></span>待支付充值单</div>
+      ${pend.map(t=>`<div style="margin-top:8px"><b style="font-size:12.5px">${esc(t.no)}</b>
+        <div class="tiny">${money(t.yuan)} → ${coinTxt(t.coins)} · ${fmt(t.at)} · 等后台确认</div></div>`).join('')}
+    </div>`:''}
+    <div class="pc-card">
+      <div class="sec-t"><span class="bar"></span>我的充值记录<span class="more">累计 ${money(totalPaidOf(u.id))}</span></div>
+      <table class="pc-tbl" style="margin-top:10px"><thead><tr><th>充值单号</th><th>金额</th><th>星币</th><th>时间</th><th>状态</th></tr></thead><tbody>
+        ${my.length?my.slice(0,15).map(t=>`<tr><td><b>${esc(t.no)}</b></td><td>${money(t.yuan)}</td>
+          <td style="color:#12A377;font-weight:800">+${Number(t.coins||0).toLocaleString('en-US')}</td>
+          <td>${fmt(t.at)}</td><td>${t.status==='已到账'?'<span class="tag g">已到账</span>':(t.status==='待支付'?'<span class="tag">待支付</span>':'<span class="tag gray">已取消</span>')}</td></tr>`).join('')
+          :`<tr><td colspan="5" style="color:#B7A79B">还没有充值记录</td></tr>`}
+      </tbody></table>
+    </div>
+  </div>`;
+}
 </script>
 <style>
 .chip{height:32px;padding:0 12px;border-radius:10px;display:inline-flex;align-items:center;gap:4px;font-size:12px;
@@ -3078,7 +3185,7 @@ function adminLogin(){
 function view_admin(tab){
   if (localStorage.getItem(AKEY) !== '1') return adminLogin();
   tab = tab || S.adminTab || 'dash';
-  const items = [['dash','📊','数据看板'], ['orders','🧾','订单 / 上架'], ['peers','🎧','陪玩管理'],
+  const items = [['dash','📊','数据看板'], ['orders','🧾','订单 / 上架'], ['recharge','💳','充值 / 星币'], ['users','👥','用户管理'], ['peers','🎧','陪玩管理'],
     ['invites','🎫','邀请码'], ['after','🛡','售后服务'], ['content','🎨','内容运营'], ['data','🗄','数据管理']];
   const u = me();
   return `<div class="admin-wrap">
@@ -3106,7 +3213,9 @@ function view_admin(tab){
 function adminBody(tab){
   if (tab === 'dash') return adminDash();
   if (tab === 'orders') return adminOrders();
+  if (tab === 'recharge') return adminRecharge();
   if (tab === 'peers') return adminPeers();
+  if (tab === 'users') return adminUsers();
   if (tab === 'invites') return adminInvites();
   if (tab === 'after') return adminAfter();
   if (tab === 'content') return adminContent();
@@ -3160,10 +3269,10 @@ function adminOrders(){
   const img = (S.aform && S.aform.image) || '';
   return `<div class="ahead"><h2>订单 / 上架</h2><span class="abadge">前台大厅直接展示</span></div>
     <div class="card">
-      <div class="sec-t"><span class="bar"></span>上架新订单</div>
+      <div class="sec-t"><span class="bar"></span>上架新订单<span class="more">价格按星币填，1 元 = 10 星币</span></div>
       <div class="aform" style="margin-top:10px">
         <div class="fld"><label>标题</label><input class="inp" data-model="aTitle" placeholder="超自然行动组 双人开荒 1 小时" value="${esc(mv('aTitle'))}"></div>
-        <div class="fld" style="flex:0 0 110px"><label>价格（元）</label><input class="inp" type="number" data-model="aPrice" placeholder="9.9" value="${esc(mv('aPrice'))}"></div>
+        <div class="fld" style="flex:0 0 110px"><label>价格（星币）</label><input class="inp" type="number" data-model="aPrice" placeholder="239" value="${esc(mv('aPrice'))}"></div>
         <div class="fld" style="flex:1 1 230px"><label>封面图（选填）</label>
           <div style="display:flex;align-items:center;gap:8px;height:38px">
             <button class="btn sm ghost" data-act="aPickImg" style="height:34px">从本地上传</button>
@@ -3186,7 +3295,7 @@ function adminOrders(){
         ${DB.shop.length ? DB.shop.map(s=>`<div class="row" style="padding:8px 0;border-bottom:1px dashed #F4E7DA">
           <img src="${esc(shopPhoto(s))}" style="width:42px;height:42px;border-radius:10px;object-fit:cover">
           <div style="flex:1"><b style="font-size:12.5px">${esc(s.title)}</b>
-            <div class="tiny">${money(s.price)} · ${s.cat?esc(s.cat)+' · ':''}已售 ${shopSold(s.id)} 单${s.detail?' · '+esc(s.detail):''}</div></div>
+            <div class="tiny">${coinTxt(s.price)}（≈ ${money(coinYuan(s.price))}）· ${s.cat?esc(s.cat)+' · ':''}已售 ${shopSold(s.id)} 单${s.detail?' · '+esc(s.detail):''}</div></div>
           <button class="btn xs ${s.hot?'':'gray'}" data-act="aShopHot" data-id="${s.id}" style="margin-right:6px">${s.hot?'热门中':'设为热门'}</button>
           <button class="btn xs gray" data-act="aShopDel" data-id="${s.id}">下架</button></div>`).join('') : '<div class="tiny">还没有上架订单</div>'}
       </div>
@@ -3217,6 +3326,63 @@ function adminOrders(){
     </div>`;
 }
 
+
+function adminUsers(){
+  const kw = String(S.uSearch || '').trim().toLowerCase();
+  let list = DB.users.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if (kw) list = list.filter(u => String(u.nick||'').toLowerCase().indexOf(kw) >= 0
+    || String(u.phone||'').indexOf(kw) >= 0 || String(u.uid||'').indexOf(kw) >= 0);
+  const bans = DB.users.filter(u => isBanned(u)).length;
+  const peersN = DB.users.filter(u => u.role === 'peer').length;
+  return `<div class="ahead"><h2>用户管理</h2><span class="abadge">全部注册用户 · 可封禁 / 解封</span></div>
+  <div class="agrid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi"><div class="k">注册用户</div><div class="v">${DB.users.length}</div><div class="d">全部真实账号</div></div>
+    <div class="kpi"><div class="k">陪玩</div><div class="v">${peersN}</div><div class="d">有邀请码</div></div>
+    <div class="kpi"><div class="k">封禁中</div><div class="v" style="color:#E23F4E">${bans}</div><div class="d">需人工解封</div></div>
+    <div class="kpi"><div class="k">今日新增</div><div class="v">${DB.users.filter(u=>(u.createdAt||0)>=todayStart()).length}</div><div class="d">${fmtFull(now()).slice(0,10)}</div></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t"><span class="bar"></span>封禁用户（几小时 / 几天 / 几周）<span class="more">封禁后该账号无法登录使用</span></div>
+    <div class="aform" style="margin-top:10px">
+      <div class="fld" style="flex:1 1 220px"><label>选择用户</label>
+        <select class="inp" data-model="aPeerName">
+          <option value="">选择用户（昵称 · UID · 手机尾号）</option>
+          ${DB.users.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(u=>`<option value="${u.id}" ${mv('aPeerName')===u.id?'selected':''}>${esc(u.nick)} · UID ${esc(u.uid||'-')} · ${String(u.phone||'').slice(-4)}${isBanned(u)?'（封禁中）':''}</option>`).join('')}
+        </select></div>
+      <div class="fld" style="flex:0 0 80px"><label>小时</label><input class="inp" type="number" data-model="aBanHours" placeholder="0" value="${esc(mv('aBanHours'))}"></div>
+      <div class="fld" style="flex:0 0 80px"><label>天</label><input class="inp" type="number" data-model="aBanDays" placeholder="0" value="${esc(mv('aBanDays'))}"></div>
+      <div class="fld" style="flex:0 0 80px"><label>周</label><input class="inp" type="number" data-model="aBanWeeks" placeholder="0" value="${esc(mv('aBanWeeks'))}"></div>
+      <div class="fld" style="flex:1 1 160px"><label>原因（选填）</label><input class="inp" data-model="aBanReason" placeholder="辱骂 / 违规接单 / 刷单" value="${esc(mv('aBanReason'))}"></div>
+      <button class="btn" data-act="aBan">封禁</button>
+    </div>
+    <div class="tiny" style="margin-top:8px">封禁期间：前台直接显示「账号已被封禁 + 解封时间」，无法下单、接单、充值；解封后数据全在。</div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t"><span class="bar"></span>全部用户<span class="more">共 ${list.length} 个</span></div>
+    <div class="aform" style="margin-top:10px;align-items:flex-end">
+      <div class="fld" style="flex:1 1 260px"><label>搜索（昵称 / UID / 手机）</label>
+        <input class="inp" data-model="uSearch" value="${esc(S.uSearch||'')}" placeholder="输入昵称、UID 或手机号"></div>
+      <button class="btn sm ghost" data-act="uSearchGo" style="height:34px">搜索</button>
+    </div>
+    <div class="atbl-wrap" style="margin-top:10px;max-height:520px">
+    <table class="atbl"><thead><tr><th>头像 / 昵称</th><th>UID</th><th>手机号</th><th>身份</th><th>星币</th><th>余额</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead><tbody>
+      ${list.length ? list.map(u=>`<tr>
+        <td><div class="row" style="gap:8px"><img src="${esc(u.avatar||'')}" style="width:26px;height:26px;border-radius:8px;object-fit:cover">
+          <b>${esc(u.nick)}</b></div></td>
+        <td><b style="color:#E2570E">${esc(u.uid||'-')}</b></td>
+        <td>${esc(maskPhone(u.phone||''))}</td>
+        <td>${u.role==='peer'?'<span class="abadge" style="background:#EAF8F1;color:#12A377">陪玩</span>':'普通用户'}</td>
+        <td>${Number(u.coins||0).toLocaleString('en-US')}</td>
+        <td>${money(u.balance||0)}</td>
+        <td>${u.createdAt?fmt(u.createdAt):'—'}</td>
+        <td>${isBanned(u)?'<span class="abadge" style="background:#FDECEC;color:#E23F4E">封禁至 '+fmt(u.bannedUntil)+'</span>':(isOnline(u)?'在线':'离线')}</td>
+        <td>${isBanned(u)?`<span class="abadge" style="cursor:pointer" data-act="aUnban" data-id="${u.id}">解封</span>`:`<span class="abadge" style="cursor:pointer" data-act="uPreBan" data-id="${u.id}">封禁</span>`}</td></tr>`).join('')
+        : `<tr><td colspan="9">还没有用户注册</td></tr>`}
+    </tbody></table></div>
+  </div>`;
+}
 function adminPeers(){
   const list = peers();
   return `<div class="ahead"><h2>陪玩管理</h2><span class="abadge">接单数 / 在线时长 / 收入 / 封禁 / 罚款</span></div>
@@ -3253,18 +3419,89 @@ function adminPeers(){
     <div class="card">
       <div class="sec-t"><span class="bar"></span>陪玩数据（真实）</div>
       <div class="atbl-wrap" style="margin-top:10px">
-      <table class="atbl"><thead><tr><th>陪玩</th><th>手机</th><th>邀请码</th><th>接单数</th><th>今日在线</th><th>累计在线</th><th>累计收入</th><th>罚款</th><th>状态</th><th>操作</th></tr></thead><tbody>
+      <table class="atbl"><thead><tr><th>陪玩</th><th>手机</th><th>邀请码</th><th>接单数</th><th>今日在线</th><th>累计在线</th><th>累计收入</th><th>累计充值</th><th>罚款</th><th>状态</th><th>操作</th></tr></thead><tbody>
         ${list.map(p=>{
           const inc = DB.orders.filter(o=>o.takerId===p.id && o.status===ST.DONE).reduce((s,o)=>s+incomeOf(o),0);
           const fine = DB.fines.filter(f=>f.uid===p.id).reduce((s,f)=>s+Number(f.amt||0),0);
           return `<tr><td>${esc(p.nick)}</td><td>${p.phone}</td><td>${esc(p.inviteCode||'-')}</td>
-            <td>${p.orderCount||0}</td><td>${hours(p.todaySec)} h</td><td>${hours(p.onlineSec)} h</td><td>${money(inc)}</td><td>${money(fine)}</td>
+            <td>${p.orderCount||0}</td><td>${hours(p.todaySec)} h</td><td>${hours(p.onlineSec)} h</td><td>${money(inc)}</td><td>${money(totalPaidOf(p.id))}</td><td>${money(fine)}</td>
             <td>${isBanned(p)?'<span class="abadge">封禁至 '+fmt(p.bannedUntil)+'</span>':(isOnline(p)?'在线':'离线')}</td>
             <td>${isBanned(p)?`<span class="abadge" style="cursor:pointer" data-act="aUnban" data-id="${p.id}">解封</span>`:'—'}</td></tr>`;
-        }).join('') || `<tr><td colspan="10">还没有陪玩，先去邀请码页生成并发放</td></tr>`}
+        }).join('') || `<tr><td colspan="11">还没有陪玩，先去邀请码页生成并发放</td></tr>`}
       </tbody></table></div>
     </div>`;
 }
+
+
+function adminRecharge(){
+  const tds = DB.topups.slice().sort((a,b)=>(b.at||0)-(a.at||0));
+  const today = tds.filter(t=>t.status==='已到账' && (t.at||0)>=todayStart());
+  const paid = tds.filter(t=>t.status==='已到账');
+  const todayYuan = today.reduce((s,t)=>s+Number(t.yuan||0),0);
+  const todayCoin = today.reduce((s,t)=>s+Number(t.coins||0),0);
+  const allYuan = paid.reduce((s,t)=>s+Number(t.yuan||0),0);
+  const users = DB.users.filter(u=>tds.some(t=>t.uid===u.id));
+  const pend = tds.filter(t=>t.status==='待支付');
+  const qr = payQr();
+  return `<div class="ahead"><h2>充值 / 星币</h2><span class="abadge">1 元 = ${COIN_RATE} 星币 · 前台实时生效</span></div>
+  <div class="agrid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi"><div class="k">今日充值金额</div><div class="v" style="color:#E2570E">${money(todayYuan)}</div><div class="d">${today.length} 笔已到账</div></div>
+    <div class="kpi"><div class="k">今日发放星币</div><div class="v">${todayCoin.toLocaleString('en-US')}</div><div class="d">按 1:${COIN_RATE} 发放</div></div>
+    <div class="kpi"><div class="k">累计充值金额</div><div class="v">${money(allYuan)}</div><div class="d">${paid.length} 笔</div></div>
+    <div class="kpi"><div class="k">充值用户数</div><div class="v">${users.length}</div><div class="d">待支付 ${pend.length} 笔</div></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t"><span class="bar"></span>收款二维码（前台充值中心展示）<span class="more">微信 / 支付宝收款码都行</span></div>
+    <div class="row" style="margin-top:10px;align-items:center;gap:12px">
+      <button class="btn sm ghost" style="width:auto" data-act="aQrPick">从本地上传收款码</button>
+      ${qr?`<img src="${esc(qr)}" style="width:64px;height:64px;border-radius:10px;border:1px solid #F0E2D6;object-fit:contain">
+            <span class="abadge" data-act="aQrClear" style="cursor:pointer">清除</span>`:`<span class="tiny">未上传：前台会提示「联系客服转账并报充值单号」</span>`}
+    </div>
+    <div class="tiny" style="margin-top:8px;line-height:1.8">真实到账流程：用户提交充值单 → 扫码/转账 → 你在下表点「确认到账」→ 星币立即进入该用户账户（前台 5 秒内刷新）。<br>
+      想接微信/支付宝自动到账，需要商户号或易支付账号，接好后这里会自动确认。</div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t"><span class="bar"></span>充值单（待支付排前面）<span class="more">按单号核对后确认到账</span></div>
+    <div class="atbl-wrap" style="margin-top:10px;max-height:420px">
+    <table class="atbl"><thead><tr><th>充值单号</th><th>用户</th><th>手机号</th><th>金额</th><th>星币</th><th>时间</th><th>状态</th><th>操作</th></tr></thead><tbody>
+      ${(pend.concat(tds.filter(t=>t.status!=='待支付'))).slice(0,80).map(t=>`<tr>
+        <td><b>${esc(t.no)}</b></td><td>${esc(t.nick||'-')}</td><td>${esc(maskPhone(t.phone||''))}</td>
+        <td>${money(t.yuan)}</td><td>+${Number(t.coins||0).toLocaleString('en-US')}</td><td>${fmt(t.at)}</td>
+        <td>${t.status==='已到账'?'<span class="abadge" style="background:#EAF8F1;color:#12A377">已到账</span>':(t.status==='待支付'?'<span class="abadge" style="background:#FFF0E6;color:#E2570E">待支付</span>':'<span class="abadge">已取消</span>')}</td>
+        <td>${t.status==='待支付'?`<span class="abadge" style="cursor:pointer" data-act="aTopupOk" data-no="${esc(t.no)}">确认到账</span>
+             <span class="abadge" style="cursor:pointer;margin-left:6px" data-act="aTopupNo" data-no="${esc(t.no)}">驳回</span>`:'—'}</td></tr>`).join('') || `<tr><td colspan="8">还没有充值单</td></tr>`}
+    </tbody></table></div>
+  </div>
+
+  <div class="agrid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="sec-t"><span class="bar"></span>用户充值数额<span class="more">累计</span></div>
+      <div class="atbl-wrap" style="margin-top:10px;max-height:300px">
+      <table class="atbl"><thead><tr><th>用户</th><th>手机号</th><th>累计充值</th><th>累计星币</th><th>当前星币</th></tr></thead><tbody>
+        ${users.length?users.map(u=>{ const ps = paid.filter(t=>t.uid===u.id);
+          const y = ps.reduce((s,t)=>s+Number(t.yuan||0),0), c = ps.reduce((s,t)=>s+Number(t.coins||0),0);
+          return `<tr><td>${esc(u.nick)}</td><td>${esc(maskPhone(u.phone||''))}</td><td><b style="color:#E2570E">${money(y)}</b></td>
+            <td>+${c.toLocaleString('en-US')}</td><td>${Number(u.coins||0).toLocaleString('en-US')}</td></tr>`; }).join('')
+          :`<tr><td colspan="5">还没有用户充值</td></tr>`}
+      </tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="sec-t"><span class="bar"></span>充值档位（元）<span class="more">前台直接读这里</span></div>
+      <div class="fld" style="margin-top:10px"><label>档位金额，用逗号隔开</label>
+        <input class="inp" data-model="aTiers" value="${esc((DB.tiers&&DB.tiers.length?DB.tiers:tiers()).join(','))}" placeholder="1,6,18,30,98,328,349,648"></div>
+      <div class="fld" style="margin-top:12px"><label>充值中心网页地址（前台按钮跳这里）</label>
+        <input class="inp" data-model="aPayUrl" value="${esc(DB.payUrl||PAY_URL)}" placeholder="${PAY_URL}"></div>
+      <div class="row" style="gap:8px;margin-top:8px">
+        <button class="btn sm" style="width:auto;padding:0 16px" data-act="aPayUrlSave">保存地址</button>
+        <button class="btn sm ghost" style="width:auto;padding:0 16px" data-act="aPayOpen">打开看看</button>
+        <span class="tiny">换算固定 1 元 = ${COIN_RATE} 星币；单子价格在「订单 / 上架」里按星币填</span>
+      </div>
+    </div>
+  </div>`;
+}
+function maskPhone(p){ p = String(p||''); return p.length >= 7 ? p.slice(0,3) + '****' + p.slice(-4) : p; }
 
 function adminInvites(){
   const total = DB.invites.length, used = DB.invites.filter(i=>i.used).length;
@@ -3339,7 +3576,7 @@ function adminAfter(){
       </div>
       ${photo ? `<img src="${esc(photo)}" style="margin-top:10px;max-width:320px;border-radius:10px;border:1px solid #F0E2D6">` : (open.img ? `<div class="tiny" style="margin-top:8px">买家上传了截图，正在加载…</div>` : '')}
       <div class="aform" style="margin-top:12px">
-        <div class="fld" style="flex:0 0 140px"><label>退款给买家（元）</label>
+        <div class="fld" style="flex:0 0 140px"><label>退款给买家（元，按 10 星币/元退回星币）</label>
           <input class="inp" type="number" step="0.01" data-model="afRefund" placeholder="${open.price}" value="${esc(mv('afRefund'))}"></div>
         <div class="fld" style="flex:0 0 150px"><label>从陪玩收入扣回</label>
           <input class="inp" type="number" step="0.01" data-model="afDeduct" placeholder="${incomeOf({price:open.price})}" value="${esc(mv('afDeduct'))}"></div>
@@ -3480,6 +3717,57 @@ Object.assign(acts, {
     } catch (e) { toast('检查失败：' + e); }
   },
 
+  /* --- 充值 / 星币 --- */
+  aQrPick(){
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { const im = new Image();
+        im.onload = () => { const MAX = 620; let w = im.width, h = im.height;
+          if (Math.max(w,h) > MAX){ const k = MAX/Math.max(w,h); w = Math.round(w*k); h = Math.round(h*k); }
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(im, 0, 0, w, h);
+          DB.payQr = cv.toDataURL('image/jpeg', 0.85); save(); render(); toast('收款码已更新'); };
+        im.src = rd.result; };
+      rd.readAsDataURL(f);
+    };
+    inp.click();
+  },
+  aQrClear(){ DB.payQr = ''; save(); render(); toast('已清除收款码'); },
+  aPayUrlSave(){
+    const v = String((S.aform && S.aform.payUrl) || '').trim();
+    if (v && !/^https?:\/\//i.test(v)) return toast('地址要以 http(s):// 开头');
+    DB.payUrl = v; save(); render(); toast(v ? '充值中心地址已更新' : '已恢复默认充值中心地址');
+  },
+  aPayOpen(){ try { window.open(payUrl(), '_blank', 'noopener'); } catch(e){} },
+  aTierSave(){
+    const raw = String((S.aform && S.aform.tiers) || '');
+    const list = raw.split(/[,，\s]+/).map(x => Number(x)).filter(x => x > 0 && x <= 100000);
+    const uniq = Array.from(new Set(list)).sort((a,b) => a - b);
+    if (!uniq.length) return toast('至少填一个档位，例如 1,6,18,30');
+    DB.tiers = uniq; save(); render(); toast('档位已保存：' + uniq.join(' / ') + ' 元');
+  },
+  aTopupOk(el){
+    const no = el.dataset.no; const t = DB.topups.find(x => x.no === no);
+    if (!t || t.status !== '待支付') return toast('这单已经处理过了');
+    const u = userById(t.uid);
+    if (!u) return toast('找不到这个用户，刷新后再试');
+    u.coins = coinBal(u) + Number(t.coins || 0);
+    t.status = '已到账'; t.okAt = now();
+    DB.logs.push({ at: now(), text: `充值到账 ${t.no}｜${u.nick}｜${money(t.yuan)}→${coinTxt(t.coins)}` });
+    save();
+    sbUpsertRow(CP + 'USER-' + u.id, stripPresence(u));
+    sbUpsertRow(CP + 'TOPUP-' + t.no, t);
+    toast('已确认到账，' + u.nick + ' 增加 ' + coinTxt(t.coins)); render();
+  },
+  aTopupNo(el){
+    const no = el.dataset.no; const t = DB.topups.find(x => x.no === no);
+    if (!t || t.status !== '待支付') return toast('这单已经处理过了');
+    t.status = '已取消'; t.noAt = now();
+    DB.logs.push({ at: now(), text: `充值单驳回 ${t.no}｜${t.nick || ''}` });
+    save(); sbUpsertRow(CP + 'TOPUP-' + t.no, t); toast('已驳回该充值单'); render();
+  },
   aPickImg(){
     const inp = document.createElement('input');
     inp.type = 'file';
@@ -3511,9 +3799,9 @@ Object.assign(acts, {
   aClearImg(){ S.aform = S.aform || {}; S.aform.image = ''; render(); },
   aShopAdd(){
     const t = (S.aform.title || '').trim();
-    const p = Number(S.aform.price || 0);
+    const p = Math.round(Number(S.aform.price || 0));
     if (!t) return toast('请填写标题');
-    if (!(p > 0)) return toast('请填写正确价格');
+    if (!(p > 0)) return toast('请填写正确的星币价格');
     const raw = (S.aform.image || '').trim();
     const isUrl = /^https?:\/\//i.test(raw);
     const item = { id: uid(), title: t, price: p, detail: (S.aform.detail || '').trim(),
@@ -3556,14 +3844,16 @@ Object.assign(acts, {
     const ms = (Number(S.aform.banHours||0) * 3600e3) + (Number(S.aform.banDays||0) * 86400e3) + (Number(S.aform.banWeeks||0) * 604800e3);
     if (!(ms > 0)) return toast('请填写封禁时长（小时 / 天 / 周）');
     p.bannedUntil = now() + ms;
-    p.banReason = '运营封禁';
-    DB.logs.push({ at: now(), text: `封禁陪玩 ${p.nick}｜${(ms/3600e3).toFixed(1)} 小时` });
-    S.aform = {}; save(); toast('已封禁 ' + p.nick); render();
+    p.banReason = (S.aform.banReason || '运营封禁').trim() || '运营封禁';
+    DB.logs.push({ at: now(), text: `封禁 ${p.nick}（UID ${p.uid||'-'}）｜${(ms/3600e3).toFixed(1)} 小时｜${p.banReason}` });
+    S.aform = {}; save(); toast('已封禁 ' + p.nick + '，解封时间 ' + fmtFull(p.bannedUntil)); render();
   },
+  uPreBan(el){ S.aform = Object.assign({}, S.aform, { peerName: el.dataset.id }); render(); toast('已选中该用户，填时长后点「封禁」'); },
+  uSearchGo(){ render(); },
   aUnban(el){
     const p = userById(el.dataset.id); if (!p) return;
     p.bannedUntil = 0; p.banReason = '';
-    DB.logs.push({ at: now(), text: `解封陪玩 ${p.nick}` });
+    DB.logs.push({ at: now(), text: `解封 ${p.nick}（UID ${p.uid||'-'}）` });
     save(); toast('已解封'); render();
   },
   aFine(){
@@ -3596,15 +3886,16 @@ Object.assign(acts, {
     const a = DB.afters.find(x => x.id === el.dataset.id); if (!a) return;
     if (a.status !== AF.WAIT) return toast('这条售后已经处理过了');
     const num = (v, d) => { const n = Number(String(v==null?'':v).trim()); return (String(v==null?'':v).trim()==='' || isNaN(n)) ? d : n; };
-    const refund = num(S.aform.refund, Number(a.price||0));
+    const refund = num(S.aform.refund, coinYuan(Number(a.price||0)));   // 元
     if (!(refund >= 0)) return toast('退款金额不对');
-    if (refund > Number(a.price||0) + 0.001) return toast('退款不能超过订单金额 ' + money(a.price));
+    if (refund > coinYuan(Number(a.price||0)) + 0.001) return toast('退款不能超过订单金额 ' + coinTxt(a.price));
     const wantDeduct = Math.max(0, num(S.aform.deduct, incomeOf({price:Number(a.price||0)})));
     const fine = Math.max(0, num(S.aform.fineAmt, 0));
     const note = (S.aform.afNote || '').trim();
     const buyer = userById(a.buyerId);
     const taker = userById(a.takerId);
-    if (buyer){ buyer.balance = +((buyer.balance||0) + refund).toFixed(2); }
+    // 买家当初用星币付的，退款按星币原路退回买家星币余额
+    if (buyer){ buyer.coins = coinBal(buyer) + yuanCoin(refund); }
     let deduct = 0, extraFine = 0;
     if (taker && wantDeduct > 0){
       const bal = Number(taker.balance||0);
@@ -3635,7 +3926,7 @@ Object.assign(acts, {
     if (await sbUpsertRow(CP + 'MISC-FINE', fineRow)) PUSHED[CP + 'MISC-FINE'] = JSON.stringify(fineRow);
     if (o && await sbUpsertRow(CP + 'ORDER-' + o.no, Object.assign({}, o))) PUSHED[CP + 'ORDER-' + o.no] = JSON.stringify(Object.assign({}, o));
     render();
-    toast(`已退款 ${money(refund)}，买家余额已到账${deduct?`，扣回陪玩 ${money(deduct)}`:''}`);
+    toast(`已退星币 ${yuanCoin(refund)}（≈${money(refund)}）到买家账户${deduct?`，扣回陪玩 ${money(deduct)}`:''}`);
   },
   async aAfReject(el){
     const a = DB.afters.find(x => x.id === el.dataset.id); if (!a) return;
