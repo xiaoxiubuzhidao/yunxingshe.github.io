@@ -250,8 +250,8 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.7.6';
-const PLATFORM_RATE = 0.15;      // 平台抽成 15%（按金额结算）
+const APP_VER = '1.7.7';
+const PLATFORM_RATE = 0.20;      // 团抽 20%（按金额结算：订单星币 ÷10 = 元，团抽 20%，80% 进陪玩钱包）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
 const M_DL_URL = 'https://xiaoxiubuzhidao.github.io/yunxingshe.github.io/xy/download.html';
@@ -1003,7 +1003,7 @@ view_playerDetail = function(id){
       <div class="sec-t"><span class="bar"></span>接单说明</div>
       <div class="tiny" style="margin-top:8px;line-height:1.8">
         · 下单后订单进入抢单池，${esc(p.nick)} 或其他陪玩都可接单<br>
-        · 平台从每单抽取 15%，剩余 85% 归接单陪玩<br>
+        · 平台从每单抽取 20%，剩余 80% 归接单陪玩<br>
         · 服务完成后请在订单中心确认验收
       </div>
     </div>
@@ -1127,7 +1127,7 @@ view_orderDetail = function(no){
     </div>
     <div class="card col" style="gap:7px">
       <div class="row" style="justify-content:space-between"><span class="muted">本单价格</span><b style="color:#F04A18">${coinTxt(o.price)}</b></div>
-      <div class="row" style="justify-content:space-between"><span class="muted">平台抽成（15%）</span><b>${money(feeOf(o))}</b></div>
+      <div class="row" style="justify-content:space-between"><span class="muted">团抽（20%）</span><b>${money(feeOf(o))}</b></div>
       <div class="row" style="justify-content:space-between"><span class="muted">陪玩到手</span><b style="color:#12A377">${money(incomeOf(o))}</b></div>
       <div class="row" style="justify-content:space-between"><span class="muted">下单时间</span><b>${fmtFull(o.createdAt)}</b></div>
       <div class="row" style="justify-content:space-between"><span class="muted">接单时间</span><b>${o.takenAt?fmtFull(o.takenAt):'—'}</b></div>
@@ -1318,45 +1318,75 @@ view_me = function(){
 /* ================= 钱包 / 提现 ================= */
 view_wallet = function(){
   const u = me(); if (!u || u.role !== 'peer') return `${topbar('钱包')}<div class="page">${emptyState('🔒','仅陪玩可查看收益')}</div>`;
+  const frozen = !!u.walletFrozen;
   const done = DB.orders.filter(o => o.takerId===u.id && o.status===ST.DONE);
+  const pend = DB.orders.filter(o => o.takerId===u.id && o.status===ST.CHECK);
   const month = done.filter(o => (o.doneAt||0) >= monthStart());
   const monthIncome = month.reduce((s,o)=>s+incomeOf(o),0);
+  const monthFee = month.reduce((s,o)=>s+feeOf(o),0);
   const todayIncome = done.filter(o => (o.doneAt||0) >= todayStart()).reduce((s,o)=>s+incomeOf(o),0);
+  const pendIncome = pend.reduce((s,o)=>s+incomeOf(o),0);
   const fines = DB.fines.filter(f => f.uid === u.id);
   const fineTotal = fines.reduce((s,f)=>s+Number(f.amt||0),0);
-  const wds = DB.withdraws.filter(w => w.uid === u.id).sort((a,b)=>b.at-a.at);
-  return `${topbar('我的钱包','本月收益 / 罚款')}
+  const wds = DB.withdraws.filter(w => w.uid === u.id);
+  const lines = [];
+  done.forEach(o=>lines.push({at:o.doneAt||0,in:1,ic:'✅',t:'订单完成 · '+esc(o.title||o.game||'陪玩单'),
+    sub:`订单 ${o.no}｜${coinTxt(o.price)} ＝ ${money(coinYuan(o.price))}｜团抽 20% -${money(feeOf(o))}`,amt:incomeOf(o),tag:'已到账'}));
+  wds.forEach(w=>lines.push({at:w.at,in:0,ic:'🏧',t:'提现到微信',sub:fmtFull(w.at),amt:-Number(w.amt||0),tag:w.status||'已受理'}));
+  fines.forEach(f=>lines.push({at:f.at,in:0,ic:'⚠️',t:'罚款 · '+esc(f.reason||''),sub:fmtFull(f.at),amt:-Number(f.amt||0),tag:'罚款'}));
+  lines.sort((a,b)=>b.at-a.at);
+  return `${topbar('我的钱包', frozen?'已冻结':'陪玩收益 · 团抽 20%')}
   <div class="page">
-    <div class="card" style="background:linear-gradient(135deg,#FF8A24,#F04A18);border:0;color:#fff">
-      <div style="font-size:11px;opacity:.9">可提现余额（已完成订单 85% 收益）</div>
+    ${frozen?`<div class="card" style="border-color:#FFC9C9;background:#FFF5F5">
+      <div class="row"><span style="font-size:18px">🧊</span><div style="flex:1">
+        <b style="font-size:13px;color:#E23F4E">钱包已冻结</b>
+        <div class="tiny" style="margin-top:3px;line-height:1.6">结算照常记账，但暂不可提现。${esc(u.walletFreezeNote||'')}</div></div></div>
+      <div class="tiny" style="margin-top:7px">解冻请点击「申请售后 › 其他问题咨询客服」，由运营后台核实后解冻。</div>
+    </div>`:''}
+    <div class="card" style="background:linear-gradient(135deg,${frozen?'#8C8078,#5E544D':'#FF8A24,#F04A18'};border:0;color:#fff">
+      <div style="font-size:11px;opacity:.9">可提现余额（订单星币 ÷10 转元，团抽 20% 后 80% 归你）</div>
       <div style="font-size:32px;font-weight:900;letter-spacing:-1px;margin-top:2px">${money(u.balance||0)}</div>
+      <div class="tiny" style="opacity:.92;margin-top:4px">待验收 ${pend.length} 单 · 预计到账 ${money(pendIncome)}${frozen?' · 冻结中不可提现':''}</div>
       <div class="row" style="gap:8px;margin-top:12px">
-        <button class="btn sm" style="background:#fff;color:#E2570E;box-shadow:none" data-act="withdraw">立即提现</button>
+        ${frozen?`<button class="btn sm" style="background:rgba(255,255,255,.28);color:#fff;box-shadow:none" disabled>钱包冻结中</button>`
+          :`<button class="btn sm" style="background:#fff;color:#E2570E;box-shadow:none" data-act="withdraw">立即提现</button>`}
         <span style="font-size:10.5px;opacity:.9;align-self:center">T+0 到账 · 最低 1 元</span>
       </div>
     </div>
     <div class="grid3">
-      <div class="kpi"><div class="k">本月收入</div><div class="v" style="font-size:16px">${money(monthIncome)}</div><div class="d">${month.length} 单已完成</div></div>
-      <div class="kpi"><div class="k">今日收入</div><div class="v" style="font-size:16px">${money(todayIncome)}</div><div class="d">实时结算</div></div>
-      <div class="kpi"><div class="k">累计罚款</div><div class="v" style="font-size:16px;color:#E23F4E">${money(fineTotal)}</div><div class="d warn">${fines.length} 笔</div></div>
+      <div class="kpi"><div class="k">本月到账</div><div class="v" style="font-size:16px">${money(monthIncome)}</div><div class="d">${month.length} 单已完成</div></div>
+      <div class="kpi"><div class="k">本月团抽 20%</div><div class="v" style="font-size:16px;color:#E2570E">${money(monthFee)}</div><div class="d">平台已抽走</div></div>
+      <div class="kpi"><div class="k">今日到账</div><div class="v" style="font-size:16px">${money(todayIncome)}</div><div class="d">实时结算</div></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-t"><span class="bar"></span>怎么算的（团抽 20%）<span class="more">10 星币 ＝ 1 元</span></div>
+      <div class="tiny" style="margin-top:8px;line-height:1.9">
+        例：老板下一单 <b>238 星币</b> ＝ ${money(coinYuan(238))}<br>
+        团抽 20% ＝ <b style="color:#E2570E">-${money(+(coinYuan(238)*PLATFORM_RATE).toFixed(2))}</b><br>
+        你钱包到账 ＝ <b style="color:#12A377">+${money(+(coinYuan(238)*(1-PLATFORM_RATE)).toFixed(2))}</b>（验收通过那一刻入账）
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-t"><span class="bar"></span>收支明细<span class="more">近 ${Math.min(lines.length,30)} 条</span></div>
+      ${lines.length ? lines.slice(0,30).map(l=>`<div class="row" style="padding:9px 0;border-bottom:1px dashed #F4E7DA">
+        <span style="font-size:15px">${l.ic}</span>
+        <div style="flex:1;min-width:0"><b style="font-size:12.5px">${l.t}</b><div class="tiny">${l.sub}</div></div>
+        <div style="text-align:right"><b style="font-size:13px;color:${l.in?'#12A377':'#E23F4E'}">${l.in?'+':''}${money(l.amt).replace('-','-')}</b>
+        <div class="tiny">${l.tag}</div></div></div>`).join('')
+      : `<div class="tiny" style="padding:8px 0 2px">还没有收支记录，接第一单试试 👇</div>`}
     </div>
 
     <div class="card">
       <div class="sec-t"><span class="bar"></span>罚款记录<span class="more">由运营后台开具</span></div>
-      ${fines.length ? fines.sort((a,b)=>b.at-a.at).map(f=>`<div class="row" style="padding:9px 0;border-bottom:1px dashed #F4E7DA">
+      ${fines.length ? fines.slice().sort((a,b)=>b.at-a.at).map(f=>`<div class="row" style="padding:9px 0;border-bottom:1px dashed #F4E7DA">
         <div style="flex:1"><b style="font-size:12.5px">${esc(f.reason)}</b><div class="tiny">${fmtFull(f.at)}</div></div>
         <span style="color:#E23F4E;font-weight:800">-${money(f.amt)}</span></div>`).join('')
       : `<div class="tiny" style="padding:8px 0 2px">暂无罚款，继续保持 👍</div>`}
+      <div class="tiny" style="margin-top:6px">累计罚款 ${money(fineTotal)}</div>
     </div>
-
-    <div class="card">
-      <div class="sec-t"><span class="bar"></span>提现记录</div>
-      ${wds.length ? wds.map(w=>`<div class="row" style="padding:8px 0;border-bottom:1px dashed #F4E7DA">
-        <div style="flex:1"><b style="font-size:12.5px">提现 ${money(w.amt)}</b><div class="tiny">${fmtFull(w.at)}</div></div>
-        <span class="tag g">已受理</span></div>`).join('')
-      : `<div class="tiny" style="padding:8px 0 2px">还没有提现记录</div>`}
-    </div>
-    <div class="tiny" style="text-align:center;line-height:1.7">每单平台抽成 15%，剩余 85% 在你完成交付并验收后进入余额<br>罚款由违规接单、超时未联系、虚假完成等行为产生</div>
+    <div class="tiny" style="text-align:center;line-height:1.7">团抽 20% 由平台在验收时直接扣除，剩余 80% 进入钱包<br>余额被冻结时仍会记账，解冻后可正常提现</div>
   </div>`;
 };
 
@@ -1732,7 +1762,7 @@ function renderSheet(){
       <div class="fld"><label>需求说明（选填）</label>
         <textarea class="inp" data-model="oDetail" placeholder="比如：晚上 8 点，玩 3 局，要求开麦">${esc(mv('oDetail'))}</textarea></div>
       <div class="card flat tiny" style="margin-top:8px;line-height:1.7">
-        本单 ${coinTxt(price)}（≈ ${money(coinYuan(price))}）· 平台抽成 15%（${money(+(coinYuan(price)*PLATFORM_RATE).toFixed(2))}），陪玩到手 ${money(+(coinYuan(price)*(1-PLATFORM_RATE)).toFixed(2))}<br>
+        本单 ${coinTxt(price)}（≈ ${money(coinYuan(price))}）· 团抽 20%（${money(+(coinYuan(price)*PLATFORM_RATE).toFixed(2))}），陪玩到手 ${money(+(coinYuan(price)*(1-PLATFORM_RATE)).toFixed(2))}<br>
         <b>我的星币余额：${coinTxt(coinBal(me()))}</b>（不足会提示去充值）<br>
         下单后进入抢单池，接单可在订单中心查看单号
       </div>
@@ -1937,8 +1967,9 @@ const acts = {
       taker.balance = +(Number(taker.balance || 0) + incomeOf(o)).toFixed(2);
       taker.orderCount = Number(taker.orderCount || 0) + 1;
     }
-    DB.logs.push({ at: now(), text: `订单完成 ${o.no}｜陪玩到手 ${money(incomeOf(o))}｜平台抽成 ${money(feeOf(o))}` });
-    save(); render(); toast('已验收，' + money(incomeOf(o)) + ' 已结算给陪玩');
+    DB.logs.push({ at: now(), text: `订单完成 ${o.no}｜${coinTxt(o.price)}＝${money(coinYuan(o.price))}｜团抽 20% ${money(feeOf(o))}｜陪玩到账 ${money(incomeOf(o))}` });
+    save(); render();
+    toast('已验收：本单 ' + coinTxt(o.price) + ' ＝ ' + money(coinYuan(o.price)) + '，团抽 20% -' + money(feeOf(o)) + '，陪玩钱包到账 +' + money(incomeOf(o)));
   },
   cancelOrder(el){
     const u = me(); if (!u) return;
@@ -2292,10 +2323,11 @@ const acts = {
     } catch(e){ location.href = url; }
   },
   /* --- 钱包 --- */
-  withdraw(){ S.form.wAmt = ''; S.sheet = { type:'withdraw' }; renderSheet(); },
+  withdraw(){ const u = me(); if (u && u.walletFrozen) return toast('钱包已冻结，暂不可提现'); S.form.wAmt = ''; S.sheet = { type:'withdraw' }; renderSheet(); },
   allWithdraw(){ const u = me(); S.form.wAmt = String((u.balance || 0).toFixed(2)); renderSheet(); },
   doWithdraw(){
     const u = me(); const amt = Number(S.form.wAmt || 0);
+    if (u && u.walletFrozen) return toast('钱包已冻结，暂不可提现');
     if (!(amt >= 1)) return toast('最低提现 1 元');
     if (amt > (u.balance || 0)) return toast('超出可提现余额');
     u.balance = +(u.balance - amt).toFixed(2);
@@ -2761,7 +2793,7 @@ function pcLogin(){
       <p>${esc(GAME)} 真人陪玩接单平台<br>99 星币起（≈9.9 元），接单、开麦、售后全流程</p>
       <div class="li">⚡ 抢单池 5 秒刷新，接单即锁单</div>
       <div class="li">🎧 陪玩在线状态实时可见</div>
-      <div class="li">🛡 平台抽成 15%，余款验收后到账</div>
+      <div class="li">🛡 团抽 20%，余款验收后到账</div>
     </div>
     <div class="right">
       <div class="form card col" style="gap:12px;padding:24px;border-radius:20px">
@@ -2847,7 +2879,7 @@ function pc_home(){
         <div class="cp">
           <div class="k">XUANYE ESPORTS · ${esc(GAME)}</div>
           <div class="h"><em>99</em> 星币 起</div>
-          <div class="p">真人陪玩接单 · 平台抽成 15% · 接单即锁单，单号可查售后</div>
+          <div class="p">真人陪玩接单 · 团抽 20% · 接单即锁单，单号可查售后</div>
           <div class="b" data-act="quickOrder">立即下单</div>
         </div>
       </div>
@@ -2862,7 +2894,7 @@ function pc_home(){
         <div class="moneyline"><b>99</b><span class="muted">星币 / 单起（≈9.9 元）</span></div>
         <div class="sw">🕒 下单后进入抢单池，陪玩 5 秒内可见</div>
         <button class="btn" data-act="quickOrder" style="margin-top:4px">立即下单</button>
-        <div class="tiny">平台抽成 15% 按金额算：99 星币=9.9 元，抽 ${money(+(9.9*PLATFORM_RATE).toFixed(2))}，陪玩到手 ${money(+(9.9*(1-PLATFORM_RATE)).toFixed(2))}</div>
+        <div class="tiny">团抽 20% 按金额算：99 星币=9.9 元，抽 ${money(+(9.9*PLATFORM_RATE).toFixed(2))}，陪玩到手 ${money(+(9.9*(1-PLATFORM_RATE)).toFixed(2))}</div>
       </div>
     </div>
 
@@ -2990,7 +3022,7 @@ function pc_playerDetail(id){
         <div class="sec-t"><span class="bar"></span>接单规则</div>
         <div class="tiny" style="margin-top:10px;line-height:1.9">
           · 下单后进入抢单池，该陪玩与其他陪玩都可接单<br>
-          · 平台每单抽成 15%，剩余 85% 在验收后进入陪玩余额<br>
+          · 平台每单抽成 20%，剩余 80% 在验收后进入陪玩余额<br>
           · 单号可在订单中心与后台售后查单中核对
         </div>
       </div>
@@ -3114,7 +3146,7 @@ function pc_order(no){
       <div class="pc-card">
         <div class="sec-t"><span class="bar"></span>订单信息</div>
         <div style="margin-top:10px;font-size:12.5px">
-          ${[['本单价格',coinTxt(o.price)+'（≈'+money(coinYuan(o.price))+'）'],['平台抽成（15%）',money(feeOf(o))],['陪玩到手',money(incomeOf(o))],
+          ${[['本单价格',coinTxt(o.price)+'（≈'+money(coinYuan(o.price))+'）'],['团抽（20%）',money(feeOf(o))],['陪玩到手',money(incomeOf(o))],
              ['下单用户',b?esc(b.nick):'—'],['接单陪玩',t?esc(t.nick)+'（'+t.phone+'）':'—'],
              ['下单时间',fmtFull(o.createdAt)],['接单时间',o.takenAt?fmtFull(o.takenAt):'—'],
              ['需求说明',esc(o.detail||'无')]].map(([k,v])=>`<div class="row" style="padding:8px 0;border-bottom:1px dashed #F7EEE5">
@@ -3202,7 +3234,7 @@ function pc_take(){
   const monthIncome = DB.orders.filter(o=>o.takerId===u.id && o.status===ST.DONE && (o.doneAt||0)>=monthStart()).reduce((s,o)=>s+incomeOf(o),0);
   return `<div class="pc-kpis">
       <div class="pc-kpi"><div class="k">累计接单</div><div class="v">${u.orderCount||0}</div><div class="d">已完成 ${DB.orders.filter(o=>o.takerId===u.id&&o.status===ST.DONE).length} 单</div></div>
-      <div class="pc-kpi"><div class="k">本月收入</div><div class="v" style="color:#F04A18">${money(monthIncome)}</div><div class="d">85% 归你</div></div>
+      <div class="pc-kpi"><div class="k">本月收入</div><div class="v" style="color:#F04A18">${money(monthIncome)}</div><div class="d">80% 归你</div></div>
       <div class="pc-kpi"><div class="k">可提现</div><div class="v">${money(u.balance||0)}</div><div class="d warn" style="cursor:pointer" data-act="go" data-to="#/wallet">去提现 ›</div></div>
       <div class="pc-kpi"><div class="k">今日在线</div><div class="v">${hours(u.todaySec)}<small>h</small></div><div class="d ${banned?'warn':''}">${banned?'封禁中，无法接单':'接单池 5 秒刷新'}</div></div>
     </div>
@@ -3289,6 +3321,7 @@ function pc_me(){
 function pc_wallet(){
   const u = me();
   if (!u || u.role !== 'peer') return `<div class="pc-card" style="max-width:520px">${emptyState('🔒','仅陪玩可查看收益')}</div>`;
+  const frozen = !!u.walletFrozen;
   const done = DB.orders.filter(o=>o.takerId===u.id&&o.status===ST.DONE);
   const month = done.filter(o=>(o.doneAt||0)>=monthStart());
   const monthIncome = month.reduce((s,o)=>s+incomeOf(o),0);
@@ -3297,12 +3330,23 @@ function pc_wallet(){
   const fineTotal = fines.reduce((s,f)=>s+Number(f.amt||0),0);
   const wds = DB.withdraws.filter(w=>w.uid===u.id).sort((a,b)=>b.at-a.at);
   const totalIncome = done.reduce((s,o)=>s+incomeOf(o),0);
-  return `<div class="pc-grid two" style="grid-template-columns:1.4fr 1fr;align-items:start">
-    <div class="pc-card" style="background:linear-gradient(135deg,#FF8A24,#F04A18);border:0;color:#fff;padding:22px">
-      <div style="font-size:12px;opacity:.9">可提现余额（已完成订单 85% 收益）</div>
+  const lines = [];
+  done.forEach(o=>lines.push({at:o.doneAt||0,in:1,t:'订单完成 · '+esc(o.title||o.game||'陪玩单'),
+    sub:`订单 ${o.no}｜${coinTxt(o.price)} ＝ ${money(coinYuan(o.price))}｜团抽 20% -${money(feeOf(o))}`,amt:incomeOf(o),tag:'已到账'}));
+  wds.forEach(w=>lines.push({at:w.at,in:0,t:'提现到微信',sub:fmtFull(w.at),amt:-Number(w.amt||0),tag:w.status||'已受理'}));
+  fines.forEach(f=>lines.push({at:f.at,in:0,t:'罚款 · '+esc(f.reason||''),sub:fmtFull(f.at),amt:-Number(f.amt||0),tag:'罚款'}));
+  lines.sort((a,b)=>b.at-a.at);
+  return `${frozen?`<div class="pc-card" style="border-color:#FFC9C9;background:#FFF5F5;margin-bottom:12px">
+    <div class="sec-t"><span class="bar" style="background:linear-gradient(#FF7B7B,#E23F4E)"></span>钱包已冻结<span class="more">仅不可提现，结算照常记账</span></div>
+    <div class="tiny" style="margin-top:8px;line-height:1.8">${esc(u.walletFreezeNote||'运营后台冻结')} · 余额仍显示在下方，订单到账照常累加；解冻由运营后台操作。</div>
+  </div>`:''}
+  <div class="pc-grid two" style="grid-template-columns:1.4fr 1fr;align-items:start">
+    <div class="pc-card" style="background:linear-gradient(135deg,${frozen?'#8C8078,#5E544D':'#FF8A24,#F04A18'});border:0;color:#fff;padding:22px">
+      <div style="font-size:12px;opacity:.9">可提现余额（订单星币 ÷10 转元，团抽 20% 后 80% 归你）</div>
       <div style="font-size:42px;font-weight:900;letter-spacing:-1.5px;margin-top:4px">${money(u.balance||0)}</div>
       <div class="row" style="gap:10px;margin-top:16px">
-        <button class="btn" style="width:auto;background:#fff;color:#E2570E;box-shadow:none;height:40px;padding:0 22px" data-act="withdraw">立即提现</button>
+        ${frozen?`<button class="btn" style="width:auto;background:rgba(255,255,255,.3);color:#fff;box-shadow:none;height:40px;padding:0 22px" disabled>钱包冻结中</button>`
+          :`<button class="btn" style="width:auto;background:#fff;color:#E2570E;box-shadow:none;height:40px;padding:0 22px" data-act="withdraw">立即提现</button>`}
         <button class="btn" style="width:auto;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:none;height:40px;padding:0 18px" data-act="go" data-to="#/recharge">充值星币</button>
         <span style="font-size:11.5px;opacity:.9">T+0 到账 · 最低 1 元 · 累计收益 ${money(totalIncome)}</span>
       </div>
@@ -3313,6 +3357,14 @@ function pc_wallet(){
       <div class="pc-kpi"><div class="k">累计罚款</div><div class="v" style="font-size:20px;color:#E23F4E">${money(fineTotal)}</div><div class="d warn">${fines.length} 笔</div></div>
       <div class="pc-kpi"><div class="k">提现次数</div><div class="v" style="font-size:20px">${wds.length}</div><div class="d">全部已受理</div></div>
     </div>
+  </div>
+  <div class="pc-card" style="margin-bottom:12px">
+    <div class="sec-t"><span class="bar"></span>收支明细<span class="more">订单星币 ÷10 转元 · 团抽 20% 后 80% 入账</span></div>
+    <table class="pc-tbl" style="margin-top:10px"><thead><tr><th>时间</th><th>内容</th><th>明细</th><th>金额</th><th>状态</th></tr></thead><tbody>
+      ${lines.length?lines.slice(0,20).map(l=>`<tr><td>${fmtFull(l.at)}</td><td>${l.t}</td><td style="color:#8B7768">${l.sub}</td>
+        <td style="font-weight:800;color:${l.in?'#12A377':'#E23F4E'}">${l.in?'+':''}${money(l.amt)}</td><td><span class="tag g">${l.tag}</span></td></tr>`).join('')
+        :`<tr><td colspan="5" style="color:#B7A79B">还没有收支记录</td></tr>`}
+    </tbody></table>
   </div>
   <div class="pc-grid two">
     <div class="pc-card">
@@ -3330,7 +3382,7 @@ function pc_wallet(){
       </tbody></table>
     </div>
   </div>
-  <div class="tiny" style="text-align:center;line-height:1.9">每单平台抽成 15%，剩余 85% 在买家验收后进入余额<br>罚款由违规接单、超时未联系、虚假完成等行为产生</div>`;
+  <div class="tiny" style="text-align:center;line-height:1.9">每单团抽 20%，剩余 80% 在买家验收后进入余额<br>罚款由违规接单、超时未联系、虚假完成等行为产生</div>`;
 }
 
 /* ---------- 房间 ---------- */
@@ -3438,7 +3490,7 @@ function pc_settings(){
     </div>
     <div class="pc-card">
       <div class="sec-t"><span class="bar"></span>关于</div>
-      <div class="tiny" style="margin-top:10px;line-height:1.9">宣夜电竞 · ${esc(GAME)} 陪玩接单<br>平台抽成 15%，单号可查售后<br>数据保存在本机浏览器</div>
+      <div class="tiny" style="margin-top:10px;line-height:1.9">宣夜电竞 · ${esc(GAME)} 陪玩接单<br>团抽 20%，单号可查售后<br>数据保存在本机浏览器</div>
     </div>
   </div>`;
 }
@@ -3648,7 +3700,7 @@ function adminDash(){
       <div class="kpi"><div class="k">注册用户</div><div class="v">${DB.users.length}</div><div class="d">陪玩 ${peers().length} 人</div></div>
       <div class="kpi"><div class="k">当前在线</div><div class="v">${online.length}</div><div class="d">5 秒心跳</div></div>
       <div class="kpi"><div class="k">今日订单</div><div class="v">${todayOrders.length}</div><div class="d">总 ${DB.orders.length} 单</div></div>
-      <div class="kpi"><div class="k">已完成金额</div><div class="v" style="font-size:19px">${money(gross)}</div><div class="d">平台抽成 ${money(fee)}</div></div>
+      <div class="kpi"><div class="k">已完成金额</div><div class="v" style="font-size:19px">${money(gross)}</div><div class="d">团抽 ${money(fee)}</div></div>
       <div class="kpi"><div class="k">待接单</div><div class="v">${DB.orders.filter(o=>o.status===ST.POOL).length}</div><div class="d">抢单池</div></div>
       <div class="kpi"><div class="k">售后待处理</div><div class="v" style="color:#E23F4E">${after.length}</div><div class="d warn">按单号核查</div></div>
       <div class="kpi"><div class="k">封禁中</div><div class="v">${banned.length}</div><div class="d warn">小时 / 天 / 周</div></div>
@@ -3787,6 +3839,23 @@ async function coinAdjust(sign){
   S.aform = {}; save(); render();
   toast(`${sign > 0 ? '已增加' : '已撤回'} ${Math.abs(real)} 星币 · ${u.nick} 现在 ${after} 星币`);
 }
+async function walletFreeze(on){
+  const id = (S.aform && S.aform.wUser) || '';
+  const u = userById(id);
+  if (!u) return toast('先选一个用户');
+  if (u.role !== 'peer') return toast('只有陪玩的「我的钱包」能冻结');
+  const note = String((S.aform && S.aform.wNote) || '').trim();
+  u.walletFrozen = on ? now() : 0;
+  u.walletFreezeNote = on ? (note || '运营后台冻结，请联系客服') : '';
+  const bal = money(u.balance || 0);
+  DB.logs.push({ at: now(), text: `${on ? '冻结' : '解冻'}钱包｜${u.nick}（UID ${u.uid || '-'}）｜余额 ${bal}${note ? '｜' + note : ''}` });
+  const row = stripPresence(u);
+  if (await sbUpsertRow(CP + 'USER-' + u.id, row)) PUSHED[CP + 'USER-' + u.id] = JSON.stringify(row);
+  const logRow = { list: DB.logs.slice(-200) };
+  if (await sbUpsertRow(CP + 'MISC-LOG', logRow)) PUSHED[CP + 'MISC-LOG'] = JSON.stringify(logRow);
+  S.aform = {}; save(); render();
+  toast(on ? `已冻结 ${u.nick} 的钱包（${bal}，不可提现）` : `已解冻 ${u.nick} 的钱包（${bal}，可提现）`);
+}
 function adminUsers(){
   const kw = String(S.uSearch || '').trim().toLowerCase();
   let list = DB.users.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
@@ -3837,6 +3906,22 @@ function adminUsers(){
     <div class="tiny" style="margin-top:8px">增加＝直接加到该账号星币余额；撤回＝从余额扣掉，余额不足就扣到 0。前台「我的」余额会立即变化，后台日志可查。</div>
   </div>
 
+  <div class="card" style="border-color:#FFD9D9;background:linear-gradient(180deg,#FFF8F8,#fff)">
+    <div class="sec-t"><span class="bar" style="background:linear-gradient(#FF7B7B,#E23F4E)"></span>陪玩钱包冻结<span class="more">冻结后不可提现，结算照常记账</span></div>
+    <div class="aform" style="margin-top:10px">
+      <div class="fld" style="flex:1 1 240px"><label>选择陪玩</label>
+        <select class="inp" data-model="wUser">
+          <option value="">选择陪玩</option>
+          ${peers().map(p=>`<option value="${p.id}" ${mv('wUser')===p.id?'selected':''}>${esc(p.nick)}·UID ${esc(p.uid||'-')}·${money(p.balance||0)}${p.walletFrozen?'（冻结中）':''}</option>`).join('')}
+        </select></div>
+      <div class="fld" style="flex:1 1 240px"><label>冻结原因（选填）</label>
+        <input class="inp" data-model="wNote" value="${esc(mv('wNote')||'')}" placeholder="如：售后核查中 / 疑似刷单"></div>
+      <button class="btn" style="background:linear-gradient(135deg,#FF7A7A,#E23F4E)" data-act="aWalletFreeze">冻结钱包</button>
+      <button class="btn ghost" data-act="aWalletUnfreeze">解冻钱包</button>
+    </div>
+    <div class="tiny" style="margin-top:8px">冻结＝该陪玩「我的钱包」显示红条，不能提现；订单验收后的收入照常入账，解冻后即可提现。冻结/解冻都会写日志。</div>
+  </div>
+
   <div class="card">
     <div class="sec-t"><span class="bar"></span>全部用户<span class="more">共 ${list.length} 个</span></div>
     <div class="aform" style="margin-top:10px;align-items:flex-end">
@@ -3845,7 +3930,7 @@ function adminUsers(){
       <button class="btn sm ghost" data-act="uSearchGo" style="height:34px">搜索</button>
     </div>
     <div class="atbl-wrap" style="margin-top:10px;max-height:520px">
-    <table class="atbl"><thead><tr><th>头像 / 昵称</th><th>UID</th><th>手机号</th><th>身份</th><th>星币</th><th>余额</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead><tbody>
+    <table class="atbl"><thead><tr><th>头像 / 昵称</th><th>UID</th><th>手机号</th><th>身份</th><th>星币</th><th>钱包余额</th><th>钱包</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead><tbody>
       ${list.length ? list.map(u=>`<tr>
         <td><div class="row" style="gap:8px"><img src="${esc(u.avatar||'')}" style="width:26px;height:26px;border-radius:8px;object-fit:cover">
           <b>${esc(u.nick)}</b></div></td>
@@ -3854,10 +3939,12 @@ function adminUsers(){
         <td>${u.role==='peer'?'<span class="abadge" style="background:#EAF8F1;color:#12A377">陪玩</span>':'普通用户'}</td>
         <td>${Number(u.coins||0).toLocaleString('en-US')}</td>
         <td>${money(u.balance||0)}</td>
+        <td>${u.walletFrozen?'<span class="abadge" style="background:#FDECEC;color:#E23F4E">已冻结</span>':'<span class="abadge" style="background:#EAF8F1;color:#12A377">正常</span>'}</td>
         <td>${u.createdAt?fmt(u.createdAt):'—'}</td>
         <td>${isBanned(u)?'<span class="abadge" style="background:#FDECEC;color:#E23F4E">封禁至 '+fmt(u.bannedUntil)+'</span>':(isOnline(u)?'在线':'离线')}</td>
-        <td>${isBanned(u)?`<span class="abadge" style="cursor:pointer" data-act="aUnban" data-id="${u.id}">解封</span>`:`<span class="abadge" style="cursor:pointer" data-act="uPreBan" data-id="${u.id}">封禁</span>`}</td></tr>`).join('')
-        : `<tr><td colspan="9">还没有用户注册</td></tr>`}
+        <td>${isBanned(u)?`<span class="abadge" style="cursor:pointer" data-act="aUnban" data-id="${u.id}">解封</span>`:`<span class="abadge" style="cursor:pointer" data-act="uPreBan" data-id="${u.id}">封禁</span>`}
+          ${u.role==='peer'?`<span class="abadge" style="cursor:pointer;margin-left:4px;${u.walletFrozen?'background:#EAF8F1;color:#12A377':'background:#FDECEC;color:#E23F4E'}" data-act="${u.walletFrozen?'aWUnfreezeId':'aWFreezeId'}" data-id="${u.id}">${u.walletFrozen?'解冻钱包':'冻结钱包'}</span>`:''}</td></tr>`).join('')
+        : `<tr><td colspan="10">还没有用户注册</td></tr>`}
     </tbody></table></div>
   </div>`;
 }
@@ -4048,7 +4135,7 @@ function adminAfter(){
           接单时间：${look.takenAt ? fmtFull(look.takenAt) : '未被接单'}<br>
           接单陪玩：${look.takerId ? esc((userById(look.takerId)||{}).nick||'-') + '（' + ((userById(look.takerId)||{}).phone||'') + '）' : '—'}<br>
           下单用户：${esc((userById(look.buyerId)||{}).nick||'-')}<br>
-          金额：${money(look.price)}｜平台抽成 ${money(feeOf(look))}｜陪玩到手 ${money(incomeOf(look))}
+          金额：${money(look.price)}｜团抽 ${money(feeOf(look))}｜陪玩到手 ${money(incomeOf(look))}
         </div>
       </div>` : `<div class="tiny" style="margin-top:10px;color:#E23F4E">没有找到这个单号，请核对</div>`) : ''}
     </div>
@@ -4058,7 +4145,7 @@ function adminAfter(){
       <div class="tiny" style="margin-top:8px;line-height:1.9">
         类型：${esc(open.cat||'其他')}｜申请时间：${fmtFull(open.at)}<br>
         买家：${esc((userById(open.buyerId)||{}).nick||'-')}｜接单陪玩：${esc((userById(open.takerId)||{}).nick||'未接单')}<br>
-        订单金额：${money(open.price)}｜陪玩到手：${money(incomeOf({price:open.price}))}｜平台抽成：${money(feeOf({price:open.price}))}<br>
+        订单金额：${money(open.price)}｜陪玩到手：${money(incomeOf({price:open.price}))}｜团抽：${money(feeOf({price:open.price}))}<br>
         问题说明：${esc(open.reason)}
       </div>
       ${photo ? `<img src="${esc(photo)}" style="margin-top:10px;max-width:320px;border-radius:10px;border:1px solid #F0E2D6">` : (open.img ? `<div class="tiny" style="margin-top:8px">买家上传了截图，正在加载…</div>` : '')}
@@ -4171,7 +4258,7 @@ function adminData(){
       <div class="tiny" style="margin-top:8px;line-height:1.9">
         · 本版本数据保存在当前浏览器（localStorage，键 ${DB_KEY}）<br>
         · 平台所有订单均由真实用户下单产生，后台不可伪造订单<br>
-        · 结算规则：订单金额 × 15% 归平台，剩余 85% 在验收后进入陪玩余额<br>
+        · 结算规则：订单金额 × 20% 归平台（团抽），剩余 80% 在验收后进入陪玩余额<br>
         · 切换设备或清理浏览器会丢失数据，正式上线需接入后端数据库
       </div>
     </div>
@@ -4382,6 +4469,20 @@ Object.assign(acts, {
   aAfterSearch(){ render(); },
   async aCoinAdd(){ await coinAdjust(1); },
   async aCoinSub(){ await coinAdjust(-1); },
+  /* --- 陪玩钱包冻结 --- */
+  async aWalletFreeze(){ await walletFreeze(true); },
+  async aWalletUnfreeze(){
+    if (!(S.aform && S.aform.wUser)) return toast('先选一个陪玩');
+    await walletFreeze(false);
+  },
+  async aWFreezeId(el){
+    S.aform = Object.assign({}, S.aform, { wUser: el.dataset.id });
+    await walletFreeze(true);
+  },
+  async aWUnfreezeId(el){
+    S.aform = Object.assign({}, S.aform, { wUser: el.dataset.id });
+    await walletFreeze(false);
+  },
   aCsSave(){
     const v = String((S.aform && S.aform.cs) || '').trim();
     DB.cs = v; DB.logs.push({ at: now(), text: v ? '更新客服联系方式' : '清空客服联系方式' });
