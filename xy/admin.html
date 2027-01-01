@@ -248,7 +248,7 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.7.1';
+const APP_VER = '1.7.2';
 const PLATFORM_RATE = 0.15;      // 平台抽成 15%（按金额结算）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
@@ -431,7 +431,7 @@ function afOpenOf(userId){ return DB.afters.filter(a => a.status === AF.WAIT && 
 function emptyDB(){
   return { v:4, users:[], invites:[], orders:[], shop:[], world:[], chats:[], rooms:[], relations:[],
            notices:[], hot:[], clubs:[], groups:[], withdraws:[], fines:[], logs:[], cats:[], afters:[], dl:'',
-           topups:[], tiers:[], payQr:'', payUrl:'',
+           topups:[], tiers:[], payQr:'', payUrl:'', cs:'',
            mVer:'', mNote:'', mUrl:'', mPushAt:0 };
 }
 function blankDB(){
@@ -490,7 +490,7 @@ function dbRows(){
   put('INVITES', { list: DB.invites });
   put('CFG', { clubs: DB.clubs, groups: DB.groups, notices: DB.notices, hot: DB.hot, cats: DB.cats, dl: DB.dl || '',
     tiers: DB.tiers || [], payQr: DB.payQr || '', coinRate: COIN_RATE, payUrl: DB.payUrl || '',
-    mVer: DB.mVer || '', mNote: DB.mNote || '', mUrl: DB.mUrl || '', mPushAt: DB.mPushAt || 0 });
+    mVer: DB.mVer || '', mNote: DB.mNote || '', mUrl: DB.mUrl || '', mPushAt: DB.mPushAt || 0, cs: DB.cs || '' });
   DB.topups.forEach(tp => put('TOPUP-' + tp.no, tp));
   put('MISC-REL', { list: DB.relations });
   put('MISC-FINE', { list: DB.fines });
@@ -556,7 +556,7 @@ async function pullCloud(){
       else if (id.indexOf(CP + 'MSG-C-') === 0){ const m = Object.assign({}, d); delete m.sc; nd.chats.push(m); }
       else if (id.indexOf(CP + 'PRES-') === 0){ if (d.uid) pres[d.uid] = d; }
       else if (id === CP + 'INVITES') nd.invites = d.list || [];
-      else if (id === CP + 'CFG'){ nd.clubs = d.clubs||[]; nd.groups = d.groups||[]; nd.notices = d.notices||[]; nd.hot = d.hot||[]; nd.cats = d.cats||[]; nd.dl = d.dl||''; nd.tiers = d.tiers||[]; nd.payQr = d.payQr||''; nd.payUrl = d.payUrl||''; nd.mVer = d.mVer||''; nd.mNote = d.mNote||''; nd.mUrl = d.mUrl||''; nd.mPushAt = d.mPushAt||0; }
+      else if (id === CP + 'CFG'){ nd.clubs = d.clubs||[]; nd.groups = d.groups||[]; nd.notices = d.notices||[]; nd.hot = d.hot||[]; nd.cats = d.cats||[]; nd.dl = d.dl||''; nd.tiers = d.tiers||[]; nd.payQr = d.payQr||''; nd.payUrl = d.payUrl||''; nd.mVer = d.mVer||''; nd.mNote = d.mNote||''; nd.mUrl = d.mUrl||''; nd.mPushAt = d.mPushAt||0; nd.cs = d.cs||''; }
       else if (id === CP + 'MISC-REL') nd.relations = d.list || [];
       else if (id === CP + 'MISC-FINE') nd.fines = d.list || [];
       else if (id === CP + 'MISC-WD') nd.withdraws = d.list || [];
@@ -1071,6 +1071,13 @@ view_world = function(){
 /* 单子价格以星币计（o.price = 星币，20 星币 = 2 元），结算金额按元换算 */
 function incomeOf(o){ return +(coinYuan(o.price) * (1 - PLATFORM_RATE)).toFixed(2); }
 function feeOf(o){ return +(coinYuan(o.price) * PLATFORM_RATE).toFixed(2); }
+/* 哪些状态允许申请售后 / 退款 */
+function canAfter(o){
+  if (!o || o.refunded) return false;
+  if (o.status === ST.POOL || o.status === ST.CANCEL || o.status === ST.AFTER) return false;
+  if (o.status === ST.DONE && now() - (o.doneAt || o.createdAt) > 7 * 864e5) return false;
+  return true;
+}
 function stTag(o){
   if (o.refunded) return `<span class="tag g">已退款</span>`;
   const m = { [ST.POOL]:'tag', [ST.WORK]:'tag g', [ST.CHECK]:'tag b', [ST.DONE]:'tag gray', [ST.AFTER]:'tag r', [ST.CANCEL]:'tag gray' };
@@ -1148,7 +1155,8 @@ view_orderDetail = function(no){
     <div class="col">
       ${isBuyer && o.status === ST.POOL ? `<button class="btn ghost" data-act="cancelOrder" data-no="${o.no}">取消订单</button>` : ''}
       ${isBuyer && o.status === ST.CHECK ? `<button class="btn" data-act="confirmOrder" data-no="${o.no}">确认完成并验收</button>` : ''}
-      ${isBuyer && (o.status === ST.WORK || o.status === ST.CHECK) ? `<button class="btn ghost" data-act="applyAfter" data-no="${o.no}">申请售后</button>` : ''}
+      ${isBuyer && canAfter(o) ? `<button class="btn ghost" data-act="applyAfter" data-no="${o.no}">${o.status === ST.DONE ? '申请退款' : '申请售后 / 退款'}</button>` : ''}
+      <button class="btn ghost" data-act="csOpen" data-no="${o.no}">咨询客服</button>
       ${isBuyer && o.status === ST.AFTER ? (() => { const a = afByOrder(o.no); return a && a.status === AF.WAIT
         ? `<button class="btn ghost" data-act="afCancel" data-id="${a.id}">撤销售后申请</button>` : ''; })() : ''}
       <button class="btn ghost" data-act="go" data-to="#/afters">我的售后记录</button>
@@ -1167,8 +1175,19 @@ view_afters = function(){
   const tab = S.afTab || 'all';
   if (tab !== 'all') list = list.filter(a => a.status === tab);
   const tabs = [['all','全部'],[AF.WAIT,'待处理'],[AF.REFUND,'已退款'],[AF.REJECT,'已驳回'],[AF.CANCEL,'已撤销']];
-  return `${topbar('售后服务', asPeer?'我接到的售后':'我提交的售后', `<div class="iconbtn bare" data-act="go" data-to="#/orders">🧾</div>`)}
+  return `${topbar('售后服务', asPeer?'我接到的售后':'我提交的售后 / 客服', `<div class="iconbtn bare" data-act="go" data-to="#/orders">🧾</div>`)}
   <div class="page">
+    <div class="card" style="background:linear-gradient(150deg,#FFF4F6,#FFF8EE);border-color:#FFDCD2">
+      <div class="row"><span style="font-size:18px">🎧</span><b style="font-size:14px;flex:1">客服中心</b>
+        <span class="tag">24 小时内回复</span></div>
+      <div class="tiny" style="margin-top:6px;line-height:1.8">
+        ${DB.cs ? '客服联系方式：' + esc(DB.cs) + '<br>' : ''}订单有问题可以申请退款，任何疑问都可以提交客服单，处理结果会出现在下面的记录里。
+      </div>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn sm" style="width:auto;padding:0 14px" data-act="csOpen">我要咨询客服</button>
+        <button class="btn sm ghost" style="width:auto;padding:0 14px" data-act="go" data-to="#/orders">查看所有订单</button>
+      </div>
+    </div>
     ${u.role === 'peer' ? `<div class="row" style="gap:6px">
       <div class="chip ${!asPeer?'on':''}" data-act="afSide" data-v="buyer">我提交的</div>
       <div class="chip ${asPeer?'on':''}" data-act="afSide" data-v="peer">我被打的</div>
@@ -1250,8 +1269,11 @@ view_me = function(){
   const monthIncome = DB.orders.filter(o => o.takerId===u.id && o.status===ST.DONE && (o.doneAt||0)>=monthStart())
     .reduce((s,o)=>s+incomeOf(o),0);
   const myOrders = DB.orders.filter(o => o.buyerId===u.id).length;
+  const myAfters = DB.afters.filter(a => a.buyerId === u.id || a.takerId === u.id);
+  const waitAfters = myAfters.filter(a => a.status === AF.WAIT).length;
   const entries = [
     ['#/orders','🧾','我的订单', myOrders + ' 单'],
+    ['#/afters','🛡','售后服务 / 客服', waitAfters ? waitAfters + ' 个待处理' : '申请退款 · 咨询客服'],
     u.role==='peer' ? ['#/wallet','💰','我的钱包', money0(u.balance||0)] : null,
     u.role==='peer' ? ['#/take','⚡','接单大厅', ''] : null,
     ['#/room','🎤','我的房间','开麦聊天'],
@@ -1533,7 +1555,7 @@ const MODEL_MAP = {
   sNick:['setup','nick'], sBio:['setup','bio'], sPrice:['setup','price'], sShown:['setup','shown'],
   search:['','search'], rQuery:['','rQuery'], age:['auth','age'], pNick:['prof','nick'], pAge:['prof','age'], chatInput:['','chatInput'], worldInput:['','worldInput'],
   relTarget:['','relTarget'], relType:['','relType'],
-  oDetail:['form','oDetail'], wAmt:['form','wAmt'], afterReason:['form','afterReason'],
+  oDetail:['form','oDetail'], wAmt:['form','wAmt'], afterReason:['form','afterReason'], csMsg:['form','csMsg'], aCs:['aform','cs'],
   aTitle:['aform','title'], aPrice:['aform','price'], aImage:['aform','image'], aDetail:['aform','detail'],
   aBanDays:['aform','banDays'], aBanHours:['aform','banHours'], aBanWeeks:['aform','banWeeks'], aBanReason:['aform','banReason'], uSearch:['','uSearch'],
   mVer:['aform','mVer'], mNote:['aform','mNote'], mUrl:['aform','mUrl'],
@@ -1804,6 +1826,17 @@ function renderSheet(){
           <button class="btn" data-act="submitAfter" data-no="${esc(s.no)}">提交售后</button></div>
       </div>`;
     }
+  } else if (s.type === 'cs'){
+    inner = `<div class="sheet">
+      <h3>咨询客服<span class="cls" data-act="closeSheet">✕</span></h3>
+      ${s.no ? `<div class="card flat tiny" style="margin-bottom:8px">关联订单：${esc(s.no)}</div>` : ''}
+      ${DB.cs ? `<div class="tiny" style="background:#FFF8F1;border-radius:10px;padding:8px 10px;margin-bottom:8px;line-height:1.7">客服联系方式：${esc(DB.cs)}</div>` : ''}
+      <div class="fld"><label>你想问什么 / 遇到什么问题</label>
+        <textarea class="inp" data-model="csMsg" placeholder="写清订单号或具体情况，后台会在售后里回复你">${esc(mv('csMsg'))}</textarea></div>
+      <div class="tiny" style="line-height:1.7">提交后会生成一张客服单，后台「售后服务」里能看到并处理，结果出现在你的售后记录中。</div>
+      <div class="btns"><button class="btn ghost" data-act="closeSheet">取消</button>
+        <button class="btn" data-act="csSend" data-no="${esc(s.no||'')}">提交给客服</button></div>
+    </div>`;
   }
   layer.innerHTML = `<div class="mask">${inner}</div>`;
   const mask = layer.querySelector('.mask');
@@ -1812,6 +1845,88 @@ function renderSheet(){
 
 /* ================= 交互动作 ================= */
 const acts = {
+  /* ---------- 售后服务 / 客服 ---------- */
+  applyAfter(el){
+    const no = el.dataset.no; const u = me(); if (!u) return;
+    const o = DB.orders.find(x => x.no === no); if (!o) return toast('订单不存在');
+    if (o.buyerId !== u.id) return toast('只能对自己下的单申请售后');
+    if (o.status === ST.POOL) return toast('还没陪玩接单，点「取消订单」即可全额退回星币');
+    if (o.status === ST.CANCEL) return toast('这张单已取消或已退款');
+    if (o.status === ST.AFTER) return toast('这张单的售后正在处理中');
+    if (!canAfter(o)) return toast('这张单已完成超过 7 天，请点「咨询客服」帮你查');
+    const has = afByOrder(no);
+    if (has && has.status === AF.WAIT) return toast('这张单的售后正在处理中');
+    S.afterCat = AF_CATS[0]; S.afterReason = ''; S.afterImg = '';
+    S.form = S.form || {}; S.form.afterReason = '';
+    S.sheet = { type:'after', no }; renderSheet();
+  },
+  afCat(el){ S.afterCat = el.dataset.v; renderSheet(); },
+  afPickImg(){
+    const inp = document.createElement('input'); inp.type='file'; inp.accept='image/*';
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { const im = new Image();
+        im.onload = () => { const MAX = 760; let w = im.width, h = im.height;
+          if (Math.max(w,h) > MAX){ const k = MAX/Math.max(w,h); w = Math.round(w*k); h = Math.round(h*k); }
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(im, 0, 0, w, h);
+          S.afterImg = cv.toDataURL('image/jpeg', 0.82); renderSheet(); };
+        im.src = rd.result; };
+      rd.readAsDataURL(f);
+    };
+    inp.click();
+  },
+  afClearImg(){ S.afterImg = ''; renderSheet(); },
+  async submitAfter(el){
+    const no = el.dataset.no; const u = me(); if (!u) return;
+    const o = DB.orders.find(x => x.no === no); if (!o) return toast('订单不存在');
+    if (!canAfter(o)) return toast('这张单现在不能申请售后');
+    const old = afByOrder(no);
+    if (old && old.status === AF.WAIT) return toast('这张单的售后正在处理中，等后台处理完再来');
+    const reason = String(mv('afterReason') || '').trim();
+    if (reason.replace(/\s/g,'').length < 5) return toast('把问题写清楚一点（至少 5 个字）');
+    const cat = S.afterCat || AF_CATS[0];
+    const a = { id: uid(), no: afNo(), orderNo: no, buyerId: o.buyerId, takerId: o.takerId || '',
+      cat, reason, status: AF.WAIT, at: now(), price: Number(o.price || 0),
+      img: S.afterImg ? 1 : 0, prevStatus: o.status };
+    if (a.img) imgCache()['AF-' + a.id] = S.afterImg;
+    DB.afters.push(a);
+    o.status = ST.AFTER; o.afterAt = now();
+    DB.logs.push({ at: now(), text: `买家申请售后 ${a.no}｜订单 ${no}｜${cat}` });
+    S.sheet = null; S.afterReason = ''; S.afterImg = ''; S.afterCat = ''; S.form = {};
+    save(); renderSheet(); render();
+    toast('已提交 ' + a.no + '，后台 24 小时内处理');
+  },
+  afCancel(el){
+    const a = DB.afters.find(x => x.id === el.dataset.id); if (!a) return toast('售后单不存在');
+    if (a.status !== AF.WAIT) return toast('这条售后已处理完，不能撤回');
+    a.status = AF.CANCEL; a.handledAt = now(); a.note = a.note || '用户主动撤回';
+    const o = DB.orders.find(x => x.no === a.orderNo);
+    if (o && o.status === ST.AFTER) o.status = (a.prevStatus && a.prevStatus !== ST.AFTER) ? a.prevStatus : ST.CHECK;
+    DB.logs.push({ at: now(), text: `买家撤回售后 ${a.no}` });
+    S.sheet = null; save(); renderSheet(); render(); toast('已撤回售后申请');
+  },
+  afTab(el){ S.afTab = el.dataset.v; render(); },
+  afSide(el){ S.afSide = el.dataset.v; render(); },
+  csOpen(el){
+    S.form = S.form || {}; S.form.csMsg = '';
+    S.sheet = { type:'cs', no:(el && el.dataset && el.dataset.no) || '' }; renderSheet();
+  },
+  async csSend(el){
+    const u = me(); if (!u) return;
+    const msg = String(mv('csMsg') || '').trim();
+    if (msg.replace(/\s/g,'').length < 5) return toast('把问题写清楚一点（至少 5 个字）');
+    const no = (el.dataset.no || '').trim();
+    const o = no ? DB.orders.find(x => x.no === no) : null;
+    const a = { id: uid(), no: afNo(), orderNo: o ? o.no : '', buyerId: u.id,
+      takerId: o ? (o.takerId || '') : '', cat:'咨询客服', reason: msg, status: AF.WAIT,
+      at: now(), price: o ? Number(o.price || 0) : 0, img: 0, prevStatus: o ? o.status : '' };
+    DB.afters.push(a);
+    DB.logs.push({ at: now(), text: `客服咨询 ${a.no}${o ? '｜订单 ' + o.no : ''}` });
+    S.sheet = null; S.form = {}; save(); renderSheet(); render();
+    toast('已提交客服单 ' + a.no + '，处理结果会在「售后服务」里显示');
+  },
   async checkUpdate(){
     /* 装了电脑端软件（有主进程桥）→ 走真正的自动更新：从云端拉新页面并自动重载 */
     if (window.xyAdmin && window.xyAdmin.checkUpdate){
@@ -2853,7 +2968,8 @@ function pc_order(no){
       <div class="pc-card col">
         ${isBuyer && o.status===ST.POOL?`<button class="btn ghost" data-act="cancelOrder" data-no="${o.no}">取消订单</button>`:''}
         ${isBuyer && o.status===ST.CHECK?`<button class="btn" data-act="confirmOrder" data-no="${o.no}">确认完成并验收</button>`:''}
-        ${isBuyer && (o.status===ST.WORK||o.status===ST.CHECK)?`<button class="btn ghost" data-act="applyAfter" data-no="${o.no}">申请售后</button>`:''}
+        ${isBuyer && canAfter(o)?`<button class="btn ghost" data-act="applyAfter" data-no="${o.no}">${o.status===ST.DONE?'申请退款':'申请售后 / 退款'}</button>`:''}
+        <button class="btn ghost" data-act="csOpen" data-no="${o.no}">咨询客服</button>
         ${isBuyer && o.status===ST.AFTER?(()=>{const a=afByOrder(o.no); return a&&a.status===AF.WAIT?`<button class="btn ghost" data-act="afCancel" data-id="${a.id}">撤销售后申请</button>`:'';})():''}
         <button class="btn ghost" data-act="go" data-to="#/afters">我的售后记录</button>
         ${isTaker && o.status===ST.WORK?`<button class="btn" data-act="submitOrder" data-no="${o.no}">提交完成，等待验收</button>`:''}
@@ -3715,6 +3831,15 @@ function adminAfter(){
     </div>
 
     <div class="card">
+      <div class="sec-t"><span class="bar"></span>客服联系方式<span class="more">填了会显示在前台「售后服务」页和客服弹窗里</span></div>
+      <div class="aform" style="margin-top:10px">
+        <div class="fld" style="flex:1 1 320px"><label>客服信息（微信 / QQ / 群号）</label>
+          <input class="inp" data-model="aCs" value="${esc(mv('aCs') || DB.cs || '')}" placeholder="例如：客服微信 xiaoxiu_kf ｜ QQ 群 123456789"></div>
+        <button class="btn" data-act="aCsSave">保存</button>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="sec-t"><span class="bar"></span>按单号查单（订单号）</div>
       <div class="aform" style="margin-top:10px">
         <div class="fld" style="flex:1 1 240px"><label>订单号</label>
@@ -4060,6 +4185,11 @@ Object.assign(acts, {
     save(); toast('已生成 100 个邀请码'); render();
   },
   aAfterSearch(){ render(); },
+  aCsSave(){
+    const v = String((S.aform && S.aform.cs) || '').trim();
+    DB.cs = v; DB.logs.push({ at: now(), text: v ? '更新客服联系方式' : '清空客服联系方式' });
+    save(); render(); toast(v ? '已保存客服联系方式' : '已清空客服联系方式');
+  },
   aAfOpen(el){
     const a = DB.afters.find(x => x.id === el.dataset.id); if (!a) return;
     S.afterOpen = a.id;
