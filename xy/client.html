@@ -230,21 +230,6 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
 @media (max-width:640px){.nynum{font-size:clamp(86px,26vw,150px)}.nytag{letter-spacing:3px;font-size:12px}}
 </style>
 </head>
-<script>
-/* 前台分发版：本程序不含运营后台，屏蔽后台入口 */
-(function () {
-  try { localStorage.removeItem('xy_admin'); } catch (e) {}
-  function kick() {
-    var h = location.hash || '';
-    if (h.indexOf('admin') >= 0 || /[?&]admin=1/.test(location.search)) {
-      try { history.replaceState(null, '', location.pathname + '#/login'); } catch (e) {}
-      if (location.hash.indexOf('admin') >= 0) location.hash = '#/login';
-    }
-  }
-  kick();
-  window.addEventListener('hashchange', kick);
-})();
-</script>
 <body>
 <div id="app"></div>
 <div id="layer"></div>
@@ -266,7 +251,7 @@ const DEFAULT_COIN = 99;         // 默认单局价：99 星币 ≈ 9.9 元
 const DB_KEY = 'xydb_v3';
 const SKEY = 'xy_uid';
 const AKEY = 'xy_admin';
-const ADMIN_PWD = '2a2bfb69ce3550e0d54e6b76b4ccd638';
+const ADMIN_PWD = 'xy2026';
 const AVATARS = [
   'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VoetbdmdJoP1Rzxri50caRlXn7i',
   'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R5V7b54uGo3xmwxwv2UcB23On9d',
@@ -435,7 +420,7 @@ function mUpdPending(){
   return i;
 }
 function pad(n){ return n < 10 ? '0' + n : '' + n; }
-function fmt(t){ const d = new Date(t); return `${d.getMonth()+1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function fmt(t){ const d = new Date(t); return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function fmtFull(t){ const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
 function hours(sec){ const h = (sec || 0) / 3600; return h < 0.1 ? '0.0' : h.toFixed(1); }
 function maskPhone(p){ p=String(p||''); return p.length>=7 ? p.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2') : p; }
@@ -1104,7 +1089,9 @@ function canAfter(o){
 function stTag(o){
   if (o.refunded) return `<span class="tag g">已退款</span>`;
   const m = { [ST.POOL]:'tag', [ST.WORK]:'tag g', [ST.CHECK]:'tag b', [ST.DONE]:'tag gray', [ST.AFTER]:'tag r', [ST.CANCEL]:'tag gray' };
-  return `<span class="${m[o.status]||'tag'}">${o.status}</span>`;
+  const a = (typeof afByOrder === 'function') ? afByOrder(o.no) : null;
+  const wait = a && a.status === AF.WAIT;
+  return `<span class="${m[o.status]||'tag'}">${o.status}</span>${wait ? '<span class="tag r" style="margin-left:4px">售后中</span>' : ''}`;
 }
 
 view_orders = function(){
@@ -1125,6 +1112,8 @@ view_orders = function(){
     ${list.length ? list.map(o => `<div class="card" style="padding:11px" data-act="orderDetail" data-no="${o.no}">
       <div class="row"><b style="font-size:13.5px;flex:1;min-width:0">${esc(o.title)}</b>${stTag(o)}</div>
       <div class="tiny" style="margin-top:4px">单号 ${o.no} · ${fmt(o.createdAt)}</div>
+      ${(() => { const a = afByOrder(o.no); if (!a || a.status !== AF.WAIT) return '';
+        return `<div class="tiny" style="margin-top:5px;color:#E23F4E">🛡 此订单正在进行售后（${esc(a.cat || '其他')}）</div>`; })()}
       <div class="row" style="margin-top:8px">
         <span style="color:#F04A18;font-weight:900;font-size:17px">${coinTxt(o.price)}</span>
         <span class="tiny" style="margin-left:auto">${o.takerId ? '接单：' + esc((userById(o.takerId)||{}).nick||'-') : '等待陪玩接单'}</span>
@@ -1144,6 +1133,16 @@ view_orderDetail = function(no){
     <div class="card">
       <div class="row"><b style="font-size:15px">${esc(o.title)}</b>${stTag(o)}</div>
       <div class="tiny" style="margin-top:5px">单号 ${o.no}</div>
+      ${(() => { const a = afByOrder(o.no); if (!a || a.status !== AF.WAIT) return '';
+        return `<div style="margin-top:9px;background:#FFF3F4;border:1px solid #FFD6DA;border-radius:11px;padding:9px 10px">
+          <div class="row"><span style="font-size:15px">🛡</span>
+            <div style="flex:1;min-width:0">
+              <b style="font-size:12.5px;color:#E23F4E">此订单正在进行售后</b>
+              <div class="tiny" style="margin-top:2px;line-height:1.6">类型：${esc(a.cat || '其他')} · 申请于 ${fmt(a.at)} · 平台核实中</div>
+              ${isTaker ? '<div class="tiny" style="margin-top:3px;color:#B4573E">你被这个买家申请了售后，请配合说明情况</div>' : ''}
+            </div>
+            <button class="btn xs ghost" style="flex:0 0 auto" data-act="go" data-to="#/afters">售后记录</button></div>
+        </div>`; })()}
       <div class="row" style="margin-top:10px;justify-content:space-between">
         ${steps.map((s,i)=>`<div style="text-align:center;flex:1">
           <div style="width:22px;height:22px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:10px;
@@ -1710,6 +1709,69 @@ function banScreen(u){
     </div>
   </div>`;
 }
+/* ---------- 弹窗提醒：陪玩收到私聊 / 被打手收到售后 ---------- */
+function mountPopup(){
+  const old = document.getElementById('xyPop'); if (old) old.remove();
+  const p2 = S.popup; if (!p2) return;
+  const chat = p2.type === 'chat';
+  const btns = chat
+    ? `<div class="row" style="gap:8px;margin-top:11px">
+        <button class="btn sm" style="flex:1" data-act="popChatReply" data-id="${p2.from}">回复 TA</button>
+        <button class="btn sm ghost" style="flex:1" data-act="popClose">稍后</button></div>`
+    : `<div class="row" style="gap:8px;margin-top:11px">
+        <button class="btn sm" style="flex:1;background:linear-gradient(135deg,#FF7A7A,#E23F4E);box-shadow:0 8px 18px rgba(226,63,78,.28)" data-act="popAfView" data-no="${esc(p2.orderNo||'')}">查看订单</button>
+        <button class="btn sm ghost" style="flex:1" data-act="popClose">知道了</button></div>`;
+  document.body.insertAdjacentHTML('beforeend', `<div id="xyPop" style="position:fixed;inset:0;z-index:9997;background:rgba(44,33,26,.36);
+    display:flex;align-items:center;justify-content:center;padding:22px">
+    <div style="width:100%;max-width:340px;background:#fff;border-radius:18px;padding:16px;
+      box-shadow:0 22px 50px rgba(60,35,20,.3);border-top:4px solid ${chat?'#FF7A18':'#E23F4E'}">
+      <div class="row">
+        <div style="width:38px;height:38px;border-radius:12px;background:${chat?'#FFF1E4':'#FDECEC'};display:grid;place-items:center;font-size:18px">${chat?'💬':'🛡'}</div>
+        <div style="flex:1;min-width:0">
+          <b style="font-size:13.5px">${esc(p2.title||'')}</b>
+          <div class="tiny" style="margin-top:2px;line-height:1.5">${esc(p2.sub||'')}</div></div>
+      </div>
+      <div style="margin-top:11px;background:#FFFBF6;border:1px solid #F7E7D8;border-radius:12px;padding:10px;font-size:12px;line-height:1.65">${esc(p2.text||'')}</div>
+      ${btns}
+    </div></div>`);
+}
+function popAutoClose(){
+  clearTimeout(window.__popT);
+  window.__popT = setTimeout(() => { if (S.popup){ S.popup = null; render(); } }, 15000);
+}
+function checkNotices(){
+  const u = me(); if (!u || !u.role) return;
+  if (S.sheet || S.popup) return;
+  const firstRun = (k) => { let v = localStorage.getItem(k); if (v == null){ localStorage.setItem(k, String(now())); v = String(now()); } return Number(v); };
+  /* ① 陪玩收到私聊：直接弹对话框 */
+  if (u.role === 'peer'){
+    const k = 'xy_chat_seen_' + u.id; const seen = firstRun(k);
+    const inc = DB.chats.filter(c => c.to === u.id && (c.at||0) > seen).sort((a,b)=>a.at-b.at);
+    if (inc.length){
+      localStorage.setItem(k, String(inc[inc.length-1].at));
+      const last = inc[inc.length-1];
+      if (route.indexOf('#/chat/' + last.from) !== 0){
+        const p = userById(last.from);
+        S.popup = { type:'chat', from:last.from,
+          title:`${(p && p.nick) || '用户'} 私聊你${inc.length>1 ? '（'+inc.length+' 条新消息）' : ''}`,
+          sub:'陪玩消息提醒 · 5 秒内实时', text:last.text };
+        render(); popAutoClose(); return;
+      }
+    }
+  }
+  /* ② 陪玩被申请售后 */
+  const k2 = 'xy_af_seen_' + u.id; const seen2 = firstRun(k2);
+  const afs = DB.afters.filter(a => a.takerId === u.id && a.status === AF.WAIT && (a.at||0) > seen2).sort((a,b)=>a.at-b.at);
+  if (afs.length){
+    localStorage.setItem(k2, String(afs[afs.length-1].at));
+    const a = afs[afs.length-1];
+    S.popup = { type:'af', orderNo:a.orderNo, title:'你被申请售后了',
+      sub:`订单 ${a.orderNo} · ${a.cat || '其他问题'} · ${fmt(a.at)}`,
+      text:(a.reason || '买家提交了售后申请') + '｜平台核实前该订单显示「正在进行售后」，请尽快配合说明。' };
+    render(); popAutoClose(); return;
+  }
+}
+
 /* ---------- 手机端远程热更新：内容更新自动换页，用户不用重装 ---------- */
 let HOT_TRIED = 0;
 function showHotSplash(ver){
@@ -1778,6 +1840,7 @@ function render(){
   const app = $('#app');
   if (page === 'admin'){ app.className = 'admin'; app.innerHTML = view_admin(arg); renderSheet(); return; }
   try { mountMUpd(); } catch(e){}
+  try { mountPopup(); } catch(e){}
   if (u && isBanned(u) && !(u.role === 'admin')){
     app.className = window.innerWidth >= 1024 ? 'pc' : '';
     app.innerHTML = banScreen(u);
@@ -2257,6 +2320,19 @@ const acts = {
     toast('验证码已发送：' + S.auth.sent);
     render();
   },
+  /* --- 弹窗 --- */
+  popClose(){ S.popup = null; clearTimeout(window.__popT); render(); },
+  popChatReply(el){
+    const u = me(); S.popup = null; clearTimeout(window.__popT);
+    if (u) { try { localStorage.setItem('xy_chat_seen_' + u.id, String(now())); } catch(e){} }
+    go('#/chat/' + el.dataset.id);
+  },
+  popAfView(el){
+    S.popup = null; clearTimeout(window.__popT);
+    const no = el.dataset.no;
+    if (no) return go('#/order/' + no);
+    go('#/afters');
+  },
   checkMUpd(){
     const shell = mShellVer(); const i = mUpdInfo();
     if (hotUpdateNeeded()){ autoHotUpdate(true); return toast('发现内容更新 v' + i.ver + '，正在自动热更…'); }
@@ -2623,6 +2699,7 @@ function boot(){
     touch();
     await pullCloud();
     try { autoHotUpdate(); } catch(e){}          /* 后台一推新版本，手机端自动热更，不用重装 */
+    try { checkNotices(); } catch(e){}           /* 陪玩收到私聊 / 被售后 → 弹对话框 */
     mountNotice();                       // 后台一推送，最多 5 秒就弹，不等用户手动刷新
     if (S.sheet) return;
     if (isTyping()) return;
@@ -3202,8 +3279,9 @@ function pc_orders(){
     <div class="pc-card" style="padding:6px 8px">
       <table class="pc-tbl"><thead><tr><th>单号</th><th>标题</th><th>金额</th><th>抽成</th><th>状态</th><th>陪玩</th><th>下单时间</th><th>操作</th></tr></thead><tbody>
         ${list.length ? list.map(o=>`<tr>
-          <td><b>${o.no}</b></td><td>${esc(o.title)}</td><td style="color:#F04A18;font-weight:800">${coinTxt(o.price)}</td>
-          <td>${money(feeOf(o))}</td><td>${stTag(o)}</td>
+          <td><b>${o.no}</b></td><td>${esc(o.title)}${(()=>{const a=afByOrder(o.no);return (a&&a.status===AF.WAIT)?' <span class="tag r">售后中</span>':'';})()}</td>
+          <td style="color:#F04A18;font-weight:800">${coinTxt(o.price)}</td>
+          <td style="color:#E2570E">−${money(feeOf(o))}</td><td>${stTag(o)}</td>
           <td>${esc((userById(o.takerId)||{}).nick||'—')}</td><td>${fmt(o.createdAt)}</td>
           <td class="ops">
             <button class="btn xs ghost" data-act="orderDetail" data-no="${o.no}">详情</button>
@@ -3222,6 +3300,13 @@ function pc_order(no){
   const curIdx = o.status===ST.DONE?3:o.status===ST.CHECK?2:o.status===ST.WORK?1:0;
   return `<div class="pc-grid two" style="grid-template-columns:1fr 340px;align-items:start">
     <div class="col" style="gap:14px">
+      ${(() => { const a = afByOrder(o.no); if (!a || a.status !== AF.WAIT) return '';
+        return `<div class="pc-card" style="background:#FFF3F4;border-color:#FFD6DA">
+          <div class="row"><span style="font-size:18px">🛡</span>
+            <div style="flex:1"><b style="font-size:14px;color:#E23F4E">此订单正在进行售后</b>
+              <div class="tiny" style="margin-top:4px">类型：${esc(a.cat||'其他')} · 申请于 ${fmtFull(a.at)} · 平台核实中${isTaker?' · 你被该买家申请售后，请配合说明':''}</div></div>
+            <button class="btn xs ghost" data-act="go" data-to="#/afters">售后记录</button></div>
+        </div>`; })()}
       <div class="pc-card">
         <div class="row"><b style="font-size:17px">${esc(o.title)}</b>${stTag(o)}<span class="tiny" style="margin-left:auto">单号 ${o.no}</span></div>
         <div class="pc-steps">
