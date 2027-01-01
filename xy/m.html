@@ -240,7 +240,7 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.7.4';
+const APP_VER = '1.7.5';
 const PLATFORM_RATE = 0.15;      // 平台抽成 15%（按金额结算）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
@@ -747,19 +747,9 @@ view_login = function(){
         <input class="inp" type="tel" maxlength="11" inputmode="numeric" placeholder="请输入 11 位手机号"
           value="${esc(a.phone||'')}" data-model="phone" ${a.step==='register'?'readonly':''}>
       </div>
-      ${a.step === 'phone' ? `
-        ${capHTML()}
-        <button class="btn" data-act="sendCode">获取验证码</button>
-        <div class="tiny" style="text-align:center">未注册的手机号将自动进入注册流程</div>
-      ` : ''}
-      ${a.step === 'code' ? `
-        <div class="fld">
-          <label>验证码</label>
-          <input class="inp" type="tel" maxlength="6" inputmode="numeric" placeholder="请输入验证码"
-            value="${esc(a.code||'')}" data-model="code">
-        </div>
-        <button class="btn" data-act="verifyCode">${known ? '登录' : '下一步：注册账号'}</button>
-        <div class="tiny" style="text-align:center">验证码仅用于登录验证，没有密码</div>
+      ${a.step !== 'register' ? `
+        <button class="btn" data-act="quickAuth">${known ? '登录' : '下一步：注册账号'}</button>
+        <div class="tiny" style="text-align:center">填手机号即可登录；未注册的手机号会进入注册流程</div>
       ` : ''}
       ${a.step === 'register' ? `
         <div class="fld">
@@ -1167,19 +1157,25 @@ view_afters = function(){
   const tab = S.afTab || 'all';
   if (tab !== 'all') list = list.filter(a => a.status === tab);
   const tabs = [['all','全部'],[AF.WAIT,'待处理'],[AF.REFUND,'已退款'],[AF.REJECT,'已驳回'],[AF.CANCEL,'已撤销']];
-  return `${topbar('售后服务', asPeer?'我接到的售后':'我提交的售后 / 客服', `<div class="iconbtn bare" data-act="go" data-to="#/orders">🧾</div>`)}
+  const recent = DB.orders.filter(o => o.buyerId === u.id && canAfter(o)
+      && now() - (o.createdAt||0) <= 30 * 864e5).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0, 12);
+  return `${topbar('申请售后', asPeer?'我接到的售后':'选订单 → 填内容 → 提交后台', `<div class="iconbtn bare" data-act="go" data-to="#/orders">🧾</div>`)}
   <div class="page">
-    <div class="card" style="background:linear-gradient(150deg,#FFF4F6,#FFF8EE);border-color:#FFDCD2">
-      <div class="row"><span style="font-size:18px">🎧</span><b style="font-size:14px;flex:1">客服中心</b>
-        <span class="tag">24 小时内回复</span></div>
-      <div class="tiny" style="margin-top:6px;line-height:1.8">
-        ${DB.cs ? '客服联系方式：' + esc(DB.cs) + '<br>' : ''}订单有问题可以申请退款，任何疑问都可以提交客服单，处理结果会出现在下面的记录里。
-      </div>
+    ${!asPeer ? `<div class="card">
+      <div class="sec-t"><span class="bar"></span>① 选择近期订单<span class="more">近 30 天内可申请的单</span></div>
+      ${recent.length ? recent.map(o => `<div class="row" style="padding:10px 0;border-bottom:1px dashed #F4E7DA;gap:8px">
+        <div style="flex:1;min-width:0">
+          <b style="font-size:13px">${esc(o.title)}</b>${stTag(o)}
+          <div class="tiny" style="margin-top:3px">单号 ${o.no} · ${fmt(o.createdAt)} · ${coinTxt(o.price)}</div>
+        </div>
+        <button class="btn xs" style="width:auto;padding:0 12px" data-act="applyAfter" data-no="${o.no}">申请售后</button>
+      </div>`).join('') : `<div class="tiny" style="padding:10px 0">最近 30 天没有可申请售后的订单（未接单的单直接取消退款即可）</div>`}
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
-        <button class="btn sm" style="width:auto;padding:0 14px" data-act="csOpen">我要咨询客服</button>
         <button class="btn sm ghost" style="width:auto;padding:0 14px" data-act="go" data-to="#/orders">查看所有订单</button>
+        <button class="btn sm ghost" style="width:auto;padding:0 14px" data-act="csOpen">其他问题咨询客服</button>
       </div>
-    </div>
+      <div class="tiny" style="margin-top:8px;line-height:1.7">② 点「申请售后」后写清问题并提交；后台审核通过就退款到你的星币余额，驳回会写明理由。</div>
+    </div>` : ''}
     ${u.role === 'peer' ? `<div class="row" style="gap:6px">
       <div class="chip ${!asPeer?'on':''}" data-act="afSide" data-v="buyer">我提交的</div>
       <div class="chip ${asPeer?'on':''}" data-act="afSide" data-v="peer">我被打的</div>
@@ -1199,7 +1195,7 @@ view_afters = function(){
         <button class="btn xs ghost" data-act="orderDetail" data-no="${a.orderNo}">查看订单</button>
         ${a.status===AF.WAIT && !asPeer ? `<button class="btn xs ghost" data-act="afCancel" data-id="${a.id}">撤回</button>` : ''}
       </div>
-    </div>`).join('') : `<div class="card flat">${emptyState('🛡', asPeer?'没有被投诉的订单':'还没有售后记录','订单详情里点「申请售后」即可提交')}</div>`}
+    </div>`).join('') : `<div class="card flat">${emptyState('🛡', asPeer?'没有被投诉的订单':'还没有售后记录','在上面「① 选择近期订单」里选一张单申请')}</div>`}
   </div>`;
 };
 
@@ -1265,7 +1261,7 @@ view_me = function(){
   const waitAfters = myAfters.filter(a => a.status === AF.WAIT).length;
   const entries = [
     ['#/orders','🧾','我的订单', myOrders + ' 单'],
-    ['#/afters','🛡','售后服务 / 客服', waitAfters ? waitAfters + ' 个待处理' : '申请退款 · 咨询客服'],
+    ['#/afters','🛡','申请售后', waitAfters ? waitAfters + ' 个待处理' : '选订单 · 提交问题'],
     u.role==='peer' ? ['#/wallet','💰','我的钱包', money0(u.balance||0)] : null,
     u.role==='peer' ? ['#/take','⚡','接单大厅', ''] : null,
     ['#/room','🎤','我的房间','开麦聊天'],
@@ -1548,6 +1544,7 @@ const MODEL_MAP = {
   aTitle:['aform','title'], aPrice:['aform','price'], aImage:['aform','image'], aDetail:['aform','detail'],
   aBanDays:['aform','banDays'], aBanHours:['aform','banHours'], aBanWeeks:['aform','banWeeks'], aBanReason:['aform','banReason'], uSearch:['','uSearch'],
   mVer:['aform','mVer'], mNote:['aform','mNote'], mUrl:['aform','mUrl'],
+  aCoinUser:['aform','coinUser'], aCoinAmt:['aform','coinAmt'], aCoinNote:['aform','coinNote'],
   aFine:['aform','fine'], aFineReason:['aform','fineReason'], aFinePeer:['aform','finePeer'], aPwd:['form','pwd'],
   aNoticeT:['aform','nt'], aNoticeX:['aform','nx'], aNoticeV:['aform','nv'], aNoticeUrl:['aform','nu'],
   aClubName:['aform','clubName'], aClubDesc:['aform','clubDesc'],
@@ -1842,6 +1839,19 @@ function renderSheet(){
 /* ================= 交互动作 ================= */
 const acts = {
 
+  quickAuth(){
+    const ph = String(S.auth.phone || '').trim();
+    if (!/^1\d{10}$/.test(ph)) return toast('请输入 11 位手机号');
+    const u = DB.users.find(x => x.phone === ph);
+    if (u){
+      if (isBanned(u)) return toast('账号封禁中，解封时间 ' + fmtFull(u.bannedUntil));
+      loginAs(u.id);
+      S.auth = { phone:'', code:'', nick:'', invite:'', step:'phone', avatar: AVATARS[0], age:'' };
+      go('#/home'); toast('欢迎回来，' + u.nick);
+      return;
+    }
+    S.auth.step = 'register'; render();
+  },
   /* ---------- 下单 / 接单 / 交付 / 验收 / 取消 / 私聊 / 世界聊天 ---------- */
   placeOrder(el){
     const u = me(); if (!u) return toast('请先登录');
@@ -2623,12 +2633,12 @@ window.addEventListener('resize', () => {
    ========================================================= */
 const PC_NAV = [
   ['home','🏠','大厅'], ['players','🎧','陪玩中心'], ['take','⚡','接单大厅',1],
-  ['orders','🧾','订单中心'], ['recharge','💳','星币充值'], ['afters','🛡','售后服务'], ['world','🌍','世界聊天'], ['room','🎤','我的房间'],
+  ['orders','🧾','订单中心'], ['recharge','💳','星币充值'], ['afters','🛡','申请售后'], ['world','🌍','世界聊天'], ['room','🎤','我的房间'],
   ['relation','💞','绑定关系'], ['live','📺','我的直播'], ['wallet','💰','我的钱包',1],
   ['me','👤','个人中心'], ['settings','⚙','设置']
 ];
 const PC_TITLE = { home:['大厅', GAME], players:['陪玩中心','搜索 / 关注 / 私聊'], take:['接单大厅','5 秒刷新抢单池'],
-  orders:['订单中心','我下的单 / 我接到的单'], recharge:['安全充值中心','1 元 = 10 星币 / 官方直充'], afters:['售后服务','申请进度 / 退款结果'], order:['订单详情','进度 / 结算 / 售后'], world:['世界聊天','全平台公开频道'],
+  orders:['订单中心','我下的单 / 我接到的单'], recharge:['安全充值中心','1 元 = 10 星币 / 官方直充'], afters:['申请售后','选订单 → 写问题 → 提交后台'], order:['订单详情','进度 / 结算 / 售后'], world:['世界聊天','全平台公开频道'],
   room:['我的房间','邀请陪玩开麦'], relation:['绑定关系','CP / 师徒 / 搭子'], live:['我的直播','仅软件内直播'],
   wallet:['我的钱包','本月收益 / 罚款 / 提现'], me:['个人中心','账号与数据'], settings:['设置','账号安全'],
   player:['陪玩详情','资料 / 下单 / 关注'], chat:['私聊','与陪玩一对一沟通'], group:['拼团中心','三人成团 9.9'],
@@ -2729,9 +2739,8 @@ function pcLogin(){
         <div class="tiny">${a.step==='register'?'填写昵称，邀请码选填':'未注册的手机号将自动进入注册'}</div>
         <div class="fld"><label>手机号</label>
           <input class="inp" type="tel" maxlength="11" placeholder="请输入 11 位手机号" value="${esc(a.phone||'')}" data-model="phone" ${a.step==='register'?'readonly':''}></div>
-        ${a.step==='phone' ? capHTML() : ''}
-        ${a.step==='phone' ? `<button class="btn" data-act="sendCode">获取验证码</button>` : ''}
-        ${a.step==='code' ? `<div class="fld"><label>验证码</label>
+        ${a.step==='phone' ? `<button class="btn" data-act="quickAuth">${known?'登录':'下一步：注册账号'}</button>` : ''}
+        ${false ? `<div class="fld"><label>验证码</label>
           <input class="inp" type="tel" maxlength="6" placeholder="6 位验证码" value="${esc(a.code||'')}" data-model="code"></div>
           <button class="btn" data-act="verifyCode">${known?'登录':'下一步：注册账号'}</button>` : ''}
         ${a.step==='register' ? `
@@ -3724,6 +3733,26 @@ function adminMobile(){
     </div>
   </div>`;
 }
+async function coinAdjust(sign){
+  const id = (S.aform && S.aform.coinUser) || '';
+  const u = userById(id);
+  if (!u) return toast('先选一个用户');
+  const amt = Math.round(Number((S.aform && S.aform.coinAmt) || 0));
+  if (!(amt > 0)) return toast('星币数量要大于 0');
+  const note = String((S.aform && S.aform.coinNote) || '').trim() || (sign > 0 ? '运营发放' : '运营撤回');
+  const before = Number(u.coins || 0);
+  const after = sign > 0 ? before + amt : Math.max(0, before - amt);
+  const real = after - before;
+  if (sign < 0 && real === 0) return toast('这个账号星币是 0，没东西可撤');
+  u.coins = after;
+  DB.logs.push({ at: now(), text: `${sign > 0 ? '增加' : '撤回'}星币 ${Math.abs(real)}｜${u.nick}（UID ${u.uid || '-'}）｜余额 ${before} → ${after}｜${note}` });
+  const row = stripPresence(u);
+  if (await sbUpsertRow(CP + 'USER-' + u.id, row)) PUSHED[CP + 'USER-' + u.id] = JSON.stringify(row);
+  const logRow = { list: DB.logs.slice(-200) };
+  if (await sbUpsertRow(CP + 'MISC-LOG', logRow)) PUSHED[CP + 'MISC-LOG'] = JSON.stringify(logRow);
+  S.aform = {}; save(); render();
+  toast(`${sign > 0 ? '已增加' : '已撤回'} ${Math.abs(real)} 星币 · ${u.nick} 现在 ${after} 星币`);
+}
 function adminUsers(){
   const kw = String(S.uSearch || '').trim().toLowerCase();
   let list = DB.users.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
@@ -3754,6 +3783,24 @@ function adminUsers(){
       <button class="btn" data-act="aBan">封禁</button>
     </div>
     <div class="tiny" style="margin-top:8px">封禁期间：前台直接显示「账号已被封禁 + 解封时间」，无法下单、接单、充值；解封后数据全在。</div>
+  </div>
+
+  <div class="card" style="border-color:#FFE0C6;background:#FFFCF8">
+    <div class="sec-t"><span class="bar"></span>给指定用户加 / 扣星币<span class="more">直接改余额，写日志留痕</span></div>
+    <div class="aform" style="margin-top:10px">
+      <div class="fld" style="flex:1 1 280px"><label>选择用户</label>
+        <select class="inp" data-model="aCoinUser">
+          <option value="">选择用户（昵称 · UID · 手机尾号）</option>
+          ${DB.users.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(u=>`<option value="${u.id}" ${mv('aCoinUser')===u.id?'selected':''}>${esc(u.nick)} · UID ${esc(u.uid||'-')} · ${String(u.phone||'').slice(-4)} · ${Number(u.coins||0)} 星币</option>`).join('')}
+        </select></div>
+      <div class="fld" style="flex:0 0 130px"><label>星币数量</label>
+        <input class="inp" type="number" min="1" data-model="aCoinAmt" placeholder="100" value="${esc(mv('aCoinAmt'))}"></div>
+      <div class="fld" style="flex:1 1 180px"><label>备注（写进日志）</label>
+        <input class="inp" data-model="aCoinNote" placeholder="活动奖励 / 售后补偿" value="${esc(mv('aCoinNote'))}"></div>
+      <button class="btn" data-act="aCoinAdd">增加星币</button>
+      <button class="btn ghost" data-act="aCoinSub">撤回星币</button>
+    </div>
+    <div class="tiny" style="margin-top:8px">增加＝直接加到该账号星币余额；撤回＝从余额扣掉，余额不足就扣到 0。前台「我的」余额会立即变化，后台日志可查。</div>
   </div>
 
   <div class="card">
@@ -4299,6 +4346,8 @@ Object.assign(acts, {
     save(); toast('已生成 100 个邀请码'); render();
   },
   aAfterSearch(){ render(); },
+  async aCoinAdd(){ await coinAdjust(1); },
+  async aCoinSub(){ await coinAdjust(-1); },
   aCsSave(){
     const v = String((S.aform && S.aform.cs) || '').trim();
     DB.cs = v; DB.logs.push({ at: now(), text: v ? '更新客服联系方式' : '清空客服联系方式' });
