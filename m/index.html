@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1191f">
+<html lang="zh-CN" data-theme="light" data-glass="on" data-scene="shu" data-ver="1191g">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2069,7 +2069,28 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
   .ny-row{min-width:58px;padding:8px 4px}
   .ny-row b{font-size:20px}
 }
-</style><style id="xxMLiveCss">
+</style>
+<style id="ny-hint-css">
+/* 元旦免卡密 · 常驻提示条（不再是倒数） */
+#nyHint{position:fixed;right:18px;bottom:18px;z-index:99300;display:flex;align-items:center;gap:10px;
+  padding:9px 10px 9px 13px;border-radius:15px;cursor:pointer;max-width:min(320px,86vw);
+  background:linear-gradient(135deg,rgba(120,26,18,.94),rgba(72,14,10,.94));
+  border:1px solid rgba(255,196,120,.42);box-shadow:0 18px 38px -22px rgba(0,0,0,.8);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .25s}
+#nyHint[hidden]{display:none}
+#nyHint .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:#ffd479;box-shadow:0 0 0 3px rgba(255,212,121,.18)}
+#nyHint .tx{min-width:0}
+#nyHint .tx b{display:block;font-size:12.5px;font-weight:900;color:#ffe6b8;letter-spacing:.01em}
+#nyHint .tx em{display:block;margin-top:2px;font-style:normal;font-size:10.5px;font-weight:600;color:rgba(255,214,170,.78)}
+#nyHint .x{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;
+  background:rgba(255,255,255,.12);color:#ffe6b8;font-size:11px;line-height:1}
+#nyHint .x:hover{background:rgba(255,255,255,.24);color:#fff}
+@media (max-width:560px){
+  #nyHint{right:10px;bottom:calc(env(safe-area-inset-bottom) + 74px);padding:8px 9px 8px 11px;max-width:88vw}
+  #nyHint .tx b{font-size:11.5px} #nyHint .tx em{font-size:9.5px}
+}
+</style>
+<style id="xxMLiveCss">
 /* ===== 小修科技 · 手机端直播间（含平板布局） ===== */
 .m-live{
   position:fixed;inset:0;z-index:10010;display:flex;flex-direction:column;
@@ -7392,7 +7413,7 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     replayYear = new Date().getFullYear();
     replayEnd = Date.now() + SHOW_BEFORE;
     mode = 'replay';
-    tick();
+    if (typeof tickCore === 'function') tickCore();
   });
   okEl.addEventListener('click', function(){
     closeGate();
@@ -7506,6 +7527,53 @@ html.perf-lite .scene,html.perf-lite .model{background-attachment:scroll!importa
     var w = document.getElementById('nyPetWrap'); if (w) w.style.display = 'none';
   });
 
+  /* ===== 用户要求：去掉自动倒数弹窗（2027-01-01）=====
+     1) NY_AUTO=false：不再自动弹 10 秒倒数、不再自动弹免卡密大卡片、不再显示 22:40 前置倒数条
+     2) 免卡密期间只挂一条不打扰的提示条；点它才回放一次 10 秒倒数
+     3) 想恢复自动倒数：把 NY_AUTO 改成 true ===== */
+  var NY_AUTO = false;
+  var tickCore = tick;
+  var hintEl = null, hintOff = false, hintText = '';
+  function hintOffKey(){ return 'xx-ny-hint-off-' + new Date().getFullYear(); }
+  function hintClosed(){ try{ return hintOff || localStorage.getItem(hintOffKey()) === '1'; }catch(e){ return hintOff; } }
+  function buildHint(){
+    var d = document.createElement('div');
+    d.id = 'nyHint';
+    d.innerHTML = '<span class="dot"></span><div class="tx"><b>元旦免卡密进行中</b><em>点这里回放倒数 · 1月4日 00:00 结束</em></div>'
+                + '<button class="x" type="button" aria-label="关闭">✕</button>';
+    document.body.appendChild(d);
+    d.querySelector('.x').addEventListener('click', function(ev){
+      ev.stopPropagation();
+      hintOff = true;
+      try{ localStorage.setItem(hintOffKey(), '1'); }catch(e){}
+      d.hidden = true;
+    });
+    d.addEventListener('click', function(){
+      replayYear = new Date().getFullYear();
+      replayEnd = Date.now() + SHOW_BEFORE;
+      mode = 'replay';
+      if (typeof tickCore === 'function') tickCore();
+    });
+    return d;
+  }
+  function hintTick(){
+    var fw = freeWindow();
+    try{ if (window.__promoFreeze) window.__promoFreeze(); }catch(e){}
+    if (!fw || hintClosed()){ if (hintEl) hintEl.hidden = true; return; }
+    if (!hintEl) hintEl = buildHint();
+    var left = Math.max(0, fw.shut - Date.now());
+    var dd = Math.floor(left / 864e5), hh = Math.floor(left % 864e5 / 3600e3), mm = Math.floor(left % 3600e3 / 60000);
+    var t = '元旦免卡密进行中';
+    var s = '剩 ' + dd + ' 天 ' + hh + ' 小时 ' + mm + ' 分 · 点这里回放倒数';
+    var b = hintEl.querySelector('.tx b'), e = hintEl.querySelector('.tx em');
+    if (b && b.textContent !== t) b.textContent = t;
+    if (e && e.textContent !== s) e.textContent = s;
+    hintEl.hidden = false;
+  }
+  function tick(){
+    if (NY_AUTO){ tickCore(); return; }
+    hintTick();
+  }
   function start(){
     var fw = freeWindow();
     if (fw && FORCE !== '2'){
