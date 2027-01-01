@@ -250,7 +250,7 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.8.0';
+const APP_VER = '1.8.1';
 const PLATFORM_RATE = 0.20;      // 团抽 20%（按金额结算：订单星币 ÷10 = 元，团抽 20%，80% 进陪玩钱包）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
@@ -340,12 +340,17 @@ function shopPhoto(s2){
 }
 
 /* ---------- 单子分类 / 热门单子 ---------- */
-const DEFAULT_CATS = ['摸金', '代肝', '陪玩', '教学', '组队'];
+const DEFAULT_CATS = ['摸金技术', '摸金娱乐', '多队技术', '多队娱乐', '包时-技术·摸金', '包时-技术·多队', '包时-娱乐·多队', '指定玩法', '指定回收物', '必读'];
+const CAT_ALIAS = { '4队技术':'多队技术', '4队娱乐':'多队娱乐', '摸金':'摸金技术', '组队':'多队技术', '教学':'指定玩法', '代肝':'指定玩法', '陪玩':'指定玩法' };
 function catList(){
   const base = (DB.cats && DB.cats.length) ? DB.cats.slice() : DEFAULT_CATS.slice();
-  DB.shop.forEach(s2 => { if (s2.cat && base.indexOf(s2.cat) < 0) base.push(s2.cat); });
+  DB.shop.forEach(s2 => {
+    let c = s2.cat || ''; if (CAT_ALIAS[c]) c = CAT_ALIAS[c];
+    if (c && base.indexOf(c) < 0) base.push(c);
+  });
   return base;
 }
+function catOf(s2){ const c = (s2 && s2.cat) || ''; return CAT_ALIAS[c] || c; }
 function shopSold(id){
   return DB.orders.filter(o => o.shopId === id && o.status !== ST.CANCEL).length;
 }
@@ -353,7 +358,7 @@ function shopHotScore(s2){ return shopSold(s2.id) * 10 + (s2.hot ? 5 : 0); }
 function hotShops(){
   const cat = S.shopCat || 'all';
   let list = DB.shop.filter(s2 => s2.on !== false);
-  if (cat !== 'all') list = list.filter(s2 => (s2.cat || '') === cat);
+  if (cat !== 'all') list = list.filter(s2 => catOf(s2) === cat);
   return list.sort((a, b) => (shopHotScore(b) - shopHotScore(a)) || ((b.at||0) - (a.at||0)));
 }
 
@@ -923,7 +928,7 @@ view_home = function(){
           <div style="flex:1;min-width:0">
             <b style="font-size:13.5px">${esc(s.title)}</b>
             <div class="row" style="gap:6px;margin-top:4px">
-              ${s.cat?`<span class="tag">${esc(s.cat)}</span>`:''}
+              ${catOf(s)?`<span class="tag">${esc(catOf(s))}</span>`:''}
               <span class="tiny">已售 ${shopSold(s.id)} 单</span>
               ${s.hot?'<span class="tag r">热门</span>':''}
             </div>
@@ -3090,7 +3095,7 @@ function pc_home(){
           <b>${esc(s.title)}</b>
           <div class="d">${esc(s.detail||'')}</div>
           <div class="row" style="gap:6px;margin-top:2px">
-            ${s.cat?`<span class="tag">${esc(s.cat)}</span>`:''}
+            ${catOf(s)?`<span class="tag">${esc(catOf(s))}</span>`:''}
             <span class="tiny">已售 ${shopSold(s.id)} 单</span>
             ${s.hot?'<span class="tag r">热门</span>':''}
           </div>
@@ -3948,7 +3953,7 @@ function adminOrders(){
         ${DB.shop.length ? DB.shop.map(s=>`<div class="row" style="padding:8px 0;border-bottom:1px dashed #F4E7DA">
           <img src="${esc(shopPhoto(s))}" style="width:42px;height:42px;border-radius:10px;object-fit:cover">
           <div style="flex:1"><b style="font-size:12.5px">${esc(s.title)}</b>
-            <div class="tiny">${coinTxt(s.price)}（≈ ${money(coinYuan(s.price))}）· ${s.cat?esc(s.cat)+' · ':''}已售 ${shopSold(s.id)} 单${s.detail?' · '+esc(s.detail):''}</div></div>
+            <div class="tiny">${coinTxt(s.price)}（≈ ${money(coinYuan(s.price))}）· ${catOf(s)?esc(catOf(s))+' · ':''}已售 ${shopSold(s.id)} 单${s.detail?' · '+esc(s.detail):''}</div></div>
           <button class="btn xs ${s.hot?'':'gray'}" data-act="aShopHot" data-id="${s.id}" style="margin-right:6px">${s.hot?'热门中':'设为热门'}</button>
           <button class="btn xs gray" data-act="aShopDel" data-id="${s.id}">下架</button></div>`).join('') : '<div class="tiny">还没有上架订单</div>'}
       </div>
