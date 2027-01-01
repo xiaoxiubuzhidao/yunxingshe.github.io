@@ -250,7 +250,7 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.8.4';
+const APP_VER = '1.8.5';
 const PLATFORM_RATE = 0.20;      // 团抽 20%（按金额结算：订单星币 ÷10 = 元，团抽 20%，80% 进陪玩钱包）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
@@ -509,7 +509,7 @@ function dbRows(){
   DB.shop.forEach(s2 => {
     const item = Object.assign({}, s2);
     if (item.img === 1) delete item.image;          // 图不放在订单行里
-    put('SHOP-' + item.id, item);
+    put('GOODS-' + item.id, item);   /* 用 GOODS- 前缀：老版本页面不认识，就不会把新上架的单子当多余行删掉 */
     if (item.img === 1){ const u = imgCache()[item.id]; if (u) put('IMG-' + item.id, { d: u }); }
   });
   DB.rooms.forEach(r => put('ROOM-' + r.id, r));
@@ -546,7 +546,7 @@ async function pushCloud(force){
     });
     /* 单子/封面行不做「本地没有就自动删云端」——多端并发时会把别人刚上架的单子删掉。
        只有后台「下架」按钮会显式删除（aShopDel 直接调 sbDeleteRow）。 */
-    const KEEPALIVE = /-SHOP-|-IMG-/;
+    const KEEPALIVE = /-SHOP-|-GOODS-|-IMG-/;
     Object.keys(PUSHED).forEach(id => {
       if (id in want) return;
       if (KEEPALIVE.test(id)) { delete PUSHED[id]; return; }
@@ -585,7 +585,7 @@ async function pullCloud(){
       const id = r.id, d = r.data || {}; present.add(id);
       if (id.indexOf(CP + 'USER-') === 0) nd.users.push(d);
       else if (id.indexOf(CP + 'ORDER-') === 0) nd.orders.push(d);
-      else if (id.indexOf(CP + 'SHOP-') === 0) nd.shop.push(d);
+      else if (id.indexOf(CP + 'SHOP-') === 0 || id.indexOf(CP + 'GOODS-') === 0) nd.shop.push(d);
       else if (id.indexOf(CP + 'ROOM-') === 0) nd.rooms.push(d);
       else if (id.indexOf(CP + 'MSG-W-') === 0){ const m = Object.assign({}, d); delete m.sc; nd.world.push(m); }
       else if (id.indexOf(CP + 'MSG-C-') === 0){ const m = Object.assign({}, d); delete m.sc; nd.chats.push(m); }
@@ -4620,9 +4620,12 @@ Object.assign(acts, {
   },
   aShopDel(el){
     const id = el.dataset.id;
+    const s2 = DB.shop.find(x => x.id === id);
     DB.shop = DB.shop.filter(s => s.id !== id);
-    imgForget(id); sbDeleteRow(CP + 'IMG-' + id);
-    save(); render();
+    imgForget(id);
+    /* 显式删除：商品行不会被自动同步删除，所以下架必须自己删云端两代行 */
+    sbDeleteRow(CP + 'GOODS-' + id); sbDeleteRow(CP + 'SHOP-' + id); sbDeleteRow(CP + 'IMG-' + id);
+    save(); render(); toast('已下架' + (s2 ? '「' + s2.title + '」' : ''));
   },
   aShopHot(el){
     const s2 = DB.shop.find(x => x.id === el.dataset.id); if (!s2) return;
