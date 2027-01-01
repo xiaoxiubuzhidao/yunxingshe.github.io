@@ -240,7 +240,7 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.7.8';
+const APP_VER = '1.7.9';
 const PLATFORM_RATE = 0.20;      // 团抽 20%（按金额结算：订单星币 ÷10 = 元，团抽 20%，80% 进陪玩钱包）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
@@ -370,6 +370,13 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const now = () => Date.now();
+/* 价格三段式：订单金额 → 扣团抽 20% → 最终到手 */
+function splitOf(price){
+  const coin = Number(price || 0);
+  const gross = coinYuan(coin);
+  const fee = +(gross * PLATFORM_RATE).toFixed(2);
+  return { coin, gross, fee, net: +(gross - fee).toFixed(2) };
+}
 const money = n => '¥' + Number(n || 0).toFixed(2);
 const money0 = n => '¥' + Number(n || 0).toFixed(0);
 const coinTxt = n => Number(n || 0).toLocaleString('en-US') + ' 星币';
@@ -1130,9 +1137,11 @@ view_orderDetail = function(no){
       </div>
     </div>
     <div class="card col" style="gap:7px">
-      <div class="row" style="justify-content:space-between"><span class="muted">本单价格</span><b style="color:#F04A18">${coinTxt(o.price)}</b></div>
-      <div class="row" style="justify-content:space-between"><span class="muted">团抽（20%）</span><b>${money(feeOf(o))}</b></div>
-      <div class="row" style="justify-content:space-between"><span class="muted">陪玩到手</span><b style="color:#12A377">${money(incomeOf(o))}</b></div>
+      <div class="row" style="justify-content:space-between"><span class="muted">订单金额</span><b style="color:#F04A18">${coinTxt(o.price)}</b></div>
+      <div class="row" style="justify-content:space-between"><span class="muted">折合人民币</span><b>${money(coinYuan(o.price))}</b></div>
+      <div class="row" style="justify-content:space-between"><span class="muted">扣除团抽 20%</span><b style="color:#E2570E">−${money(feeOf(o))}</b></div>
+      <div class="row" style="justify-content:space-between;background:#F3FBF7;border-radius:8px;padding:6px 8px;margin:2px 0">
+        <span style="color:#12A377;font-weight:700">最终到手价</span><b style="color:#12A377;font-size:15px">${money(incomeOf(o))}</b></div>
       <div class="row" style="justify-content:space-between"><span class="muted">下单时间</span><b>${fmtFull(o.createdAt)}</b></div>
       <div class="row" style="justify-content:space-between"><span class="muted">接单时间</span><b>${o.takenAt?fmtFull(o.takenAt):'—'}</b></div>
       <div class="row" style="justify-content:space-between"><span class="muted">接单陪玩</span><b>${t?esc(t.nick):'—'}</b></div>
@@ -1248,7 +1257,7 @@ view_take = function(){
       <div class="sec-t"><span class="bar"></span>进行中 ${mine.length} 单</div>
       ${mine.map(o => `<div class="card" style="padding:10px" data-act="orderDetail" data-no="${o.no}">
         <div class="row"><b style="font-size:13px;flex:1">${esc(o.title)}</b>${stTag(o)}</div>
-        <div class="tiny" style="margin-top:4px">${o.no} · 到手 ${money(incomeOf(o))}</div>
+        <div class="tiny" style="margin-top:4px">${o.no} · ${coinTxt(o.price)} 扣 20% 后最终到手 <b style="color:#12A377">${money(incomeOf(o))}</b></div>
         ${o.status===ST.WORK?`<button class="btn sm" style="margin-top:8px" data-act="submitOrder" data-no="${o.no}">提交完成</button>`:''}
       </div>`).join('')}
     </div>` : ''}
@@ -1259,12 +1268,16 @@ view_take = function(){
     ${pool.length ? pool.map(o => `<div class="card" style="padding:11px">
       <div class="row"><span class="tag">${GAME}</span><b style="font-size:13.5px;flex:1;min-width:0;margin-left:6px">${esc(o.title)}</b>${stTag(o)}</div>
       <div class="tiny" style="margin-top:5px">单号 ${o.no} · ${fmt(o.createdAt)} · ${esc((userById(o.buyerId)||{}).nick||'用户')} 下单</div>
-      <div class="row" style="margin-top:8px">
-        <div><span style="color:#F04A18;font-weight:900;font-size:17px">${coinTxt(o.price)}</span>
-          <span class="tiny">到手 ${money(incomeOf(o))}</span></div>
+      ${(() => { const s2 = splitOf(o.price); return `<div class="row" style="margin-top:9px;align-items:flex-end">
+        <div style="line-height:1.5">
+          <div><span style="color:#F04A18;font-weight:900;font-size:17px">${coinTxt(s2.coin)}</span>
+            <span class="tiny"> ≈ ${money(s2.gross)}</span></div>
+          <div class="tiny">扣团抽 20%：<b style="color:#E2570E">−${money(s2.fee)}</b></div>
+          <div style="font-size:12.5px;color:#12A377;font-weight:900">最终到手 ${money(s2.net)}</div>
+        </div>
         <button class="btn sm" style="margin-left:auto" data-act="takeOrder" data-no="${o.no}" ${banned?'disabled':''}>
           ${banned?'封禁中':'立即接单'}</button>
-      </div>
+      </div>`; })()}
       ${o.detail?`<div class="tiny" style="margin-top:6px;line-height:1.5">需求：${esc(o.detail)}</div>`:''}
     </div>`).join('') : `<div class="card flat">${emptyState('⚡','抢单池暂时没有订单','新订单会 5 秒内自动出现')}</div>`}
   </div>`;
@@ -1335,7 +1348,7 @@ view_wallet = function(){
   const wds = DB.withdraws.filter(w => w.uid === u.id);
   const lines = [];
   done.forEach(o=>lines.push({at:o.doneAt||0,in:1,ic:'✅',t:'订单完成 · '+esc(o.title||o.game||'陪玩单'),
-    sub:`订单 ${o.no}｜${coinTxt(o.price)} ＝ ${money(coinYuan(o.price))}｜团抽 20% -${money(feeOf(o))}`,amt:incomeOf(o),tag:'已到账'}));
+    sub:`${coinTxt(o.price)} ≈ ${money(coinYuan(o.price))} − 扣 20% ${money(feeOf(o))}`,amt:incomeOf(o),tag:'最终到手'}));
   wds.forEach(w=>lines.push({at:w.at,in:0,ic:'🏧',t:'提现到微信',sub:fmtFull(w.at),amt:-Number(w.amt||0),tag:w.status||'已受理'}));
   fines.forEach(f=>lines.push({at:f.at,in:0,ic:'⚠️',t:'罚款 · '+esc(f.reason||''),sub:fmtFull(f.at),amt:-Number(f.amt||0),tag:'罚款'}));
   lines.sort((a,b)=>b.at-a.at);
@@ -1361,6 +1374,16 @@ view_wallet = function(){
       <div class="kpi"><div class="k">本月到账</div><div class="v" style="font-size:16px">${money(monthIncome)}</div><div class="d">${month.length} 单已完成</div></div>
       <div class="kpi"><div class="k">本月团抽 20%</div><div class="v" style="font-size:16px;color:#E2570E">${money(monthFee)}</div><div class="d">平台已抽走</div></div>
       <div class="kpi"><div class="k">今日到账</div><div class="v" style="font-size:16px">${money(todayIncome)}</div><div class="d">实时结算</div></div>
+    </div>
+
+    <div class="card" style="background:#F3FBF7;border-color:#D8F0E4">
+      <div class="sec-t"><span class="bar" style="background:linear-gradient(#20C58B,#12A377)"></span>本月对账（已自动扣除 20%）</div>
+      <div class="row" style="margin-top:8px;font-size:11.5px;justify-content:space-between">
+        <span class="muted">订单金额</span><b>${money(month.reduce((s,o)=>s+coinYuan(o.price),0))}</b></div>
+      <div class="row" style="font-size:11.5px;justify-content:space-between;margin-top:4px">
+        <span class="muted">− 扣除团抽 20%</span><b style="color:#E2570E">−${money(monthFee)}</b></div>
+      <div class="row" style="font-size:12.5px;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px dashed #CFE9DC">
+        <span style="color:#12A377;font-weight:700">＝ 最终到手</span><b style="color:#12A377;font-size:16px">${money(monthIncome)}</b></div>
     </div>
 
     <div class="card">
@@ -3194,7 +3217,8 @@ function pc_order(no){
       <div class="pc-card">
         <div class="sec-t"><span class="bar"></span>订单信息</div>
         <div style="margin-top:10px;font-size:12.5px">
-          ${[['本单价格',coinTxt(o.price)+'（≈'+money(coinYuan(o.price))+'）'],['团抽（20%）',money(feeOf(o))],['陪玩到手',money(incomeOf(o))],
+          ${[['订单金额',coinTxt(o.price)+'（≈'+money(coinYuan(o.price))+'）'],['扣除团抽 20%','<span style="color:#E2570E">−'+money(feeOf(o))+'</span>'],
+             ['最终到手价','<span style="color:#12A377;font-size:14px">'+money(incomeOf(o))+'</span>'],
              ['下单用户',b?esc(b.nick):'—'],['接单陪玩',t?esc(t.nick)+'（'+t.phone+'）':'—'],
              ['下单时间',fmtFull(o.createdAt)],['接单时间',o.takenAt?fmtFull(o.takenAt):'—'],
              ['需求说明',esc(o.detail||'无')]].map(([k,v])=>`<div class="row" style="padding:8px 0;border-bottom:1px dashed #F7EEE5">
@@ -3290,8 +3314,9 @@ function pc_take(){
       已封禁至 ${fmtFull(u.bannedUntil)}${u.banReason?' · '+esc(u.banReason):''}，期间不能接单</div>`:''}
     ${mine.length?`<div class="pc-sec"><span class="bar"></span>进行中 ${mine.length} 单</div>
     <div class="pc-card" style="padding:6px 8px">
-      <table class="pc-tbl"><thead><tr><th>单号</th><th>标题</th><th>金额</th><th>到手</th><th>状态</th><th>接单时间</th><th>操作</th></tr></thead><tbody>
-        ${mine.map(o=>`<tr><td><b>${o.no}</b></td><td>${esc(o.title)}</td><td>${coinTxt(o.price)}</td>
+      <table class="pc-tbl"><thead><tr><th>单号</th><th>标题</th><th>订单金额</th><th>扣除团抽 20%</th><th>最终到手</th><th>状态</th><th>接单时间</th><th>操作</th></tr></thead><tbody>
+        ${mine.map(o=>`<tr><td><b>${o.no}</b></td><td>${esc(o.title)}</td><td>${coinTxt(o.price)} <span class="tiny">≈${money(coinYuan(o.price))}</span></td>
+          <td style="color:#E2570E;font-weight:700">−${money(feeOf(o))}</td>
           <td style="color:#12A377;font-weight:800">${money(incomeOf(o))}</td><td>${stTag(o)}</td><td>${fmt(o.takenAt)}</td>
           <td class="ops"><button class="btn xs ghost" data-act="orderDetail" data-no="${o.no}">详情</button>
           ${o.status===ST.WORK?`<button class="btn xs" data-act="submitOrder" data-no="${o.no}">提交完成</button>`:''}</td></tr>`).join('')}
@@ -3304,11 +3329,15 @@ function pc_take(){
         <b style="display:block;font-size:14px;margin-top:8px">${esc(o.title)}</b>
         <div class="tiny" style="margin-top:4px">单号 ${o.no} · ${esc((userById(o.buyerId)||{}).nick||'用户')} 下单</div>
         <div class="tiny" style="margin-top:6px;line-height:1.5;min-height:32px">需求：${esc(o.detail||'无特殊要求')}</div>
-        <div class="row" style="margin-top:10px">
-          <span style="color:#F04A18;font-weight:900;font-size:19px">${coinTxt(o.price)}</span>
-          <span class="tiny" style="margin-left:6px">到手 ${money(incomeOf(o))}</span>
+        ${(() => { const s2 = splitOf(o.price); return `<div class="row" style="margin-top:10px;align-items:flex-end">
+          <div style="line-height:1.55">
+            <div><span style="color:#F04A18;font-weight:900;font-size:19px">${coinTxt(s2.coin)}</span>
+              <span class="tiny"> ≈ ${money(s2.gross)}</span></div>
+            <div class="tiny">扣团抽 20%：<b style="color:#E2570E">−${money(s2.fee)}</b></div>
+            <div style="font-size:13px;color:#12A377;font-weight:900">最终到手 ${money(s2.net)}</div>
+          </div>
           <button class="btn sm" style="margin-left:auto" data-act="takeOrder" data-no="${o.no}" ${banned?'disabled':''}>${banned?'封禁中':'立即接单'}</button>
-        </div>
+        </div>`; })()}
       </div>`).join('') : `<div class="pc-card" style="grid-column:1/-1">${emptyState('⚡','抢单池暂时没有订单','新订单会在 5 秒内出现')}</div>`}
     </div>`;
 }
@@ -3373,6 +3402,8 @@ function pc_wallet(){
   const done = DB.orders.filter(o=>o.takerId===u.id&&o.status===ST.DONE);
   const month = done.filter(o=>(o.doneAt||0)>=monthStart());
   const monthIncome = month.reduce((s,o)=>s+incomeOf(o),0);
+  const monthFee = month.reduce((s,o)=>s+feeOf(o),0);
+  const monthGross = month.reduce((s,o)=>s+coinYuan(o.price),0);
   const todayIncome = done.filter(o=>(o.doneAt||0)>=todayStart()).reduce((s,o)=>s+incomeOf(o),0);
   const fines = DB.fines.filter(f=>f.uid===u.id).sort((a,b)=>b.at-a.at);
   const fineTotal = fines.reduce((s,f)=>s+Number(f.amt||0),0);
@@ -3380,7 +3411,7 @@ function pc_wallet(){
   const totalIncome = done.reduce((s,o)=>s+incomeOf(o),0);
   const lines = [];
   done.forEach(o=>lines.push({at:o.doneAt||0,in:1,t:'订单完成 · '+esc(o.title||o.game||'陪玩单'),
-    sub:`订单 ${o.no}｜${coinTxt(o.price)} ＝ ${money(coinYuan(o.price))}｜团抽 20% -${money(feeOf(o))}`,amt:incomeOf(o),tag:'已到账'}));
+    sub:`${coinTxt(o.price)} ≈ ${money(coinYuan(o.price))} − 扣 20% ${money(feeOf(o))}`,amt:incomeOf(o),tag:'最终到手'}));
   wds.forEach(w=>lines.push({at:w.at,in:0,t:'提现到微信',sub:fmtFull(w.at),amt:-Number(w.amt||0),tag:w.status||'已受理'}));
   fines.forEach(f=>lines.push({at:f.at,in:0,t:'罚款 · '+esc(f.reason||''),sub:fmtFull(f.at),amt:-Number(f.amt||0),tag:'罚款'}));
   lines.sort((a,b)=>b.at-a.at);
@@ -3400,9 +3431,9 @@ function pc_wallet(){
       </div>
     </div>
     <div class="pc-kpis" style="grid-template-columns:1fr 1fr">
-      <div class="pc-kpi"><div class="k">本月收入</div><div class="v" style="font-size:20px">${money(monthIncome)}</div><div class="d">${month.length} 单已完成</div></div>
+      <div class="pc-kpi"><div class="k">本月最终到手</div><div class="v" style="font-size:20px">${money(monthIncome)}</div><div class="d">已扣 20% · ${month.length} 单</div></div>
       <div class="pc-kpi"><div class="k">今日收入</div><div class="v" style="font-size:20px">${money(todayIncome)}</div><div class="d">实时结算</div></div>
-      <div class="pc-kpi"><div class="k">累计罚款</div><div class="v" style="font-size:20px;color:#E23F4E">${money(fineTotal)}</div><div class="d warn">${fines.length} 笔</div></div>
+      <div class="pc-kpi"><div class="k">本月扣除团抽 20%</div><div class="v" style="font-size:20px;color:#E2570E">${money(monthFee)}</div><div class="d">订单 ${money(monthGross)} − 20%</div></div>
       <div class="pc-kpi"><div class="k">提现次数</div><div class="v" style="font-size:20px">${wds.length}</div><div class="d">全部已受理</div></div>
     </div>
   </div>
@@ -3736,8 +3767,9 @@ function adminBody(tab){
 
 function adminDash(){
   const done = DB.orders.filter(o => o.status === ST.DONE);
-  const gross = done.reduce((s,o)=>s+o.price,0);
-  const fee = done.reduce((s,o)=>s+(o.price*PLATFORM_RATE),0);
+  const gross = +done.reduce((s,o)=>s+coinYuan(o.price),0).toFixed(2);
+  const fee = +done.reduce((s,o)=>s+feeOf(o),0).toFixed(2);
+  const net = +(gross - fee).toFixed(2);
   const todayOrders = DB.orders.filter(o => o.createdAt >= todayStart());
   const after = DB.orders.filter(o => o.status === ST.AFTER);
   const banned = DB.users.filter(isBanned);
@@ -3748,7 +3780,7 @@ function adminDash(){
       <div class="kpi"><div class="k">注册用户</div><div class="v">${DB.users.length}</div><div class="d">陪玩 ${peers().length} 人</div></div>
       <div class="kpi"><div class="k">当前在线</div><div class="v">${online.length}</div><div class="d">5 秒心跳</div></div>
       <div class="kpi"><div class="k">今日订单</div><div class="v">${todayOrders.length}</div><div class="d">总 ${DB.orders.length} 单</div></div>
-      <div class="kpi"><div class="k">已完成金额</div><div class="v" style="font-size:19px">${money(gross)}</div><div class="d">团抽 ${money(fee)}</div></div>
+      <div class="kpi"><div class="k">已完成订单金额</div><div class="v" style="font-size:19px">${money(gross)}</div><div class="d">扣 20% ${money(fee)} · 到手 ${money(net)}</div></div>
       <div class="kpi"><div class="k">待接单</div><div class="v">${DB.orders.filter(o=>o.status===ST.POOL).length}</div><div class="d">抢单池</div></div>
       <div class="kpi"><div class="k">售后待处理</div><div class="v" style="color:#E23F4E">${after.length}</div><div class="d warn">按单号核查</div></div>
       <div class="kpi"><div class="k">封禁中</div><div class="v">${banned.length}</div><div class="d warn">小时 / 天 / 周</div></div>
@@ -3825,14 +3857,16 @@ function adminOrders(){
     <div class="card">
       <div class="sec-t"><span class="bar"></span>全部订单</div>
       <div class="atbl-wrap" style="margin-top:10px">
-      <table class="atbl"><thead><tr><th>单号</th><th>标题</th><th>买家</th><th>接单陪玩</th><th>金额</th><th>抽成</th><th>状态</th><th>下单</th><th>接单</th><th>操作</th></tr></thead><tbody>
+      <table class="atbl"><thead><tr><th>单号</th><th>标题</th><th>买家</th><th>接单陪玩</th><th>订单金额</th><th>扣除团抽 20%</th><th>最终到手</th><th>状态</th><th>下单</th><th>接单</th><th>操作</th></tr></thead><tbody>
         ${DB.orders.slice().reverse().map(o=>`<tr>
           <td>${o.no}</td><td>${esc(o.title)}</td><td>${esc((userById(o.buyerId)||{}).nick||'-')}</td>
-          <td>${esc((userById(o.takerId)||{}).nick||'未接')}</td><td>${money(o.price)}</td>
-          <td>${money(+(o.price*PLATFORM_RATE).toFixed(2))}</td><td>${o.status}</td>
+          <td>${esc((userById(o.takerId)||{}).nick||'未接')}</td>
+          <td>${coinTxt(o.price)} <span class="tiny">≈${money(coinYuan(o.price))}</span></td>
+          <td style="color:#E2570E">−${money(feeOf(o))}</td>
+          <td style="color:#12A377;font-weight:800">${money(incomeOf(o))}</td><td>${o.status}</td>
           <td>${fmt(o.createdAt)}</td><td>${o.takenAt?fmt(o.takenAt):'—'}</td>
           <td>${(o.status===ST.POOL)?`<span class="abadge" data-act="aOrderCancel" data-no="${o.no}" style="cursor:pointer">取消</span>`:'—'}</td>
-        </tr>`).join('') || `<tr><td colspan="10">暂无订单</td></tr>`}
+        </tr>`).join('') || `<tr><td colspan="11">暂无订单</td></tr>`}
       </tbody></table></div>
     </div>`;
 }
