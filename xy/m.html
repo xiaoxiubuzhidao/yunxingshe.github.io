@@ -240,7 +240,7 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.7.7';
+const APP_VER = '1.7.8';
 const PLATFORM_RATE = 0.20;      // 团抽 20%（按金额结算：订单星币 ÷10 = 元，团抽 20%，80% 进陪玩钱包）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
@@ -386,16 +386,30 @@ function mShellVer(){                                   /* APK 外壳版本：UA
   const m = String(navigator.userAgent || '').match(/XuanYeApp\/([\d.]+)/);
   return m ? m[1] : '';
 }
+function mShellMin(){ return String(DB.mShellMin || '').trim(); }
 function mUpdInfo(){
   return { ver:String(DB.mVer || '').trim(), note:String(DB.mNote || '').trim(),
-           url:String(DB.mUrl || '').trim() || M_DL_URL, at:Number(DB.mPushAt || 0) };
+           url:String(DB.mUrl || '').trim() || M_DL_URL, at:Number(DB.mPushAt || 0),
+           min:String(DB.mShellMin || '').trim() };
 }
-/* 只有 APK 里（有外壳版本）且推送版本比外壳新时才提示；网页版不弹，避免误扰 */
+/* 内容是否要热更新：云端内容版本比页面内置的 APP_VER 新（APK 里直接换远程页面，不用重装） */
+function hotUpdateNeeded(){
+  const i = mUpdInfo(); if (!i.ver) return false;
+  return cmpVer(i.ver, APP_VER) > 0;
+}
+function hotReloadUrl(){
+  try { const u = new URL(location.href); u.searchParams.set('t', String(Date.now())); return u.toString(); }
+  catch(e){ return location.href.split('#')[0].split('?')[0] + '?t=' + Date.now() + (location.hash || ''); }
+}
+/* 只有后台把「最低安装包版本」提上去、且当前外壳更旧，才提示装一次；日常内容更新一律自动热更 */
 function mUpdPending(){
-  const i = mUpdInfo(); const shell = mShellVer();
-  if (!i.ver || !shell) return null;
-  if (cmpVer(i.ver, shell) <= 0) return null;
-  try { if (localStorage.getItem(M_SEEN) === i.ver) return null; } catch(e){}
+  const shell = mShellVer(); if (!shell) return null;
+  const min = mShellMin(); if (!min) return null;
+  if (cmpVer(shell, min) >= 0) return null;
+  const i = mUpdInfo();
+  try { if (localStorage.getItem(M_SEEN) === 'shell:' + min) return null; } catch(e){}
+  i.ver = min; i.shell = true;
+  if (!i.note || i.note.length < 4) i.note = '安装包需升级一次，之后内容更新全部自动，不再重装';
   return i;
 }
 function pad(n){ return n < 10 ? '0' + n : '' + n; }
@@ -1493,8 +1507,9 @@ view_settings = function(){
         <button class="btn xs" style="margin-left:auto" data-act="checkUpdate">检查更新</button></div>
       <div class="row" style="padding:13px"><span style="font-size:17px">📲</span>
         <div style="flex:1;min-width:0"><b style="font-size:13px;font-weight:600">手机端版本</b>
-          <div class="tiny" style="margin-top:2px">${mShellVer() ? '已装 APK v' + esc(mShellVer()) : '手机网页版'}${mUpdInfo().ver ? ' · 最新 v' + esc(mUpdInfo().ver) : ''}</div></div>
-        <button class="btn xs" style="margin-left:auto" data-act="checkMUpd">检查手机端更新</button></div>
+          <div class="tiny" style="margin-top:2px">${mShellVer() ? '安装包 v' + esc(mShellVer()) : '手机网页版'} · 内容 v${APP_VER}${mUpdInfo().ver ? ' · 云端 v' + esc(mUpdInfo().ver) : ''}${hotUpdateNeeded() ? ' · 待自动更新' : ''}</div>
+          <div class="tiny" style="margin-top:2px;color:#B7A79B">内容更新自动热更，不用重装${mShellMin() ? '；安装包最低 v' + esc(mShellMin()) : ''}</div></div>
+        <button class="btn xs" style="margin-left:auto" data-act="checkMUpd">检查更新</button></div>
     </div>
     <button class="btn ghost" data-act="clearData">清除本机数据</button>
     <button class="btn" data-act="logout">退出登录</button>
@@ -1657,6 +1672,46 @@ function banScreen(u){
     </div>
   </div>`;
 }
+/* ---------- 手机端远程热更新：内容更新自动换页，用户不用重装 ---------- */
+let HOT_TRIED = 0;
+function showHotSplash(ver){
+  if (document.getElementById('hotSplash')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div id="hotSplash" style="position:fixed;inset:0;z-index:99999;background:#FFF8F2;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:13px;color:#5C4A3D">
+    <div style="width:56px;height:56px;border-radius:18px;background:linear-gradient(140deg,#FF9A2E,#FF5C3A);color:#fff;
+      display:grid;place-items:center;font-size:25px;font-weight:800;box-shadow:0 12px 26px rgba(255,110,40,.35)">宣</div>
+    <b>正在应用最新版本 v${esc(ver)}…</b>
+    <div class="tiny">远程热更新中，不用重新下载安装包</div></div>`);
+}
+function autoHotUpdate(force){
+  if (!hotUpdateNeeded()) return false;
+  if (!force && now() - HOT_TRIED < 20000) return false;
+  const i = mUpdInfo();
+  let tried = ''; try { tried = sessionStorage.getItem('xy_hot_try') || ''; } catch(e){}
+  if (!force && tried === i.ver + '@' + APP_VER) return false;      /* 同一版本只换一次，避免死循环 */
+  HOT_TRIED = now();
+  try { sessionStorage.setItem('xy_hot_try', i.ver + '@' + APP_VER); sessionStorage.setItem('xy_hot_to', i.ver); } catch(e){}
+  showHotSplash(i.ver);
+  setTimeout(() => { location.replace(hotReloadUrl()); }, 320);
+  return true;
+}
+function hotDoneNotice(){
+  let v = ''; try { v = sessionStorage.getItem('xy_hot_to') || ''; sessionStorage.removeItem('xy_hot_to'); } catch(e){}
+  if (!v) return;
+  const done = () => { const el = document.getElementById('hotDone'); if (el) el.remove(); };
+  setTimeout(() => {
+    if (document.getElementById('hotDone')) return;
+    const topOff = document.getElementById('mUpdBar') ? 62 : 12;
+    document.body.insertAdjacentHTML('beforeend', `<div id="hotDone" data-act="hotDoneClose" style="position:fixed;left:12px;right:12px;top:${topOff}px;z-index:9999;
+      background:#fff;border:1px solid #FFE0C6;border-radius:14px;box-shadow:0 12px 28px rgba(216,150,100,.28);padding:11px 12px;
+      display:flex;gap:9px;align-items:center">
+      <div style="width:32px;height:32px;border-radius:10px;background:#EAF8F1;color:#12A377;display:grid;place-items:center;font-size:16px">✓</div>
+      <div style="flex:1;min-width:0"><b style="font-size:12.5px">已自动更新到 v${esc(v)}</b>
+        <div class="tiny" style="margin-top:2px">远程热更新完成，不用重新安装，账号和数据都在</div></div>
+      <button style="background:none;border:0;color:#B7A79B;font-size:15px;padding:0 4px">✕</button></div>`);
+    setTimeout(done, 7000);
+  }, 600);
+}
 function mountMUpd(){
   const old = document.getElementById('mUpdBar'); if (old) old.remove();
   const i = mUpdPending();
@@ -1666,11 +1721,11 @@ function mountMUpd(){
       font-size:12.5px;box-shadow:0 6px 18px rgba(255,120,30,.35)">
     <span style="font-size:16px">📲</span>
     <div style="flex:1;min-width:0;line-height:1.45">
-      <b>手机端新版本 v${esc(i.ver)} 已发布</b>
+      <b>${i.shell ? '安装包需要升级到 v' + esc(i.ver) : '手机端新版本 v' + esc(i.ver) + ' 已发布'}</b>
       <div style="opacity:.92;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(i.note || '点「立即更新」下载新安装包')}</div>
     </div>
-    <button class="btn xs" style="width:auto;padding:0 12px;background:#fff;color:#E2570E;border:0" data-act="mUpdGo" data-url="${esc(i.url)}">立即更新</button>
-    <button style="background:none;border:0;color:#fff;opacity:.8;font-size:16px;cursor:pointer" data-act="mUpdLater" data-ver="${esc(i.ver)}">✕</button>
+    <button class="btn xs" style="width:auto;padding:0 12px;background:#fff;color:#E2570E;border:0" data-act="mUpdGo" data-url="${esc(i.url)}">${i.shell ? '下载安装包' : '立即更新'}</button>
+    <button style="background:none;border:0;color:#fff;opacity:.8;font-size:16px;cursor:pointer" data-act="mUpdLater" data-ver="${esc(i.ver)}" data-shell="${i.shell?1:0}">✕</button>
   </div>`);
   document.body.style.paddingTop = '52px';
 }
@@ -2166,18 +2221,19 @@ const acts = {
   },
   checkMUpd(){
     const shell = mShellVer(); const i = mUpdInfo();
-    if (!shell) return toast('当前是手机网页版：刷新页面即最新 v' + APP_VER);
-    if (!i.ver) return toast('运营还没推送手机端新版本，当前 APK v' + shell);
-    if (cmpVer(i.ver, shell) <= 0) return toast('手机端已是最新 v' + shell);
-    return toast('发现手机端新版本 v' + i.ver + '，点顶部提示条「立即更新」下载');
+    if (hotUpdateNeeded()){ autoHotUpdate(true); return toast('发现内容更新 v' + i.ver + '，正在自动热更…'); }
+    if (shell && mShellMin() && cmpVer(shell, mShellMin()) < 0)
+      return toast('内容已最新，但安装包需升级到 v' + mShellMin() + '，点顶部提示条下载');
+    return toast('已是最新版本 v' + APP_VER + (shell ? '（安装包 v' + shell + '）' : '') + ' · 以后更新自动，不用重装');
   },
+  hotDoneClose(){ const el = document.getElementById('hotDone'); if (el) el.remove(); },
   mUpdGo(el){
     const url = el.dataset.url || M_DL_URL;
     if (window.xyAdmin && window.xyAdmin.openExternal){ try { window.xyAdmin.openExternal(url); } catch(e){} }
     else window.open(url, '_blank');
   },
   mUpdLater(el){
-    try { localStorage.setItem(M_SEEN, el.dataset.ver || '1'); } catch(e){}
+    try { localStorage.setItem(M_SEEN, (el.dataset.shell === '1' ? 'shell:' : '') + (el.dataset.ver || '1')); } catch(e){}
     const bar = document.getElementById('mUpdBar'); if (bar) bar.remove();
     document.body.style.paddingTop = '';
     toast('已忽略这个版本，可在「设置 → 检查手机端更新」再次查看');
@@ -2523,10 +2579,12 @@ function boot(){
   if (q.indexOf('nytest') >= 0) setTimeout(() => nyShow(10), 800); else nySchedule();
   route = location.hash || '#/home';
   render();
-  pullCloud().then(() => { touch(); save(); render(); });
+  hotDoneNotice();                      /* 刚从远程热更换页回来的，弹一次「已自动更新」 */
+  pullCloud().then(() => { touch(); save(); render(); setTimeout(() => { try { autoHotUpdate(); } catch(e){} }, 1200); });
   setInterval(async () => {
     touch();
     await pullCloud();
+    try { autoHotUpdate(); } catch(e){}          /* 后台一推新版本，手机端自动热更，不用重装 */
     mountNotice();                       // 后台一推送，最多 5 秒就弹，不等用户手动刷新
     if (S.sheet) return;
     if (isTyping()) return;
@@ -3466,7 +3524,7 @@ function pc_settings(){
   const rows = [['📱','手机号', u?esc(u.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2')):'未登录'],
     ['☁️','数据存储', esc(NET.state)+' · 云端服务器'],
     ['🎮','支持游戏', esc(GAME)+'（仅此一个）'], ['🏷','版本','v' + APP_VER],
-    ['📲','手机端版本', (mShellVer()? '已装 APK v'+esc(mShellVer()) : '手机网页版') + (mUpdInfo().ver? ' · 最新 v'+esc(mUpdInfo().ver):'')]];
+    ['📲','手机端版本', (mShellVer()? '安装包 v'+esc(mShellVer()) : '手机网页版') + ' · 内容 v' + APP_VER + (mUpdInfo().ver? ' · 云端 v'+esc(mUpdInfo().ver):'') + (hotUpdateNeeded()? ' · 待自动更新':'')]];
   return `<div class="pc-grid two" style="grid-template-columns:1fr 340px;align-items:start">
     <div class="pc-card" style="padding:4px 18px">
       ${rows.map(([ic,t,v])=>`<div class="row" style="padding:15px 0;border-bottom:1px solid #FBF2EA">
@@ -3784,25 +3842,32 @@ function adminOrders(){
 function adminMobile(){
   const i = mUpdInfo();
   const pushed = i.at ? fmtFull(i.at) : '还没推送过';
-  return `<div class="ahead"><h2>手机端更新</h2><span class="abadge">推送新 APK 版本给已装的手机端</span></div>
-  <div class="agrid" style="grid-template-columns:repeat(3,1fr)">
-    <div class="kpi"><div class="k">当前推送版本</div><div class="v">${i.ver ? 'v' + esc(i.ver) : '—'}</div><div class="d">${esc(pushed)}</div></div>
-    <div class="kpi"><div class="k">手机端页面版本</div><div class="v">v${APP_VER}</div><div class="d">m.html 跟随页面热更</div></div>
+  const shellUser = DB.users.length ? '' : '';
+  return `<div class="ahead"><h2>手机端更新</h2><span class="abadge">内容更新＝远程热更（用户不用重装）｜安装包只在真需要时升一次</span></div>
+  <div class="agrid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi"><div class="k">当前内容版本</div><div class="v">${i.ver ? 'v' + esc(i.ver) : '—'}</div><div class="d">${esc(pushed)}</div></div>
+    <div class="kpi"><div class="k">手机端页面版本</div><div class="v">v${APP_VER}</div><div class="d">m.html 跟随远程页</div></div>
+    <div class="kpi"><div class="k">最低安装包版本</div><div class="v" style="font-size:${i.min?'18px':'15px'}">${i.min ? 'v' + esc(i.min) : '不要求'}</div><div class="d">${i.min ? '低于它才提示重装' : '用户永远不用重装'}</div></div>
     <div class="kpi"><div class="k">下载地址</div><div class="v" style="font-size:12px;word-break:break-all">${esc(i.url)}</div><div class="d">APK 或下载中心</div></div>
   </div>
 
   <div class="card">
-    <div class="sec-t"><span class="bar"></span>推送手机端更新<span class="more">APK 里读到更高的版本号就会弹更新条</span></div>
+    <div class="sec-t"><span class="bar"></span>推送内容更新（远程热更 · 用户不用重装）<span class="more">手机端 5 秒内自动换到新版本</span></div>
     <div class="aform" style="margin-top:10px">
-      <div class="fld" style="flex:0 0 130px"><label>版本号</label>
-        <input class="inp" data-model="mVer" value="${esc(mv('mVer') || DB.mVer || '')}" placeholder="如 1.7.1"></div>
-      <div class="fld" style="flex:1 1 260px"><label>更新说明</label>
-        <input class="inp" data-model="mNote" value="${esc(mv('mNote') || DB.mNote || '')}" placeholder="如：新增图片验证，登录更快"></div>
-      <div class="fld" style="flex:1 1 300px"><label>下载地址</label>
+      <div class="fld" style="flex:0 0 130px"><label>内容版本号</label>
+        <input class="inp" data-model="mVer" value="${esc(mv('mVer') || DB.mVer || '')}" placeholder="如 1.7.8"></div>
+      <div class="fld" style="flex:1 1 240px"><label>更新说明</label>
+        <input class="inp" data-model="mNote" value="${esc(mv('mNote') || DB.mNote || '')}" placeholder="如：新增陪玩钱包，团抽 20%"></div>
+      <div class="fld" style="flex:0 0 140px"><label>最低安装包版本（留空＝不用重装）</label>
+        <input class="inp" data-model="mShellMin" value="${esc(mv('mShellMin') || DB.mShellMin || '')}" placeholder="留空最好"></div>
+      <div class="fld" style="flex:1 1 260px"><label>安装包下载地址（仅最低版本生效时才用）</label>
         <input class="inp" data-model="mUrl" value="${esc(mv('mUrl') || DB.mUrl || '')}" placeholder="留空＝下载中心页 ${M_DL_URL}"></div>
-      <button class="btn" data-act="aMPush">推送更新</button>
+      <button class="btn" data-act="aMPush">推送</button>
     </div>
-    <div class="tiny" style="margin-top:8px">只有装了 APK 的手机端会收到提示（网页版不弹）；用户点「立即更新」用系统浏览器打开下载地址，点 ✕ 则该版本不再提示。</div>
+    <div class="tiny" style="margin-top:8px;line-height:1.8">
+      · 手机端每隔 5 秒查一次云端：内容版本比它新就自己换页面，弹一次「已自动更新到 vX」，<b>不下载安装包</b><br>
+      · 「最低安装包版本」留空＝永远不要求重装；只有外壳真改了（比如权限、启动页）才填，填旧版本号没用，要填新 APK 的版本<br>
+      · 网页版前台不受影响，刷新即最新。</div>
     <div class="row" style="gap:10px;margin-top:12px">
       <button class="btn sm ghost" style="width:auto;padding:0 14px" data-act="aMOpen">打开下载中心看看</button>
       <button class="btn sm ghost" style="width:auto;padding:0 14px" data-act="aMClear">撤回推送（不再提示）</button>
@@ -4418,15 +4483,19 @@ Object.assign(acts, {
     DB.mVer = ver;
     DB.mNote = String((S.aform && S.aform.mNote) || DB.mNote || '手机端有新版本，点立即更新下载').trim();
     DB.mUrl = String((S.aform && S.aform.mUrl) || '').trim();
+    const smin = String((S.aform && S.aform.mShellMin) || '').trim();
+    if (smin && !/^\d+\.\d+(\.\d+)?$/.test(smin)) return toast('最低安装包版本格式不对，填 1.7.8 这种，或留空');
+    DB.mShellMin = smin;
     DB.mPushAt = now();
-    DB.logs.push({ at: now(), text: `推送手机端更新 v${ver}${DB.mNote ? '｜' + DB.mNote : ''}` });
-    save(); toast('已推送手机端 v' + ver + '，已装的 APK 打开就会有更新条'); render();
+    DB.logs.push({ at: now(), text: `推送手机端内容 v${ver}${smin ? '｜最低安装包 v' + smin : '｜无需重装'}${DB.mNote ? '｜' + DB.mNote : ''}` });
+    save(); render();
+    toast(smin ? '已推送 v' + ver + '，低于 v' + smin + ' 的安装包会提示升级一次' : '已推送 v' + ver + '：手机端会自动热更，不用重装');
   },
   aMOpen(){ const url = mUpdInfo().url || M_DL_URL;
     if (window.xyAdmin && window.xyAdmin.openExternal){ try { return window.xyAdmin.openExternal(url); } catch(e){} }
     window.open(url, '_blank'); },
   aMClear(){
-    DB.mVer = ''; DB.mNote = ''; DB.mUrl = ''; DB.mPushAt = 0;
+    DB.mVer = ''; DB.mNote = ''; DB.mUrl = ''; DB.mPushAt = 0; DB.mShellMin = '';
     DB.logs.push({ at: now(), text: '撤回手机端更新推送' });
     save(); toast('已撤回，手机端不再提示'); render();
   },
