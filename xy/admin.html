@@ -248,10 +248,11 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.7.0';
+const APP_VER = '1.7.1';
 const PLATFORM_RATE = 0.15;      // 平台抽成 15%（按金额结算）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
+const M_DL_URL = 'https://xiaoxiubuzhidao.github.io/yunxingshe.github.io/xy/download.html';
 const PAY_URL = 'https://xiaoxiubuzhidao.github.io/yunxingshe.github.io/xy/pay.html';
 const DEFAULT_TIERS = [1, 6, 18, 30, 98, 328, 349, 648];   // 充值档位（元）
 const DEFAULT_COIN = 99;         // 默认单局价：99 星币 ≈ 9.9 元
@@ -386,6 +387,25 @@ function coinBal(u){ return Number((u || {}).coins || 0); }
 function tiers(){ return (DB.tiers && DB.tiers.length) ? DB.tiers.slice() : DEFAULT_TIERS.slice(); }
 function payQr(){ return DB.payQr || ''; }
 function payUrl(){ return String((DB.payUrl || '') || PAY_URL).trim(); }
+
+/* ---------- 手机端更新（APK 外壳版本 + 后台推送） ---------- */
+const M_SEEN = 'xy_mupd_seen';
+function mShellVer(){                                   /* APK 外壳版本：UA 里带 XuanYeApp/x.y.z */
+  const m = String(navigator.userAgent || '').match(/XuanYeApp\/([\d.]+)/);
+  return m ? m[1] : '';
+}
+function mUpdInfo(){
+  return { ver:String(DB.mVer || '').trim(), note:String(DB.mNote || '').trim(),
+           url:String(DB.mUrl || '').trim() || M_DL_URL, at:Number(DB.mPushAt || 0) };
+}
+/* 只有 APK 里（有外壳版本）且推送版本比外壳新时才提示；网页版不弹，避免误扰 */
+function mUpdPending(){
+  const i = mUpdInfo(); const shell = mShellVer();
+  if (!i.ver || !shell) return null;
+  if (cmpVer(i.ver, shell) <= 0) return null;
+  try { if (localStorage.getItem(M_SEEN) === i.ver) return null; } catch(e){}
+  return i;
+}
 function pad(n){ return n < 10 ? '0' + n : '' + n; }
 function fmt(t){ const d = new Date(t); return `${d.getMonth()+1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function fmtFull(t){ const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
@@ -411,7 +431,8 @@ function afOpenOf(userId){ return DB.afters.filter(a => a.status === AF.WAIT && 
 function emptyDB(){
   return { v:4, users:[], invites:[], orders:[], shop:[], world:[], chats:[], rooms:[], relations:[],
            notices:[], hot:[], clubs:[], groups:[], withdraws:[], fines:[], logs:[], cats:[], afters:[], dl:'',
-           topups:[], tiers:[], payQr:'', payUrl:'' };
+           topups:[], tiers:[], payQr:'', payUrl:'',
+           mVer:'', mNote:'', mUrl:'', mPushAt:0 };
 }
 function blankDB(){
   const invites = [];
@@ -468,7 +489,8 @@ function dbRows(){
   DB.chats.forEach(m => put('MSG-C-' + m.id, Object.assign({ sc:'c' }, m)));
   put('INVITES', { list: DB.invites });
   put('CFG', { clubs: DB.clubs, groups: DB.groups, notices: DB.notices, hot: DB.hot, cats: DB.cats, dl: DB.dl || '',
-    tiers: DB.tiers || [], payQr: DB.payQr || '', coinRate: COIN_RATE, payUrl: DB.payUrl || '' });
+    tiers: DB.tiers || [], payQr: DB.payQr || '', coinRate: COIN_RATE, payUrl: DB.payUrl || '',
+    mVer: DB.mVer || '', mNote: DB.mNote || '', mUrl: DB.mUrl || '', mPushAt: DB.mPushAt || 0 });
   DB.topups.forEach(tp => put('TOPUP-' + tp.no, tp));
   put('MISC-REL', { list: DB.relations });
   put('MISC-FINE', { list: DB.fines });
@@ -534,7 +556,7 @@ async function pullCloud(){
       else if (id.indexOf(CP + 'MSG-C-') === 0){ const m = Object.assign({}, d); delete m.sc; nd.chats.push(m); }
       else if (id.indexOf(CP + 'PRES-') === 0){ if (d.uid) pres[d.uid] = d; }
       else if (id === CP + 'INVITES') nd.invites = d.list || [];
-      else if (id === CP + 'CFG'){ nd.clubs = d.clubs||[]; nd.groups = d.groups||[]; nd.notices = d.notices||[]; nd.hot = d.hot||[]; nd.cats = d.cats||[]; nd.dl = d.dl||''; nd.tiers = d.tiers||[]; nd.payQr = d.payQr||''; nd.payUrl = d.payUrl||''; }
+      else if (id === CP + 'CFG'){ nd.clubs = d.clubs||[]; nd.groups = d.groups||[]; nd.notices = d.notices||[]; nd.hot = d.hot||[]; nd.cats = d.cats||[]; nd.dl = d.dl||''; nd.tiers = d.tiers||[]; nd.payQr = d.payQr||''; nd.payUrl = d.payUrl||''; nd.mVer = d.mVer||''; nd.mNote = d.mNote||''; nd.mUrl = d.mUrl||''; nd.mPushAt = d.mPushAt||0; }
       else if (id === CP + 'MISC-REL') nd.relations = d.list || [];
       else if (id === CP + 'MISC-FINE') nd.fines = d.list || [];
       else if (id === CP + 'MISC-WD') nd.withdraws = d.list || [];
@@ -1424,6 +1446,10 @@ view_settings = function(){
         <span class="tiny" style="margin-left:auto">v${APP_VER}</span></div>
       <div class="row" style="padding:13px"><span style="font-size:17px">🔄</span><b style="font-size:13px;font-weight:600">检查更新</b>
         <button class="btn xs" style="margin-left:auto" data-act="checkUpdate">检查更新</button></div>
+      <div class="row" style="padding:13px"><span style="font-size:17px">📲</span>
+        <div style="flex:1;min-width:0"><b style="font-size:13px;font-weight:600">手机端版本</b>
+          <div class="tiny" style="margin-top:2px">${mShellVer() ? '已装 APK v' + esc(mShellVer()) : '手机网页版'}${mUpdInfo().ver ? ' · 最新 v' + esc(mUpdInfo().ver) : ''}</div></div>
+        <button class="btn xs" style="margin-left:auto" data-act="checkMUpd">检查手机端更新</button></div>
       <div class="row" style="padding:13px"><span style="font-size:17px">🎆</span><b style="font-size:13px;font-weight:600">跨年倒计时</b>
         <span class="tiny" style="margin-left:auto">今晚 23:59:50 自动播</span>
         <button class="btn xs" style="margin-left:8px" data-act="nyPreview">先预览</button></div>
@@ -1510,6 +1536,7 @@ const MODEL_MAP = {
   oDetail:['form','oDetail'], wAmt:['form','wAmt'], afterReason:['form','afterReason'],
   aTitle:['aform','title'], aPrice:['aform','price'], aImage:['aform','image'], aDetail:['aform','detail'],
   aBanDays:['aform','banDays'], aBanHours:['aform','banHours'], aBanWeeks:['aform','banWeeks'], aBanReason:['aform','banReason'], uSearch:['','uSearch'],
+  mVer:['aform','mVer'], mNote:['aform','mNote'], mUrl:['aform','mUrl'],
   aFine:['aform','fine'], aFineReason:['aform','fineReason'], aFinePeer:['aform','finePeer'], aPwd:['form','pwd'],
   aNoticeT:['aform','nt'], aNoticeX:['aform','nx'], aNoticeV:['aform','nv'], aNoticeUrl:['aform','nu'],
   aClubName:['aform','clubName'], aClubDesc:['aform','clubDesc'],
@@ -1581,6 +1608,23 @@ function banScreen(u){
     </div>
   </div>`;
 }
+function mountMUpd(){
+  const old = document.getElementById('mUpdBar'); if (old) old.remove();
+  const i = mUpdPending();
+  if (!i){ document.body.style.paddingTop = ''; return; }
+  document.body.insertAdjacentHTML('beforeend', `<div id="mUpdBar" style="position:fixed;left:0;right:0;top:0;z-index:9998;
+      background:linear-gradient(90deg,#FF7A18,#FF9A2E);color:#fff;padding:9px 12px;display:flex;align-items:center;gap:9px;
+      font-size:12.5px;box-shadow:0 6px 18px rgba(255,120,30,.35)">
+    <span style="font-size:16px">📲</span>
+    <div style="flex:1;min-width:0;line-height:1.45">
+      <b>手机端新版本 v${esc(i.ver)} 已发布</b>
+      <div style="opacity:.92;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(i.note || '点「立即更新」下载新安装包')}</div>
+    </div>
+    <button class="btn xs" style="width:auto;padding:0 12px;background:#fff;color:#E2570E;border:0" data-act="mUpdGo" data-url="${esc(i.url)}">立即更新</button>
+    <button style="background:none;border:0;color:#fff;opacity:.8;font-size:16px;cursor:pointer" data-act="mUpdLater" data-ver="${esc(i.ver)}">✕</button>
+  </div>`);
+  document.body.style.paddingTop = '52px';
+}
 function render(){
   const y = window.scrollY;
   loadDB();
@@ -1591,6 +1635,7 @@ function render(){
   const arg = seg[1] ? decodeURIComponent(seg[1]) : '';
   const app = $('#app');
   if (page === 'admin'){ app.className = 'admin'; app.innerHTML = view_admin(arg); renderSheet(); return; }
+  try { mountMUpd(); } catch(e){}
   if (u && isBanned(u) && !(u.role === 'admin')){
     app.className = window.innerWidth >= 1024 ? 'pc' : '';
     app.innerHTML = banScreen(u);
@@ -1835,6 +1880,24 @@ const acts = {
     S.cap = null;                       /* 每次发码都换新题，防止复用 */
     toast('验证码已发送：' + S.auth.sent);
     render();
+  },
+  checkMUpd(){
+    const shell = mShellVer(); const i = mUpdInfo();
+    if (!shell) return toast('当前是手机网页版：刷新页面即最新 v' + APP_VER);
+    if (!i.ver) return toast('运营还没推送手机端新版本，当前 APK v' + shell);
+    if (cmpVer(i.ver, shell) <= 0) return toast('手机端已是最新 v' + shell);
+    return toast('发现手机端新版本 v' + i.ver + '，点顶部提示条「立即更新」下载');
+  },
+  mUpdGo(el){
+    const url = el.dataset.url || M_DL_URL;
+    if (window.xyAdmin && window.xyAdmin.openExternal){ try { window.xyAdmin.openExternal(url); } catch(e){} }
+    else window.open(url, '_blank');
+  },
+  mUpdLater(el){
+    try { localStorage.setItem(M_SEEN, el.dataset.ver || '1'); } catch(e){}
+    const bar = document.getElementById('mUpdBar'); if (bar) bar.remove();
+    document.body.style.paddingTop = '';
+    toast('已忽略这个版本，可在「设置 → 检查手机端更新」再次查看');
   },
   capNew(){ capMake(); render(); },
   capTap(el){
@@ -3086,7 +3149,8 @@ function pc_settings(){
   const u = me();
   const rows = [['📱','手机号', u?esc(u.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2')):'未登录'],
     ['☁️','数据存储', esc(NET.state)+' · 云端服务器'],
-    ['🎮','支持游戏', esc(GAME)+'（仅此一个）'], ['🏷','版本','v' + APP_VER]];
+    ['🎮','支持游戏', esc(GAME)+'（仅此一个）'], ['🏷','版本','v' + APP_VER],
+    ['📲','手机端版本', (mShellVer()? '已装 APK v'+esc(mShellVer()) : '手机网页版') + (mUpdInfo().ver? ' · 最新 v'+esc(mUpdInfo().ver):'')]];
   return `<div class="pc-grid two" style="grid-template-columns:1fr 340px;align-items:start">
     <div class="pc-card" style="padding:4px 18px">
       ${rows.map(([ic,t,v])=>`<div class="row" style="padding:15px 0;border-bottom:1px solid #FBF2EA">
@@ -3258,7 +3322,7 @@ function adminLogin(){
 function view_admin(tab){
   if (localStorage.getItem(AKEY) !== '1') return adminLogin();
   tab = tab || S.adminTab || 'dash';
-  const items = [['dash','📊','数据看板'], ['orders','🧾','订单 / 上架'], ['recharge','💳','充值 / 星币'], ['users','👥','用户管理'], ['peers','🎧','陪玩管理'],
+  const items = [['dash','📊','数据看板'], ['orders','🧾','订单 / 上架'], ['recharge','💳','充值 / 星币'], ['users','👥','用户管理'], ['mupd','📲','手机端更新'], ['peers','🎧','陪玩管理'],
     ['invites','🎫','邀请码'], ['after','🛡','售后服务'], ['content','🎨','内容运营'], ['data','🗄','数据管理']];
   const u = me();
   return `<div class="admin-wrap">
@@ -3289,6 +3353,7 @@ function adminBody(tab){
   if (tab === 'recharge') return adminRecharge();
   if (tab === 'peers') return adminPeers();
   if (tab === 'users') return adminUsers();
+  if (tab === 'mupd') return adminMobile();
   if (tab === 'invites') return adminInvites();
   if (tab === 'after') return adminAfter();
   if (tab === 'content') return adminContent();
@@ -3400,6 +3465,35 @@ function adminOrders(){
 }
 
 
+
+function adminMobile(){
+  const i = mUpdInfo();
+  const pushed = i.at ? fmtFull(i.at) : '还没推送过';
+  return `<div class="ahead"><h2>手机端更新</h2><span class="abadge">推送新 APK 版本给已装的手机端</span></div>
+  <div class="agrid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi"><div class="k">当前推送版本</div><div class="v">${i.ver ? 'v' + esc(i.ver) : '—'}</div><div class="d">${esc(pushed)}</div></div>
+    <div class="kpi"><div class="k">手机端页面版本</div><div class="v">v${APP_VER}</div><div class="d">m.html 跟随页面热更</div></div>
+    <div class="kpi"><div class="k">下载地址</div><div class="v" style="font-size:12px;word-break:break-all">${esc(i.url)}</div><div class="d">APK 或下载中心</div></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-t"><span class="bar"></span>推送手机端更新<span class="more">APK 里读到更高的版本号就会弹更新条</span></div>
+    <div class="aform" style="margin-top:10px">
+      <div class="fld" style="flex:0 0 130px"><label>版本号</label>
+        <input class="inp" data-model="mVer" value="${esc(mv('mVer') || DB.mVer || '')}" placeholder="如 1.7.1"></div>
+      <div class="fld" style="flex:1 1 260px"><label>更新说明</label>
+        <input class="inp" data-model="mNote" value="${esc(mv('mNote') || DB.mNote || '')}" placeholder="如：新增图片验证，登录更快"></div>
+      <div class="fld" style="flex:1 1 300px"><label>下载地址</label>
+        <input class="inp" data-model="mUrl" value="${esc(mv('mUrl') || DB.mUrl || '')}" placeholder="留空＝下载中心页 ${M_DL_URL}"></div>
+      <button class="btn" data-act="aMPush">推送更新</button>
+    </div>
+    <div class="tiny" style="margin-top:8px">只有装了 APK 的手机端会收到提示（网页版不弹）；用户点「立即更新」用系统浏览器打开下载地址，点 ✕ 则该版本不再提示。</div>
+    <div class="row" style="gap:10px;margin-top:12px">
+      <button class="btn sm ghost" style="width:auto;padding:0 14px" data-act="aMOpen">打开下载中心看看</button>
+      <button class="btn sm ghost" style="width:auto;padding:0 14px" data-act="aMClear">撤回推送（不再提示）</button>
+    </div>
+  </div>`;
+}
 function adminUsers(){
   const kw = String(S.uSearch || '').trim().toLowerCase();
   let list = DB.users.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
@@ -3920,6 +4014,24 @@ Object.assign(acts, {
     p.banReason = (S.aform.banReason || '运营封禁').trim() || '运营封禁';
     DB.logs.push({ at: now(), text: `封禁 ${p.nick}（UID ${p.uid||'-'}）｜${(ms/3600e3).toFixed(1)} 小时｜${p.banReason}` });
     S.aform = {}; save(); toast('已封禁 ' + p.nick + '，解封时间 ' + fmtFull(p.bannedUntil)); render();
+  },
+  aMPush(){
+    const ver = String((S.aform && S.aform.mVer) || DB.mVer || '').trim();
+    if (!/^\d+\.\d+(\.\d+)?$/.test(ver)) return toast('版本号格式不对，填成 1.7.1 这种');
+    DB.mVer = ver;
+    DB.mNote = String((S.aform && S.aform.mNote) || DB.mNote || '手机端有新版本，点立即更新下载').trim();
+    DB.mUrl = String((S.aform && S.aform.mUrl) || '').trim();
+    DB.mPushAt = now();
+    DB.logs.push({ at: now(), text: `推送手机端更新 v${ver}${DB.mNote ? '｜' + DB.mNote : ''}` });
+    save(); toast('已推送手机端 v' + ver + '，已装的 APK 打开就会有更新条'); render();
+  },
+  aMOpen(){ const url = mUpdInfo().url || M_DL_URL;
+    if (window.xyAdmin && window.xyAdmin.openExternal){ try { return window.xyAdmin.openExternal(url); } catch(e){} }
+    window.open(url, '_blank'); },
+  aMClear(){
+    DB.mVer = ''; DB.mNote = ''; DB.mUrl = ''; DB.mPushAt = 0;
+    DB.logs.push({ at: now(), text: '撤回手机端更新推送' });
+    save(); toast('已撤回，手机端不再提示'); render();
   },
   uPreBan(el){ S.aform = Object.assign({}, S.aform, { peerName: el.dataset.id }); render(); toast('已选中该用户，填时长后点「封禁」'); },
   uSearchGo(){ render(); },
