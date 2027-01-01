@@ -253,7 +253,7 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.6.9';
+const APP_VER = '1.7.0';
 const PLATFORM_RATE = 0.15;      // 平台抽成 15%（按金额结算）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
@@ -263,7 +263,7 @@ const DEFAULT_COIN = 99;         // 默认单局价：99 星币 ≈ 9.9 元
 const DB_KEY = 'xydb_v3';
 const SKEY = 'xy_uid';
 const AKEY = 'xy_admin';
-const ADMIN_PWD = '98f7c9f1b539d76f65430b1bb5317f9f';
+const ADMIN_PWD = '3df870fe24d35e9d9c0a70d30cba95da';
 const AVATARS = [
   'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VoetbdmdJoP1Rzxri50caRlXn7i',
   'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R5V7b54uGo3xmwxwv2UcB23On9d',
@@ -634,8 +634,68 @@ let route = '#/home';
 function go(hash){ if (location.hash === hash) { route = hash; render(); } else location.hash = hash; }
 window.addEventListener('hashchange', () => { route = location.hash || '#/home'; S.typed = ''; if (S.sheet) S.sheet = null; render(); });
 
-const S = { auth: { step:'phone', phone:'', code:'' }, search:'', tab:0, shopCat:'all', adminTab:'dash', orderTab:'all',
+const S = { auth: { step:'phone', phone:'', code:'' }, cap:null, search:'', tab:0, shopCat:'all', adminTab:'dash', orderTab:'all',
             hotSearch:'', typing:false, setup:{}, aform:{}, form:{} };
+
+
+/* ---------- 图片真人验证（点选图块） ---------- */
+const CAP_SHAPES = {
+  star:   { g:'<polygon points="32,5 39.5,24.5 60,24.5 43.5,37 49.5,57 32,44.5 14.5,57 20.5,37 4,24.5 24.5,24.5"/>', tag:'★' },
+  circle: { g:'<circle cx="32" cy="32" r="22"/>', tag:'●' },
+  tri:    { g:'<polygon points="32,7 58,54 6,54"/>', tag:'▲' },
+  square: { g:'<rect x="11" y="11" width="42" height="42" rx="5"/>', tag:'■' },
+  diamond:{ g:'<polygon points="32,4 60,32 32,60 4,32"/>', tag:'◆' },
+  spark:  { g:'<path d="M32 3 L38 26 L61 32 L38 38 L32 61 L26 38 L3 32 L26 26 Z"/>', tag:'✦' },
+  plus:   { g:'<path d="M26 5h12v21h21v12H38v21H26V38H5V26h21z"/>', tag:'✚' }
+};
+const CAP_KEYS = Object.keys(CAP_SHAPES);
+const CAP_COLORS = ['#FF6A2B','#2F6BFF','#12A377','#8B5CF6','#E23F4E','#0E9AA7'];
+function capShapeSVG(k, color, rot){
+  return `<svg viewBox="0 0 64 64" style="width:100%;height:100%;display:block;transform:rotate(${rot}deg)"><g fill="${color}">${CAP_SHAPES[k].g}</g></svg>`;
+}
+function capMake(){
+  const target = CAP_KEYS[Math.floor(Math.random() * CAP_KEYS.length)];
+  const others = CAP_KEYS.filter(k => k !== target);
+  const need = 2 + Math.floor(Math.random() * 2);           // 2~3 个正确图块
+  const hits = {};
+  const tiles = [];
+  const slots = [0,1,2,3,4,5,6,7,8].sort(() => Math.random() - 0.5).slice(0, need);
+  for (let i = 0; i < 9; i++){
+    const isT = slots.indexOf(i) >= 0;
+    const k = isT ? target : others[Math.floor(Math.random() * others.length)];
+    const c = CAP_COLORS[Math.floor(Math.random() * CAP_COLORS.length)];
+    /* 方形/菱形/三角/十字不旋转：旋转后会互相混淆（十字转 45° 就像叉） */
+    const rot = (k === 'star') ? Math.floor(Math.random() * 360) : 0;
+    const bg = ['#FFF4EA','#EFF4FF','#EDFBF3','#F6F0FF','#FFF0F2'][Math.floor(Math.random() * 5)];
+    tiles.push({ k, isT, svg: capShapeSVG(k, c, rot), bg });
+    if (isT) hits[i] = false;
+  }
+  S.cap = { target, need, tiles, hits, hitN: 0, ok: false, at: 0 };
+  return S.cap;
+}
+function capGet(){ return S.cap && S.cap.tiles ? S.cap : capMake(); }
+function capOK(){ const c = S.cap; return !!(c && c.ok && (now() - (c.at || 0)) < 180000); }
+function capHTML(){
+  const c = capGet();
+  const tag = CAP_SHAPES[c.target].tag;
+  return `<div class="fld">
+    <label>图片验证（确认真人）</label>
+    <div style="border:1px solid #F3E1D2;border-radius:14px;padding:10px;background:#FFFBF7">
+      <div class="row" style="justify-content:space-between;gap:8px">
+        <div class="tiny">请点选图中所有 <b style="color:#E2570E;font-size:17px;vertical-align:-1px">${tag}</b> 图块</div>
+        <button class="btn xs ghost" data-act="capNew" style="width:auto;padding:0 10px">🔄 换一组</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px">
+        ${c.tiles.map((t, i) => `<div data-act="capTap" data-i="${i}" style="position:relative;aspect-ratio:1/1;border-radius:10px;background:${t.bg};
+          border:2px solid ${c.hits[i] ? '#12A377' : '#F1E3D6'};display:grid;place-items:center;padding:7px;cursor:pointer;transition:transform .12s,border-color .15s">
+          ${t.svg}${c.hits[i] ? '<span style="position:absolute;right:4px;top:2px;font-size:12px;color:#12A377;font-weight:900">✓</span>' : ''}</div>`).join('')}
+      </div>
+      ${c.ok
+        ? '<div class="tiny" style="color:#12A377;margin-top:7px;font-weight:700">✓ 真人验证通过，可以获取验证码了</div>'
+        : `<div class="tiny" style="margin-top:7px">已点选 ${c.hitN}/${c.need} 个 · 点错会自动换一组新题</div>`}
+    </div>
+  </div>`;
+}
 
 /* ---------- 通用片段 ---------- */
 function topbar(title, sub, right){
@@ -679,6 +739,7 @@ view_login = function(){
           value="${esc(a.phone||'')}" data-model="phone" ${a.step==='register'?'readonly':''}>
       </div>
       ${a.step === 'phone' ? `
+        ${capHTML()}
         <button class="btn" data-act="sendCode">获取验证码</button>
         <div class="tiny" style="text-align:center">未注册的手机号将自动进入注册流程</div>
       ` : ''}
@@ -1772,10 +1833,26 @@ const acts = {
   sendCode(){
     const ph = (S.auth.phone || '').trim();
     if (!/^1\d{10}$/.test(ph)) return toast('请输入正确的 11 位手机号');
+    if (!capOK()) return toast('请先完成上面的图片验证（点选全部同形状图块）');
     S.auth.sent = String(Math.floor(100000 + Math.random() * 900000));
     S.auth.code = '';
     S.auth.step = 'code';
+    S.cap = null;                       /* 每次发码都换新题，防止复用 */
     toast('验证码已发送：' + S.auth.sent);
+    render();
+  },
+  capNew(){ capMake(); render(); },
+  capTap(el){
+    const c = capGet(); if (c.ok) return;
+    const i = Number(el.dataset.i);
+    const t = c.tiles[i];
+    if (!t.isT){                        /* 点错：整组重出 */
+      capMake(); render();
+      toast('点错了，已换一组新题，重新选一遍');
+      return;
+    }
+    if (!c.hits[i]){ c.hits[i] = true; c.hitN++; }
+    if (c.hitN >= c.need){ c.ok = true; c.at = now(); toast('✓ 真人验证通过'); }
     render();
   },
   verifyCode(){
@@ -2364,6 +2441,7 @@ function pcLogin(){
         <div class="tiny">${a.step==='register'?'填写昵称，邀请码选填':'未注册的手机号将自动进入注册'}</div>
         <div class="fld"><label>手机号</label>
           <input class="inp" type="tel" maxlength="11" placeholder="请输入 11 位手机号" value="${esc(a.phone||'')}" data-model="phone" ${a.step==='register'?'readonly':''}></div>
+        ${a.step==='phone' ? capHTML() : ''}
         ${a.step==='phone' ? `<button class="btn" data-act="sendCode">获取验证码</button>` : ''}
         ${a.step==='code' ? `<div class="fld"><label>验证码</label>
           <input class="inp" type="tel" maxlength="6" placeholder="6 位验证码" value="${esc(a.code||'')}" data-model="code"></div>
