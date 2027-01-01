@@ -240,7 +240,7 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.7.3';
+const APP_VER = '1.7.4';
 const PLATFORM_RATE = 0.15;      // 平台抽成 15%（按金额结算）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
@@ -1464,9 +1464,6 @@ view_settings = function(){
         <div style="flex:1;min-width:0"><b style="font-size:13px;font-weight:600">手机端版本</b>
           <div class="tiny" style="margin-top:2px">${mShellVer() ? '已装 APK v' + esc(mShellVer()) : '手机网页版'}${mUpdInfo().ver ? ' · 最新 v' + esc(mUpdInfo().ver) : ''}</div></div>
         <button class="btn xs" style="margin-left:auto" data-act="checkMUpd">检查手机端更新</button></div>
-      <div class="row" style="padding:13px"><span style="font-size:17px">🎆</span><b style="font-size:13px;font-weight:600">跨年倒计时</b>
-        <span class="tiny" style="margin-left:auto">今晚 23:59:50 自动播</span>
-        <button class="btn xs" style="margin-left:8px" data-act="nyPreview">先预览</button></div>
     </div>
     <button class="btn ghost" data-act="clearData">清除本机数据</button>
     <button class="btn" data-act="logout">退出登录</button>
@@ -2087,7 +2084,6 @@ const acts = {
     else toast('还没配置下载地址，先找客服或群公告领安装包');
   },
   go(el){ go(el.dataset.to); },
-  nyPreview(){ nyShow(10); },
   back(){ history.length > 1 ? history.back() : go('#/home'); },
   toPlayers(){ go('#/players'); },
   playerDetail(el){ go('#/player/' + el.dataset.id); },
@@ -3393,7 +3389,6 @@ function pc_settings(){
         <span class="tiny" style="margin-left:auto">${v}</span></div>`).join('')}
       <div class="row" style="padding:16px 0;flex-wrap:wrap;gap:10px">
         <button class="btn" style="width:150px;height:40px;margin-left:0" data-act="checkUpdate">🔄 检查更新</button>
-        <button class="btn ghost" style="width:150px;height:40px;margin-left:0" data-act="nyPreview">🎆 预览跨年倒计时</button>
         <button class="btn ghost" style="width:150px;height:40px;margin-left:0" data-act="clearData">清除本机数据</button>
         <button class="btn ghost" style="width:150px;height:40px;margin-left:0" data-act="logout">退出登录</button>
       </div>
