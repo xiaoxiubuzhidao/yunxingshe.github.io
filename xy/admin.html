@@ -250,7 +250,7 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.8.3';
+const APP_VER = '1.8.4';
 const PLATFORM_RATE = 0.20;      // 团抽 20%（按金额结算：订单星币 ÷10 = 元，团抽 20%，80% 进陪玩钱包）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
@@ -544,7 +544,14 @@ async function pushCloud(force){
       const js = JSON.stringify(want[id]);
       if (force || PUSHED[id] !== js) jobs.push({ id, data: want[id], js });
     });
-    Object.keys(PUSHED).forEach(id => { if (!(id in want)) jobs.push({ id, del:true }); });
+    /* 单子/封面行不做「本地没有就自动删云端」——多端并发时会把别人刚上架的单子删掉。
+       只有后台「下架」按钮会显式删除（aShopDel 直接调 sbDeleteRow）。 */
+    const KEEPALIVE = /-SHOP-|-IMG-/;
+    Object.keys(PUSHED).forEach(id => {
+      if (id in want) return;
+      if (KEEPALIVE.test(id)) { delete PUSHED[id]; return; }
+      jobs.push({ id, del:true });
+    });
     for (const j of jobs){
       let ok;
       if (j.del) { ok = await sbDeleteRow(j.id); if (ok) delete PUSHED[j.id]; }
@@ -680,7 +687,7 @@ function go(hash){ if (location.hash === hash) { route = hash; render(); } else 
 window.addEventListener('hashchange', () => { route = location.hash || '#/home'; S.typed = ''; if (S.sheet) S.sheet = null; render(); });
 
 const S = { auth: { step:'phone', phone:'', code:'' }, cap:null, search:'', tab:0, shopCat:'all', adminTab:'dash', orderTab:'all',
-            hotSearch:'', typing:false, setup:{}, aform:{}, form:{} };
+            hotSearch:'', typing:false, setup:{}, aform:{}, form:{}, editId:null };
 
 
 /* ---------- 图片真人验证（点选图块） ---------- */
@@ -3927,7 +3934,7 @@ function adminOrders(){
   const img = (S.aform && S.aform.image) || '';
   return `<div class="ahead"><h2>订单 / 上架</h2><span class="abadge">前台大厅直接展示</span></div>
     <div class="card">
-      <div class="sec-t"><span class="bar"></span>上架新订单<span class="more">价格按星币填，1 元 = 10 星币</span></div>
+      <div class="sec-t"><span class="bar"></span>${S.editId ? '编辑订单' : '上架新订单'}<span class="more">${S.editId ? '已载入原内容，改完点「保存修改」' : '价格按星币填，1 元 = 10 星币'}</span></div>
       <div class="aform" style="margin-top:10px">
         <div class="fld"><label>标题</label><input class="inp" data-model="aTitle" placeholder="超自然行动组 双人开荒 1 小时" value="${esc(mv('aTitle'))}"></div>
         <div class="fld" style="flex:0 0 110px"><label>价格（星币）</label><input class="inp" type="number" data-model="aPrice" placeholder="239" value="${esc(mv('aPrice'))}"></div>
@@ -3947,13 +3954,15 @@ function adminOrders(){
             ${catList().map(c=>`<option value="${esc(c)}" ${(mv('aCat')||catList()[0])===c?'selected':''}>${esc(c)}</option>`).join('')}
           </select>
         </div>
-        <button class="btn" data-act="aShopAdd">上架</button>
+        <button class="btn" data-act="aShopAdd">${S.editId ? '保存修改' : '上架'}</button>
+        ${S.editId ? `<button class="btn gray" data-act="aShopCancel">取消编辑</button>` : ''}
       </div>
       <div style="margin-top:12px">
         ${DB.shop.length ? DB.shop.map(s=>`<div class="row" style="padding:8px 0;border-bottom:1px dashed #F4E7DA">
           <img src="${esc(shopPhoto(s))}" style="width:42px;height:42px;border-radius:10px;object-fit:cover">
           <div style="flex:1"><b style="font-size:12.5px">${esc(s.title)}</b>
             <div class="tiny">${coinTxt(s.price)}（≈ ${money(coinYuan(s.price))}）· ${catOf(s)?esc(catOf(s))+' · ':''}已售 ${shopSold(s.id)} 单${s.detail?' · '+esc(s.detail):''}</div></div>
+          <button class="btn xs ghost" data-act="aShopEdit" data-id="${s.id}" style="margin-right:6px">编辑</button>
           <button class="btn xs ${s.hot?'':'gray'}" data-act="aShopHot" data-id="${s.id}" style="margin-right:6px">${s.hot?'热门中':'设为热门'}</button>
           <button class="btn xs gray" data-act="aShopDel" data-id="${s.id}">下架</button></div>`).join('') : '<div class="tiny">还没有上架订单</div>'}
       </div>
@@ -4575,6 +4584,16 @@ Object.assign(acts, {
     inp.click();
   },
   aClearImg(){ S.aform = S.aform || {}; S.aform.image = ''; render(); },
+  aShopEdit(el){
+    const s2 = DB.shop.find(x => x.id === el.dataset.id); if (!s2) return toast('这个单子已经不在了');
+    S.editId = s2.id;
+    S.aform = { title: s2.title, price: s2.price, detail: s2.detail || '',
+      cat: catOf(s2) || catList()[0] || '', image: shopPhoto(s2) || '' };
+    render();
+    try { const box = document.querySelector('.aform'); if (box) box.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
+    toast('已载入「' + s2.title + '」，改完点「保存修改」');
+  },
+  aShopCancel(){ S.editId = null; S.aform = {}; render(); toast('已取消编辑'); },
   aShopAdd(){
     const t = (S.aform.title || '').trim();
     const p = Math.round(Number(S.aform.price || 0));
@@ -4582,9 +4601,19 @@ Object.assign(acts, {
     if (!(p > 0)) return toast('请填写正确的星币价格');
     const raw = (S.aform.image || '').trim();
     const isUrl = /^https?:\/\//i.test(raw);
+    const isData = /^data:/i.test(raw);
+    const cat = (S.aform.cat || catList()[0] || '');
+    if (S.editId){
+      const s2 = DB.shop.find(x => x.id === S.editId);
+      if (!s2){ S.editId = null; S.aform = {}; return toast('这个单子已被删除'); }
+      s2.title = t; s2.price = p; s2.detail = (S.aform.detail || '').trim(); s2.cat = cat;
+      if (isUrl){ s2.image = raw; s2.img = 0; imgForget(s2.id); sbDeleteRow(CP + 'IMG-' + s2.id); }
+      else if (isData){ s2.image = ''; s2.img = 1; imgRemember(s2.id, raw); }
+      else { s2.image = ''; s2.img = 0; imgForget(s2.id); sbDeleteRow(CP + 'IMG-' + s2.id); }
+      S.editId = null; S.aform = {}; save(); toast('已保存修改，前台同步更新'); render(); return;
+    }
     const item = { id: uid(), title: t, price: p, detail: (S.aform.detail || '').trim(),
-      cat: (S.aform.cat || catList()[0] || ''), hot: false,
-      on: true, at: now(), image: isUrl ? raw : '', img: (!isUrl && raw) ? 1 : 0 };
+      cat, hot: false, on: true, at: now(), image: isUrl ? raw : '', img: (!isUrl && raw) ? 1 : 0 };
     DB.shop.push(item);
     if (item.img) imgRemember(item.id, raw);
     S.aform = {}; save(); toast('已上架，前台大厅可见'); render();
