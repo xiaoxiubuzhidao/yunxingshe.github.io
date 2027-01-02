@@ -250,7 +250,7 @@ textarea.inp{height:88px;padding:11px 13px;resize:none;line-height:1.5}
    单文件应用：前台（手机端）+ 运营后台，数据存本机 localStorage
    ========================================================= */
 const GAME = '超自然行动组';
-const APP_VER = '1.8.6';
+const APP_VER = '1.8.7';
 const PLATFORM_RATE = 0.20;      // 团抽 20%（按金额结算：订单星币 ÷10 = 元，团抽 20%，80% 进陪玩钱包）
 const COIN_RATE = 10;            // 1 元 = 10 星币
 // 充值中心是独立网页，客户端内不含充值/计价逻辑（防反编译）；可用后台 CFG.payUrl 覆盖
@@ -460,7 +460,7 @@ function emptyDB(){
   return { v:4, users:[], invites:[], orders:[], shop:[], world:[], chats:[], rooms:[], relations:[],
            notices:[], hot:[], clubs:[], groups:[], withdraws:[], fines:[], logs:[], cats:[], afters:[], dl:'',
            topups:[], tiers:[], payQr:'', payUrl:'', cs:'',
-           mVer:'', mNote:'', mUrl:'', mPushAt:0 };
+           mVer:'', mNote:'', mUrl:'', mPushAt:0, wipeAt:0 };
 }
 function blankDB(){
   const invites = [];
@@ -470,6 +470,15 @@ function blankDB(){
 let DB = emptyDB();
 let PUSHED = {};                     // 已确认写入云端的行快照
 let PUSHING = false, PUSH_AGAIN = false, PULLING = false, PRES_AT = 0;
+
+/* ---------- 云端「清除用户数据」标记 ----------
+   后台执行清除时会在 CFG 里写一条 wipeAt（毫秒时间戳）。wipeAt 之前产生的账号 / 订单 / 聊天 /
+   充值 / 售后一律作废：拉取时直接丢弃并删掉云端残行，推送时也不再写回去，
+   免得某个还开着旧页面的设备把刚清掉的数据又推上来。 */
+let WIPE_AT = 0;
+function wipeTag(){ try { return localStorage.getItem('xy_wipe') || ''; } catch(e){ return ''; } }
+function rowTime(a){ return (a && (a.at || a.createdAt || a.ts || a.createdTime || 0)) || 0; }
+function aliveRow(a){ if (!WIPE_AT) return true; const t = rowTime(a); return !t || t >= WIPE_AT; }
 
 function normDB(d){
   const base = emptyDB();
@@ -504,8 +513,8 @@ function heartbeatNow(){
 function dbRows(){
   const rows = {}; const rowsPop = [];
   const put = (k, v) => { rows[CP + k] = v; };
-  DB.users.forEach(u => put('USER-' + u.id, stripPresence(u)));
-  DB.orders.forEach(o => put('ORDER-' + o.no, o));
+  DB.users.filter(aliveRow).forEach(u => put('USER-' + u.id, stripPresence(u)));
+  DB.orders.filter(aliveRow).forEach(o => put('ORDER-' + o.no, o));
   DB.shop.forEach(s2 => {
     const item = Object.assign({}, s2);
     if (item.img === 1) delete item.image;          // 图不放在订单行里
@@ -513,18 +522,19 @@ function dbRows(){
     if (item.img === 1){ const u = imgCache()[item.id]; if (u) put('IMG-' + item.id, { d: u }); }
   });
   DB.rooms.forEach(r => put('ROOM-' + r.id, r));
-  DB.world.forEach(m => put('MSG-W-' + m.id, Object.assign({ sc:'w' }, m)));
-  DB.chats.forEach(m => put('MSG-C-' + m.id, Object.assign({ sc:'c' }, m)));
+  DB.world.filter(aliveRow).forEach(m => put('MSG-W-' + m.id, Object.assign({ sc:'w' }, m)));
+  DB.chats.filter(aliveRow).forEach(m => put('MSG-C-' + m.id, Object.assign({ sc:'c' }, m)));
   put('INVITES', { list: DB.invites });
   put('CFG', { clubs: DB.clubs, groups: DB.groups, notices: DB.notices, hot: DB.hot, cats: DB.cats, dl: DB.dl || '',
     tiers: DB.tiers || [], payQr: DB.payQr || '', coinRate: COIN_RATE, payUrl: DB.payUrl || '',
-    mVer: DB.mVer || '', mNote: DB.mNote || '', mUrl: DB.mUrl || '', mPushAt: DB.mPushAt || 0, cs: DB.cs || '' });
-  DB.topups.forEach(tp => put('TOPUP-' + tp.no, tp));
+    mVer: DB.mVer || '', mNote: DB.mNote || '', mUrl: DB.mUrl || '', mPushAt: DB.mPushAt || 0, cs: DB.cs || '',
+    wipeAt: DB.wipeAt || 0 });
+  DB.topups.filter(aliveRow).forEach(tp => put('TOPUP-' + tp.no, tp));
   put('MISC-REL', { list: DB.relations });
   put('MISC-FINE', { list: DB.fines });
   put('MISC-WD', { list: DB.withdraws });
   put('MISC-LOG', { list: DB.logs.slice(-200) });
-  DB.afters.forEach(a2 => {
+  DB.afters.filter(aliveRow).forEach(a2 => {
     const item = Object.assign({}, a2);
     if (item.img === 1) delete item.image;
     rowsPop.push(item);
@@ -591,7 +601,7 @@ async function pullCloud(){
       else if (id.indexOf(CP + 'MSG-C-') === 0){ const m = Object.assign({}, d); delete m.sc; nd.chats.push(m); }
       else if (id.indexOf(CP + 'PRES-') === 0){ if (d.uid) pres[d.uid] = d; }
       else if (id === CP + 'INVITES') nd.invites = d.list || [];
-      else if (id === CP + 'CFG'){ nd.clubs = d.clubs||[]; nd.groups = d.groups||[]; nd.notices = d.notices||[]; nd.hot = d.hot||[]; nd.cats = d.cats||[]; nd.dl = d.dl||''; nd.tiers = d.tiers||[]; nd.payQr = d.payQr||''; nd.payUrl = d.payUrl||''; nd.mVer = d.mVer||''; nd.mNote = d.mNote||''; nd.mUrl = d.mUrl||''; nd.mPushAt = d.mPushAt||0; nd.cs = d.cs||''; }
+      else if (id === CP + 'CFG'){ nd.clubs = d.clubs||[]; nd.groups = d.groups||[]; nd.notices = d.notices||[]; nd.hot = d.hot||[]; nd.cats = d.cats||[]; nd.dl = d.dl||''; nd.tiers = d.tiers||[]; nd.payQr = d.payQr||''; nd.payUrl = d.payUrl||''; nd.mVer = d.mVer||''; nd.mNote = d.mNote||''; nd.mUrl = d.mUrl||''; nd.mPushAt = d.mPushAt||0; nd.cs = d.cs||''; nd.wipeAt = d.wipeAt||0; }
       else if (id === CP + 'MISC-REL') nd.relations = d.list || [];
       else if (id === CP + 'MISC-FINE') nd.fines = d.list || [];
       else if (id === CP + 'MISC-WD') nd.withdraws = d.list || [];
@@ -599,6 +609,26 @@ async function pullCloud(){
       else if (id === CP + 'MISC-AFT') nd.afters = d.list || [];
       else if (id.indexOf(CP + 'TOPUP-') === 0) nd.topups.push(d);
     });
+    /* 云端清除标记生效：丢掉 wipeAt 之前的老数据，并删掉云端残留行 */
+    WIPE_AT = nd.wipeAt || 0;
+    if (WIPE_AT){
+      const stale = [];
+      rows.forEach(r => {
+        const id = r.id, d = r.data || {};
+        const biz = id.indexOf(CP+'USER-')===0 || id.indexOf(CP+'ORDER-')===0 || id.indexOf(CP+'MSG-W-')===0
+                 || id.indexOf(CP+'MSG-C-')===0 || id.indexOf(CP+'TOPUP-')===0;
+        if (biz && rowTime(d) && rowTime(d) < WIPE_AT) stale.push(id);
+      });
+      nd.users = nd.users.filter(aliveRow); nd.orders = nd.orders.filter(aliveRow);
+      nd.world = nd.world.filter(aliveRow); nd.chats = nd.chats.filter(aliveRow);
+      nd.topups = nd.topups.filter(aliveRow); nd.afters = nd.afters.filter(aliveRow);
+      if (wipeTag() !== String(WIPE_AT)){
+        try { localStorage.setItem('xy_wipe', String(WIPE_AT)); localStorage.removeItem(SKEY); } catch(e){}
+        DB = emptyDB(); saveLocal(); PUSHED = {};
+        NET.state = '已清除用户数据';
+      }
+      if (stale.length) setTimeout(() => { stale.forEach(id => sbDeleteRow(id)); }, 600);
+    }
     const needUid = [];
     nd.users.forEach(u => { if (!u.uid) needUid.push(u.id); ensureUID(u); const p = pres[u.id]; if (!p) return; u.online = !!p.online; u.lastSeen = p.lastSeen||0; u.onlineSec = p.onlineSec||0; u.todaySec = p.todaySec||0; u.dayKey = p.dayKey||''; });
     if (needUid.length) setTimeout(() => { try { pushCloud(); } catch(e){} }, 400);
@@ -1682,7 +1712,7 @@ const MODEL_MAP = {
   aClubName:['aform','clubName'], aClubDesc:['aform','clubDesc'],
   aGroupTitle:['aform','gTitle'], aGroupPrice:['aform','gPrice'],
   aAfterNo:['form','afterNo'], aShopDel:['aform','shopDel'], aPeerName:['aform','peerName'],
-  aCat:['aform','cat'], aNewCat:['aform','newCat'],
+  aCat:['aform','cat'], aNewCat:['aform','newCat'], aWipeKey:['aform','wipeKey'],
   aDl:['aform','dl'], aTiers:['aform','tiers'], aPayUrl:['aform','payUrl'], afRefund:['aform','refund'], afDeduct:['aform','deduct'], afFine:['aform','fineAmt'], afNote:['aform','afNote']
 };
 function setModel(k, v){
@@ -2609,7 +2639,7 @@ function attachLive(){
 const FRESH_ACTS = new Set(['verifyCode','register','placeOrder','takeOrder','submitOrder',
   'confirmOrder','submitAfter','cancelOrder','doWithdraw','follow','bindRelation','sendWorld','checkUpdate',
   'sendChat','createRoom','joinGroup','saveSetup','aLogin','aBan','aUnban','aFine','aShopAdd','aShopDel','saveProfile',
-  'aNotice','aGroupAdd','aClubAdd','aClubDel','aGroupDel','aHot','aAfterSearch','aAfterResolve']);
+  'aNotice','aGroupAdd','aClubAdd','aClubDel','aGroupDel','aHot','aAfterSearch','aAfterResolve','aWipeAll']);
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
@@ -4203,6 +4233,16 @@ function adminUsers(){
           ${u.role==='peer'?`<span class="abadge" style="cursor:pointer;margin-left:4px;${u.walletFrozen?'background:#EAF8F1;color:#12A377':'background:#FDECEC;color:#E23F4E'}" data-act="${u.walletFrozen?'aWUnfreezeId':'aWFreezeId'}" data-id="${u.id}">${u.walletFrozen?'解冻钱包':'冻结钱包'}</span>`:''}</td></tr>`).join('')
         : `<tr><td colspan="10">还没有用户注册</td></tr>`}
     </tbody></table></div>
+  </div>
+
+  <div class="card" style="border-color:#FFD3D3;background:#FFFBFB">
+    <div class="sec-t"><span class="bar" style="background:#E23F4E"></span>危险区 · 清除所有用户数据<span class="more">账号 / 订单 / 聊天 / 充值 / 售后 / 在线时长；商品与配置保留</span></div>
+    <div class="aform" style="margin-top:10px">
+      <div class="fld" style="flex:0 0 200px"><label>输入「清除」确认</label>
+        <input class="inp" data-model="aWipeKey" placeholder="在这里输入 清除 两个字" value="${esc(mv('aWipeKey'))}"></div>
+      <button class="btn" style="background:#E23F4E" data-act="aWipeAll">清除所有用户数据</button>
+    </div>
+    <div class="tiny" style="margin-top:8px">执行后：所有设备下次打开或刷新即清空并自动退出登录，重新用手机号登录会创建全新账号；<b>68 个上架单、分类、公告、封面、配置全部保留</b>。不可撤销。</div>
   </div>`;
 }
 function adminPeers(){
@@ -4661,6 +4701,30 @@ Object.assign(acts, {
     DB.shop.push(item);
     if (item.img) imgRemember(item.id, raw);
     S.aform = {}; save(); toast('已上架，前台大厅可见'); render();
+  },
+  async aWipeAll(){
+    if (String(mv('aWipeKey') || '').trim() !== '清除') return toast('请输入「清除」两个字确认');
+    const at = now();
+    toast('正在清除用户数据…');
+    const rows = await sbRows(CP);
+    const bizPre = [CP+'USER-', CP+'ORDER-', CP+'MSG-W-', CP+'MSG-C-', CP+'TOPUP-', CP+'PRES-'];
+    const delIds = [];
+    rows.forEach(r => {
+      if (bizPre.some(p => r.id.indexOf(p) === 0) || r.id === CP+'MISC-AFT' || r.id === CP+'MISC-LOG') delIds.push(r.id);
+    });
+    for (const id of delIds) await sbDeleteRow(id);
+    /* 打上清除标记：所有端下次拉取都会丢掉这之前的数据、并自动退出登录 */
+    DB.wipeAt = at;
+    DB.users = []; DB.orders = []; DB.chats = []; DB.world = []; DB.topups = []; DB.afters = [];
+    DB.rooms = []; DB.relations = []; DB.fines = []; DB.withdraws = []; DB.logs = [];
+    DB.invites = blankDB().invites;
+    try { localStorage.setItem('xy_wipe', String(at)); } catch(e){}
+    /* 只让业务行重新对账，商品/封面/fixture 行不动，省得清一次要重推整站 */
+    Object.keys(PUSHED).forEach(id => { if (/-USER-|-ORDER-|-MSG-W-|-MSG-C-|-TOPUP-|-PRES-|MISC-AFT|MISC-LOG/.test(id)) delete PUSHED[id]; });
+    saveLocal();
+    await pushCloud();
+    S.aform = S.aform || {}; S.aform.wipeKey = '';
+    render(); toast('已清除 ' + delIds.length + ' 行云端数据 · 商品与配置保留');
   },
   aShopDel(el){
     const id = el.dataset.id;
